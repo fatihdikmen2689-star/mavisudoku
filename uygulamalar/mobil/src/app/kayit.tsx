@@ -12,7 +12,7 @@ const baglanti = (yol: string) => () => void Linking.openURL(`https://mavisudoku
 
 export default function Kayit() {
   const { oyuncu, kayit } = useOturum();
-  const [f, setF] = useState({ ad: '', soyad: '', rumuz: '', eposta: '', sifre: '', yil: '', gorunen: 'rumuz' as 'rumuz' | 'adsoyad', yasGoster: false, aktar: true, kvkk: false, pazarlama: false });
+  const [f, setF] = useState({ ad: '', soyad: '', rumuz: '', eposta: '', sifre: '', yil: '', gorunen: 'rumuz' as 'rumuz' | 'adsoyad', yasGoster: false, aktar: true, kvkk: false, pazarlama: false, veliOnay: false });
   const [hatalar, setHatalar] = useState<Record<string, string>>({});
   const [genel, setGenel] = useState<string | null>(null);
   const [rumuz, setRumuz] = useState<{ musait: boolean; neden?: string } | null>(null);
@@ -37,12 +37,13 @@ export default function Kayit() {
     if (yas === null || yas > 110 || yas < 0) h.yil = 'Doğum yılını 4 haneli yaz (ör. 1995).';
     else if (yas < 13) h.yil = '13 yaşından küçükler üye olamaz; misafir olarak oynamaya devam edebilirsin.';
     if (!f.kvkk) h.kvkk = 'Devam etmek için onaylamalısın.';
+    if (yas !== null && yas >= 13 && yas < 18 && !f.veliOnay) h.veliOnay = '18 yaşından küçükler velilerinin onayıyla üye olabilir.';
     setHatalar(h);
     if (Object.keys(h).length) return;
     setBekle(true);
     try {
       await kayit({ ad: f.ad, soyad: f.soyad, rumuz: f.rumuz.trim().toLowerCase(), eposta: f.eposta, sifre: f.sifre, dogumYili: Number(f.yil),
-        gorunen: yas! >= 18 ? f.gorunen : 'rumuz', yasGoster: yas! >= 18 && f.yasGoster, kvkk: f.kvkk, pazarlama: f.pazarlama, aktar: f.aktar });
+        gorunen: yas! >= 18 ? f.gorunen : 'rumuz', yasGoster: yas! >= 18 && f.yasGoster, kvkk: f.kvkk, pazarlama: f.pazarlama, aktar: f.aktar, veliOnay: yas! < 18 && f.veliOnay });
       router.back();
     } catch (e) {
       if (e instanceof ApiHatasi && e.alan) setHatalar({ [e.alan === 'dogumYili' ? 'yil' : e.alan]: e.message });
@@ -71,6 +72,12 @@ export default function Kayit() {
           </Kart>
         )}
         {oyuncu?.tip === 'misafir' && <Onay secili={f.aktar} onDegis={degis('aktar')}>{`${oyuncu.ad} olarak çözdüklerimi hesabıma aktar`}</Onay>}
+        {yas !== null && yas >= 13 && yas < 18 && (
+          <>
+            <Onay secili={f.veliOnay} onDegis={degis('veliOnay')}>Velimin (annem, babam ya da yasal vasimin) bilgisi ve onayıyla üye oluyorum. (zorunlu)</Onay>
+            {!!hatalar.veliOnay && <Text style={{ color: R.kirmizi, fontFamily: Y.orta, fontSize: 13 }}>{hatalar.veliOnay}</Text>}
+          </>
+        )}
         <Onay secili={f.kvkk} onDegis={degis('kvkk')}>
           <Text style={formStil.onayYazi}>
             <Text style={{ color: R.mavi, fontFamily: Y.yari }} onPress={baglanti('/kullanim-kosullari')}>Kullanım koşullarını</Text> kabul ediyorum ve{' '}
@@ -78,7 +85,7 @@ export default function Kayit() {
           </Text>
         </Onay>
         {!!hatalar.kvkk && <Text style={{ color: R.kirmizi, fontFamily: Y.orta, fontSize: 13 }}>{hatalar.kvkk}</Text>}
-        <Onay secili={f.pazarlama} onDegis={degis('pazarlama')}>Turnuva ve yenilik e-postaları almak istiyorum. (isteğe bağlı)</Onay>
+        <Onay secili={f.pazarlama} onDegis={degis('pazarlama')}>{"MaviSudoku'nun turnuva, yenilik ve kampanya duyurularını içeren ticari elektronik iletileri e-posta adresime göndermesine onay veriyorum. Onayımı dilediğim zaman profilimden ya da e-postalardaki bağlantıdan geri alabilirim. (isteğe bağlı)"}</Onay>
         {genel && <Uyari metin={genel} />}
         <Dugme metin="Hesabımı oluştur" onPress={gonder} yukleniyor={bekle} />
         <View style={{ height: 20 }} />

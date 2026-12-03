@@ -57,7 +57,7 @@ test('ayarlar: görünüm, 18 yaş altı kısıtı, ad filtresi', async () => {
   const satir = (await genelSiralama(db, 'tum', u)).find((s) => s.benim)!;
   assert.equal(satir.ad, 'Elif Su'); assert.equal(satir.yas, 30);
 
-  const genc = await kayitOl(db, k('ayar_genc', { dogumYili: buYil() - 15 }));
+  const genc = await kayitOl(db, k('ayar_genc', { dogumYili: buYil() - 15, veliOnay: true }));
   await ayarGuncelle(db, genc, { ad: 'Can', soyad: 'Er', gorunen: 'adsoyad', yasGoster: true });
   p = await profil(db, genc);
   assert.deepEqual([p.gorunen, p.yasGoster, p.yetiskin], ['rumuz', false, false]);
@@ -144,4 +144,47 @@ test('genel sıralama: dönemler, sıra, kendi satırın', async () => {
   // Listeye girmeyen oyuncunun kendi satırı sona eklenir
   const kisa = await genelSiralama(db, 'gun', m, 1);
   assert.equal(kisa.length, 2); assert.equal(kisa[1].benim, true); assert.ok(kisa[1].sira > 1);
+});
+
+test('18 yaş altı: veli onayı zorunlu ve kaydedilir', async () => {
+  await assert.rejects(kayitOl(db, k('veli_yok', { dogumYili: buYil() - 16 })), kimlikHatasi('veliOnay'));
+  const u = await kayitOl(db, k('veli_var', { dogumYili: buYil() - 16, veliOnay: true }));
+  const [r] = await db.sorgu<{ veli_onay: boolean }>(`SELECT veli_onay FROM kullanicilar WHERE id = $1`, [u.id]);
+  assert.equal(r.veli_onay, true);
+  // Yetişkinden veli onayı istenmez
+  await kayitOl(db, k('yetiskin_veli', { dogumYili: buYil() - 25 }));
+});
+
+test('ticari ileti izni: verildiği ve geri alındığı tarih kaydedilir', async () => {
+  const u = await kayitOl(db, k('izinli', { pazarlama: true }));
+  const tarih = async () => (await db.sorgu<{ t: Date | null; p: boolean }>(`SELECT pazarlama_tarih AS t, pazarlama AS p FROM kullanicilar WHERE id = $1`, [u.id]))[0];
+  const ilk = await tarih();
+  assert.equal(ilk.p, true); assert.ok(ilk.t);
+  await db.sorgu(`UPDATE kullanicilar SET pazarlama_tarih = now() - interval '5 days' WHERE id = $1`, [u.id]);
+  await ayarGuncelle(db, u, { ad: 'Deniz', soyad: 'Ak', pazarlama: true });
+  assert.ok((await tarih()).t! < new Date(Date.now() - 4 * 86400_000), 'izin değişmediyse tarih değişmez');
+  await ayarGuncelle(db, u, { ad: 'Deniz', soyad: 'Ak', pazarlama: false });
+  const son = await tarih();
+  assert.equal(son.p, false); assert.ok(son.t! > new Date(Date.now() - 60_000), 'geri alma tarihi kaydedilir');
+  const v = await verilerim(db, u) as { hesap: { pazarlama_tarih: unknown } };
+  assert.ok('pazarlama_tarih' in v.hesap);
+});
+
+test('saklama süreleri: eski misafirler, süresi dolan oturum ve sıfırlama kayıtları silinir', async () => {
+  const { temizlikYap } = await import('../sunucu/temizlik.ts');
+  const eski = (await misafirOlustur(db, '10.8.0.1')).oyuncu, yeni = (await misafirOlustur(db, '10.8.0.2')).oyuncu, aktif = (await misafirOlustur(db, '10.8.0.3')).oyuncu;
+  await db.sorgu(`UPDATE misafirler SET olusturma = now() - interval '13 months' WHERE id IN ($1, $2)`, [eski.id, aktif.id]);
+  await coz(aktif, 'mini4', 30); // eski ama son 12 ayda oynamış
+  await coz(eski, 'mini4', 30);
+  await db.sorgu(`UPDATE oyunlar SET baslangic = now() - interval '13 months', bitis = now() - interval '13 months' WHERE misafir_id = $1`, [eski.id]);
+  const u = await kayitOl(db, k('temizlik_uye'));
+  const j = await oturumAc(db, u.id as number);
+  await db.sorgu(`UPDATE oturumlar SET bitis = now() - interval '1 minute' WHERE kullanici_id = $1`, [u.id]);
+  await db.sorgu(`INSERT INTO sifre_sifirlama (token_ozet, kullanici_id, ip_ozet, bitis, olusturma) VALUES ('eski-jeton', $1, 'x', now(), now() - interval '2 days')`, [u.id]);
+  const s = await temizlikYap(db);
+  assert.ok(s.misafir >= 1 && s.oturum >= 1 && s.sifirlama >= 1);
+  const kalan = (await db.sorgu<{ id: number }>(`SELECT id FROM misafirler WHERE id IN ($1, $2, $3)`, [eski.id, yeni.id, aktif.id])).map((x) => x.id).sort();
+  assert.deepEqual(kalan, [yeni.id, aktif.id].sort());
+  assert.equal((await db.sorgu(`SELECT 1 FROM oyunlar WHERE misafir_id = $1`, [eski.id])).length, 0, 'eski misafirin oyunları da silinir');
+  assert.equal(await oturumBul(db, j), null);
 });

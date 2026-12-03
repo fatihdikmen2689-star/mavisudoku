@@ -14,7 +14,7 @@ Kararların tamamı **MaviSudoku – Proje Özeti** dokümanında, ekran tasarı
 | Üyelik | ✅ E-posta, ad soyad, rumuz, doğum yılı; sıralamada ad soyad veya rumuz, isteğe bağlı yaş; 18 yaş altı yalnızca rumuzla görünür |
 | Her bulmaca bir kişiye bir kez | ✅ Veritabanı kısıtıyla garanti; önce başkalarının oynadığı bulmacalar verilir |
 | Yorumlar ve küfür filtresi | ✅ Yalnızca bulmacayı bitiren üyeler yazar; ağır küfür reddedilir, şüpheli olan onaya düşer |
-| Sunucu testleri | ✅ 31 test geçiyor (maç, hesap, şifre sıfırlama, genel sıralama dahil); iki tarayıcıyla gerçek maç denendi; tarayıcıda uçtan uca akış denendi (misafir oyna → sonuç → sıralama → kayıt + aktarım → yorum → çıkış/giriş, mobil) |
+| Sunucu testleri | ✅ 35 test geçiyor (maç, hesap, şifre sıfırlama, genel sıralama dahil); iki tarayıcıyla gerçek maç denendi; tarayıcıda uçtan uca akış denendi (misafir oyna → sonuç → sıralama → kayıt + aktarım → yorum → çıkış/giriş, mobil) |
 | Taktik yazıları (`/taktikler`) | ✅ 6 yazı: başlangıç, tek aday, gizli tekli, işaretleme, çıplak çift, X-Wing. Örnek ızgaraların mantığı testle doğrulanır (`test/sekiller.test.ts`) |
 | Sudoku kuralları sayfası | ✅ |
 | Çocuklar için yazdırılabilir PDF (`/yazdirilabilir`) | ✅ 4×4 / 6×6, 1–10 sayfa, kolaydan zora, yıldızlı zorluk, cevap anahtarı. Yazı tipi Türkçe karakterli Nunito (OFL lisanslı, `sunucu/yazitipi`). Çocuklara yönelik olduğu için bu sayfada reklam yok |
@@ -23,7 +23,8 @@ Kararların tamamı **MaviSudoku – Proje Özeti** dokümanında, ekran tasarı
 | Genel sıralama (`/siralama`) | ✅ Bugün, bu hafta, tüm zamanlar (Türkiye saatiyle); ilk 100 ve listede değilsen kendi sıran |
 | Şifre sıfırlama (`/sifremi-unuttum`) | ✅ Tek kullanımlık, 1 saat geçerli bağlantı; hesap var mı yok mu belli edilmez; hesap başına saatte 3, IP başına saatte 10 istek. E-posta servisi `SMTP_URL` ile bağlanır (Brevo, Resend, Amazon SES, Gmail Workspace… hepsi olur) |
 | Reklamlar ve çerez onayı | ✅ AdSense kodları `.env` ile girilir. Çerez tercihi yapılana kadar reklam istenmez; "Yalnızca gerekli" seçilirse kişiselleştirilmemiş reklam. Google onay modu sinyalleri, `ads.txt`, alt bilgide "Çerez tercihlerim". Yazdırılabilir (çocuk) sayfasında reklam yok |
-| Yasal metinler | ⏳ "Yakında" sayfası; yayından önce avukat kontrolüyle |
+| Yasal metinler | ✅ Taslak hazır: Gizlilik politikası ve KVKK aydınlatma metni (`/gizlilik`), Çerez politikası (`/cerezler`), Kullanım koşulları (`/kullanim-kosullari`), Hakkımızda, İletişim. Veri sorumlusunun adı ve adresi `uygulamalar/web/lib/yasal.ts` içinde doldurulmalı (eksikken sayfalarda uyarı görünür). Hukuki danışmanlık değildir; mümkünse bir avukata kontrol ettirin |
+| Metinlerin gerektirdiği kurallar | ✅ 13–17 yaş için veli onayı (web, mobil, sunucu), ticari ileti izninin tarihi (İYS için), saklama sürelerini uygulayan otomatik temizlik (`sunucu/temizlik.ts`), mobilde kişiselleştirilmiş reklam varsayılan kapalı + Ayarlar ekranı |
 | Arkadaşınla oyna (`/arkadas`, `/mac/[id]`) | ✅ Yalnızca üyeler; rumuzla davet (10 dk geçerli), 5 sn geri sayım, ikisinin de açmadığı aynı bulmaca, rakibin ilerlemesi canlı, ilk doğru çözen kazanır. Menüde davet rozeti ve her sayfada davet bildirimi. Maçta ipucu ve duraklatma yok; süreler bulmacanın sıralamasına girer. Kötüye kullanıma karşı: saatte 20 davet, aynı kişi günde 3 kez reddederse yeni davet yok |
 | Mobil uygulama (`uygulamalar/mobil`) | ✅ Expo ile Android + iPhone: ana sayfa, oyun, sonuç, bulmaca sıralaması ve yorumlar, genel sıralama, giriş/kayıt, profil, uygulama içinde hesap silme. Aynı sunucu ve hesaplar. AdMob (onay formu, şerit + seyrek tam ekran reklam, çocuk seviyelerinde reklam yok). Ayrıntılar: `uygulamalar/mobil/README.md` |
 

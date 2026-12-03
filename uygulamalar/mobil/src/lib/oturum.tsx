@@ -9,7 +9,7 @@ export type Oyuncu = { tip: 'uye' | 'misafir'; ad: string };
 
 export interface KayitGirdisi {
   ad: string; soyad: string; rumuz: string; eposta: string; sifre: string; dogumYili: number;
-  gorunen: 'rumuz' | 'adsoyad'; yasGoster: boolean; kvkk: boolean; pazarlama: boolean; aktar: boolean;
+  gorunen: 'rumuz' | 'adsoyad'; yasGoster: boolean; kvkk: boolean; pazarlama: boolean; aktar: boolean; veliOnay: boolean;
 }
 
 interface OturumDegeri {

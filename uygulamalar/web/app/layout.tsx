@@ -4,6 +4,9 @@ import './globals.css';
 import { AltBilgi } from '../bilesenler/AltBilgi.tsx';
 import { CerezBandi } from '../bilesenler/CerezBandi.tsx';
 import { ADSENSE_ISTEMCI, ONAY_BETIGI } from '../lib/reklam.ts';
+import { eksikBilgiVar } from '../lib/yasal.ts';
+
+if (process.env.NODE_ENV === 'production' && eksikBilgiVar()) console.warn('[yasal] lib/yasal.ts içinde veri sorumlusunun adı ve adresi eksik: yayından önce doldurun.');
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? 'https://mavisudoku.com'),

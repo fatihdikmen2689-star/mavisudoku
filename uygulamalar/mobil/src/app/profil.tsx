@@ -10,7 +10,6 @@ import { R, Y } from '../lib/tema.ts';
 import type { Profil } from '../lib/tipler.ts';
 import { Baslik, Dugme, Kart, Uyari, Yazi, Yukleniyor } from '../bilesenler/ortak.tsx';
 import { Alan } from '../bilesenler/Form.tsx';
-import { gizlilikTercihleriniAc } from '../reklam/Baslatici';
 
 export default function ProfilEkrani() {
   const { oyuncu, cikis, hesapSilindi } = useOturum();
@@ -70,7 +69,7 @@ export default function ProfilEkrani() {
         <Baslik>Hesap</Baslik>
         <Yazi style={{ color: R.soluk, fontSize: 13 }}>Ad soyad, sıralamada görünüm ve şifre ayarlarını web sitesinden değiştirebilirsin.</Yazi>
         <Dugme tur="ikincil" kucuk metin="Hesap ayarlarını aç (mavisudoku.com)" onPress={() => void Linking.openURL('https://mavisudoku.com/profil')} />
-        <Dugme tur="ikincil" kucuk metin="Reklam ve gizlilik tercihleri" onPress={() => void gizlilikTercihleriniAc()} />
+        <Dugme tur="ikincil" kucuk metin="Reklam tercihleri ve yasal metinler" onPress={() => router.push('/ayarlar')} />
         <Dugme tur="koyu" kucuk metin="Çıkış yap" onPress={async () => { await cikis(); router.replace('/'); }} />
       </Kart>
       <Kart>

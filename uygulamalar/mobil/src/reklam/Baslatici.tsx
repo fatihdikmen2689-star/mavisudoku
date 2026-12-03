@@ -5,12 +5,14 @@
 import { useEffect } from 'react';
 import mobileAds, { AdsConsent, MaxAdContentRating } from 'react-native-google-mobile-ads';
 import { reklamHazirAyarla } from './durum.ts';
+import { tercihiYukle } from './tercih.ts';
 
 export function ReklamBaslatici() {
   useEffect(() => {
     let iptal = false;
     (async () => {
       try {
+        await tercihiYukle();
         const onay = await AdsConsent.gatherConsent();
         if (!onay.canRequestAds || iptal) return;
         await mobileAds().setRequestConfiguration({ maxAdContentRating: MaxAdContentRating.PG, tagForChildDirectedTreatment: false });

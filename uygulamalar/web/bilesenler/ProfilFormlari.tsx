@@ -39,7 +39,7 @@ export function AyarFormu({ ilk, yetiskin, rumuz }: { ilk: { ad: string; soyad: 
         <label className="onay"><input type="radio" name="gorunen" disabled={!yetiskin} checked={f.gorunen === 'adsoyad'} onChange={() => setF({ ...f, gorunen: 'adsoyad' })} />Adım soyadımla ({f.ad} {f.soyad}){!yetiskin && ' · 18 yaş ve üzeri'}</label>
         {yetiskin && <label className="onay" style={{ borderTop: '1px solid #E4EBF5', marginTop: 6, paddingTop: 6 }}><input type="checkbox" checked={f.yasGoster} onChange={(e) => setF({ ...f, yasGoster: e.target.checked })} />Yaşım sıralamada görünsün</label>}
       </fieldset>
-      <label className="onay"><input type="checkbox" checked={f.pazarlama} onChange={(e) => setF({ ...f, pazarlama: e.target.checked })} />Turnuva ve yenilik e-postaları almak istiyorum</label>
+      <label className="onay"><input type="checkbox" checked={f.pazarlama} onChange={(e) => setF({ ...f, pazarlama: e.target.checked })} />MaviSudoku'nun turnuva, yenilik ve kampanya duyurularını içeren ticari elektronik iletileri e-posta adresime göndermesine onay veriyorum. Onayımı dilediğim zaman profilimden ya da e-postalardaki bağlantıdan geri alabilirim.</label>
       <Mesaj d={d} />
       <div><button type="submit" className="btn-mavi" style={{ minHeight: 44, padding: '0 20px' }} disabled={bekle}>{bekle ? 'Kaydediliyor…' : 'Kaydet'}</button></div>
       <p className="ipucu" style={{ margin: 0 }}>Rumuz ve e-posta değiştirilemez: arkadaşların seni rumuzunla bulur.</p>

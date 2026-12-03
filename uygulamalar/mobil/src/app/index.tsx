@@ -109,6 +109,9 @@ export default function AnaEkran() {
             <Pressable accessibilityRole="link" onPress={() => router.push(oyuncu?.tip === 'uye' ? '/profil' : '/kayit')} style={{ alignItems: 'center', padding: 8 }}>
               <Text style={{ fontFamily: Y.yari, color: R.mavi }}>{oyuncu?.tip === 'uye' ? 'Profilim ve istatistiklerim' : 'Ücretsiz kayıt ol, skorların kaybolmasın'}</Text>
             </Pressable>
+            <Pressable accessibilityRole="link" onPress={() => router.push('/ayarlar')} style={{ alignItems: 'center', padding: 8 }}>
+              <Text style={{ fontFamily: Y.normal, color: R.soluk, fontSize: 13 }}>Ayarlar · Gizlilik · Kullanım koşulları</Text>
+            </Pressable>
           </>
         )}
       </ScrollView>

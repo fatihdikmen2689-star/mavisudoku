@@ -111,7 +111,7 @@ async function suresiniGeriAl(oyunId: number, saniye: number) {
 
 test('sıralama: puana göre, misafir etiketli, 18 yaş altı korumalı, seri ve rekor', async () => {
   const yetiskin = await kayitOl(db, kayit({ eposta: 'ayse@ornek.com', rumuz: 'ayse_k', ad: 'Ayşe', soyad: 'Kaya', gorunen: 'adsoyad', yasGoster: true, dogumYili: buYil() - 41 }));
-  const genc = await kayitOl(db, kayit({ eposta: 'genc@ornek.com', rumuz: 'genc_oyuncu', ad: 'Can', soyad: 'Demir', gorunen: 'adsoyad', yasGoster: true, dogumYili: buYil() - 15 }));
+  const genc = await kayitOl(db, kayit({ eposta: 'genc@ornek.com', rumuz: 'genc_oyuncu', ad: 'Can', soyad: 'Demir', gorunen: 'adsoyad', yasGoster: true, dogumYili: buYil() - 15, veliOnay: true }));
   const misafir = (await misafirOlustur(db, '10.0.0.6')).oyuncu;
   const kolay = await oyunVer(db, yetiskin, 'kolay');
   const bid = kolay.bulmacaId;

@@ -27,6 +27,7 @@ export default function KokDuzen() {
           <Stack.Screen name="giris" options={{ title: 'Giriş yap', presentation: 'modal' }} />
           <Stack.Screen name="kayit" options={{ title: 'Kayıt ol', presentation: 'modal' }} />
           <Stack.Screen name="profil" options={{ title: 'Profil' }} />
+          <Stack.Screen name="ayarlar" options={{ title: 'Ayarlar' }} />
         </Stack>
       </OturumSaglayici>
     </SafeAreaProvider>

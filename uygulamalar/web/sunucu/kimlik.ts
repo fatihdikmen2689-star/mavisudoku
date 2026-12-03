@@ -8,6 +8,7 @@ import { randomBytes, scrypt, timingSafeEqual, createHash, randomInt } from 'nod
 import { promisify } from 'node:util';
 import type { Veritabani } from './db.ts';
 import { filtrele } from './filtre.ts';
+import { temizlikGerekirse } from './temizlik.ts';
 
 const scryptP = promisify(scrypt) as (sifre: string, tuz: Buffer, uzunluk: number, ayar: object) => Promise<Buffer>;
 
@@ -48,6 +49,7 @@ export async function sifreDogrula(sifre: string, kayitli: string): Promise<bool
 
 /** sinir: IP başına günlük misafir sayısı (mobil operatörlerde çok kullanıcı aynı IP'yi paylaştığı için uygulamada daha yüksek) */
 export async function misafirOlustur(db: Veritabani, ip: string, sinir = MISAFIR_GUNLUK_IP_SINIRI): Promise<{ oyuncu: Oyuncu; jeton: string }> {
+  temizlikGerekirse(db);
   const ipOzet = ozet('ip:' + ip);
   const [{ sayi }] = await db.sorgu<{ sayi: number }>(
     `SELECT count(*)::int AS sayi FROM misafirler WHERE ip_ozet = $1 AND olusturma > now() - interval '1 day'`, [ipOzet]);
@@ -84,6 +86,8 @@ export interface KayitGirdisi {
   yasGoster: boolean;
   kvkk: boolean;
   pazarlama: boolean;
+  /** 13–17 yaş: velinin bilgisi ve onayı (zorunlu) */
+  veliOnay?: boolean;
 }
 
 export const AD_DESENI = /^[\p{L}][\p{L}\s.'-]{0,39}$/u;
@@ -126,16 +130,17 @@ export async function kayitOl(db: Veritabani, g: KayitGirdisi): Promise<Oyuncu> 
   const yil0 = buYil();
   if (!Number.isInteger(yil) || yil < yil0 - 110 || yil > yil0) throw new KimlikHatasi('Doğum yılını seç.', 'dogumYili');
   if (yil0 - yil < 13) throw new KimlikHatasi('MaviSudoku\'ya üye olmak için en az 13 yaşında olmalısın. Üye olmadan misafir olarak oynayabilirsin.', 'dogumYili');
-  if (g.kvkk !== true) throw new KimlikHatasi('Devam etmek için kullanım koşullarını ve KVKK aydınlatma metnini onaylamalısın.', 'kvkk');
+  if (yil0 - yil < 18 && g.veliOnay !== true) throw new KimlikHatasi('18 yaşından küçükler velilerinin bilgisi ve onayıyla üye olabilir. Veli onayı kutusunu işaretle.', 'veliOnay');
+  if (g.kvkk !== true) throw new KimlikHatasi('Devam etmek için kullanım koşullarını kabul etmeli ve KVKK aydınlatma metnini okuduğunu onaylamalısın.', 'kvkk');
   const r1 = await db.sorgu(`SELECT eposta, rumuz FROM kullanicilar WHERE eposta = $1 OR rumuz = $2`, [eposta, rumuz]);
   const var_ = r1[0] as { eposta: string; rumuz: string } | undefined;
   if (var_?.eposta === eposta) throw new KimlikHatasi('Bu e-posta ile zaten bir hesap var. Giriş yapmayı dene.', 'eposta');
   if (var_) throw new KimlikHatasi('Bu rumuz alınmış.', 'rumuz');
   const sifreOzet = await sifreOzetle(sifre);
   const r = await db.sorgu<{ id: number }>(
-    `INSERT INTO kullanicilar (eposta, sifre_ozet, ad, soyad, rumuz, dogum_yili, gorunen, yas_goster, pazarlama, kvkk_onay)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, now()) RETURNING id`,
-    [eposta, sifreOzet, ad, soyad, rumuz, yil, g.gorunen === 'adsoyad' ? 'adsoyad' : 'rumuz', g.yasGoster === true, g.pazarlama === true]);
+    `INSERT INTO kullanicilar (eposta, sifre_ozet, ad, soyad, rumuz, dogum_yili, gorunen, yas_goster, pazarlama, pazarlama_tarih, kvkk_onay, veli_onay)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, CASE WHEN $9 THEN now() END, now(), $10) RETURNING id`,
+    [eposta, sifreOzet, ad, soyad, rumuz, yil, g.gorunen === 'adsoyad' ? 'adsoyad' : 'rumuz', g.yasGoster === true, g.pazarlama === true, yil0 - yil < 18]);
   return { tip: 'uye', id: r[0].id, rumuz, ad, soyad };
 }
 
@@ -152,6 +157,7 @@ export async function girisYap(db: Veritabani, kimlikAdi: string, sifre: string)
 }
 
 export async function oturumAc(db: Veritabani, kullaniciId: number): Promise<string> {
+  temizlikGerekirse(db);
   const jeton = jetonUret();
   await db.sorgu(`INSERT INTO oturumlar (token_ozet, kullanici_id, bitis) VALUES ($1, $2, now() + interval '${OTURUM_GUN} days')`,
     [ozet(jeton), kullaniciId]);

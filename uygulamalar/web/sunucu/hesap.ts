@@ -71,7 +71,9 @@ export async function ayarGuncelle(db: Veritabani, o: Oyuncu | null, g: AyarGird
   if (filtrele(`${ad} ${soyad}`) === 'agir') throw new KimlikHatasi('Bu ad kullanılamaz.', 'ad');
   const [{ dogum_yili }] = await db.sorgu<{ dogum_yili: number }>(`SELECT dogum_yili FROM kullanicilar WHERE id = $1`, [ben.id]);
   const yetiskin = buYil() - dogum_yili >= 18;
-  await db.sorgu(`UPDATE kullanicilar SET ad = $2, soyad = $3, gorunen = $4, yas_goster = $5, pazarlama = $6 WHERE id = $1`,
+  // Ticari ileti izni değişince tarihi kaydedilir (İYS'ye bildirim için izin/ret tarihi gerekir)
+  await db.sorgu(`UPDATE kullanicilar SET ad = $2, soyad = $3, gorunen = $4, yas_goster = $5,
+     pazarlama_tarih = CASE WHEN pazarlama IS DISTINCT FROM $6 THEN now() ELSE pazarlama_tarih END, pazarlama = $6 WHERE id = $1`,
     [ben.id, ad, soyad, yetiskin && g.gorunen === 'adsoyad' ? 'adsoyad' : 'rumuz', yetiskin && g.yasGoster === true, g.pazarlama === true]);
 }
 
@@ -98,7 +100,7 @@ export async function hesapSil(db: Veritabani, o: Oyuncu | null, sifre: unknown,
 /** KVKK: kişinin hakkında tuttuğumuz verilerin kopyası */
 export async function verilerim(db: Veritabani, o: Oyuncu | null): Promise<Record<string, unknown>> {
   const ben = uyeGerekli(o);
-  const [hesap] = await db.sorgu(`SELECT eposta, ad, soyad, rumuz, dogum_yili, gorunen, yas_goster, pazarlama, kvkk_onay, olusturma FROM kullanicilar WHERE id = $1`, [ben.id]);
+  const [hesap] = await db.sorgu(`SELECT eposta, ad, soyad, rumuz, dogum_yili, gorunen, yas_goster, pazarlama, pazarlama_tarih, kvkk_onay, veli_onay, olusturma FROM kullanicilar WHERE id = $1`, [ben.id]);
   const oyunlar = await db.sorgu(`SELECT bulmaca_id, baslangic, bitis, sure, hata, ipucu, puan, siralamada FROM oyunlar WHERE kullanici_id = $1 ORDER BY baslangic`, [ben.id]);
   const yorumlar = await db.sorgu(`SELECT bulmaca_id, metin, durum, olusturma FROM yorumlar WHERE kullanici_id = $1 ORDER BY olusturma`, [ben.id]);
   const maclar = await db.sorgu(

@@ -6,6 +6,7 @@
 import { AdEventType, InterstitialAd } from 'react-native-google-mobile-ads';
 import { BIRIM, GECIS_HER, GECIS_ARA_MS } from './ayar.ts';
 import { reklamHazirMi } from './durum.ts';
+import { kisiselReklam } from './tercih.ts';
 
 let reklam: InterstitialAd | null = null;
 let cozulen = 0;
@@ -13,7 +14,7 @@ let sonGosterim = 0;
 
 function hazirla() {
   if (!reklamHazirMi() || reklam) return;
-  reklam = InterstitialAd.createForAdRequest(BIRIM.gecis);
+  reklam = InterstitialAd.createForAdRequest(BIRIM.gecis, { requestNonPersonalizedAdsOnly: !kisiselReklam() });
   reklam.addAdEventListener(AdEventType.CLOSED, () => { reklam = null; hazirla(); });
   reklam.addAdEventListener(AdEventType.ERROR, () => { reklam = null; });
   reklam.load();

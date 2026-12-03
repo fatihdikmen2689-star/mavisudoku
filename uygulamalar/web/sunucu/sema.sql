@@ -119,3 +119,7 @@ CREATE TABLE IF NOT EXISTS sifre_sifirlama (
   olusturma     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS sifre_sifirlama_kullanici ON sifre_sifirlama (kullanici_id, olusturma);
+
+-- Yasal kayıtlar: 13–17 yaş veli onayı, ticari ileti izninin verildiği/geri alındığı tarih
+ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS veli_onay BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS pazarlama_tarih TIMESTAMPTZ;

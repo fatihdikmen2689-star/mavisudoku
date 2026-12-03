@@ -14,7 +14,7 @@ async function gonder(url: string, govde: object): Promise<{ ok: boolean; veri: 
 }
 
 export function KayitFormu({ misafirAdi, yil }: { misafirAdi: string | null; yil: number }) {
-  const [f, setF] = useState({ ad: '', soyad: '', rumuz: '', eposta: '', sifre: '', dogumYili: '', gorunen: 'rumuz', yasGoster: false, aktar: true, kvkk: false, pazarlama: false });
+  const [f, setF] = useState({ ad: '', soyad: '', rumuz: '', eposta: '', sifre: '', dogumYili: '', gorunen: 'rumuz', yasGoster: false, aktar: true, kvkk: false, pazarlama: false, veliOnay: false });
   const [hatalar, setHatalar] = useState<Hatalar>({});
   const [genel, setGenel] = useState<string | null>(null);
   const [rumuzDurum, setRumuzDurum] = useState<{ musait: boolean; neden?: string } | null>(null);
@@ -46,6 +46,7 @@ export function KayitFormu({ misafirAdi, yil }: { misafirAdi: string | null; yil
     if (!f.dogumYili) h.dogumYili = 'Doğum yılını seç.';
     if (f.rumuz.trim().length < 3) h.rumuz = 'Rumuz en az 3 karakter olmalı.';
     if (!f.kvkk) h.kvkk = 'Devam etmek için onaylamalısın.';
+    if (yas !== null && yas >= 13 && yas < 18 && !f.veliOnay) h.veliOnay = '18 yaşından küçükler velilerinin onayıyla üye olabilir.';
     setHatalar(h);
     if (Object.keys(h).length) return;
     setBekle(true);
@@ -98,9 +99,15 @@ export function KayitFormu({ misafirAdi, yil }: { misafirAdi: string | null; yil
       )}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         {misafirAdi && <label className="onay"><input type="checkbox" checked={f.aktar} onChange={degis('aktar')} /><span><strong>{misafirAdi}</strong> olarak çözdüklerimi hesabıma aktar</span></label>}
-        <label className="onay"><input type="checkbox" checked={f.kvkk} onChange={degis('kvkk')} aria-invalid={!!hatalar.kvkk} /><span><Link href="/kullanim-kosullari" style={{ fontWeight: 600 }}>Kullanım koşullarını</Link> kabul ediyorum ve <Link href="/gizlilik" style={{ fontWeight: 600 }}>KVKK aydınlatma metnini</Link> okudum. <span style={{ color: 'var(--kirmizi)' }}>(zorunlu)</span></span></label>
+        {yas !== null && yas >= 13 && yas < 18 && (
+          <>
+            <label className="onay"><input type="checkbox" checked={f.veliOnay} onChange={degis('veliOnay')} aria-invalid={!!hatalar.veliOnay} /><span>Velimin (annem, babam ya da yasal vasimin) bilgisi ve onayıyla üye oluyorum. <span style={{ color: 'var(--kirmizi)' }}>(18 yaşından küçükler için zorunlu)</span></span></label>
+            {hatalar.veliOnay && <p className="alan" style={{ margin: 0 }}><span className="hata" style={{ display: 'block' }}>{hatalar.veliOnay}</span></p>}
+          </>
+        )}
+        <label className="onay"><input type="checkbox" checked={f.kvkk} onChange={degis('kvkk')} aria-invalid={!!hatalar.kvkk} /><span><Link href="/kullanim-kosullari" style={{ fontWeight: 600 }}>Kullanım koşullarını</Link> kabul ediyorum ve <Link href="/gizlilik" style={{ fontWeight: 600 }}>KVKK aydınlatma metnini</Link> okudum, <Link href="/cerezler" style={{ fontWeight: 600 }}>çerez politikasından</Link> haberdarım. <span style={{ color: 'var(--kirmizi)' }}>(zorunlu)</span></span></label>
         {hatalar.kvkk && <p className="alan" style={{ margin: 0 }}><span className="hata" style={{ display: 'block' }}>{hatalar.kvkk}</span></p>}
-        <label className="onay"><input type="checkbox" checked={f.pazarlama} onChange={degis('pazarlama')} /><span>Turnuva ve yenilik e-postaları almak istiyorum. <span style={{ color: 'var(--soluk)' }}>(isteğe bağlı)</span></span></label>
+        <label className="onay"><input type="checkbox" checked={f.pazarlama} onChange={degis('pazarlama')} /><span>MaviSudoku'nun turnuva, yenilik ve kampanya duyurularını içeren ticari elektronik iletileri e-posta adresime göndermesine onay veriyorum. Onayımı dilediğim zaman profilimden ya da e-postalardaki bağlantıdan geri alabilirim. <span style={{ color: 'var(--soluk)' }}>(isteğe bağlı)</span></span></label>
       </div>
       {genel && <p className="uyari" role="alert" style={{ margin: 0 }}>{genel}</p>}
       <button type="submit" className="tam-btn" disabled={bekle}>{bekle ? 'Hesabın oluşturuluyor…' : 'Hesabımı oluştur'}</button>
