@@ -7,6 +7,7 @@ import { AyarFormu, SifreFormu, HesapSilFormu } from '../../bilesenler/ProfilFor
 import { mevcutOyuncu } from '../../sunucu/istek.ts';
 import { veritabani } from '../../sunucu/db.ts';
 import { profil } from '../../sunucu/hesap.ts';
+import { rozetler } from '../../sunucu/rozet.ts';
 import { sureMetni, sayi, SEVIYE_UI } from '../../lib/bicim.ts';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +18,9 @@ const tarih = (iso: string, saat = false) => new Intl.DateTimeFormat('tr-TR', { 
 export default async function Profil() {
   const oyuncu = await mevcutOyuncu();
   if (oyuncu?.tip !== 'uye') redirect('/giris');
-  const p = await profil(await veritabani(), oyuncu);
+  const db = await veritabani();
+  const p = await profil(db, oyuncu);
+  const rz = await rozetler(db, oyuncu.id);
   const seviyeler = SEVIYE_SIRASI.map((s) => ({ s, v: p.seviyeler.find((x) => x.seviye === s) }));
   return (
     <>
@@ -36,6 +39,24 @@ export default async function Profil() {
               </div>
             )}
           </header>
+
+          <section className="kart" id="rozetler" aria-labelledby="rozet-b">
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+              <h2 id="rozet-b" style={{ margin: 0 }}>Rozetlerin</h2>
+              <span className="kart-alt" style={{ margin: 0 }}>{rz.filter((r) => r.kazanildi).length} / {rz.length}</span>
+            </div>
+            <ul className="rozet-izgara">
+              {rz.map((r) => (
+                <li key={r.id} className={`rozet-kart${r.kazanildi ? ' kazanildi' : ''}`} title={r.aciklama}>
+                  <span className="rz-simge" aria-hidden="true">{r.simge}</span>
+                  <b>{r.ad}</b>
+                  <small>{r.aciklama}</small>
+                  {!r.kazanildi && r.hedef > 1 && <span className="rz-cubuk" aria-label={`${r.deger}/${r.hedef}`}><i style={{ width: `${(r.deger / r.hedef) * 100}%` }} /></span>}
+                  {r.kazanildi && <span className="rz-tamam">Kazanıldı</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
 
           <section className="kart" aria-labelledby="ist-b">
             <h2 id="ist-b">İstatistiklerin</h2>

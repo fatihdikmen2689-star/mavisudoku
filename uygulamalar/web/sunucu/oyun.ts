@@ -8,6 +8,7 @@
  */
 
 import { SEVIYELER, SEVIYE_SIRASI, puanHesapla, cozumuDogrula, bulmacaUret, IPUCU_HAKKI, EK_HAK } from '@mavisudoku/motor';
+import { rozetler, kazanilanlar } from './rozet.ts';
 import type { SeviyeId } from '@mavisudoku/motor';
 import type { Veritabani } from './db.ts';
 import type { Oyuncu } from './kimlik.ts';
@@ -155,6 +156,8 @@ export interface BittiSonucu {
   rekor: boolean;
   seri: number;
   cozulenSeviyede: number;
+  /** Bu çözümle kazanılan rozetler (yalnızca üyeler) */
+  yeniRozetler?: { id: string; ad: string; simge: string }[];
 }
 
 const tamSayi = (v: unknown, enAz: number, enCok: number) => Math.min(enCok, Math.max(enAz, Math.floor(Number(v) || 0)));
@@ -182,6 +185,7 @@ export async function oyunBitir(db: Veritabani, o: Oyuncu, oyunId: number, g: Bi
      WHERE o.${sutun} = $1 AND o.bitis IS NOT NULL AND b.seviye = $2`, [id, seviye]);
   const oncekiEnIyi = onceki[0]?.en_iyi ?? null;
 
+  const rozetOnce = o.tip === 'uye' ? await kazanilanlar(db, o.id) : null;
   await db.sorgu(`UPDATE oyunlar SET bitis = now(), sure = $2, hata = $3, ipucu = $4, puan = $5, siralamada = $6 WHERE id = $1`,
     [oyunId, sure, hata, ipucu, p.puan, p.siralamayaUygun]);
   await db.sorgu(`UPDATE bulmacalar SET cozulme = cozulme + 1 WHERE id = $1`, [oyun.bulmaca_id]);
@@ -203,6 +207,9 @@ export async function oyunBitir(db: Veritabani, o: Oyuncu, oyunId: number, g: Bi
     siralamada: p.siralamayaUygun, sira, toplam,
     oncekiEnIyi, rekor: oncekiEnIyi !== null && sure < oncekiEnIyi,
     seri: await seriHesapla(db, o), cozulenSeviyede: cozulen,
+    yeniRozetler: rozetOnce && o.tip === 'uye'
+      ? (await rozetler(db, o.id)).filter((r) => r.kazanildi && !rozetOnce.has(r.id)).map(({ id, ad, simge }) => ({ id, ad, simge }))
+      : undefined,
   };
 }
 

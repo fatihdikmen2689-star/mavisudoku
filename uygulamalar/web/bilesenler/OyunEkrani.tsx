@@ -590,7 +590,7 @@ function SonucPaneli({ sonuc, uye, oyuncuAdi, onSiradaki, mac = false, izgara }:
   const ui = SEVIYE_UI[sonuc.seviye];
   const paylasMetni = `MaviSudoku'da ${ui.ad} bir bulmacayı ${sureMetni(sonuc.sure)} sürede çözdüm. Sen geçebilir misin?`;
   const paylasUrl = typeof window !== 'undefined' ? `${window.location.origin}/bulmaca/${sonuc.bulmacaId}` : '';
-  const kutla = sonuc.rekor || birinci || seriDonumu(sonuc.seri);
+  const kutla = sonuc.rekor || birinci || seriDonumu(sonuc.seri) || !!sonuc.yeniRozetler?.length;
   const baslik = mac ? 'Bulmacayı çözdün' : birinci ? 'Bu bulmacada birincisin!' : sonuc.rekor ? 'Yeni kişisel rekor!' : 'Tebrikler, çözdün!';
   return (
     <section className="sonuc genislik oyun-genis" aria-labelledby="tebrik">
@@ -612,6 +612,12 @@ function SonucPaneli({ sonuc, uye, oyuncuAdi, onSiradaki, mac = false, izgara }:
         <div className="sonuc-sag">
           <h2 id="tebrik">{baslik}</h2>
           {seriDonumu(sonuc.seri) && <span className="seri-donum"><span className="alev" aria-hidden="true">🔥</span>{sonuc.seri} günlük seri! Böyle devam.</span>}
+          {!!sonuc.yeniRozetler?.length && (
+            <Link href="/profil#rozetler" className="yeni-rozet" aria-label={`Yeni rozet: ${sonuc.yeniRozetler.map((r) => r.ad).join(', ')}`}>
+              <span className="yr-simgeler" aria-hidden="true">{sonuc.yeniRozetler.map((r) => <span key={r.id}>{r.simge}</span>)}</span>
+              <span><b>Yeni rozet{sonuc.yeniRozetler.length > 1 ? 'ler' : ''}!</b> {sonuc.yeniRozetler.map((r) => r.ad).join(', ')}</span>
+            </Link>
+          )}
           <div className="sonuc-ozet">
             <div className="sonuc-buyuk">
               <small>Süre</small>

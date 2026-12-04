@@ -117,3 +117,9 @@ export async function sampiyonluklar(db: Veritabani, kullaniciId: number): Promi
     return ay.charAt(0).toLocaleUpperCase('tr-TR') + ay.slice(1);
   });
 }
+
+/** Oyuncunun kazandığı maç sayısı (rozetler için; günlük sınır uygulanmaz) */
+export async function galibiyetSayisi(db: Veritabani, kullaniciId: number): Promise<number> {
+  const [r] = await db.sorgu<{ n: number }>(`SELECT count(*)::int AS n FROM (${SONUCLAR}) s WHERE s.kazanan = $1`, [kullaniciId]);
+  return r.n;
+}
