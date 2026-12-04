@@ -260,3 +260,10 @@ html.koyu .tamam-etiket { background: #7FB2FF; color: #0B2545; }
 /* Hata rengi turuncu (kırmızı yerine) */
 .hucre.yanlis { background: #FFE2C4 !important; color: #9A4A05 !important; }
 html.koyu .hucre.yanlis { background: #5A3510 !important; color: #FFB46A !important; }
+
+/* Yönetim paneli */
+.yon-btn { border: 0; border-radius: 10px; padding: 6px 12px; font-size: 13px; font-weight: 700; background: #E9F0FA; color: var(--lacivert); cursor: pointer; white-space: nowrap; }
+.yon-btn:hover { background: #DDE8F7; }
+.yon-btn.tehlikeli { background: #FFEBD6; color: #9A4A05; }
+.yon-btn.tehlikeli:hover { background: #FFDDBA; }
+.tablo tr.askida td:not(:last-child) { color: #5B6B82; text-decoration: line-through; text-decoration-color: rgba(91,107,130,.4); }

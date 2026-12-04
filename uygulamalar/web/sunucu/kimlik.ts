@@ -146,13 +146,14 @@ export async function kayitOl(db: Veritabani, g: KayitGirdisi): Promise<Oyuncu> 
 
 export async function girisYap(db: Veritabani, kimlikAdi: string, sifre: string): Promise<Oyuncu | null> {
   const k = String(kimlikAdi ?? '').trim().toLowerCase();
-  const r = await db.sorgu<{ id: number; rumuz: string; ad: string; soyad: string; sifre_ozet: string }>(
-    `SELECT id, rumuz, ad, soyad, sifre_ozet FROM kullanicilar WHERE eposta = $1 OR rumuz = $1`, [k]);
+  const r = await db.sorgu<{ id: number; rumuz: string; ad: string; soyad: string; sifre_ozet: string; askida: Date | null }>(
+    `SELECT id, rumuz, ad, soyad, sifre_ozet, askida FROM kullanicilar WHERE eposta = $1 OR rumuz = $1`, [k]);
   if (!r.length) {
     await sifreOzetle(String(sifre ?? '')); // zamanlama farkıyla hesap varlığı anlaşılmasın
     return null;
   }
   if (!(await sifreDogrula(String(sifre ?? ''), r[0].sifre_ozet))) return null;
+  if (r[0].askida) throw new KimlikHatasi('Bu hesap askıya alındı. Bilgi için İletişim sayfasından bize yazabilirsin.');
   return { tip: 'uye', id: r[0].id, rumuz: r[0].rumuz, ad: r[0].ad, soyad: r[0].soyad };
 }
 
@@ -168,7 +169,7 @@ export async function oturumBul(db: Veritabani, jeton: string | undefined): Prom
   if (!jeton) return null;
   const r = await db.sorgu<{ id: number; rumuz: string; ad: string; soyad: string }>(
     `SELECT k.id, k.rumuz, k.ad, k.soyad FROM oturumlar o JOIN kullanicilar k ON k.id = o.kullanici_id
-     WHERE o.token_ozet = $1 AND o.bitis > now()`, [ozet(jeton)]);
+     WHERE o.token_ozet = $1 AND o.bitis > now() AND k.askida IS NULL`, [ozet(jeton)]);
   return r.length ? { tip: 'uye', ...r[0] } : null;
 }
 

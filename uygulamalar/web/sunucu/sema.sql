@@ -207,3 +207,17 @@ CREATE TABLE IF NOT EXISTS gunluk_ziyaretci (
   iz TEXT NOT NULL,
   PRIMARY KEY (gun, iz)
 );
+
+-- Yönetim: askıya alma (NULL = etkin), çözümün sıralama durumu yedeği, yönetici işlem günlüğü
+ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS askida TIMESTAMPTZ;
+ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS askida_neden TEXT;
+ALTER TABLE oyunlar ADD COLUMN IF NOT EXISTS siralama_yedek BOOLEAN;
+ALTER TABLE oyunlar ADD COLUMN IF NOT EXISTS yonetici_cikardi BOOLEAN NOT NULL DEFAULT FALSE;
+CREATE TABLE IF NOT EXISTS yonetim_kayitlari (
+  id SERIAL PRIMARY KEY,
+  yonetici_id INTEGER REFERENCES kullanicilar(id) ON DELETE SET NULL,
+  islem TEXT NOT NULL,
+  hedef TEXT NOT NULL,
+  ayrinti TEXT,
+  tarih TIMESTAMPTZ NOT NULL DEFAULT now()
+);
