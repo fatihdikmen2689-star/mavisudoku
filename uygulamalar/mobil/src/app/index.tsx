@@ -1,5 +1,6 @@
 /** Ana ekran: günün sudokusu, kaldığın yerden devam, seviyeler, bugünün en hızlıları */
 import { useCallback, useState } from 'react';
+import { Maskot } from '../bilesenler/Maskot.tsx';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -52,7 +53,10 @@ export default function AnaEkran() {
           <>
             <Kart>
               <Yazi style={{ color: R.mavi, fontFamily: Y.yari, fontSize: 12, letterSpacing: 0.5 }}>{TARIH_BICIMI.format(new Date()).toLocaleUpperCase('tr')}</Yazi>
-              <Text style={s.hero}>Bugünün sudokusu seni bekliyor.</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text style={[s.hero, { flex: 1 }]}>Bugünün sudokusu seni bekliyor.</Text>
+                <Maskot hal="selam" boyut={64} />
+              </View>
               <Dugme metin={`▶  Hemen oyna · ${SEVIYE_UI[sonSeviye].ad}`} onPress={() => router.push(`/oyna/${sonSeviye}`)} />
               {ozet.yarim && (
                 <Pressable accessibilityRole="button" onPress={() => router.push(`/oyna/${ozet.yarim!.seviye}`)} style={s.devam}>

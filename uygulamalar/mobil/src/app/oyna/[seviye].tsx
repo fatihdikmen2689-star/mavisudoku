@@ -3,7 +3,7 @@
  * bitince çözüm sunucuda doğrulanıp sıralamaya yazılır. Uygulama arka plana atılınca süre durur.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, AppState, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { duzen, metindenIzgara, SEVIYE_SIRASI, EN_FAZLA_IPUCU, type SeviyeId } from '@mavisudoku/motor';
@@ -16,10 +16,14 @@ import type { BittiSonucu, VerilenOyun } from '../../lib/tipler.ts';
 import { Tahta } from '../../bilesenler/Tahta.tsx';
 import { Dugme, Uyari, Yazi, Yukleniyor } from '../../bilesenler/ortak.tsx';
 import { Banner } from '../../reklam/Banner';
+import { Maskot } from '../../bilesenler/Maskot.tsx';
+import { MiniIzgara } from '../../bilesenler/MiniIzgara.tsx';
+import { KareTezahurat, SiralamaTablosu, YeniOyunSecici } from '../../bilesenler/Kutlama.tsx';
 import { gecisHazirla, bulmacaBitti, siradakiyeGecerken } from '../../reklam/gecis';
 
 interface Adim { i: number; deger: number; not: number }
-interface Ilerleme { girilen: number[]; notlar: number[]; hata: number; ipucu: number; gecen: number }
+/** hamleler: [zaman (ms), hücre, rakam] — sunucu sıralamaya almadan önce zamanlamanın insana uygunluğuna bakar */
+interface Ilerleme { girilen: number[]; notlar: number[]; hata: number; ipucu: number; gecen: number; hamleler?: [number, number, number][] }
 const anahtar = (oyunId: number) => `ms.oyun.${oyunId}`;
 
 /** Sunucunun karıştırdığı çözümü açar (web ile aynı işlem) */
@@ -87,7 +91,7 @@ export default function OyunEkrani() {
     setGonderiliyor(true);
     try {
       const cevap = bulmaca.map((v, i) => v || x.girilen[i]).join('');
-      const v = await api<{ sonuc: BittiSonucu }>(`/api/oyun/${oyun.oyunId}/bitir`, { govde: { cevap, sure: x.gecen, hata: x.hata, ipucu: x.ipucu } });
+      const v = await api<{ sonuc: BittiSonucu }>(`/api/oyun/${oyun.oyunId}/bitir`, { govde: { cevap, sure: x.gecen, hata: x.hata, ipucu: x.ipucu, hamleler: x.hamleler ?? [] } });
       setSonuc(v.sonuc);
       void sil(anahtar(oyun.oyunId));
       bulmacaBitti(cocuk);
@@ -122,7 +126,8 @@ export default function OyunEkrani() {
         if (v !== cozum[i]) { h++; void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => undefined); }
         else for (const j of d.komsular[i]) notlar[j] &= ~(1 << (v - 1));
       }
-      return { ...x, girilen, notlar, hata: h };
+      const hamleler = notModu ? x.hamleler : [...(x.hamleler ?? []), [Date.now(), i, v] as [number, number, number]];
+      return { ...x, girilen, notlar, hata: h, hamleler };
     });
   };
   const temizle = () => {
@@ -141,6 +146,10 @@ export default function OyunEkrani() {
     setSecili(a.i);
     guncelle((x) => { const girilen = x.girilen.slice(), notlar = x.notlar.slice(); girilen[a.i] = a.deger; notlar[a.i] = a.not; return { ...x, girilen, notlar }; });
   };
+  const bastan = () => {
+    guncelle((x) => ({ ...x, girilen: x.girilen.map(() => 0), notlar: x.notlar.map(() => 0) }));
+    gecmis.current = []; setNotModu(false); setSecili(bulmaca.findIndex((v) => !v));
+  };
   const ipucuVer = () => {
     if (!oyun || bitti || duraklat || !ilerleme || ilerleme.ipucu >= EN_FAZLA_IPUCU) return;
     let i = secili;
@@ -152,7 +161,7 @@ export default function OyunEkrani() {
       const girilen = x.girilen.slice(), notlar = x.notlar.slice();
       girilen[i] = cozum[i]; notlar[i] = 0;
       for (const j of d.komsular[i]) notlar[j] &= ~(1 << (cozum[i] - 1));
-      return { ...x, girilen, notlar, ipucu: x.ipucu + 1 };
+      return { ...x, girilen, notlar, ipucu: x.ipucu + 1, hamleler: [...(x.hamleler ?? []), [Date.now(), i, cozum[i]] as [number, number, number]] };
     });
   };
 
@@ -160,6 +169,7 @@ export default function OyunEkrani() {
   const boyut = Math.min(width - 24, 520);
   const x = ilerleme;
   const kalan = x ? bulmaca.filter((v, i) => !v && !x.girilen[i]).length : 0;
+  const dogruSayisi = x ? bulmaca.filter((v, i) => !v && x.girilen[i] === cozum[i]).length : 0;
 
   return (
     <View style={{ flex: 1 }}>
@@ -185,11 +195,12 @@ export default function OyunEkrani() {
               : <Dugme tur="ikincil" metin="Yeni bulmaca" onPress={() => void yukle(true)} />}
           </View>
         )}
-        {sonuc && <SonucPaneli sonuc={sonuc} uye={oyuncu?.tip === 'uye'} ad={oyuncu?.ad ?? ''} genislik={boyut}
+        {sonuc && <SonucPaneli sonuc={sonuc} uye={oyuncu?.tip === 'uye'} ad={oyuncu?.ad ?? ''} genislik={boyut} izgara={cozum.join('')}
           onSiradaki={() => { siradakiyeGecerken(); void yukle(true); }} />}
         {!sonuc && oyun && x && (
           <>
             <View style={[s.durum, { width: boyut }]}>
+              {oyun && <KareTezahurat oyunId={oyun.oyunId} dogru={dogruSayisi} toplam={bulmaca.filter((v) => !v).length} durdu={duraklat || bitti} />}
               <Yazi style={s.durumYazi}>Hata <Text style={{ color: R.kirmizi, fontFamily: Y.kalin }}>{x.hata}</Text></Yazi>
               <Yazi style={s.durumYazi}>İpucu <Text style={{ fontFamily: Y.kalin }}>{x.ipucu}/{EN_FAZLA_IPUCU}</Text></Yazi>
               <Yazi style={s.durumYazi}>Kalan <Text style={{ color: R.mavi, fontFamily: Y.kalin }}>{kalan}</Text></Yazi>
@@ -225,6 +236,7 @@ export default function OyunEkrani() {
               <Arac metin={notModu ? 'Not: Açık' : 'Not: Kapalı'} acik={notModu} onPress={() => setNotModu((v) => !v)} />
               <Arac metin={`İpucu (${EN_FAZLA_IPUCU - x.ipucu})`} onPress={ipucuVer} devre={x.ipucu >= EN_FAZLA_IPUCU} />
             </View>
+            <View style={{ width: boyut }}><YeniOyunSecici seviye={seviye} onAyniSeviye={() => void yukle(true)} onBastan={bastan} /></View>
             {gonderiliyor && <Yazi style={{ color: R.soluk }}>Çözümün kontrol ediliyor…</Yazi>}
           </>
         )}
@@ -244,19 +256,30 @@ function Arac({ metin, onPress, acik, devre }: { metin: string; onPress: () => v
   );
 }
 
-function SonucPaneli({ sonuc, uye, ad, genislik, onSiradaki }: { sonuc: BittiSonucu; uye: boolean; ad: string; genislik: number; onSiradaki: () => void }) {
+function SonucPaneli({ sonuc, uye, ad, genislik, izgara, onSiradaki }: { sonuc: BittiSonucu; uye: boolean; ad: string; genislik: number; izgara: string; onSiradaki: () => void }) {
   const ui = SEVIYE_UI[sonuc.seviye];
+  const birinci = sonuc.sira === 1 && sonuc.toplam >= 3;
+  const baslik = birinci ? 'Bu bulmacada birincisin!' : sonuc.rekor ? 'Yeni kişisel rekor!' : 'Tebrikler, çözdün!';
+  const giris = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.spring(giris, { toValue: 1, friction: 6, useNativeDriver: true }).start(); }, [giris]);
   return (
     <View style={[s.sonuc, { width: genislik }]}>
-      <Yazi style={{ color: '#C9DBF5', fontFamily: Y.orta, fontSize: 13 }}>{ui.ad} · {sonuc.cozulenSeviyede} çözüldü{sonuc.rekor ? ' · Yeni kişisel rekor!' : ''}</Yazi>
-      <Text accessibilityRole="header" style={{ color: '#fff', fontFamily: Y.kalin, fontSize: 26 }}>Tebrikler, çözdün!</Text>
+      <View style={s.isik} pointerEvents="none" />
+      <View style={{ alignItems: 'center' }}>
+        <Animated.View style={{ zIndex: 2, marginBottom: -26, transform: [{ scale: giris }] }}><Maskot hal="kutlama" boyut={96} /></Animated.View>
+        <Animated.View style={[s.tahtaKart, { transform: [{ rotate: '-2.5deg' }, { scale: giris.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) }] }]}>
+          <MiniIzgara bulmaca={izgara} boyut={Math.min(200, genislik * 0.55)} />
+        </Animated.View>
+      </View>
+      <Yazi style={{ color: '#C9DBF5', fontFamily: Y.orta, fontSize: 13, textAlign: 'center' }}>{ui.ad} · {sonuc.cozulenSeviyede}. çözüm</Yazi>
+      <Text accessibilityRole="header" style={{ color: '#fff', fontFamily: Y.kalin, fontSize: 26, textAlign: 'center' }}>{baslik}</Text>
       <View style={s.kutular}>
         <Kutu baslik="Süre" deger={sureMetni(sonuc.sure)} alt={sonuc.oncekiEnIyi ? `Önceki en iyin ${sureMetni(sonuc.oncekiEnIyi)}` : 'Bu seviyede ilk çözümün'} />
-        <Kutu baslik="Sıralamada" deger={sonuc.sira ? `${sayi(sonuc.sira)}.` : '—'} alt={sonuc.siralamada ? `${sayi(sonuc.toplam)} kişi içinde` : 'Sıralamaya alınmadı'} />
-        <Kutu baslik="Puan" deger={`+${sayi(sonuc.puan)}`} alt={`${sonuc.hata} hata · ${sonuc.ipucu ? `${sonuc.ipucu} ipucu` : 'ipucu yok'}`} />
-        <Kutu baslik="Seri" deger={`${sonuc.seri} gün`} alt="Bugünkü seri tamam" turuncu />
+        <Kutu baslik="Kazandığın puan" deger={`+${sayi(sonuc.puan)}`} alt={`${sonuc.hata} hata · ${sonuc.ipucu ? `${sonuc.ipucu} ipucu` : 'ipucu yok'} · ${sonuc.seri} gün seri`} turuncu />
       </View>
-      {!sonuc.siralamada && <Uyari metin="Bu süre olağan dışı kısa olduğundan skor sıralamaya alınmadı." />}
+      {sonuc.siralamada
+        ? <SiralamaTablosu kazanilan={sonuc.puan} bulmacaSira={sonuc.sira} bulmacaToplam={sonuc.toplam} bulmacaId={sonuc.bulmacaId} />
+        : <Uyari metin="Bu çözüm sıralama denetiminden geçmedi (süre ya da girişler olağan dışı hızlı), bu yüzden skor sıralamaya alınmadı." />}
       {!uye && (
         <View style={{ backgroundColor: '#fff', borderRadius: 14, padding: 14, gap: 10 }}>
           <Yazi style={{ color: R.lacivert }}><Text style={{ fontFamily: Y.kalin }}>{ad || 'Misafir'}</Text> olarak oynuyorsun. Skorunu ve serini kaybetmemek için ücretsiz kayıt ol.</Yazi>
@@ -264,6 +287,7 @@ function SonucPaneli({ sonuc, uye, ad, genislik, onSiradaki }: { sonuc: BittiSon
         </View>
       )}
       <Dugme metin="Sıradaki bulmaca" onPress={onSiradaki} />
+      <YeniOyunSecici seviye={sonuc.seviye} onAyniSeviye={onSiradaki} koyu />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Dugme tur="koyu" metin="Sıralama" onPress={() => router.push(`/bulmaca/${sonuc.bulmacaId}`)} style={{ flex: 1 }} kucuk />
         <Dugme tur="koyu" metin="Paylaş" style={{ flex: 1 }} kucuk onPress={() => {
@@ -287,7 +311,7 @@ function Kutu({ baslik, deger, alt, turuncu }: { baslik: string; deger: string; 
 const s = StyleSheet.create({
   sure: { color: '#fff', fontFamily: Y.yari, fontSize: 17, fontVariant: ['tabular-nums'] },
   kareDugme: { width: 34, height: 34, borderRadius: 9, backgroundColor: R.lacivert2, alignItems: 'center', justifyContent: 'center' },
-  durum: { flexDirection: 'row', justifyContent: 'space-between' },
+  durum: { flexDirection: 'row', justifyContent: 'space-between', zIndex: 5 },
   durumYazi: { color: R.soluk, fontSize: 14 },
   perde: { backgroundColor: 'rgba(243,247,252,0.94)', borderRadius: 10, alignItems: 'center', justifyContent: 'center', gap: 14 },
   rakamlar: { flexDirection: 'row', justifyContent: 'space-between' },
@@ -297,7 +321,9 @@ const s = StyleSheet.create({
   araclar: { flexDirection: 'row', gap: 8 },
   arac: { flex: 1, minHeight: 46, borderRadius: 12, backgroundColor: R.acik, alignItems: 'center', justifyContent: 'center' },
   aracYazi: { fontFamily: Y.yari, fontSize: 13.5, color: R.lacivert },
-  sonuc: { backgroundColor: R.lacivert, borderRadius: 20, padding: 18, gap: 12 },
+  sonuc: { backgroundColor: '#123A75', borderRadius: 22, padding: 18, gap: 12, overflow: 'hidden' },
+  isik: { position: 'absolute', top: -120, left: -80, width: 320, height: 320, borderRadius: 160, backgroundColor: '#3E8BFF', opacity: 0.35 },
+  tahtaKart: { backgroundColor: '#fff', borderRadius: 18, padding: 10, shadowColor: '#041024', shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 12 }, elevation: 8 },
   kutular: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  kutu: { flexBasis: '47%', flexGrow: 1, backgroundColor: R.lacivert2, borderRadius: 14, padding: 12, gap: 2 },
+  kutu: { flexBasis: '47%', flexGrow: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', borderRadius: 16, padding: 12, gap: 2 },
 });
