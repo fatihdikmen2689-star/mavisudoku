@@ -20,9 +20,6 @@ const MENU: MenuOgesi[] = [
   { id: 'arkadas', ad: 'Arkadaşla Oyna', href: '/arkadas' },
   { id: 'siralama', ad: 'Sıralama', href: '/siralama' },
   { id: 'yazdirilabilir', ad: 'Yazdır', href: '/yazdirilabilir' },
-];
-/** Üst menüde "Daha fazla" altında toplananlar */
-const DAHA: MenuOgesi[] = [
   { id: 'taktikler', ad: 'Taktikler', href: '/taktikler' },
 ];
 /** Telefonun "Daha" menüsünde: üst menüde olup alt çubukta olmayanlar */
@@ -68,13 +65,6 @@ export async function UstMenu({ oyuncu, aktif = null, seri = 0, serit = true }: 
           {MENU.map((m) => (
             <Link key={m.id} href={m.href} aria-current={aktif === m.id ? 'page' : undefined}>{m.ad}{m.id === 'arkadas' && davet > 0 && <span className="rozet-sayi" aria-label={`${davet} yeni davet`}>{davet}</span>}</Link>
           ))}
-          <details className="daha-fazla">
-            <summary aria-current={DAHA.some((m) => m.id === aktif) ? 'page' : undefined}>Daha fazla<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
-            <div className="daha-liste">
-              {DAHA.map((m) => <Link key={m.id} href={m.href} aria-current={aktif === m.id ? 'page' : undefined}>{m.ad}</Link>)}
-              <Link href="/sudoku-kurallari">Sudoku kuralları</Link>
-            </div>
-          </details>
         </nav>
         <div className="ust-sag">
           {oyuncu?.tip === 'uye' ? (

@@ -40,6 +40,11 @@ export default async function BulmacaSayfasi({ params }: { params: Promise<{ id:
     bulmacaSiralamasi(db, id, oyuncu), yorumlar(db, id, oyuncu), oyunDurumu(db, oyuncu, id), oyuncu ? seriHesapla(db, oyuncu) : Promise.resolve(0),
   ]);
   const ui = SEVIYE_UI[b.seviye];
+  const takvim = b.gunlukTarih ? (() => {
+    const t = new Date(b.gunlukTarih + 'T12:00:00');
+    const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('tr-TR', o).format(t);
+    return { ay: f({ month: 'long' }).toLocaleUpperCase('tr'), gun: f({ day: 'numeric' }), hafta: f({ weekday: 'long' }) };
+  })() : null;
   const gunluk = b.gunlukTarih ? new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(b.gunlukTarih + 'T12:00:00')) : null;
 
   return (
@@ -48,10 +53,21 @@ export default async function BulmacaSayfasi({ params }: { params: Promise<{ id:
       <main className="sayfa iki-sutun">
         <div className="ana-sutun">
           <nav aria-label="Konum" style={{ fontSize: 14, color: 'var(--soluk)' }}><Link href="/">Ana sayfa</Link> › <Link href={`/oyna/${b.seviye}`}>{ui.ad}</Link> › Bulmaca #{b.id}</nav>
-          <section className="gunluk-pano bulmaca-pano" aria-labelledby="bulmaca-baslik">
+          <section className={`gunluk-pano bulmaca-pano${gunluk ? ' gunun-pano' : ''}`} aria-labelledby="bulmaca-baslik">
             <div className="gp-sol">
-              <p className="gp-tarih">{gunluk ? `GÜNÜN SUDOKUSU · ${gunluk.toLocaleUpperCase('tr')}` : `${ui.ad.toLocaleUpperCase('tr')} SUDOKU`}</p>
-              <h1 id="bulmaca-baslik">{gunluk ? 'Günün Sudokusu' : `Bulmaca #${b.id}`}</h1>
+              <div className="gp-baslik">
+                {takvim && (
+                  <div className="takvim" aria-hidden="true">
+                    <span className="tk-ay">{takvim.ay}</span>
+                    <b className="tk-gun">{takvim.gun}</b>
+                    <span className="tk-hafta">{takvim.hafta}</span>
+                  </div>
+                )}
+                <div>
+                <p className="gp-tarih">{gunluk ? 'HERKESE AYNI BULMACA · BUGÜN' : `${ui.ad.toLocaleUpperCase('tr')} SUDOKU`}</p>
+                <h1 id="bulmaca-baslik">{gunluk ? 'Günün Sudokusu' : `Bulmaca #${b.id}`}</h1>
+                </div>
+              </div>
               <div className="gp-rozetler">
                 <span className="rozet">{ui.ad}</span>
                 {gunluk && <span>#{b.id}</span>}
@@ -77,7 +93,9 @@ export default async function BulmacaSayfasi({ params }: { params: Promise<{ id:
               {durum !== 'bitti' && <p className="gp-not">{durum === 'yarim' ? 'Bu bulmacayı açmıştın; süren kaldığı yerden sayılır.' : 'Sıralamaya yalnızca ilk denemen girer.'}</p>}
             </div>
             <div className="gp-sag" aria-hidden="true">
-              <Maskot hal={durum === 'bitti' ? 'kutlama' : 'selam'} boyut={84} className="gp-maskot" />
+              {gunluk
+                ? <Maskot hal={durum === 'bitti' ? 'kutlama' : 'mutlu'} aksesuar={durum === 'bitti' ? 'tac' : 'dedektif'} kol={durum === 'bitti' ? undefined : 'sag'} boyut={104} className="gp-maskot gp-dedektif" />
+                : <Maskot hal={durum === 'bitti' ? 'kutlama' : 'selam'} boyut={84} className="gp-maskot" />}
               <div className="gp-tahta"><MiniIzgara bulmaca={b.bulmaca} boyut={260} koyu canli /></div>
             </div>
           </section>

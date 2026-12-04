@@ -111,3 +111,28 @@
 .lider-ad em { font-style: normal; font-weight: 600; color: var(--mavi); }
 .lider-deger { font-size: 13px; color: var(--soluk); white-space: nowrap; }
 .lider-deger b { color: var(--mavi); font-size: 15px; }
+
+/* Günün Sudokusu panosu: gece degradesi, takvim yaprağı, dedektif maskot */
+.gunun-pano { background: radial-gradient(110% 90% at 100% 0%, rgba(127,178,255,.38) 0%, rgba(127,178,255,0) 55%), radial-gradient(80% 70% at 0% 100%, rgba(47,123,245,.35) 0%, rgba(47,123,245,0) 60%), linear-gradient(140deg, #0B2545 0%, #133F7F 52%, #1D5FD1 100%); }
+.gunun-pano::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(circle at 12% 22%, #fff 0 1.2px, transparent 2px), radial-gradient(circle at 38% 12%, #fff 0 1px, transparent 1.8px), radial-gradient(circle at 62% 30%, #fff 0 1.4px, transparent 2.2px), radial-gradient(circle at 85% 70%, #fff 0 1px, transparent 1.8px), radial-gradient(circle at 22% 80%, #fff 0 1.2px, transparent 2px), radial-gradient(circle at 70% 88%, #fff 0 1px, transparent 1.8px); }
+.gp-baslik { display: flex; align-items: center; gap: 18px; }
+.gp-baslik .gp-tarih { margin-bottom: 4px; }
+.takvim { width: 84px; border-radius: 16px; overflow: hidden; background: #fff; text-align: center; box-shadow: 0 10px 24px rgba(4,10,40,.35); transform: rotate(-4deg); display: flex; flex-direction: column; }
+.tk-ay { background: #F0546E; color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .8px; padding: 5px 0 4px; }
+.tk-gun { color: var(--lacivert); font-size: 38px; line-height: 1; padding: 6px 0 2px; font-family: 'MS Rakam', 'Inter Variable', Inter, sans-serif; }
+.tk-hafta { color: var(--soluk); font-size: 11.5px; font-weight: 600; padding-bottom: 7px; }
+.gunun-pano .gp-tahta { box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 20px 50px rgba(4,16,40,.5), 0 0 0 6px rgba(127,178,255,.14); }
+.gunun-pano .gp-dedektif { top: -52px; right: -26px; width: 104px; height: 108px; }
+@media (prefers-reduced-motion: no-preference) {
+  .gp-dedektif .m-buyutec { animation: buyutec-gez 3.2s ease-in-out infinite; transform-origin: 110px 30px; }
+  @keyframes buyutec-gez { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-18deg) translate(-4px, 6px); } 60% { transform: rotate(10deg) translate(2px, -2px); } }
+  .takvim { animation: takvim-salla 5s ease-in-out infinite; }
+  @keyframes takvim-salla { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(-1deg) translateY(-2px); } }
+}
+@media (max-width: 900px) {
+  .gunun-pano .gp-dedektif { width: 84px; height: 88px; top: -44px; right: -22px; }
+  .gp-baslik { gap: 14px; }
+  .takvim { width: 70px; } .tk-gun { font-size: 30px; }
+}
+.gunun-pano h1 { font-size: clamp(28px, 3.3vw, 42px); white-space: nowrap; }

@@ -5,7 +5,7 @@
  */
 export type MaskotHali = 'selam' | 'mutlu' | 'kutlama' | 'dusunuyor' | 'uzgun';
 /** Sıralama podyumu ve hikâyeler için: taç (1.), güneş gözlüğü (2.), papyon (3.) */
-export type MaskotAksesuar = 'tac' | 'gozluk' | 'papyon';
+export type MaskotAksesuar = 'tac' | 'gozluk' | 'papyon' | 'dedektif';
 
 const KOYU = '#0B2545';
 
@@ -13,7 +13,7 @@ export function Maskot({ hal = 'mutlu', boyut = 120, className = '', aksesuar, k
   const kollarYukari = hal === 'kutlama';
   const gozluk = aksesuar === 'gozluk';
   return (
-    <svg viewBox={aksesuar === 'tac' ? '0 -18 120 150' : '0 0 120 132'} width={boyut} height={boyut * (aksesuar === 'tac' ? 1.25 : 1.1)} className={`maskot maskot-${hal} ${className}`} role="img" aria-label="MaviSudoku maskotu Kare">
+    <svg viewBox={aksesuar === 'tac' || aksesuar === 'dedektif' ? (aksesuar === 'dedektif' ? '-6 -14 140 146' : '0 -18 120 150') : '0 0 120 132'} width={boyut} height={boyut * (aksesuar === 'tac' ? 1.25 : aksesuar === 'dedektif' ? 1.04 : 1.1)} className={`maskot maskot-${hal} ${className}`} role="img" aria-label="MaviSudoku maskotu Kare">
       <ellipse cx="60" cy="124" rx="34" ry="5" fill="#0B2545" opacity=".14" className="m-golge" />
       <g className="m-govde">
         {/* Ayaklar */}
@@ -56,9 +56,10 @@ export function Maskot({ hal = 'mutlu', boyut = 120, className = '', aksesuar, k
         ) : (
           <path d="M49 74 Q60 85 71 74" stroke={KOYU} strokeWidth="3.5" strokeLinecap="round" fill="none" />
         )}
+        {/* Aksesuarlar gövdeyle birlikte hareket eder */}
+        {aksesuar && Aksesuar({ tur: aksesuar, kirp })}
+        {kasik && Kasiklar({ kol: kol ?? (hal === 'selam' ? 'sag' : undefined) })}
       </g>
-      {aksesuar && Aksesuar({ tur: aksesuar, kirp })}
-      {kasik && Kasiklar({ kol: kol ?? (hal === 'selam' ? 'sag' : undefined) })}
       {hal === 'kutlama' && (
         <g className="m-yildizlar" fill="#FFC93D">
           <path className="m-y1" d="M10 14l2.4 5 5.4.7-4 3.7 1 5.3-4.8-2.6-4.8 2.6 1-5.3-4-3.7 5.4-.7z" />
@@ -84,6 +85,24 @@ function Aksesuar({ tur, kirp }: { tur: MaskotAksesuar; kirp: boolean }) {
         <rect x="31" y="18" width="58" height="8" rx="3" fill="#F2B31F" />
         <circle cx="60" cy="-12" r="4" fill="#FF6B8B" /><circle cx="36" cy="-4" r="3.2" fill="#7FB2FF" /><circle cx="84" cy="-4" r="3.2" fill="#7FB2FF" />
         <circle cx="60" cy="12" r="4.5" fill="#FF6B8B" /><circle cx="45" cy="15" r="2.8" fill="#fff" opacity=".9" /><circle cx="75" cy="15" r="2.8" fill="#fff" opacity=".9" />
+      </g>
+    );
+  }
+  if (tur === 'dedektif') {
+    // Kulaklıklı dedektif kasketi ve sağ elde büyüteç (kol: 'sag' ile birlikte kullanılır)
+    return (
+      <g className="m-dedektif">
+        <path d="M24 30 Q24 2 60 0 Q96 2 96 30 Z" fill="#B9783F" />
+        <path d="M60 0 Q58 14 60 30 M40 6 Q36 18 38 30 M80 6 Q84 18 82 30" stroke="#8A5527" strokeWidth="1.6" fill="none" />
+        <path d="M20 28 Q60 20 100 28 L101 35 Q60 27 19 35 Z" fill="#5E3A1A" />
+        <path d="M26 34 Q20 44 26 50 Q30 44 32 35 Z" fill="#B9783F" />
+        <path d="M58 -1 Q60 -7 64 -4 Q61 -2 62 1 Z" fill="#5E3A1A" />
+        <path d="M98 30 Q112 30 116 37 Q106 36 100 34 Z" fill="#8A5527" />
+        <g className="m-buyutec">
+          <path d="M110 30 L120 14" stroke="#7A4A22" strokeWidth="7" strokeLinecap="round" />
+          <circle cx="124" cy="4" r="14" fill="#CFE6FF" fillOpacity=".75" stroke="#7A4A22" strokeWidth="4" />
+          <path d="M117 0 Q118 -5 123 -6" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+        </g>
       </g>
     );
   }
