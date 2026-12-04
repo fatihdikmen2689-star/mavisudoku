@@ -43,3 +43,8 @@
   body:has(.oyun-sayfa) .cerez { bottom: 0; }
 }
 html.oyun-modu .alt-menu { display: none !important; }
+/* Telefonda alt menü varken davet bildirimi onun üstünde dursun */
+@media (max-width: 700px) {
+  .davet-bildirim { z-index: 85; bottom: calc(80px + env(safe-area-inset-bottom)); }
+  body:has(.oyun-sayfa) .davet-bildirim { bottom: 12px; }
+}

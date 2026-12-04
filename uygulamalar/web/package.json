@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "tip": "tsc --noEmit",
-    "test": "node --test test/*.test.ts"
+    "test": "MS_DB=bellek node --test test/*.test.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.0",

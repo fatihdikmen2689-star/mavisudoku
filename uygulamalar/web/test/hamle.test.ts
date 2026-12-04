@@ -1,4 +1,5 @@
 /** Hamle zamanlaması denetimi: insan eliyle oynanmamış görünen sonuçlar sıralamaya girmez */
+process.env.MS_DB = 'bellek';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { veritabani, veritabaniSifirla } from '../sunucu/db.ts';

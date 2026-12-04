@@ -1,4 +1,5 @@
 /** Instagram hikâyesi verisi: yalnızca çözen oyuncu, veritabanındaki gerçek sonuçla */
+process.env.MS_DB = 'bellek';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { veritabani, veritabaniSifirla } from '../sunucu/db.ts';
