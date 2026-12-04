@@ -6,6 +6,8 @@ import type { SeviyeId } from '@mavisudoku/motor';
 import type { Veritabani } from './db.ts';
 import type { Oyuncu } from './kimlik.ts';
 import { OyunHatasi, seriHesapla, siralamaAdi, type AdSatiri } from './oyun.ts';
+import { macDurumu } from './mac.ts';
+import { rakiplerim } from './mucadele.ts';
 
 export interface HikayeVerisi {
   bulmacaId: number; seviye: SeviyeId; bulmaca: string; ad: string;
@@ -33,5 +35,18 @@ export async function hikayeVerisi(db: Veritabani, o: Oyuncu | null, bulmacaId: 
     bulmacaId, seviye: g.seviye, bulmaca: g.bulmaca, ad: siralamaAdi(g).ad,
     sure: g.sure, puan: g.puan, hata: g.hata, siralamada: g.siralamada,
     sira: g.siralamada ? s.once + 1 : null, toplam: s.toplam, seri: await seriHesapla(db, o),
+  };
+}
+
+export interface MacHikayesi { macId: number; ben: string; rakip: string; seviye: SeviyeId; sure: number; rakipSure: number | null; skorBen: number; skorRakip: number }
+
+/** Maç hikâyesi: yalnızca maçı kazanan oyuncu, veritabanındaki gerçek sonuçla üretebilir */
+export async function macHikayesiVerisi(db: Veritabani, o: Oyuncu | null, macId: number): Promise<MacHikayesi> {
+  const d = await macDurumu(db, o, macId);
+  if (d.sonuc !== 'kazandin' || d.ben.sure == null) throw new OyunHatasi('Bu görsel yalnızca maçı kazanan için hazırlanır.', 403);
+  const skor = (await rakiplerim(db, o, 200)).find((r) => r.rumuz === d.rakip.rumuz);
+  return {
+    macId, ben: d.ben.rumuz, rakip: d.rakip.rumuz, seviye: d.seviye, sure: d.ben.sure, rakipSure: d.rakip.sure,
+    skorBen: skor?.ben ?? 1, skorRakip: skor?.o ?? 0,
   };
 }

@@ -138,6 +138,11 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
   const hakBitti = sinirli && !!ilerleme && ilerleme.hata > hataSiniri && !bitti;
   const [reklamMesaj, setReklamMesaj] = useState<string | null>(null);
   const [reklamda, setReklamda] = useState(false);
+  const [ipucuOnay, setIpucuOnay] = useState(false);
+  // Onay ya da "hak bitti" kutusu açılınca tahta görünür olsun (sabit çubuğun altında kalmasın)
+  useEffect(() => {
+    if (ipucuOnay || hakBitti) document.querySelector('.tahta-alani')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [ipucuOnay, hakBitti]);
   /** Çözüm dalgası tahtada oynasın diye sonuç paneli kısa bir gecikmeyle görünür (hareketi azalt açıksa hemen) */
   const [sonucGoster, setSonucGoster] = useState(false);
   useEffect(() => {
@@ -316,10 +321,11 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
     setReklamda(true); setReklamMesaj(null);
     const s = await odulluReklamGoster();
     setReklamda(false);
-    if (s === 'kapatildi') { setReklamMesaj('Hak kazanmak için reklamı sonuna kadar izlemelisin.'); return; }
+    if (s === 'kapatildi') { setReklamMesaj('Hak kazanmak için reklamı sonuna kadar izlemelisin.'); return false; }
     if (s === 'yok') setReklamMesaj('Şu an reklam bulunamadı; bu seferlik hakkın hediye.');
     if (tur === 'hata') guncelle((p) => ({ ...p, ekHata: (p.ekHata ?? 0) + 1 }));
     else ipucuVer(true);
+    return true;
   };
 
   // Klavye
@@ -434,6 +440,18 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
               )}
               <div className="oyun-duzen">
               <div className={`tahta-alani${duraklat || bekliyor || hakBitti ? ' duraklatildi' : ''}`}>
+                {ipucuOnay && !hakBitti && (
+                  <div className="hak-perde" role="dialog" aria-labelledby="ipucu-onay-b">
+                    <div className="hak-kutu">
+                      <Maskot hal="dusunuyor" boyut={64} />
+                      <h2 id="ipucu-onay-b">1 ipucu daha ister misin?</h2>
+                      <p>Kısa bir reklam izle, 1 ipucu kazan.{(p.ekIpucu ?? 0) === 0 ? ' Bu bulmacada 2 kez ekleyebilirsin.' : ''}</p>
+                      <button type="button" className="ana-btn" disabled={reklamda} onClick={async () => { if (await reklamlaHak('ipucu')) setIpucuOnay(false); }}>{reklamda ? 'Reklam açılıyor…' : 'Reklamı izle'}</button>
+                      {reklamMesaj && <p role="status">{reklamMesaj}</p>}
+                      <div className="hak-ikincil"><button type="button" className="ikincil-btn" onClick={() => setIpucuOnay(false)}>Vazgeç</button></div>
+                    </div>
+                  </div>
+                )}
                 {hakBitti && (
                   <div className="hak-perde" role="dialog" aria-labelledby="hak-baslik">
                     <div className="hak-kutu">
@@ -511,11 +529,11 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
                     const kalan = ipucuSiniri - (p?.ipucu ?? 0);
                     const reklamla = sinirli && kalan <= 0 && (p?.ekIpucu ?? 0) < EK_HAK_SINIRI;
                     return (
-                      <button type="button" onClick={() => (reklamla ? void reklamlaHak('ipucu') : ipucuVer())} disabled={kalan <= 0 && !reklamla}
-                        aria-label={reklamla ? 'Reklam izle, 1 ipucu kazan' : `İpucu, ${Math.max(0, kalan)} hakkın kaldı`}>
+                      <button type="button" onClick={() => (reklamla ? (setReklamMesaj(null), setIpucuOnay(true)) : ipucuVer())} disabled={kalan <= 0 && !reklamla}
+                        aria-label={reklamla ? 'İpucu ekle' : `İpucu, ${Math.max(0, kalan)} hakkın kaldı`}>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6" /><path d="M10 22h4" /><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2.3h6c0-1.1.4-1.8 1-2.3A7 7 0 0 0 12 2Z" /></svg>
-                        <span>{reklamla ? 'Reklam +1' : 'İpucu'}</span>
-                        {reklamla ? <em className="reklam-rozet">REKLAM</em> : <em className="sayac">{Math.max(0, kalan)}</em>}
+                        <span>{reklamla ? 'Ekle' : 'İpucu'}</span>
+                        {reklamla ? <em className="sayac ekle-rozet" aria-hidden="true">+</em> : <em className="sayac">{Math.max(0, kalan)}</em>}
                       </button>
                     );
                   })()}
@@ -623,7 +641,7 @@ function SonucPaneli({ sonuc, uye, oyuncuAdi, onSiradaki, mac = false, izgara }:
         )}
         <Link className="koyu-btn" href={`/bulmaca/${sonuc.bulmacaId}`}>{uye ? 'Sıralama ve yorumlar' : 'Sıralamayı gör'}</Link>
         <a className="koyu-btn" href={`https://wa.me/?text=${encodeURIComponent(`${paylasMetni} ${paylasUrl}`)}`} target="_blank" rel="noopener noreferrer">WhatsApp'ta paylaş</a>
-        <HikayePaylas bulmacaId={sonuc.bulmacaId} />
+        {!mac && <HikayePaylas bulmacaId={sonuc.bulmacaId} />}
       </div>
       <InstagramBaglanti tur="kucuk" />
     </section>
@@ -707,7 +725,10 @@ function MacSonucu({ durum, rakip }: { durum: MacDurumu | null; rakip: string })
         <strong style={{ display: 'block', fontSize: 24, fontWeight: 700, color: 'var(--lacivert)' }}>{baslik}</strong>
         {alt && <span style={{ fontSize: 14, color: 'var(--soluk)' }}>{alt}</span>}
       </div>
-      <Link className="btn-mavi" style={{ minHeight: 46, padding: '0 20px' }} href={`/arkadas?rakip=${encodeURIComponent(rakip)}`}>Rövanş</Link>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        {s === 'kazandin' && <HikayePaylas macId={durum!.id} />}
+        <Link className="btn-mavi" style={{ minHeight: 46, padding: '0 20px' }} href={`/arkadas?rakip=${encodeURIComponent(rakip)}&seviye=${durum?.seviye ?? ''}&gonder=1`}>Rövanş</Link>
+      </div>
     </section>
   );
 }

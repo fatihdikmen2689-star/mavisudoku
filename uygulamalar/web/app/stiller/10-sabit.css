@@ -1,0 +1,17 @@
+/* Sabit üst menü: kaydırınca incelir; oyun çubuğu menünün altına yapışır */
+.ust { position: sticky; top: 0; transition: box-shadow .2s; }
+html.kaydirildi .ust { box-shadow: 0 6px 20px rgba(8,25,52,.28); }
+.ust-ic { transition: padding .2s; }
+html.kaydirildi .ust-ic { padding-top: 7px; padding-bottom: 7px; }
+.gunluk-serit { max-height: 60px; overflow: hidden; transition: max-height .25s, opacity .2s; }
+html.kaydirildi .gunluk-serit { max-height: 0; opacity: 0; border-top-color: transparent; }
+.oyun-cubuk { position: sticky; top: var(--ust-h, 0px); z-index: 50; }
+html.kaydirildi .oyun-cubuk { box-shadow: 0 6px 18px rgba(8,25,52,.22); }
+@media (max-width: 900px) {
+  html.kaydirildi .ust-ic { padding-top: 5px; padding-bottom: 5px; }
+  html.kaydirildi .oyun-cubuk-ic { padding-top: 6px; padding-bottom: 6px; }
+}
+/* Sayfa içi bağlantılar (#…) sabit menünün altına kalmasın */
+html { scroll-padding-top: calc(var(--ust-h, 64px) + 12px); }
+@media (prefers-reduced-motion: reduce) { .ust, .ust-ic, .gunluk-serit { transition: none; } }
+.ust .seri { white-space: nowrap; }

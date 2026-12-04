@@ -1,0 +1,23 @@
+/* Seviye kartları kare: masaüstü 8'li tek sıra, tablet ve telefon 4'lü iki sıra */
+.seviye-izgara { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
+.seviye-kart { aspect-ratio: 1 / 1; min-height: 0; padding: 12px 8px; gap: 6px; align-items: center; justify-content: center; text-align: center; border-radius: 20px; }
+.seviye-kart .sk-ust { flex-direction: column; gap: 8px; margin: 0; }
+.seviye-kart .sk-simge svg, .seviye-kart > .sk-ust svg { width: 38px; height: 38px; }
+.seviye-kart .sk-simge span { display: none; }
+.seviye-kart b { font-size: 16px; line-height: 1.15; }
+.seviye-kart .yo-cubuk { justify-content: center; }
+.seviye-kart .sk-bilgi { justify-content: center; }
+.seviye-kart .sk-bilgi em { font-size: 11px; padding: 1px 7px; }
+.seviye-kart .sk-bilgi em:nth-child(2) { display: none; }
+.seviye-kart .sk-oyna { margin-top: 0; font-size: 13px; }
+.seviye-kart.devam-ediyor .sk-bilgi em:not(.sk-devam) { display: none; }
+@media (max-width: 1100px) { .seviye-izgara { grid-template-columns: repeat(4, minmax(0, 1fr)); } .seviye-kart { aspect-ratio: auto; min-height: 150px; } }
+@media (max-width: 600px) {
+  .seviye-izgara { gap: 8px; }
+  .seviye-kart { aspect-ratio: 1 / 1; min-height: 0; padding: 6px 4px; gap: 4px; border-radius: 16px; }
+  .seviye-kart .sk-simge svg, .seviye-kart > .sk-ust svg { width: 28px; height: 28px; }
+  .seviye-kart .sk-ust { gap: 5px; }
+  .seviye-kart b { font-size: 13.5px; }
+  .seviye-kart .sk-bilgi, .seviye-kart .sk-oyna { display: none; }
+  .seviye-kart .yo-cubuk i { width: 4px; }
+}

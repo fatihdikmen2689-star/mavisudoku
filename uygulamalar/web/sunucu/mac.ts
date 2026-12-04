@@ -10,6 +10,8 @@ import type { Veritabani } from './db.ts';
 import type { Oyuncu } from './kimlik.ts';
 import { OyunHatasi, seviyeMi, havuzaBulmacaEkle, bugun } from './oyun.ts';
 
+import { rakiplerim, type RakipSkoru } from './mucadele.ts';
+
 export const DAVET_DAKIKA = 10;
 export const GERI_SAYIM_SANIYE = 5;
 export const MAC_DAKIKA = 60;
@@ -184,7 +186,7 @@ export async function ilerlemeBildir(db: Veritabani, o: Oyuncu | null, macId: nu
 
 export interface DavetSatiri { macId: number; rumuz: string; seviye: SeviyeId; kalanSaniye: number }
 export interface MacOzeti { macId: number; rakip: string; seviye: SeviyeId; tarih: string; sonuc: MacSonucu | 'devam' }
-export interface MacListesi { gelen: DavetSatiri[]; giden: DavetSatiri[]; maclar: MacOzeti[] }
+export interface MacListesi { gelen: DavetSatiri[]; giden: DavetSatiri[]; maclar: MacOzeti[]; rakipler: RakipSkoru[]; ben: string }
 
 export async function macListesi(db: Veritabani, o: Oyuncu | null): Promise<MacListesi> {
   const ben = uyeGerekli(o);
@@ -200,7 +202,7 @@ export async function macListesi(db: Veritabani, o: Oyuncu | null): Promise<MacL
     const d = await macDurumu(db, ben, s.id);
     return { macId: s.id, rakip: d.rakip.rumuz, seviye: d.seviye, tarih: new Date(s.yanit).toISOString(), sonuc: d.bitti || d.sonuc ? d.sonuc : 'devam' as const };
   }));
-  return { gelen, giden, maclar };
+  return { gelen, giden, maclar, rakipler: await rakiplerim(db, ben), ben: ben.rumuz };
 }
 
 /** Üst menüdeki rozet için bekleyen gelen davet sayısı */

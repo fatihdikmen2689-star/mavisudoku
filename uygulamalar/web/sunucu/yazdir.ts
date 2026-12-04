@@ -4,9 +4,12 @@ import { PDFDocument, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { bulmacaUret } from '@mavisudoku/motor';
 import { webKoku } from './db.ts';
+import { dedektifKare, pozSirasi } from './pdf-maskot.ts';
 
-export type CocukBoyut = 4 | 6;
-export interface YazdirAyari { boyut: CocukBoyut; sayfa: number; tohum: number }
+export type CocukBoyut = 4 | 6 | 9;
+/** adet: toplam bulmaca (1–EN_FAZLA_ADET) */
+export interface YazdirAyari { boyut: CocukBoyut; adet: number; tohum: number }
+export const EN_FAZLA_ADET = 12;
 
 const LACIVERT = rgb(11 / 255, 37 / 255, 69 / 255);
 const MAVI = rgb(29 / 255, 95 / 255, 209 / 255);
@@ -17,7 +20,7 @@ const TURUNCU = rgb(242 / 255, 140 / 255, 40 / 255);
 
 const A4 = { g: 595.28, y: 841.89 };
 const KENAR = 40;
-const SAYFA_BASI = { 4: 6, 6: 4 } as const;
+export const SAYFA_BASI = { 4: 6, 6: 4, 9: 2 } as const;
 
 let fontOnbellek: { normal: Buffer; kalin: Buffer } | null = null;
 function fontlar() {
@@ -35,7 +38,7 @@ export interface CocukBulmaca { bulmaca: string; cozum: string; ipucu: number }
 
 /** Aynı tohum her zaman aynı bulmacaları verir; kolaydan zora sıralanır */
 export function cocukBulmacalari(boyut: CocukBoyut, adet: number, tohum: number): CocukBulmaca[] {
-  const seviye = boyut === 4 ? 'mini4' : 'mini6';
+  const seviye = boyut === 4 ? 'mini4' : boyut === 6 ? 'mini6' : 'kolay';
   const gorulen = new Set<string>();
   const liste: CocukBulmaca[] = [];
   for (let k = 0; liste.length < adet && k < adet * 20; k++) {
@@ -50,7 +53,7 @@ export function cocukBulmacalari(boyut: CocukBoyut, adet: number, tohum: number)
 /** İpucu sayısına göre 1–3 yıldız (çok ipucu = kolay) */
 export function yildiz(b: CocukBulmaca): number {
   const n = Math.round(Math.sqrt(b.bulmaca.length));
-  const [kolay, orta] = n === 4 ? [7, 6] : [16, 14];
+  const [kolay, orta] = n === 4 ? [7, 6] : n === 6 ? [16, 14] : [39, 37];
   return b.ipucu >= kolay ? 1 : b.ipucu >= orta ? 2 : 3;
 }
 
@@ -69,7 +72,7 @@ function yildizCiz(sayfa: PDFPage, cx: number, cy: number, r: number, dolu: bool
 
 function izgaraCiz(sayfa: PDFPage, x: number, yUst: number, kenar: number, b: CocukBulmaca, f: { kalin: PDFFont }, cevapli: boolean) {
   const n = Math.round(Math.sqrt(b.bulmaca.length));
-  const kH = 2, kW = n === 4 ? 2 : 3;
+  const kH = n === 9 ? 3 : 2, kW = n === 4 ? 2 : 3;
   const h = kenar / n;
   const y0 = yUst - kenar;
   sayfa.drawRectangle({ x, y: y0, width: kenar, height: kenar, color: rgb(1, 1, 1) });
@@ -89,14 +92,16 @@ function izgaraCiz(sayfa: PDFPage, x: number, yUst: number, kenar: number, b: Co
   }
 }
 
-function ustBilgi(sayfa: PDFPage, f: { normal: PDFFont; kalin: PDFFont }, boyut: CocukBoyut, baslik: string) {
+function ustBilgi(sayfa: PDFPage, f: { normal: PDFFont; kalin: PDFFont }, boyut: CocukBoyut, baslik: string, poz: (typeof pozSirasi)[number]) {
   const y = A4.y - KENAR - 18;
+  const maskotG = 66;
   sayfa.drawText('Mavi', { x: KENAR, y, size: 20, font: f.kalin, color: LACIVERT });
   sayfa.drawText('Sudoku', { x: KENAR + f.kalin.widthOfTextAtSize('Mavi', 20), y, size: 20, font: f.kalin, color: MAVI });
-  const sag = `Çocuklar için ${boyut}×${boyut} sudoku`;
-  sayfa.drawText(sag, { x: A4.g - KENAR - f.normal.widthOfTextAtSize(sag, 11), y: y + 5, size: 11, font: f.normal, color: SOLUK });
+  const sag = boyut === 9 ? 'Büyük çocuklar için 9×9 sudoku' : `Çocuklar için ${boyut}×${boyut} sudoku`;
+  sayfa.drawText(sag, { x: A4.g - KENAR - maskotG - 10 - f.normal.widthOfTextAtSize(sag, 11), y: y + 5, size: 11, font: f.normal, color: SOLUK });
   sayfa.drawLine({ start: { x: KENAR, y: y - 10 }, end: { x: A4.g - KENAR, y: y - 10 }, thickness: 1, color: INCE });
   sayfa.drawText(baslik, { x: KENAR, y: y - 36, size: 15, font: f.kalin, color: LACIVERT });
+  dedektifKare(sayfa, A4.g - KENAR - maskotG + 4, A4.y - 12, maskotG, poz);
 }
 
 function altBilgi(sayfa: PDFPage, f: { normal: PDFFont }, no: number, toplam: number, metin: string) {
@@ -107,9 +112,10 @@ function altBilgi(sayfa: PDFPage, f: { normal: PDFFont }, no: number, toplam: nu
 
 export async function cocukPdf(ayar: YazdirAyari): Promise<Uint8Array> {
   const { boyut } = ayar;
-  const sayfaSayisi = Math.min(10, Math.max(1, Math.floor(ayar.sayfa)));
+  const adet = Math.min(EN_FAZLA_ADET, Math.max(1, Math.floor(ayar.adet) || 1));
   const basina = SAYFA_BASI[boyut];
-  const bulmacalar = cocukBulmacalari(boyut, sayfaSayisi * basina, ayar.tohum);
+  const bulmacalar = cocukBulmacalari(boyut, adet, ayar.tohum);
+  const sayfaSayisi = Math.ceil(bulmacalar.length / basina);
 
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
@@ -121,18 +127,18 @@ export async function cocukPdf(ayar: YazdirAyari): Promise<Uint8Array> {
   pdf.setLanguage('tr-TR');
   pdf.setCreator('mavisudoku.com');
 
-  const cevapBasina = boyut === 4 ? 20 : 12;
+  const cevapBasina = boyut === 4 ? 20 : boyut === 6 ? 12 : 6;
   const cevapSayfasi = Math.ceil(bulmacalar.length / cevapBasina);
   const toplam = sayfaSayisi + cevapSayfasi;
-  const rakamlar = boyut === 4 ? '1, 2, 3 ve 4' : '1, 2, 3, 4, 5 ve 6';
+  const rakamlar = boyut === 4 ? '1, 2, 3 ve 4' : boyut === 6 ? '1, 2, 3, 4, 5 ve 6' : '1’den 9’a kadar bütün';
 
   // Bulmaca sayfaları
   for (let s = 0; s < sayfaSayisi; s++) {
     const sayfa = pdf.addPage([A4.g, A4.y]);
-    ustBilgi(sayfa, f, boyut, 'Adın: ______________________          Tarih: ______________');
+    ustBilgi(sayfa, f, boyut, 'Adın: ______________________          Tarih: ______________', pozSirasi[s % pozSirasi.length]);
     const talimat = `Her satıra, her sütuna ve kalın çizgili her kutuya ${rakamlar} rakamlarını birer kez yaz.`;
     sayfa.drawText(talimat, { x: KENAR, y: A4.y - KENAR - 78, size: 11, font: f.normal, color: SOLUK, maxWidth: A4.g - 2 * KENAR });
-    const sutun = 2, satir = basina / sutun;
+    const sutun = boyut === 9 ? 1 : 2, satir = basina / sutun;
     const alanUst = A4.y - KENAR - 100, alanAlt = 56;
     const hucreG = (A4.g - 2 * KENAR) / sutun, hucreY = (alanUst - alanAlt) / satir;
     const kenar = Math.min(hucreG - 40, hucreY - 44);
@@ -143,20 +149,24 @@ export async function cocukPdf(ayar: YazdirAyari): Promise<Uint8Array> {
       const cx = KENAR + (j % sutun) * hucreG + hucreG / 2;
       const ust = alanUst - Math.floor(j / sutun) * hucreY - 6;
       const x = cx - kenar / 2;
-      sayfa.drawText(`Bulmaca ${idx + 1}`, { x, y: ust - 12, size: 12, font: f.kalin, color: LACIVERT });
+      const baslik = `Bulmaca ${idx + 1}`;
+      sayfa.drawText(baslik, { x, y: ust - 12, size: 12, font: f.kalin, color: LACIVERT });
+      // Çözünce boyanacak büyük yıldız
+      const yx = x + f.kalin.widthOfTextAtSize(baslik, 12) + 14;
+      yildizCiz(sayfa, yx, ust - 8, 9, false);
       const y = yildiz(b);
       for (let k = 0; k < 3; k++) yildizCiz(sayfa, x + kenar - 40 + k * 15, ust - 8, 6, k < y);
       izgaraCiz(sayfa, x, ust - 22, kenar, b, f, false);
     }
-    altBilgi(sayfa, f, s + 1, toplam, 'mavisudoku.com  ·  Cevaplar son sayfada  ·  Yıldız sayısı zorluğu gösterir');
+    altBilgi(sayfa, f, s + 1, toplam, 'mavisudoku.com  ·  Çözünce büyük yıldızı boya  ·  Küçük yıldızlar zorluk  ·  Cevaplar sonda');
   }
 
   // Cevap anahtarı
   for (let s = 0; s < cevapSayfasi; s++) {
     const sayfa = pdf.addPage([A4.g, A4.y]);
-    ustBilgi(sayfa, f, boyut, 'Cevap anahtarı');
+    ustBilgi(sayfa, f, boyut, 'Cevap anahtarı', 'kutlama');
     sayfa.drawText('Mavi rakamlar çocuğun yazması gereken rakamlardır.', { x: KENAR, y: A4.y - KENAR - 78, size: 11, font: f.normal, color: SOLUK });
-    const sutun = boyut === 4 ? 4 : 3, satir = cevapBasina / sutun;
+    const sutun = boyut === 4 ? 4 : boyut === 6 ? 3 : 2, satir = cevapBasina / sutun;
     const alanUst = A4.y - KENAR - 98, alanAlt = 50;
     const hucreG = (A4.g - 2 * KENAR) / sutun, hucreY = (alanUst - alanAlt) / satir;
     const kenar = Math.min(hucreG - 26, hucreY - 26);

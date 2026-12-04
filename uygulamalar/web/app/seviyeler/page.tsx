@@ -52,7 +52,7 @@ export default async function Seviyeler() {
                 </div>
                 <div className="ss-dugmeler">
                   <Link className="ana-btn" href={`/oyna/${s}`}>Oyna</Link>
-                  {mini && <Link className="ikincil-btn" href="/yazdirilabilir">Yazdır</Link>}
+                  {(mini || s === 'kolay') && <Link className="ikincil-btn" href="/yazdirilabilir">Yazdır</Link>}
                 </div>
               </article>
             );

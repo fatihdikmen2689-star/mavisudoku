@@ -8,15 +8,18 @@ import { mevcutOyuncu } from '../../sunucu/istek.ts';
 import { veritabani } from '../../sunucu/db.ts';
 import { macListesi } from '../../sunucu/mac.ts';
 import { seriHesapla } from '../../sunucu/oyun.ts';
+import { SEVIYE_SIRASI, type SeviyeId } from '@mavisudoku/motor';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Arkadaşınla oyna', description: 'Rastgele bir rakiple eşleş ya da arkadaşını davet et; aynı sudokuyu aynı anda çözün. İlk bitiren kazanır.' };
 
-export default async function Arkadas({ searchParams }: { searchParams: Promise<{ rakip?: string }> }) {
+export default async function Arkadas({ searchParams }: { searchParams: Promise<{ rakip?: string; seviye?: string; gonder?: string }> }) {
   const oyuncu = await mevcutOyuncu();
   const db = await veritabani();
   const uye = oyuncu?.tip === 'uye';
-  const rakip = (await searchParams).rakip;
+  const sp = await searchParams;
+  const rakip = sp.rakip;
+  const sv = SEVIYE_SIRASI.includes(sp.seviye as SeviyeId) ? (sp.seviye as SeviyeId) : undefined;
   return (
     <>
       <UstMenu oyuncu={oyuncu} aktif="arkadas" seri={uye ? await seriHesapla(db, oyuncu) : 0} />
@@ -27,7 +30,7 @@ export default async function Arkadas({ searchParams }: { searchParams: Promise<
             <h1 style={{ margin: '6px 0 8px', fontSize: 34, fontWeight: 700, color: 'var(--lacivert)' }}>Arkadaşınla oyna</h1>
             <p style={{ margin: 0, fontSize: 17, color: '#3B4A60' }}>Aynı bulmaca, aynı an, iki ekran. Kim önce çözecek?</p>
           </header>
-          {uye ? <ArkadasPaneli ilk={await macListesi(db, oyuncu)} rakip={typeof rakip === 'string' ? rakip.slice(0, 20) : undefined} /> : (
+          {uye ? <ArkadasPaneli ilk={await macListesi(db, oyuncu)} rakip={typeof rakip === 'string' ? rakip.slice(0, 20) : undefined} seviye={sv} gonder={sp.gonder === '1'} /> : (
             <section className="kart" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <h2 style={{ margin: 0 }}>Bu bölüm üyelere özel</h2>
               <p style={{ margin: 0, color: '#3B4A60' }}>Arkadaşını rumuzuyla davet edebilmen ve arkadaşının seni bulabilmesi için ücretsiz bir hesap gerekiyor.{oyuncu ? ` ${oyuncu.ad} olarak çözdüğün bulmacalar hesabına aktarılır.` : ''}</p>

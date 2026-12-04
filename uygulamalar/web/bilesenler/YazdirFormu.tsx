@@ -4,11 +4,13 @@ import { useRef, useState } from 'react';
 const SECENEK = {
   4: { ad: '4×4 Mini', yas: 'Yaklaşık 5–7 yaş', aciklama: '1–4 rakamları, sayfada 6 bulmaca', basina: 6 },
   6: { ad: '6×6 Mini', yas: 'Yaklaşık 7–10 yaş', aciklama: '1–6 rakamları, sayfada 4 bulmaca', basina: 4 },
+  9: { ad: '9×9 Kolay', yas: 'Yaklaşık 10 yaş ve üstü', aciklama: 'Büyük kutular, sayfada 2 bulmaca', basina: 2 },
 } as const;
+const EN_FAZLA = 12;
 
 export function YazdirFormu() {
-  const [boyut, setBoyut] = useState<4 | 6>(4);
-  const [sayfa, setSayfa] = useState(2);
+  const [boyut, setBoyut] = useState<4 | 6 | 9>(4);
+  const [adet, setAdet] = useState(6);
   const [indirildi, setIndirildi] = useState(false);
   const tohum = useRef<HTMLInputElement>(null);
   return (
@@ -21,7 +23,7 @@ export function YazdirFormu() {
       <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
         <legend style={{ fontWeight: 600, marginBottom: 8, color: 'var(--lacivert)' }}>Bulmaca boyutu</legend>
         <div className="secim-izgara">
-          {([4, 6] as const).map((b) => (
+          {([4, 6, 9] as const).map((b) => (
             <label key={b} className="secim">
               <input type="radio" name="boyut" value={b} checked={boyut === b} onChange={() => setBoyut(b)} />
               <b>{SECENEK[b].ad}</b>
@@ -32,11 +34,11 @@ export function YazdirFormu() {
         </div>
       </fieldset>
       <div className="alan" style={{ maxWidth: 320 }}>
-        <label htmlFor="y-sayfa">Kaç sayfa?</label>
-        <select id="y-sayfa" name="sayfa" value={sayfa} onChange={(e) => setSayfa(Number(e.target.value))}>
-          {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n} sayfa · {n * SECENEK[boyut].basina} bulmaca</option>)}
+        <label htmlFor="y-adet">Kaç bulmaca?</label>
+        <select id="y-adet" name="adet" value={adet} onChange={(e) => setAdet(Number(e.target.value))}>
+          {Array.from({ length: EN_FAZLA }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n} bulmaca · {Math.ceil(n / SECENEK[boyut].basina)} sayfa</option>)}
         </select>
-        <p className="ipucu">Cevap anahtarı PDF&apos;in son sayfasında. Bulmacalar kolaydan zora sıralı.</p>
+        <p className="ipucu">En fazla {EN_FAZLA} bulmaca. Cevap anahtarı son sayfada; bulmacalar kolaydan zora sıralı.</p>
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
         <button type="submit" className="ana-btn">PDF&apos;i indir</button>

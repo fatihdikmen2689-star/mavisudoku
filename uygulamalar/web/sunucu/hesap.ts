@@ -6,6 +6,7 @@ import type { Veritabani } from './db.ts';
 import type { Oyuncu } from './kimlik.ts';
 import { KimlikHatasi, AD_DESENI, buYil, ozet, jetonUret, sifreOzetle, sifreDogrula } from './kimlik.ts';
 import { OyunHatasi, seriHesapla } from './oyun.ts';
+import { sampiyonluklar } from './mucadele.ts';
 import { filtrele } from './filtre.ts';
 import { epostaGonder, sablon } from './eposta.ts';
 
@@ -26,6 +27,8 @@ export interface Profil {
   seviyeler: { seviye: SeviyeId; cozulen: number; enIyi: number; ortalama: number }[];
   sonOyunlar: { bulmacaId: number; seviye: SeviyeId; sure: number; puan: number; tarih: string }[];
   maclar: { kazanilan: number; kaybedilen: number };
+  /** Kazanılan aylık mücadele şampiyonlukları, ör. "Kasım 2026" */
+  sampiyonluklar: string[];
 }
 
 export async function profil(db: Veritabani, o: Oyuncu | null): Promise<Profil> {
@@ -56,6 +59,7 @@ export async function profil(db: Veritabani, o: Oyuncu | null): Promise<Profil> 
     seviyeler: seviyeler.map((s) => ({ seviye: s.seviye, cozulen: s.cozulen, enIyi: s.en_iyi, ortalama: s.ortalama })),
     sonOyunlar: son.map((s) => ({ bulmacaId: s.bulmaca_id, seviye: s.seviye, sure: s.sure, puan: s.puan, tarih: new Date(s.bitis).toISOString() })),
     maclar: m,
+    sampiyonluklar: await sampiyonluklar(db, ben.id),
   };
 }
 

@@ -1,14 +1,17 @@
-import { cocukPdf } from '../../../sunucu/yazdir.ts';
+import { cocukPdf, EN_FAZLA_ADET, SAYFA_BASI } from '../../../sunucu/yazdir.ts';
 
 export const runtime = 'nodejs';
 
 export async function GET(istek: Request) {
   const p = new URL(istek.url).searchParams;
-  const boyut = p.get('boyut') === '6' ? 6 : 4;
-  const sayfa = Math.min(10, Math.max(1, Number.parseInt(p.get('sayfa') ?? '1', 10) || 1));
+  const boyut = p.get('boyut') === '6' ? 6 : p.get('boyut') === '9' ? 9 : 4;
+  // adet: toplam bulmaca (en fazla 12); eski bağlantılardaki "sayfa" da kabul edilir
+  const eskiSayfa = Number.parseInt(p.get('sayfa') ?? '', 10);
+  const istenen = Number.parseInt(p.get('adet') ?? '', 10) || (eskiSayfa > 0 ? eskiSayfa * SAYFA_BASI[boyut] : 6);
+  const adet = Math.min(EN_FAZLA_ADET, Math.max(1, istenen));
   const verilen = Number.parseInt(p.get('tohum') ?? '', 10);
   const tohum = Number.isFinite(verilen) && verilen >= 0 ? verilen % 2 ** 31 : Math.floor(Math.random() * 2 ** 31);
-  const pdf = await cocukPdf({ boyut, sayfa, tohum });
+  const pdf = await cocukPdf({ boyut, adet, tohum });
   return new Response(pdf as unknown as BodyInit, {
     headers: {
       'Content-Type': 'application/pdf',

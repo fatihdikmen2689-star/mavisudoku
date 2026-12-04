@@ -9,6 +9,8 @@ import { HosGeldin } from '../bilesenler/Kutlama.tsx';
 import { mevcutOyuncu } from '../sunucu/istek.ts';
 import { veritabani } from '../sunucu/db.ts';
 import { oyuncuOzeti, gununBulmacasi, bulmacaBilgisi, bulmacaSiralamasi } from '../sunucu/oyun.ts';
+import { aylikSampiyon } from '../sunucu/mucadele.ts';
+import { HikayePaylas } from '../bilesenler/HikayePaylas.tsx';
 import { sureMetni, sayi, SEVIYE_UI, TARIH_BICIMI } from '../lib/bicim.ts';
 
 export const dynamic = 'force-dynamic';
@@ -20,6 +22,7 @@ export default async function AnaSayfa() {
   const gunlukId = await gununBulmacasi(db);
   const gunluk = (await bulmacaBilgisi(db, gunlukId))!;
   const enHizlilar = (await bulmacaSiralamasi(db, gunlukId, oyuncu, 5));
+  const sampiyon = await aylikSampiyon(db, oyuncu);
   const sonSeviye = ozet.yarim?.seviye ?? 'kolay';
 
   return (
@@ -57,6 +60,18 @@ export default async function AnaSayfa() {
             <span className="ds-metin"><strong>Kaldığın yerden devam et</strong><span>{SEVIYE_UI[ozet.yarim.seviye].ad} · Bulmaca #{ozet.yarim.bulmacaId} · {gecenZaman(ozet.yarim.acilis)} başladın</span></span>
             <span className="ds-ok" aria-hidden="true">→</span>
           </Link>
+        )}
+
+        {sampiyon && (
+          <div className={`sampiyon-serit${sampiyon.ben && sampiyon.gecenAy ? ' ben' : ''}`}>
+            <span className="ss-kupa" aria-hidden="true">🏆</span>
+            <Link href="/siralama?donem=mucadele" className="ss-metin">
+              {sampiyon.ben && sampiyon.gecenAy
+                ? <><strong>Tebrikler! {sampiyon.ay} ayının mücadele şampiyonu sensin</strong><span>{sampiyon.galibiyet} galibiyet · Mücadele sıralamasını gör</span></>
+                : <><strong>{sampiyon.ay} {sampiyon.gecenAy ? 'mücadele şampiyonu' : 'ayının lideri'}: {sampiyon.rumuz}</strong><span>{sampiyon.galibiyet} galibiyet · {sampiyon.gecenAy ? 'Bu ay sen kazan' : 'Ay sonunda şampiyon olur'} →</span></>}
+            </Link>
+            {sampiyon.ben && sampiyon.gecenAy && <HikayePaylas sampiyon />}
+          </div>
         )}
 
         <p className="tanitim-satir">
@@ -97,7 +112,7 @@ export default async function AnaSayfa() {
           </span>
           <span className="yk-metin">
             <strong>Yazdırılabilir sudoku</strong>
-            <span>Çocuğun için 4×4 ve 6×6 bulmacaları PDF olarak indir, kağıtta çöz. Cevap anahtarı son sayfada.</span>
+            <span>Çocuğun için 4×4, 6×6 ve büyük kutulu 9×9 bulmacaları PDF olarak indir, kağıtta çöz. Cevap anahtarı son sayfada.</span>
           </span>
           <span className="yk-dugme">PDF hazırla</span>
         </Link>

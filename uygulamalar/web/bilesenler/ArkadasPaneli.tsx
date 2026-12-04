@@ -11,10 +11,10 @@ import { CevrimiciPaneli } from './CevrimiciPaneli.tsx';
 const SONUC_ADI = { kazandin: 'Kazandın', kaybettin: 'Kaybettin', 'zaman-asimi': 'Süre doldu', devam: 'Devam ediyor' } as const;
 const dakika = (sn: number) => `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
 
-export function ArkadasPaneli({ ilk, rakip: onerilen }: { ilk: MacListesi; rakip?: string }) {
+export function ArkadasPaneli({ ilk, rakip: onerilen, seviye: onerilenSeviye, gonder = false }: { ilk: MacListesi; rakip?: string; seviye?: SeviyeId; gonder?: boolean }) {
   const [liste, setListe] = useState(ilk);
   const [rakip, setRakip] = useState(onerilen ?? '');
-  const [seviye, setSeviye] = useState<SeviyeId>('kolay');
+  const [seviye, setSeviye] = useState<SeviyeId>(onerilenSeviye ?? 'kolay');
   const [mesaj, setMesaj] = useState<{ tur: 'hata' | 'iyi'; metin: string } | null>(null);
   const [bekle, setBekle] = useState(false);
   const router = useRouter();
@@ -68,17 +68,27 @@ export function ArkadasPaneli({ ilk, rakip: onerilen }: { ilk: MacListesi; rakip
   };
   const yenile = async () => { const r = await fetch('/api/mac', { cache: 'no-store' }); if (r.ok) setListe(await r.json()); };
 
-  // Listeden "Davet et": seçili seviyeyle doğrudan davet gönder
-  const listedenDavet = async (r: string) => {
+  // Listeden "Davet et" ve "Rövanş": doğrudan davet gönder (rövanşta son maçın seviyesi)
+  const listedenDavet = async (r: string, sv: SeviyeId = seviye) => {
     setMesaj(null);
-    const v = await istek('/api/mac', { rakip: r, seviye });
+    const v = await istek('/api/mac', { rakip: r, seviye: sv });
     if (v) {
       gidenler.current.add(v.macId);
-      setMesaj({ tur: 'iyi', metin: `${r} oyuncusuna ${SEVIYE_UI[seviye].ad} daveti gönderildi. Kabul edince maç kendiliğinden başlar; bu sayfada bekle.` });
+      setMesaj({ tur: 'iyi', metin: `${r} oyuncusuna ${SEVIYE_UI[sv].ad} daveti gönderildi. Kabul edince maç kendiliğinden başlar; bu sayfada bekle.` });
       await yenile();
       document.getElementById('giden-b')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   };
+
+  // Maç sonundaki "Rövanş" düğmesinden gelindiyse daveti bir kez kendiliğinden gönder
+  const gonderildi = useRef(false);
+  useEffect(() => {
+    if (!gonder || !onerilen || gonderildi.current) return;
+    gonderildi.current = true;
+    history.replaceState(null, '', '/arkadas');
+    void listedenDavet(onerilen, onerilenSeviye ?? seviye);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -146,6 +156,28 @@ export function ArkadasPaneli({ ilk, rakip: onerilen }: { ilk: MacListesi; rakip
         </section>
       )}
 
+      {liste.rakipler.length > 0 && (
+        <section className="kart" aria-labelledby="rakip-b">
+          <h2 id="rakip-b">Rakiplerin</h2>
+          <div className="rakip-liste">
+            {liste.rakipler.map((r) => {
+              const durum = r.ben > r.o ? 'onde' : r.ben < r.o ? 'geride' : 'esit';
+              return (
+                <div key={r.rumuz} className={`rakip-satir ${durum}`}>
+                  <div className="rakip-skor" aria-label={`${liste.ben} ${r.ben}, ${r.rumuz} ${r.o}`}>
+                    <span className="rs-ad ben">{liste.ben}</span>
+                    <b>{r.ben}</b><i>-</i><b>{r.o}</b>
+                    <span className="rs-ad">{r.rumuz}</span>
+                  </div>
+                  <span className="rakip-durum">{durum === 'onde' ? 'Öndesin' : durum === 'geride' ? 'Geridesin' : 'Berabere'}</span>
+                  <button type="button" className="ikincil-btn" disabled={bekle} onClick={() => void listedenDavet(r.rumuz, r.sonSeviye)}>Rövanş</button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       <section className="kart" aria-labelledby="son-b">
         <h2 id="son-b">Son maçların</h2>
         {liste.maclar.length === 0 ? <p style={{ margin: 0, color: 'var(--soluk)' }}>Henüz maç yapmadın. İlk daveti gönder!</p> : (
@@ -154,10 +186,10 @@ export function ArkadasPaneli({ ilk, rakip: onerilen }: { ilk: MacListesi; rakip
               <div key={m.macId} className="mac-satir">
                 <span className="ad">{m.rakip}</span>
                 <span className="ek">{SEVIYE_UI[m.seviye].ad} · {new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(m.tarih))}</span>
-                <span className={`sonuc-etiket ${m.sonuc === 'kazandin' || m.sonuc === 'kaybettin' ? m.sonuc : 'notr'}`}>{SONUC_ADI[m.sonuc ?? 'devam']}</span>
+                <span className={`sonuc-etiket ${m.sonuc === 'kazandin' || m.sonuc === 'kaybettin' ? m.sonuc : 'notr'}`}>{m.sonuc === 'kazandin' ? `Kazanan: ${liste.ben}` : m.sonuc === 'kaybettin' ? `Kazanan: ${m.rakip}` : SONUC_ADI[m.sonuc ?? 'devam']}</span>
                 {m.sonuc === 'devam'
                   ? <Link className="btn-mavi" href={`/mac/${m.macId}`}>Maça dön</Link>
-                  : <button type="button" className="ikincil-btn" disabled={bekle} onClick={() => { setRakip(m.rakip); setSeviye(m.seviye); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Rövanş</button>}
+                  : <button type="button" className="ikincil-btn" disabled={bekle} onClick={() => void listedenDavet(m.rakip, m.seviye)}>Rövanş</button>}
               </div>
             ))}
           </div>

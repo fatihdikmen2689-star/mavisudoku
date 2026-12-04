@@ -144,4 +144,40 @@ html.oyun-modu .gunluk-serit { display: none; }
 .hak-kutu .hak-ikincil > * { flex: 1; min-height: 46px; justify-content: center; }
 html.koyu .hak-perde { background: rgba(10,20,36,.92); }
 html.koyu .hak-kutu { color: #fff; }
-.araclar .reklam-rozet { background: var(--turuncu); color: var(--turuncu-yazi); padding: 3px 6px; }
+.araclar .ekle-rozet { background: var(--turuncu); color: var(--turuncu-yazi); font-size: 15px; font-weight: 800; }
+
+/* Rakiplerin */
+.rakip-liste { display: flex; flex-direction: column; gap: 10px; }
+.rakip-satir { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px; border-radius: 14px; background: var(--zemin); border-left: 4px solid #B9C7DA; }
+.rakip-satir.onde { border-left-color: #2FA866; }
+.rakip-satir.geride { border-left-color: var(--kirmizi); }
+.rakip-skor { display: flex; align-items: center; gap: 8px; flex: 1 1 220px; min-width: 0; color: var(--lacivert); }
+.rakip-skor b { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rakip-skor i { font-style: normal; color: var(--soluk); }
+.rs-ad { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 34%; }
+.rs-ad.ben { color: var(--mavi); }
+.rakip-durum { font-size: 13px; font-weight: 600; color: var(--soluk); }
+.rakip-satir.onde .rakip-durum { color: #1F8A52; }
+.rakip-satir.geride .rakip-durum { color: var(--kirmizi); }
+.rakip-satir button { min-height: 38px; }
+.kart .instagram-btn { min-height: 46px; font-size: 15px; }
+
+/* Mücadele alt sekmeleri */
+.alt-sekmeler { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 18px; }
+.alt-sekmeler a { padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--soluk); background: var(--zemin); }
+.alt-sekmeler a[aria-current="page"] { background: var(--lacivert); color: #fff; }
+@media (max-width: 600px) { .sekmeler a { font-size: 13.5px; text-align: center; line-height: 1.2; padding: 0 4px; } }
+
+/* Aylık mücadele şampiyonu (ana sayfa) */
+.sampiyon-serit { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 14px 18px; border-radius: 18px; background: linear-gradient(100deg, #FFF6E0, #FFFBF1 60%); box-shadow: inset 0 0 0 1px #F4DDA6; }
+.sampiyon-serit.ben { background: linear-gradient(100deg, #FFE9B0, #FFF6DD 60%); box-shadow: inset 0 0 0 2px #F2C25B; }
+.ss-kupa { font-size: 30px; line-height: 1; }
+.ss-metin { display: flex; flex-direction: column; gap: 2px; flex: 1 1 220px; color: #5A3A00; }
+.ss-metin strong { font-size: 17px; color: #4A2F00; }
+.ss-metin span { font-size: 13.5px; color: #8A5A00; }
+.ss-metin:hover strong { text-decoration: underline; }
+.sampiyon-serit .instagram-btn { min-height: 44px; font-size: 15px; }
+
+/* Profil taç rozetleri */
+.tac-rozetler { display: flex; flex-wrap: wrap; gap: 8px; flex-basis: 100%; }
+.tac-rozet { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #FFF4D6; color: #6B4500; font-size: 13.5px; font-weight: 700; box-shadow: inset 0 0 0 1px #F1D48A; }

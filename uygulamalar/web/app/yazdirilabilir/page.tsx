@@ -10,7 +10,7 @@ import { cocukBulmacalari } from '../../sunucu/yazdir.ts';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Çocuklar için yazdırılabilir sudoku (PDF)',
-  description: 'Çocuklar için 4×4 ve 6×6 yazdırılabilir sudoku. Ücretsiz PDF indir, cevap anahtarı dahil. Her indirmede yeni bulmacalar.',
+  description: 'Çocuklar için 4×4, 6×6 ve büyük kutulu 9×9 kolay yazdırılabilir sudoku. Ücretsiz PDF, cevap anahtarı dahil. Her indirmede yeni bulmacalar.',
   alternates: { canonical: '/yazdirilabilir' },
 };
 
@@ -27,7 +27,7 @@ export default async function Yazdirilabilir() {
           <header>
             <Maskot hal="mutlu" boyut={72} className="baslik-maskot" />
             <h1 style={{ margin: '6px 0 10px', fontSize: 34, lineHeight: 1.15, fontWeight: 700, color: 'var(--lacivert)' }}>Çocuklar için yazdırılabilir sudoku</h1>
-            <p style={{ margin: 0, fontSize: 17, color: '#3B4A60', maxWidth: 640 }}>Boyutu ve sayfa sayısını seç, PDF&apos;i indir ve yazdır. Ücretsiz, üyelik gerekmez. Her bulmacanın tek çözümü var ve tahmin gerektirmeden mantıkla çözülebiliyor.</p>
+            <p style={{ margin: 0, fontSize: 17, color: '#3B4A60', maxWidth: 640 }}>Boyutu ve bulmaca sayısını seç (en fazla 12), PDF&apos;i indir ve yazdır. Ücretsiz, üyelik gerekmez. Her bulmacanın tek çözümü var ve tahmin gerektirmeden mantıkla çözülebiliyor.</p>
           </header>
           <section className="kart"><YazdirFormu /></section>
           <section className="kart">
@@ -36,7 +36,8 @@ export default async function Yazdirilabilir() {
               <li>İlk bulmacada kuralı birlikte söyleyin: &quot;Her satırda, her sütunda ve her kalın kutuda her rakam bir kez.&quot;</li>
               <li>Takıldığında hangi rakamın eksik olduğunu sormak, cevabı söylemekten daha öğreticidir.</li>
               <li>Kurşun kalem ve silgi kullanmak hatadan korkmayı azaltır.</li>
-              <li>4×4 kolay gelmeye başlayınca 6×6&apos;ya geçin. Sitede <Link href="/oyna/mini4">Mini 4×4</Link> ve <Link href="/oyna/mini6">Mini 6×6</Link> seviyelerini ekranda da oynayabilirsiniz.</li>
+              <li>Çözülen her bulmacanın yanındaki büyük yıldızı boyamak küçük bir ödül olur.</li>
+              <li>4×4 kolay gelmeye başlayınca 6×6&apos;ya, o da kolaylaşınca büyük kutulu 9×9 Kolay&apos;a geçin. Sitede <Link href="/oyna/mini4">Mini 4×4</Link> ve <Link href="/oyna/mini6">Mini 6×6</Link> seviyelerini ekranda da oynayabilirsiniz.</li>
             </ul>
           </section>
         </div>

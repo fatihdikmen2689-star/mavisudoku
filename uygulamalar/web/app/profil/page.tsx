@@ -30,6 +30,11 @@ export default async function Profil() {
               <h1 style={{ margin: 0, fontSize: 30, fontWeight: 700, color: 'var(--lacivert)' }}>{p.rumuz}</h1>
               <p style={{ margin: '2px 0 0', color: 'var(--soluk)', fontSize: 14 }}>{tarih(p.uyelik)} tarihinden beri üye</p>
             </div>
+            {p.sampiyonluklar.length > 0 && (
+              <div className="tac-rozetler" aria-label="Mücadele şampiyonlukları">
+                {p.sampiyonluklar.map((a) => <span key={a} className="tac-rozet" title={`${a} mücadele şampiyonu`}><TacSimgesi />{a} şampiyonu</span>)}
+              </div>
+            )}
           </header>
 
           <section className="kart" aria-labelledby="ist-b">
@@ -100,4 +105,8 @@ export default async function Profil() {
       </main>
     </>
   );
+}
+
+function TacSimgesi() {
+  return <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5Z" fill="#FFC24B" stroke="#B9770E" strokeWidth="1.4" strokeLinejoin="round" /></svg>;
 }
