@@ -5,6 +5,7 @@ import { DavetBildirimi } from './DavetBildirimi.tsx';
 import { yarimOyun } from '../sunucu/oyun.ts';
 import { SEVIYE_UI } from '../lib/bicim.ts';
 import { AcilirKapat } from './AcilirKapat.tsx';
+import { INSTAGRAM, instagramAdresi } from './Instagram.tsx';
 import { veritabani } from '../sunucu/db.ts';
 import { bekleyenDavetSayisi } from '../sunucu/mac.ts';
 
@@ -123,6 +124,7 @@ export async function UstMenu({ oyuncu, aktif = null, seri = 0, serit = true }: 
             {TEL_DAHA.map((m) => <Link key={m.id} href={m.href}>{m.ad}</Link>)}
             <Link href="/sudoku-kurallari">Sudoku kuralları</Link>
             <Link href="/hakkimizda">Hakkımızda</Link>
+            {INSTAGRAM && <a href={instagramAdresi()} target="_blank" rel="noopener noreferrer">Instagram'da takip et</a>}
           </div>
         </details>
       </nav>

@@ -90,3 +90,17 @@
 .gs-devam:hover { color: #fff; background: rgba(255,255,255,.16); }
 @media (max-width: 700px) { .gs-ic { padding: 6px 14px; font-size: 13px; } }
 html.oyun-modu .gunluk-serit { display: none; }
+
+/* Instagram bağlantıları */
+.ig-alt { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-weight: 600; font-size: 14px; color: #fff !important; background: linear-gradient(45deg, #F58529, #DD2A7B 45%, #8134AF 75%, #515BD4); }
+.ig-alt:hover { filter: brightness(1.08); }
+.ig-satir { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--cizgi); background: #fff; color: var(--lacivert); }
+.ig-satir:hover { border-color: #DD2A7B; color: var(--lacivert); }
+.ig-rozet { width: 42px; height: 42px; flex: none; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(45deg, #F58529, #DD2A7B 45%, #8134AF 75%, #515BD4); }
+.ig-satir strong { display: block; font-size: 15px; }
+.ig-satir span span { font-size: 13px; color: var(--soluk); }
+.ig-kucuk { align-self: center; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #C9DBF5; }
+.ig-kucuk:hover { color: #fff; }
+.alt-ic { align-items: center; }
+.alt nav { display: flex; flex-wrap: wrap; align-items: center; }
+.alt nav button { line-height: inherit; vertical-align: middle; }

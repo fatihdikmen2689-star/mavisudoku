@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { CerezTercihButonu } from './CerezTercihButonu.tsx';
+import { InstagramBaglanti } from './Instagram.tsx';
 
 export function AltBilgi() {
   return (
     <footer className="alt">
       <div className="alt-ic">
         <span className="alt-logo" style={{ fontWeight: 700 }}>Mavi<span style={{ color: 'var(--mavi)' }}>Sudoku</span> <span style={{ fontWeight: 500, color: 'var(--soluk)' }}>· {new Date().getFullYear()}</span></span>
+        <InstagramBaglanti tur="alt" />
         <nav aria-label="Alt bilgi">
           <Link href="/hakkimizda">Hakkımızda</Link>
           <Link href="/iletisim">İletişim</Link>

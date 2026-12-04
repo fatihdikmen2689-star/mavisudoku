@@ -17,6 +17,7 @@ import { Maskot } from './Maskot.tsx';
 import { YeniOyunMenusu } from './YeniOyunMenusu.tsx';
 import { MiniIzgara } from './MiniIzgara.tsx';
 import { HikayePaylas } from './HikayePaylas.tsx';
+import { InstagramBaglanti } from './Instagram.tsx';
 import { sesCal, sesAcikMi, sesAyarla } from '../lib/ses.ts';
 
 interface Adim { i: number; deger: number; not: number }
@@ -577,6 +578,7 @@ function SonucPaneli({ sonuc, uye, oyuncuAdi, onSiradaki, mac = false, izgara }:
         <a className="koyu-btn" href={`https://wa.me/?text=${encodeURIComponent(`${paylasMetni} ${paylasUrl}`)}`} target="_blank" rel="noopener noreferrer">WhatsApp'ta paylaş</a>
         <HikayePaylas bulmacaId={sonuc.bulmacaId} />
       </div>
+      <InstagramBaglanti tur="kucuk" />
     </section>
   );
 }

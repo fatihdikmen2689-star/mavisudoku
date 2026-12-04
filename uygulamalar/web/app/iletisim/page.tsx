@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { InstagramBaglanti } from '../../bilesenler/Instagram.tsx';
 import type { Metadata } from 'next';
 import { UstMenu } from '../../bilesenler/UstMenu.tsx';
 import { mevcutOyuncu } from '../../sunucu/istek.ts';
@@ -20,6 +21,7 @@ export default async function Iletisim() {
       <main className="sayfa">
         <article className="makale" style={{ margin: '0 auto', maxWidth: 760 }}>
           <h1>İletişim</h1>
+          <InstagramBaglanti tur="satir" />
           <p className="giris-metni">Size en kısa sürede dönmeye çalışırız. Konuya göre doğru adrese yazmanız işleri hızlandırır.</p>
           <div style={{ display: 'grid', gap: 14, margin: '8px 0 24px' }}>
             {KANALLAR.map((k) => (
