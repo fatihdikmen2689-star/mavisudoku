@@ -15,8 +15,8 @@ export type MenuAktif = 'ana' | 'gunluk' | 'seviyeler' | 'arkadas' | 'siralama' 
 
 type MenuOgesi = { id: Exclude<MenuAktif, null>; ad: string; href: string };
 const MENU: MenuOgesi[] = [
+  { id: 'ana', ad: 'Ana sayfa', href: '/' },
   { id: 'gunluk', ad: 'Günlük', href: '/gunluk' },
-  { id: 'seviyeler', ad: 'Seviyeler', href: '/seviyeler' },
   { id: 'arkadas', ad: 'Arkadaşla Oyna', href: '/arkadas' },
   { id: 'siralama', ad: 'Sıralama', href: '/siralama' },
   { id: 'yazdirilabilir', ad: 'Yazdır', href: '/yazdirilabilir' },
@@ -24,7 +24,6 @@ const MENU: MenuOgesi[] = [
 ];
 /** Telefonun "Daha" menüsünde: üst menüde olup alt çubukta olmayanlar */
 const TEL_DAHA: MenuOgesi[] = [
-  { id: 'seviyeler', ad: 'Seviyeler', href: '/seviyeler' },
   { id: 'yazdirilabilir', ad: 'Yazdırılabilir sudoku', href: '/yazdirilabilir' },
   { id: 'taktikler', ad: 'Taktikler', href: '/taktikler' },
 ];
