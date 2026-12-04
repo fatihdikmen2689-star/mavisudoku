@@ -3,6 +3,7 @@ import { Maskot } from '../../bilesenler/Maskot.tsx';
 import type { Metadata } from 'next';
 import { UstMenu } from '../../bilesenler/UstMenu.tsx';
 import { Reklam } from '../../bilesenler/Reklam.tsx';
+import { Podyum } from '../../bilesenler/Podyum.tsx';
 import { mevcutOyuncu } from '../../sunucu/istek.ts';
 import { veritabani } from '../../sunucu/db.ts';
 import { genelSiralama, donemMi, type Donem } from '../../sunucu/siralama.ts';
@@ -40,6 +41,7 @@ export default async function Siralama({ searchParams }: { searchParams: Promise
             {(Object.keys(SEKME) as Donem[]).map((k) => <Link key={k} href={`/siralama?donem=${k}`} aria-current={k === donem ? 'page' : undefined}>{SEKME[k]}</Link>)}
             <Link href="/siralama?donem=mucadele">Mücadele</Link>
           </nav>
+          <Podyum baslik={`${SEKME[donem]} ilk üç`} ilkUc={ust.slice(0, 3).map((s) => ({ ad: s.ad, deger: `${sayi(s.puan)} puan`, ben: s.benim }))} />
           <section className="kart" aria-label={`${SEKME[donem]} sıralaması`}>
             {ust.length === 0 ? <p className="bos-durum"><Maskot hal="dusunuyor" boyut={56} />Bu dönemde henüz kimse puan almadı. <Link href="/gunluk" style={{ fontWeight: 600 }}>İlk sen ol!</Link></p> : (
               <div className="tablo-kutu">
@@ -99,6 +101,7 @@ async function MucadeleSayfasi({ ay }: { ay?: string }) {
           <nav className="alt-sekmeler" aria-label="Dönem">
             {(Object.keys(MSEKME) as MucadeleDonemi[]).map((k) => <Link key={k} href={`/siralama?donem=mucadele&ay=${k}`} aria-current={k === donem ? 'page' : undefined}>{MSEKME[k]}</Link>)}
           </nav>
+          <Podyum baslik={`Mücadele ilk üç, ${MSEKME[donem]}`} ilkUc={liste.slice(0, 3).map((s) => ({ ad: s.rumuz, deger: `${sayi(s.galibiyet)} galibiyet`, ben: s.ben }))} />
           <section className="kart" aria-label={`Mücadele sıralaması, ${MSEKME[donem]}`}>
             {liste.length === 0 ? <p className="bos-durum"><Maskot hal="dusunuyor" boyut={56} />Bu dönemde henüz mücadele kazanan yok. <Link href="/arkadas" style={{ fontWeight: 600 }}>İlk sen kazan!</Link></p> : (
               <div className="tablo-kutu">

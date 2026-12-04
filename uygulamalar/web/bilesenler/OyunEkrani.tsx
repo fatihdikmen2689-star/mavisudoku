@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Reklam } from './Reklam.tsx';
 import Link from 'next/link';
-import { duzen, metindenIzgara, bulmacaUret, SEVIYELER, EN_FAZLA_IPUCU } from '@mavisudoku/motor';
+import { duzen, metindenIzgara, bulmacaUret, SEVIYELER, IPUCU_HAKKI, HATA_HAKKI, EK_HAK } from '@mavisudoku/motor';
 import type { SeviyeId } from '@mavisudoku/motor';
 import { sureMetni, sayi, SEVIYE_UI } from '../lib/bicim.ts';
 import type { VerilenOyun, BittiSonucu } from '../sunucu/oyun.ts';
@@ -19,7 +19,8 @@ import { MiniIzgara } from './MiniIzgara.tsx';
 import { HikayePaylas } from './HikayePaylas.tsx';
 import { InstagramBaglanti } from './Instagram.tsx';
 import { sesCal, sesAcikMi, sesAyarla } from '../lib/ses.ts';
-import { odulluAcik, odulluReklamGoster, HATA_SINIRI, EK_HAK_SINIRI } from '../lib/odullu.ts';
+import { odulluAcik, odulluReklamGoster } from '../lib/odullu.ts';
+const EK_HAK_SINIRI = EK_HAK;
 
 interface Adim { i: number; deger: number; not: number }
 /** hamleler: [zaman (ms), hücre, rakam] — sunucu sıralamaya almadan önce zamanlamanın insana uygunluğuna bakar */
@@ -131,11 +132,13 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
   const cozum = useMemo(() => (oyun ? cozumAc(oyun.cozumK, oyun.oyunId) : []), [oyun]);
   const d = useMemo(() => duzen((oyun ? Math.round(Math.sqrt(oyun.bulmaca.length)) : 9) as 4 | 6 | 9), [oyun]);
   const bitti = !!sonuc;
-  // Hata/ipucu sınırı ödüllü reklam açıkken geçerli; Mini seviyelerde (çocuklar, reklamsız) ve maçta yok
+  // Haklar seviyeye göre (motor: IPUCU_HAKKI, HATA_HAKKI). Hata sınırı ve reklamla ek hak yalnızca ödüllü reklam
+  // açıkken geçerli; Mini seviyelerde (çocuklar, reklamsız) hata sınırsız, maçta sınır yok.
   const sinirli = odulluAcik() && !mac && seviye !== 'mini4' && seviye !== 'mini6';
-  const hataSiniri = HATA_SINIRI + (ilerleme?.ekHata ?? 0);
-  const ipucuSiniri = EN_FAZLA_IPUCU + (sinirli ? ilerleme?.ekIpucu ?? 0 : 0);
-  const hakBitti = sinirli && !!ilerleme && ilerleme.hata > hataSiniri && !bitti;
+  const hataHakki = sinirli ? HATA_HAKKI[seviye] : null;
+  const hataSiniri = (hataHakki ?? 0) + (ilerleme?.ekHata ?? 0);
+  const ipucuSiniri = IPUCU_HAKKI[seviye] + (sinirli ? ilerleme?.ekIpucu ?? 0 : 0);
+  const hakBitti = hataHakki !== null && !!ilerleme && ilerleme.hata > hataSiniri && !bitti;
   const [reklamMesaj, setReklamMesaj] = useState<string | null>(null);
   const [reklamda, setReklamda] = useState(false);
   const [ipucuOnay, setIpucuOnay] = useState(false);
@@ -420,7 +423,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
           {!panel && oyun && p && (
             <div className="genislik oyun-genis" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div className="durum">
-                <span>Hata: <b style={{ color: 'var(--kirmizi)' }}>{p.hata}</b>{sinirli && <>/{hataSiniri}</>}</span>
+                <span>Hata: <b style={{ color: 'var(--kirmizi)' }}>{p.hata}</b>{hataHakki !== null && <>/{hataSiniri}</>}</span>
                 <span>İpucu: <b>{p.ipucu}/{ipucuSiniri}</b></span>
                 <span>Kalan hücre: <b style={{ color: 'var(--mavi)' }}>{kalan}</b></span>
               </div>

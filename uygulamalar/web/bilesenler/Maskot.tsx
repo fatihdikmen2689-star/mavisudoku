@@ -4,13 +4,16 @@
  * Hareketler globals.css'te; "hareketi azalt" açıksa durur.
  */
 export type MaskotHali = 'selam' | 'mutlu' | 'kutlama' | 'dusunuyor' | 'uzgun';
+/** Sıralama podyumu ve hikâyeler için: taç (1.), güneş gözlüğü (2.), papyon (3.) */
+export type MaskotAksesuar = 'tac' | 'gozluk' | 'papyon';
 
 const KOYU = '#0B2545';
 
-export function Maskot({ hal = 'mutlu', boyut = 120, className = '' }: { hal?: MaskotHali; boyut?: number; className?: string }) {
+export function Maskot({ hal = 'mutlu', boyut = 120, className = '', aksesuar, kirp = false }: { hal?: MaskotHali; boyut?: number; className?: string; aksesuar?: MaskotAksesuar; kirp?: boolean }) {
   const kollarYukari = hal === 'kutlama';
+  const gozluk = aksesuar === 'gozluk';
   return (
-    <svg viewBox="0 0 120 132" width={boyut} height={boyut * 1.1} className={`maskot maskot-${hal} ${className}`} role="img" aria-label="MaviSudoku maskotu Kare">
+    <svg viewBox={aksesuar === 'tac' ? '0 -18 120 150' : '0 0 120 132'} width={boyut} height={boyut * (aksesuar === 'tac' ? 1.25 : 1.1)} className={`maskot maskot-${hal} ${className}`} role="img" aria-label="MaviSudoku maskotu Kare">
       <ellipse cx="60" cy="124" rx="34" ry="5" fill="#0B2545" opacity=".14" className="m-golge" />
       <g className="m-govde">
         {/* Ayaklar */}
@@ -32,16 +35,19 @@ export function Maskot({ hal = 'mutlu', boyut = 120, className = '' }: { hal?: M
         {/* Gözler */}
         <g className="m-gozler">
           <ellipse cx="45" cy="55" rx="11" ry="13" fill="#fff" />
-          <ellipse cx="75" cy="55" rx="11" ry="13" fill="#fff" />
+          {!kirp && <ellipse cx="75" cy="55" rx="11" ry="13" fill="#fff" />}
           {hal === 'dusunuyor'
-            ? <><circle cx="49" cy="50" r="6" fill={KOYU} /><circle cx="79" cy="50" r="6" fill={KOYU} /></>
-            : <><circle cx="46" cy="57" r="6.5" fill={KOYU} /><circle cx="76" cy="57" r="6.5" fill={KOYU} /></>}
+            ? <g><circle cx="49" cy="50" r="6" fill={KOYU} /><circle cx="79" cy="50" r="6" fill={KOYU} /></g>
+            : <g><circle cx="46" cy="57" r="6.5" fill={KOYU} />{!kirp && <circle cx="76" cy="57" r="6.5" fill={KOYU} />}</g>}
           <circle cx={hal === 'dusunuyor' ? 51 : 48} cy={hal === 'dusunuyor' ? 48 : 54} r="2.2" fill="#fff" />
-          <circle cx={hal === 'dusunuyor' ? 81 : 78} cy={hal === 'dusunuyor' ? 48 : 54} r="2.2" fill="#fff" />
+          {!kirp && <circle cx={hal === 'dusunuyor' ? 81 : 78} cy={hal === 'dusunuyor' ? 48 : 54} r="2.2" fill="#fff" />}
+          {kirp && <path d="M65 57 Q75 49 85 57" stroke={KOYU} strokeWidth="3.5" strokeLinecap="round" fill="none" />}
         </g>
         {hal === 'uzgun' && <path d="M35 40 L52 44 M85 40 L68 44" stroke={KOYU} strokeWidth="3" strokeLinecap="round" />}
         {/* Ağız */}
-        {hal === 'kutlama' ? (
+        {gozluk && hal !== 'kutlama' ? (
+          <path d="M50 77 Q62 86 72 74" stroke={KOYU} strokeWidth="3.5" strokeLinecap="round" fill="none" />
+        ) : hal === 'kutlama' ? (
           <g><path d="M48 73 Q60 92 72 73 Z" fill={KOYU} /><path d="M53 82 Q60 88 67 82 Q60 79 53 82 Z" fill="#FF7E95" /></g>
         ) : hal === 'uzgun' ? (
           <path d="M51 82 Q60 75 69 82" stroke={KOYU} strokeWidth="3.5" strokeLinecap="round" fill="none" />
@@ -51,6 +57,7 @@ export function Maskot({ hal = 'mutlu', boyut = 120, className = '' }: { hal?: M
           <path d="M49 74 Q60 85 71 74" stroke={KOYU} strokeWidth="3.5" strokeLinecap="round" fill="none" />
         )}
       </g>
+      {aksesuar && Aksesuar({ tur: aksesuar, kirp })}
       {hal === 'kutlama' && (
         <g className="m-yildizlar" fill="#FFC93D">
           <path className="m-y1" d="M10 14l2.4 5 5.4.7-4 3.7 1 5.3-4.8-2.6-4.8 2.6 1-5.3-4-3.7 5.4-.7z" />
@@ -65,5 +72,39 @@ export function Maskot({ hal = 'mutlu', boyut = 120, className = '' }: { hal?: M
         </g>
       )}
     </svg>
+  );
+}
+
+function Aksesuar({ tur, kirp }: { tur: MaskotAksesuar; kirp: boolean }) {
+  if (tur === 'tac') {
+    return (
+      <g className="m-tac">
+        <path d="M32 24 L36 -4 L48 10 L60 -12 L72 10 L84 -4 L88 24 Z" fill="#FFC93D" stroke="#E0A010" strokeWidth="2.5" strokeLinejoin="round" />
+        <rect x="31" y="18" width="58" height="8" rx="3" fill="#F2B31F" />
+        <circle cx="60" cy="-12" r="4" fill="#FF6B8B" /><circle cx="36" cy="-4" r="3.2" fill="#7FB2FF" /><circle cx="84" cy="-4" r="3.2" fill="#7FB2FF" />
+        <circle cx="60" cy="12" r="4.5" fill="#FF6B8B" /><circle cx="45" cy="15" r="2.8" fill="#fff" opacity=".9" /><circle cx="75" cy="15" r="2.8" fill="#fff" opacity=".9" />
+      </g>
+    );
+  }
+  if (tur === 'gozluk') {
+    // Burnun ucuna kaydırılmış havalı güneş gözlüğü (göz kırparken bir göz üstünden bakar)
+    const y = kirp ? 60 : 48;
+    return (
+      <g className="m-gozluk" transform={`rotate(-6 60 ${y + 8})`}>
+        <path d={`M22 ${y + 4} L30 ${y + 6} M98 ${y + 4} L90 ${y + 6}`} stroke="#0B2545" strokeWidth="3" strokeLinecap="round" />
+        <rect x="28" y={y} width="28" height="20" rx="8" fill="#0B2545" />
+        <rect x="64" y={y} width="28" height="20" rx="8" fill="#0B2545" />
+        <path d={`M56 ${y + 7} Q60 ${y + 3} 64 ${y + 7}`} stroke="#0B2545" strokeWidth="3.5" fill="none" />
+        <path d={`M33 ${y + 6} L42 ${y + 3} M69 ${y + 6} L78 ${y + 3}`} stroke="#7FB2FF" strokeWidth="2.5" strokeLinecap="round" opacity=".9" />
+      </g>
+    );
+  }
+  return (
+    <g className="m-papyon">
+      <path d="M60 94 L44 86 Q41 94 44 102 Z" fill="#F0546E" />
+      <path d="M60 94 L76 86 Q79 94 76 102 Z" fill="#F0546E" />
+      <path d="M46 89 L50 91 M74 89 L70 91" stroke="#C23552" strokeWidth="1.6" strokeLinecap="round" />
+      <rect x="55" y="89" width="10" height="10" rx="3" fill="#D63D59" />
+    </g>
   );
 }

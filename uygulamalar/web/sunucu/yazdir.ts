@@ -11,6 +11,12 @@ export type CocukBoyut = 4 | 6 | 9;
 export interface YazdirAyari { boyut: CocukBoyut; adet: number; tohum: number }
 export const EN_FAZLA_ADET = 12;
 
+/** Günün tohumu: Türkiye tarihine göre her gün yeni bulmacalar (gün içinde herkese aynı) */
+export function gununTohumu(tarih = new Date()): number {
+  const g = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(tarih);
+  return Number(g.replaceAll('-', '')) * 7 + 13;
+}
+
 const LACIVERT = rgb(11 / 255, 37 / 255, 69 / 255);
 const MAVI = rgb(29 / 255, 95 / 255, 209 / 255);
 const ACIK_MAVI = rgb(47 / 255, 123 / 255, 245 / 255);

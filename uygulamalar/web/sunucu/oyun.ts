@@ -7,7 +7,7 @@
  *  - Süre sunucuda da ölçülür; tarayıcının bildirdiği süre sunucu süresini aşamaz.
  */
 
-import { SEVIYELER, SEVIYE_SIRASI, puanHesapla, cozumuDogrula, bulmacaUret, EN_FAZLA_IPUCU } from '@mavisudoku/motor';
+import { SEVIYELER, SEVIYE_SIRASI, puanHesapla, cozumuDogrula, bulmacaUret, IPUCU_HAKKI, EK_HAK } from '@mavisudoku/motor';
 import type { SeviyeId } from '@mavisudoku/motor';
 import type { Veritabani } from './db.ts';
 import type { Oyuncu } from './kimlik.ts';
@@ -170,7 +170,7 @@ export async function oyunBitir(db: Veritabani, o: Oyuncu, oyunId: number, g: Bi
   const seviye = oyun.seviye as SeviyeId;
   const sure = tamSayi(g.sure, 1, oyun.gecen + 5); // sunucu süresinden uzun olamaz (duraklatmalar düşülmüş olabilir)
   const hata = tamSayi(g.hata, 0, 999);
-  const ipucu = tamSayi(g.ipucu, 0, EN_FAZLA_IPUCU + 2); // +2: ödüllü reklamla alınabilen ek ipuçları
+  const ipucu = tamSayi(g.ipucu, 0, IPUCU_HAKKI[seviye] + EK_HAK); // seviyenin hakkı + reklamla alınabilen ek ipuçları
   const p = puanHesapla({ seviye, sureSaniye: sure, hata, ipucu });
   const simdi = Date.now();
   const makul = hamlelerMakulMu(g.hamleler, oyun.bulmaca, simdi - oyun.gecen * 1000 - 1000, simdi);

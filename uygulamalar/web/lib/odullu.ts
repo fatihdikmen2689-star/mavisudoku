@@ -7,9 +7,6 @@
 export const ODULLU_BIRIM = (process.env.NEXT_PUBLIC_ODULLU_REKLAM ?? '').trim();
 export const odulluAcik = () => !!ODULLU_BIRIM;
 
-/** Temel sınırlar ve reklamla eklenebilecek en fazla hak (bulmaca başına) */
-export const HATA_SINIRI = 3;
-export const EK_HAK_SINIRI = 2;
 
 type Gt = {
   cmd: (() => void)[];

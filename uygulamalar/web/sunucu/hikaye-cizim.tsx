@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { webKoku } from './db.ts';
+import { Maskot } from '../bilesenler/Maskot.tsx';
 
 let fontlar: { orta: Buffer; kalin: Buffer } | null = null;
 export function fontlariYukle() {
@@ -66,3 +67,65 @@ export function Logo() {
 
 export const siteAdi = () => (process.env.SITE_URL ?? 'https://mavisudoku.com').replace(/^https?:\/\//, '').replace(/\/$/, '');
 export const fontListesi = () => { const f = fontlariYukle(); return [{ name: 'Inter', data: f.orta, weight: 500 as const, style: 'normal' as const }, { name: 'Inter', data: f.kalin, weight: 700 as const, style: 'normal' as const }]; };
+
+/** Büyük kupa (SVG) */
+export function BuyukKupa({ boyut = 240 }: { boyut?: number }) {
+  return (
+    <svg width={boyut} height={boyut * 1.15} viewBox="0 0 120 138">
+      <path d="M26 14h68v26c0 22-15 38-34 38S26 62 26 40Z" fill="#FFC24B" />
+      <path d="M26 14h68v8H26Z" fill="#FFD77A" />
+      <path d="M26 24H12c0 18 8 27 18 29M94 24h14c0 18-8 27-18 29" stroke="#F2A61E" strokeWidth="7" fill="none" strokeLinecap="round" />
+      <path d="M40 28 Q42 52 56 64" stroke="#FFF1C9" strokeWidth="6" fill="none" strokeLinecap="round" opacity=".8" />
+      <rect x="52" y="76" width="16" height="22" fill="#F2A61E" />
+      <rect x="34" y="96" width="52" height="14" rx="5" fill="#FFC24B" />
+      <rect x="28" y="108" width="64" height="20" rx="6" fill="#16365F" />
+      <path d="M60 34l5 10 11 1.5-8 7.5 2 11-10-5.5-10 5.5 2-11-8-7.5 11-1.5Z" fill="#FFF3D1" />
+    </svg>
+  );
+}
+
+/** Kupaya yaslanmış, güneş gözlüklü, el sallayan havalı Kare: büyük kupa, parıltı ve hareket çizgileri */
+export function HavaliMaskot({ boyut = 260, aksesuar = 'gozluk' }: { boyut?: number; aksesuar?: 'gozluk' | 'tac' }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'flex-end' }}>
+      <BuyukKupa boyut={boyut * 1.05} />
+      <div style={{ display: 'flex', position: 'relative', transform: 'rotate(-8deg)', marginLeft: -boyut * 0.3, marginBottom: -boyut * 0.02 }}>
+        {Maskot({ hal: 'selam', aksesuar, boyut })}
+        {/* el sallama çizgileri */}
+        <svg width={boyut * 0.34} height={boyut * 0.4} viewBox="0 0 40 48" style={{ position: 'absolute', right: -boyut * 0.2, top: -boyut * 0.06 }}>
+          <path d="M8 6 Q20 2 26 12 M10 18 Q24 14 32 24 M12 30 Q26 28 36 36" stroke="#7FB2FF" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+        </svg>
+        {aksesuar === 'gozluk' && (
+          <svg width={boyut * 0.2} height={boyut * 0.2} viewBox="0 0 24 24" style={{ position: 'absolute', left: boyut * 0.02, top: boyut * 0.26 }}>
+            <path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z" fill="#FFE27A" />
+          </svg>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Hikâye zemini: ışıltılı degrade, hafif sudoku deseni ve konfeti. Kök öğe position: relative olmalı. */
+export const ZEMIN_RENGI = 'linear-gradient(160deg, #0E2B55 0%, #0B2545 45%, #10305E 100%)';
+export function Zemin() {
+  const konfeti: [number, number, string, number, 'k' | 'd'][] = [
+    [90, 150, '#FFC24B', 18, 'k'], [960, 210, '#7FB2FF', 14, 'd'], [180, 520, '#F28C28', 12, 'd'], [930, 600, '#FF6B8B', 16, 'k'],
+    [70, 900, '#7FB2FF', 12, 'k'], [1000, 980, '#FFC24B', 14, 'd'], [140, 1350, '#FF6B8B', 12, 'd'], [950, 1420, '#7FB2FF', 18, 'k'],
+    [520, 120, '#6FE3A2', 10, 'd'], [600, 1800, '#FFC24B', 14, 'k'], [300, 1760, '#7FB2FF', 10, 'd'], [820, 1760, '#F28C28', 12, 'd'],
+  ];
+  return (
+    <div style={{ position: 'absolute', top: 0, left: 0, width: 1080, height: 1920, display: 'flex' }}>
+      <div style={{ position: 'absolute', top: -300, left: -260, width: 900, height: 900, borderRadius: 450, background: 'radial-gradient(circle, rgba(47,123,245,.42) 0%, rgba(47,123,245,0) 70%)', display: 'flex' }} />
+      <div style={{ position: 'absolute', top: 1100, left: 480, width: 1000, height: 1000, borderRadius: 500, background: 'radial-gradient(circle, rgba(242,140,40,.22) 0%, rgba(242,140,40,0) 70%)', display: 'flex' }} />
+      <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: 'absolute', top: 0, left: 0 }}>
+        <g transform="rotate(-12 540 960)" opacity="0.07" stroke="#9CC1F5" fill="none">
+          {Array.from({ length: 19 }, (_, i) => <path key={'d' + i} d={`M${-400 + i * 120} -400 V2400`} strokeWidth={i % 3 === 0 ? 5 : 1.5} />)}
+          {Array.from({ length: 28 }, (_, i) => <path key={'y' + i} d={`M-400 ${-400 + i * 120} H1600`} strokeWidth={i % 3 === 0 ? 5 : 1.5} />)}
+        </g>
+        {konfeti.map(([x, y, r, b, t], i) => t === 'k'
+          ? <rect key={i} x={x} y={y} width={b} height={b * 0.45} rx="2" fill={r} transform={`rotate(${(i * 37) % 90 - 45} ${x} ${y})`} />
+          : <circle key={i} cx={x} cy={y} r={b / 2} fill={r} />)}
+      </svg>
+    </div>
+  );
+}

@@ -8,18 +8,17 @@ const SECENEK = {
 } as const;
 const EN_FAZLA = 12;
 
-export function YazdirFormu() {
+/** gunluk: günün tohumu (sunucu verir); "Başka bulmacalar" rastgele tohum kullanır */
+export function YazdirFormu({ gunluk, tarih }: { gunluk: number; tarih: string }) {
   const [boyut, setBoyut] = useState<4 | 6 | 9>(4);
   const [adet, setAdet] = useState(6);
   const [indirildi, setIndirildi] = useState(false);
   const tohum = useRef<HTMLInputElement>(null);
   return (
     <form className="form" action="/api/yazdir" method="get" onSubmit={() => {
-      // Her indirmede yeni bulmacalar; tohum adreste olduğu için aynı dosya tekrar indirilebilir
-      if (tohum.current) tohum.current.value = String(Math.floor(Math.random() * 2 ** 31));
       setIndirildi(true);
     }}>
-      <input ref={tohum} type="hidden" name="tohum" defaultValue="" />
+      <input ref={tohum} type="hidden" name="tohum" defaultValue={gunluk} />
       <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
         <legend style={{ fontWeight: 600, marginBottom: 8, color: 'var(--lacivert)' }}>Bulmaca boyutu</legend>
         <div className="secim-izgara">
@@ -41,8 +40,12 @@ export function YazdirFormu() {
         <p className="ipucu">En fazla {EN_FAZLA} bulmaca. Cevap anahtarı son sayfada; bulmacalar kolaydan zora sıralı.</p>
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
-        <button type="submit" className="ana-btn">PDF&apos;i indir</button>
-        {indirildi && <span role="status" style={{ fontSize: 14, color: 'var(--yesil)', fontWeight: 500 }}>İndirme başladı. Her indirmede yeni bulmacalar gelir.</span>}
+        <button type="submit" className="ana-btn" onClick={() => { if (tohum.current) tohum.current.value = String(gunluk); }}>Bugünün PDF&apos;ini indir</button>
+        <button type="submit" className="ikincil-btn" style={{ minHeight: 56 }} onClick={() => { if (tohum.current) tohum.current.value = String(Math.floor(Math.random() * 2 ** 31)); }}>Başka bulmacalar</button>
+      </div>
+      <p className="ipucu" style={{ margin: 0 }}>Bulmacalar her gün yenilenir ({tarih}). Bugünün setini bitirdiyseniz &quot;Başka bulmacalar&quot; farklı bir set verir.</p>
+      <div>
+        {indirildi && <span role="status" style={{ fontSize: 14, color: 'var(--yesil)', fontWeight: 500 }}>İndirme başladı.</span>}
       </div>
     </form>
   );

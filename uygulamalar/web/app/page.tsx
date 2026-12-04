@@ -95,6 +95,7 @@ export default async function AnaSayfa() {
                     <span className="yo-cubuk" aria-label={`Zorluk ${k + 1}/8`}>{Array.from({ length: 8 }, (_, i) => <i key={i} className={i <= k ? 'dolu' : ''} />)}</span>
                   </span>
                   <b>{SEVIYE_UI[s].ad}</b>
+                  <small className="sk-aciklama">{SEVIYE_UI[s].aciklama}</small>
                   <span className="sk-bilgi">
                     {o ? <><em>{sayi(o.cozulen)} çözüm</em><em>En iyi {sureMetni(o.enIyi)}</em></> : <em>~{Math.round(sv.hedefSaniye / 60)} dk</em>}
                     {devam && <em className="sk-devam">Yarım bulmacan var</em>}

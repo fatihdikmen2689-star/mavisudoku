@@ -201,10 +201,10 @@ test('günün sudokusu: her gün bir Zor bulmaca, aynı gün aynı', async () =>
   assert.equal(seviye, 'zor');
 });
 
-test('ipucu sınırı: 3 ipucu + reklamla en fazla 2 ek ipucu sayılır', async () => {
+test('ipucu sınırı: kolayda 5 ipucu + reklamla en fazla 2 ek ipucu sayılır', async () => {
   const { oyuncu: o } = await misafirOlustur(db, '10.77.77.77');
   const v = await oyunVer(db, o, 'kolay');
   await db.sorgu(`UPDATE oyunlar SET baslangic = now() - interval '20 minutes' WHERE id = $1`, [v.oyunId]);
   const s = await oyunBitir(db, o, v.oyunId, { cevap: cozumKaristir(v.cozumK, v.oyunId), sure: 600, hata: 0, ipucu: 9 });
-  assert.equal(s.ipucu, 5);
+  assert.equal(s.ipucu, 7);
 });

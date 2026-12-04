@@ -4,7 +4,7 @@
  */
 import { ImageResponse } from 'next/og';
 import { veritabani } from '../../../../sunucu/db.ts';
-import { L, L2, T, Izgara, Kutu, yaziRengi, Logo, siteAdi, fontListesi } from '../../../../sunucu/hikaye-cizim.tsx';
+import { L, L2, T, Izgara, Kutu, yaziRengi, Logo, siteAdi, fontListesi, HavaliMaskot, Zemin, ZEMIN_RENGI } from '../../../../sunucu/hikaye-cizim.tsx';
 import { mevcutOyuncu, hataYaniti } from '../../../../sunucu/istek.ts';
 import { hikayeVerisi } from '../../../../sunucu/hikaye.ts';
 import { OyunHatasi } from '../../../../sunucu/oyun.ts';
@@ -21,7 +21,8 @@ export async function GET(_: Request, ctx: { params: Promise<{ bulmacaId: string
     const ui = SEVIYE_UI[v.seviye];
     return new ImageResponse(
       (
-        <div style={{ width: 1080, height: 1920, display: 'flex', flexDirection: 'column', alignItems: 'center', background: L, fontFamily: 'Inter', padding: '250px 90px 280px' }}>
+        <div style={{ width: 1080, height: 1920, display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative', backgroundImage: ZEMIN_RENGI, backgroundColor: L, fontFamily: 'Inter', padding: '250px 90px 280px' }}>
+          <Zemin />
           <Logo />
           {/* Seviye ve bulmaca */}
           <div style={{ display: 'flex', marginTop: 46, gap: 16 }}>
@@ -38,7 +39,10 @@ export async function GET(_: Request, ctx: { params: Promise<{ bulmacaId: string
             {v.seri >= 2 ? <Kutu ust="Seri" deger={`${v.seri} gün`} renk="#FFC58F" /> : <Kutu ust="Hata" deger={String(v.hata)} />}
           </div>
           {/* Bulmaca önizlemesi (yalnızca verilen rakamlar) */}
-          <div style={{ display: 'flex', marginTop: 50 }}><Izgara bulmaca={v.bulmaca} boyut={420} /></div>
+          <div style={{ display: 'flex', marginTop: 50, width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+            <HavaliMaskot boyut={235} />
+            <Izgara bulmaca={v.bulmaca} boyut={330} />
+          </div>
           <div style={{ display: 'flex', flex: 1 }} />
           {/* Davet */}
           <div style={{ display: 'flex', fontSize: 54, fontWeight: 700, color: '#fff' }}>Sen geçebilir misin?</div>

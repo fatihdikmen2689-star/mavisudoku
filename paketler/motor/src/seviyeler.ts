@@ -31,8 +31,17 @@ export const SEVIYELER: Record<SeviyeId, Seviye> = {
   ekstrem: { id: 'ekstrem', ad: 'Ekstrem', boyut: 9, taban: 1500, hedefSaniye: 2400, enAzSaniye: 240 },
 };
 
-/** Bir bulmacada alınabilecek en fazla ipucu (web, mobil ve sunucu aynı sınırı kullanır) */
+/** Varsayılan ipucu hakkı (eski uygulama sürümleri bunu kullanır) */
 export const EN_FAZLA_IPUCU = 3;
+
+/** Seviyeye göre ipucu hakkı: çocuk seviyelerinde ve Kolay'da daha bol */
+export const IPUCU_HAKKI: Record<SeviyeId, number> = { mini4: 5, mini6: 8, kolay: 5, orta: 3, zor: 3, uzman: 3, usta: 3, ekstrem: 3 };
+
+/** Seviyeye göre hata hakkı (null: sınırsız; çocuk seviyelerinde çocuk hatasından öğrensin) */
+export const HATA_HAKKI: Record<SeviyeId, number | null> = { mini4: null, mini6: null, kolay: 5, orta: 3, zor: 3, uzman: 3, usta: 3, ekstrem: 3 };
+
+/** Ödüllü reklamla bulmaca başına eklenebilecek en fazla hak (hata ve ipucu için ayrı ayrı) */
+export const EK_HAK = 2;
 
 export const SEVIYE_SIRASI: SeviyeId[] = ['mini4', 'mini6', 'kolay', 'orta', 'zor', 'uzman', 'usta', 'ekstrem'];
 
