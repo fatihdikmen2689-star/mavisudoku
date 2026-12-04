@@ -12,7 +12,10 @@ import { sureMetni, sayi, SEVIYE_UI } from '../lib/bicim.ts';
 import type { VerilenOyun, BittiSonucu } from '../sunucu/oyun.ts';
 import type { MacDurumu } from '../sunucu/mac.ts';
 import { useMac } from './MacBaglantisi.tsx';
-import { Konfeti, HaftalikSira, seriDonumu } from './Kutlama.tsx';
+import { Konfeti, SiralamaTablosu, seriDonumu } from './Kutlama.tsx';
+import { Maskot } from './Maskot.tsx';
+import { YeniOyunMenusu } from './YeniOyunMenusu.tsx';
+import { MiniIzgara } from './MiniIzgara.tsx';
 import { HikayePaylas } from './HikayePaylas.tsx';
 
 interface Adim { i: number; deger: number; not: number }
@@ -226,6 +229,10 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
       return { ...p, girilen, notlar };
     });
   };
+  const bastan = () => {
+    setIlerleme((x) => (x ? { ...x, girilen: x.girilen.map(() => 0), notlar: x.notlar.map(() => 0) } : x));
+    gecmis.current = []; setSecili(-1); setNotModu(false);
+  };
   const geriAl = () => {
     const a = gecmis.current.pop();
     if (!a || bitti) return;
@@ -322,7 +329,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
 
           {mac && macB.hata && !sonuc && <p className="uyari genislik" role="status" style={{ margin: 0 }}>{macB.hata}</p>}
           {panel && mac && <MacSonucu durum={macB.durum} rakip={mac.rakip} />}
-          {panel && <SonucPaneli sonuc={panel} uye={uye} oyuncuAdi={oyuncuAdi} onSiradaki={() => void yukle(true)} mac={!!mac} />}
+          {panel && <SonucPaneli sonuc={panel} uye={uye} oyuncuAdi={oyuncuAdi} onSiradaki={() => void yukle(true)} mac={!!mac} izgara={cozum.join('')} />}
 
           {!mac && (
             <nav className="zorluk genislik oyun-genis" aria-label="Seviyeler">
@@ -345,6 +352,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
               )}
               {ipucuMetni && !mac && (
                 <div className="ipucu-balon" role="dialog" aria-labelledby="ipucu-baslik">
+                  <Maskot hal={ipucuAdimi === 3 ? 'dusunuyor' : 'selam'} boyut={54} />
                   <span className="no">{ipucuAdimi}/3</span>
                   <div style={{ flex: '1 1 240px' }}><p className="b" id="ipucu-baslik">{ipucuMetni[0]}</p><p className="m">{ipucuMetni[1]}</p></div>
                   <div style={{ display: 'flex', gap: 8 }}>
@@ -431,6 +439,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
                     );
                   })}
                 </div>
+                {!mac && <YeniOyunMenusu seviye={seviye} onAyniSeviye={() => void yukle(true)} onBastan={bastan} />}
               </div>
               </div>
               {gonderiliyor && <p className="bilgi" role="status">Çözümün kontrol ediliyor…</p>}
@@ -456,31 +465,51 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
   );
 }
 
-function SonucPaneli({ sonuc, uye, oyuncuAdi, onSiradaki, mac = false }: { sonuc: BittiSonucu; uye: boolean; oyuncuAdi: string; onSiradaki: () => void; mac?: boolean }) {
+function SonucPaneli({ sonuc, uye, oyuncuAdi, onSiradaki, mac = false, izgara }: { sonuc: BittiSonucu; uye: boolean; oyuncuAdi: string; onSiradaki: () => void; mac?: boolean; izgara: string }) {
   const puan = useSayac(sonuc.puan);
   const birinci = sonuc.sira === 1 && sonuc.toplam >= 3;
-  const sira = useSayac(sonuc.sira ?? 0, true);
   const ui = SEVIYE_UI[sonuc.seviye];
   const paylasMetni = `MaviSudoku'da ${ui.ad} bir bulmacayı ${sureMetni(sonuc.sure)} sürede çözdüm. Sen geçebilir misin?`;
   const paylasUrl = typeof window !== 'undefined' ? `${window.location.origin}/bulmaca/${sonuc.bulmacaId}` : '';
+  const kutla = sonuc.rekor || birinci || seriDonumu(sonuc.seri);
+  const baslik = mac ? 'Bulmacayı çözdün' : birinci ? 'Bu bulmacada birincisin!' : sonuc.rekor ? 'Yeni kişisel rekor!' : 'Tebrikler, çözdün!';
   return (
-    <section className="sonuc genislik" aria-labelledby="tebrik">
-      <div className="sonuc-ust">
-        <span>{ui.ad} · {sonuc.cozulenSeviyede} çözüldü</span>
-        {sonuc.rekor && <span className="rekor">Yeni kişisel rekor!</span>}
-      </div>
+    <section className="sonuc genislik oyun-genis" aria-labelledby="tebrik">
       {/* Birincilik ancak en az 3 kişinin çözdüğü bulmacada kutlanır; yoksa yeni sitede her çözüm "birinci" olurdu */}
-      {(sonuc.rekor || birinci || seriDonumu(sonuc.seri)) && <Konfeti />}
-      <h2 id="tebrik">{mac ? 'Bulmacayı çözdün' : birinci ? 'Bu bulmacada birincisin!' : sonuc.rekor ? 'Yeni rekor!' : 'Tebrikler, çözdün!'}</h2>
-      {seriDonumu(sonuc.seri) && <span className="seri-donum"><span className="alev" aria-hidden="true">🔥</span>{sonuc.seri} günlük seri! Böyle devam.</span>}
-      <div className="sonuc-kutular">
-        <div><small>Süre</small><strong>{sureMetni(sonuc.sure)}</strong><em>{sonuc.oncekiEnIyi ? `Önceki en iyin ${sureMetni(sonuc.oncekiEnIyi)}` : 'Bu seviyedeki ilk çözümün'}</em></div>
-        <div><small>Sıralamada</small><strong>{sonuc.sira ? `${sayi(sira)}.` : '—'}</strong><em>{sonuc.siralamada ? `${sayi(sonuc.toplam)} kişi içinde` : 'Sıralamaya alınmadı'}</em></div>
-        <div><small>Puan</small><strong>+{sayi(puan)}</strong><em>{sonuc.hata} hata · {sonuc.ipucu ? `${sonuc.ipucu} ipucu` : 'ipucu yok'}</em></div>
-        <div><small>Seri</small><strong style={{ color: '#FFC58F' }}>{sonuc.seri} gün</strong><em>Bugünkü seri tamam</em></div>
+      {kutla && <Konfeti />}
+      <div className="sonuc-zemin" aria-hidden="true">
+        {Array.from({ length: 14 }, (_, i) => <span key={i} style={{ ['--i' as string]: i } as React.CSSProperties}>{(i * 7) % 9 + 1}</span>)}
       </div>
-      {sonuc.siralamada && <HaftalikSira />}
-      {!sonuc.siralamada && <p className="uyari" style={{ margin: 0 }}>Bu süre insan için olağan dışı kısa olduğundan skor sıralamaya alınmadı.</p>}
+      <div className="sonuc-sahne">
+        <div className="sonuc-sol">
+          <div className="sonuc-maskot"><Maskot hal="kutlama" boyut={112} /></div>
+          <div className="sonuc-tahta"><MiniIzgara bulmaca={izgara} boyut={220} canli /></div>
+          <div className="sonuc-ust">
+            <span>{ui.ad}</span>
+            <span>{sonuc.cozulenSeviyede}. çözüm</span>
+            {sonuc.rekor && <span className="rekor">Rekor</span>}
+          </div>
+        </div>
+        <div className="sonuc-sag">
+          <h2 id="tebrik">{baslik}</h2>
+          {seriDonumu(sonuc.seri) && <span className="seri-donum"><span className="alev" aria-hidden="true">🔥</span>{sonuc.seri} günlük seri! Böyle devam.</span>}
+          <div className="sonuc-ozet">
+            <div className="sonuc-buyuk">
+              <small>Süre</small>
+              <strong>{sureMetni(sonuc.sure)}</strong>
+              <em>{sonuc.oncekiEnIyi ? `Önceki en iyin ${sureMetni(sonuc.oncekiEnIyi)}` : 'Bu seviyedeki ilk çözümün'}</em>
+            </div>
+            <div className="sonuc-buyuk puanli">
+              <small>Kazandığın puan</small>
+              <strong>+{sayi(puan)}</strong>
+              <em>{sonuc.hata} hata · {sonuc.ipucu ? `${sonuc.ipucu} ipucu` : 'ipucu yok'} · {sonuc.seri} gün seri</em>
+            </div>
+          </div>
+          {sonuc.siralamada
+            ? <SiralamaTablosu kazanilan={sonuc.puan} bulmacaSira={sonuc.sira} bulmacaToplam={sonuc.toplam} bulmacaId={sonuc.bulmacaId} />
+            : <p className="uyari" style={{ margin: 0 }}>Bu süre insan için olağan dışı kısa olduğundan skor sıralamaya alınmadı.</p>}
+        </div>
+      </div>
       {!uye && (
         <div className="beyaz-kutu">
           <span style={{ flex: '1 1 260px' }}><strong>{oyuncuAdi || 'Misafir'}</strong> olarak oynuyorsun. Bu skoru ve serini kaybetmemek için ücretsiz kayıt ol.</span>
@@ -488,7 +517,12 @@ function SonucPaneli({ sonuc, uye, oyuncuAdi, onSiradaki, mac = false }: { sonuc
         </div>
       )}
       <div className="sonuc-btnlar">
-        {mac ? <Link className="ana-btn" href="/arkadas">Yeni maç</Link> : <button type="button" className="ana-btn" onClick={onSiradaki}>Sıradaki bulmaca</button>}
+        {mac ? <Link className="ana-btn" href="/arkadas">Yeni maç</Link> : (
+          <>
+            <button type="button" className="ana-btn" onClick={onSiradaki}>Sıradaki bulmaca</button>
+            <YeniOyunMenusu seviye={sonuc.seviye} onAyniSeviye={onSiradaki} koyu />
+          </>
+        )}
         <Link className="koyu-btn" href={`/bulmaca/${sonuc.bulmacaId}`}>{uye ? 'Sıralama ve yorumlar' : 'Sıralamayı gör'}</Link>
         <a className="koyu-btn" href={`https://wa.me/?text=${encodeURIComponent(`${paylasMetni} ${paylasUrl}`)}`} target="_blank" rel="noopener noreferrer">WhatsApp'ta paylaş</a>
         <HikayePaylas bulmacaId={sonuc.bulmacaId} />

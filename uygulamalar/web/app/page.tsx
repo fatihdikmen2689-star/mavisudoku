@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Maskot } from '../bilesenler/Maskot.tsx';
 import { Reklam } from '../bilesenler/Reklam.tsx';
 import { SEVIYE_SIRASI } from '@mavisudoku/motor';
 import { UstMenu } from '../bilesenler/UstMenu.tsx';
@@ -27,6 +28,7 @@ export default async function AnaSayfa() {
       <main className="sayfa" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
         <section className="hero" aria-labelledby="hero-baslik">
           <div className="hero-sol">
+            <Maskot hal="selam" boyut={96} className="hero-maskot" />
             <p className="ust-yazi">{TARIH_BICIMI.format(new Date()).toLocaleUpperCase('tr')}</p>
             <h1 id="hero-baslik">Bugünün sudokusu seni bekliyor.</h1>
             <p>Her bulmaca sana bir kez gelir. Çöz, süreni bulmacanın sıralamasında gör, yorumlarda taktiğini paylaş.</p>

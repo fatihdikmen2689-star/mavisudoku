@@ -1,9 +1,10 @@
 'use client';
 /**
- * Kutlama parçaları: kısa konfeti patlaması, haftalık sıralamada yükselme satırı ve giriş sonrası hoş geldin bildirimi.
+ * Kutlama parçaları: kısa konfeti patlaması, sonuç ekranındaki sıralama tablosu ve giriş sonrası hoş geldin bildirimi.
  * Hepsi "hareketi azalt" ayarına uyar: o ayar açıksa konfeti hiç çizilmez, sayılar doğrudan son haliyle görünür.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { Maskot } from './Maskot.tsx';
 
 const hareketAzalt = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const RENKLER = ['#2F7BF5', '#7FB2FF', '#F28C28', '#FFC58F', '#5BC48A', '#FFFFFF'];
@@ -42,62 +43,90 @@ export function Konfeti() {
 export const SERI_ESIKLERI = [3, 7, 14, 30, 50, 100, 200, 365];
 export const seriDonumu = (seri: number) => SERI_ESIKLERI.includes(seri);
 
-function haftaKimligi(): string {
-  // Haftalar Türkiye saatiyle pazartesi başlar (sunucudaki genel sıralamayla aynı)
-  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(new Date());
-  const al = (t: string) => p.find((x) => x.type === t)!.value;
-  const gun = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(al('weekday'));
-  const tarih = new Date(Date.UTC(+al('year'), +al('month') - 1, +al('day') - gun));
-  return tarih.toISOString().slice(0, 10);
+/** Bir sayıyı başlangıçtan hedefe ~0,9 sn'de taşır (hareketi azalt açıksa doğrudan hedef) */
+function useGecis(baslangic: number | null, hedef: number | null, gecikme = 0): number | null {
+  const [d, setD] = useState<number | null>(null);
+  useEffect(() => {
+    if (hedef === null) return;
+    if (baslangic === null || baslangic === hedef || hareketAzalt()) { setD(hedef); return; }
+    setD(baslangic);
+    let id = 0;
+    const t = setTimeout(() => {
+      const bas = performance.now();
+      const adim = (z: number) => {
+        const x = Math.min(1, (z - bas) / 900), e = 1 - (1 - x) ** 3;
+        setD(Math.round(baslangic + (hedef - baslangic) * e));
+        if (x < 1) id = requestAnimationFrame(adim);
+      };
+      id = requestAnimationFrame(adim);
+    }, gecikme);
+    return () => { clearTimeout(t); cancelAnimationFrame(id); };
+  }, [baslangic, hedef, gecikme]);
+  return d;
 }
 
-/** Sonuç ekranında: haftalık genel sıralamadaki yerin ve bu çözümle kaç sıra yükseldiğin */
-export function HaftalikSira() {
-  const [d, setD] = useState<{ onceki: number | null; yeni: number } | null>(null);
-  const [gosterilen, setGosterilen] = useState<number | null>(null);
+type Donem = 'gun' | 'hafta' | 'tum';
+interface DonemSatiri { donem: Donem; ad: string; puan: number; oncekiPuan: number; sira: number; oncekiSira: number | null; yeni: boolean }
+const DONEMLER: [Donem, string][] = [['gun', 'Bugün'], ['hafta', 'Bu hafta'], ['tum', 'Tüm zamanlar']];
+const LISTE_SINIRI = 100;
+
+/**
+ * Sonuç ekranındaki sıralama tablosu: bu bulmaca, bugün, bu hafta ve tüm zamanlar.
+ * Önceki sıra, bu çözümden önceki puanınla listedeki diğer oyuncular karşılaştırılarak bulunur.
+ */
+export function SiralamaTablosu({ kazanilan, bulmacaSira, bulmacaToplam, bulmacaId }: { kazanilan: number; bulmacaSira: number | null; bulmacaToplam: number; bulmacaId: number }) {
+  const [satirlar, setSatirlar] = useState<DonemSatiri[] | null>(null);
   useEffect(() => {
     let iptal = false;
     (async () => {
-      try {
-        const r = await fetch('/api/siralama?donem=hafta', { cache: 'no-store' });
-        if (!r.ok) return;
-        const { liste } = await r.json() as { liste: { sira: number; benim: boolean }[] };
-        const ben = liste.find((x) => x.benim);
-        if (!ben || iptal) return;
-        const hafta = haftaKimligi();
-        let onceki: number | null = null;
+      const sonuc = await Promise.all(DONEMLER.map(async ([donem, ad]): Promise<DonemSatiri | null> => {
         try {
-          const k = JSON.parse(localStorage.getItem('ms:hafta-sira') ?? 'null') as { hafta: string; sira: number } | null;
-          if (k?.hafta === hafta) onceki = k.sira;
-          localStorage.setItem('ms:hafta-sira', JSON.stringify({ hafta, sira: ben.sira }));
-        } catch { /* depolama kapalı */ }
-        setD({ onceki, yeni: ben.sira });
-      } catch { /* sessiz */ }
+          const r = await fetch(`/api/siralama?donem=${donem}`, { cache: 'no-store' });
+          if (!r.ok) return null;
+          const { liste } = await r.json() as { liste: { sira: number; puan: number; benim: boolean }[] };
+          const ben = liste.find((x) => x.benim);
+          if (!ben) return null;
+          const oncekiPuan = Math.max(0, ben.puan - kazanilan);
+          const yeni = oncekiPuan === 0;
+          const digerleri = liste.filter((x) => !x.benim);
+          const ustte = digerleri.filter((x) => x.puan > oncekiPuan).length;
+          // Liste kesikse ve önceki yer listenin dışındaysa önceki sırayı bilemeyiz
+          const oncekiSira = yeni || (digerleri.length >= LISTE_SINIRI && ustte >= LISTE_SINIRI) ? null : ustte + 1;
+          return { donem, ad, puan: ben.puan, oncekiPuan, sira: ben.sira, oncekiSira, yeni };
+        } catch { return null; }
+      }));
+      if (!iptal) setSatirlar(sonuc.filter((x): x is DonemSatiri => !!x));
     })();
     return () => { iptal = true; };
-  }, []);
-  // Yükseldiysen eski sıradan yenisine doğru say
-  useEffect(() => {
-    if (!d) return;
-    if (d.onceki === null || d.onceki <= d.yeni || hareketAzalt()) { setGosterilen(d.yeni); return; }
-    const bas = performance.now(), sure = 900;
-    let id = 0;
-    const adim = (t: number) => {
-      const x = Math.min(1, (t - bas) / sure), e = 1 - (1 - x) ** 3;
-      setGosterilen(Math.round(d.onceki! + (d.yeni - d.onceki!) * e));
-      if (x < 1) id = requestAnimationFrame(adim);
-    };
-    id = requestAnimationFrame(adim);
-    return () => cancelAnimationFrame(id);
-  }, [d]);
-  if (!d || gosterilen === null) return null;
-  const fark = d.onceki !== null ? d.onceki - d.yeni : 0;
+  }, [kazanilan]);
   return (
-    <a href="/siralama?donem=hafta" className={`haftalik${fark > 0 ? ' yukseldi' : ''}`}>
-      <span>Haftalık genel sıralama</span>
-      <strong>
-        {fark > 0 && <><s>{d.onceki}.</s> → </>}{gosterilen}.
-        {fark > 0 && <em aria-label={`${fark} sıra yükseldin`}>▲ {fark}</em>}
+    <div className="siralama-tablo" aria-label="Sıralamalardaki yerin">
+      {bulmacaSira !== null && (
+        <a className="st-satir" href={`/bulmaca/${bulmacaId}`} style={{ ['--s' as string]: 0 } as React.CSSProperties}>
+          <span className="st-ad">Bu bulmaca</span>
+          <span className="st-puan">{bulmacaToplam} kişi çözdü</span>
+          <strong className="st-sira">{bulmacaSira}.</strong>
+        </a>
+      )}
+      {satirlar === null && <div className="st-satir st-bos" aria-hidden="true" />}
+      {satirlar?.map((s, i) => <DonemSatir key={s.donem} s={s} sira={i + 1} />)}
+    </div>
+  );
+}
+
+function DonemSatir({ s, sira }: { s: DonemSatiri; sira: number }) {
+  const gecikme = 250 + sira * 160;
+  const puan = useGecis(s.oncekiPuan, s.puan, gecikme);
+  const yer = useGecis(s.oncekiSira, s.sira, gecikme);
+  const fark = s.oncekiSira !== null ? s.oncekiSira - s.sira : 0;
+  return (
+    <a className={`st-satir${fark > 0 || s.yeni ? ' yukseldi' : ''}`} href={`/siralama?donem=${s.donem}`} style={{ ['--s' as string]: sira } as React.CSSProperties}>
+      <span className="st-ad">{s.ad}</span>
+      <span className="st-puan"><em className="st-artis">+{s.puan - s.oncekiPuan}</em>{(puan ?? s.puan).toLocaleString('tr-TR')} puan</span>
+      <strong className="st-sira">
+        {(yer ?? s.sira).toLocaleString('tr-TR')}.
+        {fark > 0 && <em className="st-yukselis" aria-label={`${fark} sıra yükseldin`}><svg viewBox="0 0 10 8" aria-hidden="true"><path d="M5 0l5 8H0z" /></svg>{fark}</em>}
+        {s.yeni && <em className="st-yukselis" aria-label="Bu dönemde ilk çözümün">yeni</em>}
       </strong>
     </a>
   );
@@ -126,7 +155,7 @@ export function HosGeldin({ ad, seri }: { ad: string; seri: number }) {
   ].filter(Boolean).join(' ');
   return (
     <div className="hosgeldin" role="status" aria-live="polite">
-      <span className="el" aria-hidden="true">👋</span>
+      <Maskot hal="selam" boyut={52} />
       <div>
         <strong>{bilgi.tip === 'kayit' ? `Aramıza hoş geldin, ${ad}!` : `Tekrar hoş geldin, ${ad}!`}</strong>
         {alt && <span>{alt}</span>}
