@@ -149,12 +149,9 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
     const kok = document.documentElement;
     kok.classList.toggle('oyun-modu', oyunModu);
     yaz(MOD_ANAHTAR, oyunModu);
-    // Koyu renkler: oyun modunda ya da sistem karanlık moddayken
-    const sistem = window.matchMedia('(prefers-color-scheme: dark)');
-    const uygula = () => kok.classList.toggle('koyu', oyunModu || sistem.matches);
-    uygula();
-    sistem.addEventListener('change', uygula);
-    return () => { sistem.removeEventListener('change', uygula); kok.classList.remove('oyun-modu', 'koyu'); };
+    // Koyu renkler yalnızca oyun modunda; cihaz karanlık moddayken de oyun beyaz kalır
+    kok.classList.toggle('koyu', oyunModu);
+    return () => { kok.classList.remove('oyun-modu', 'koyu'); };
   }, [oyunModu]);
 
   // Süre: duraklatınca ve sekme gizlenince durur

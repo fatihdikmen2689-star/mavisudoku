@@ -69,3 +69,13 @@
   .sure-kutu { gap: 6px; flex: none; }
   .oyun-cubuk .sure { font-size: 18px; padding: 6px 8px; border-radius: 11px; }
 }
+
+/* Tahta vurguları: daha koyu ve belirgin (satır/sütun/kutu < aynı rakam < seçili) */
+.hucre.bolge { background: #D9E6FB; }
+.hucre.ayni { background: #B7D0F8; }
+.hucre.secili { background: #8AB3F3; }
+
+/* Alt bilgi: içerik kısa olsa da ekranın en altında */
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+body > main, body > .sayfa { width: 100%; }
+body > .alt { margin-top: auto; }
