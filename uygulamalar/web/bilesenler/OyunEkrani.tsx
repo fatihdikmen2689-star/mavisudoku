@@ -21,6 +21,7 @@ import { InstagramBaglanti } from './Instagram.tsx';
 import { sesCal, sesAcikMi, sesAyarla } from '../lib/ses.ts';
 import { odulluAcik, odulluReklamGoster } from '../lib/odullu.ts';
 import { ipucuPlani, kalinParcala, type IpucuPlani } from '../lib/ipucu-aciklama.ts';
+import { olayGonder } from './Olcum.tsx';
 const EK_HAK_SINIRI = EK_HAK;
 
 interface Adim { i: number; deger: number; not: number }
@@ -346,6 +347,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
     const s = await odulluReklamGoster();
     setReklamda(false);
     if (s === 'kapatildi') { setReklamMesaj('Hak kazanmak için reklamı sonuna kadar izlemelisin.'); return false; }
+    if (s === 'odul') olayGonder('odullu');
     if (s === 'yok') setReklamMesaj('Şu an reklam bulunamadı; bu seferlik hakkın hediye.');
     if (tur === 'hata') guncelle((p) => ({ ...p, ekHata: (p.ekHata ?? 0) + 1 }));
     else ipucuBaslat(true);
@@ -657,7 +659,8 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
               <div><dt>En iyi süre</dt><dd>{sureMetni(sonuc ? Math.min(ozet.enIyi ?? sonuc.sure, sonuc.sure) : ozet.enIyi)}</dd></div>
             </dl>
           </section>}
-          <Reklam yer="yan" uzun />
+          {/* Çocuklara yönelik Mini seviyelerde reklam yok */}
+          {seviye !== 'mini4' && seviye !== 'mini6' && <Reklam yer="yan" uzun />}
         </aside>
       </main>
     </>
@@ -731,7 +734,7 @@ function SonucPaneli({ sonuc, uye, oyuncuAdi, onSiradaki, mac = false, izgara }:
         )}
         <Link className="koyu-btn" href={`/bulmaca/${sonuc.bulmacaId}`}>{uye ? 'Sıralama ve yorumlar' : 'Sıralamayı gör'}</Link>
         {!mac && <HikayePaylas bulmacaId={sonuc.bulmacaId} />}
-        <a className="koyu-btn" href={`https://wa.me/?text=${encodeURIComponent(`${paylasMetni} ${paylasUrl}`)}`} target="_blank" rel="noopener noreferrer">WhatsApp'ta paylaş</a>
+        <a className="koyu-btn" href={`https://wa.me/?text=${encodeURIComponent(`${paylasMetni} ${paylasUrl}`)}`} target="_blank" rel="noopener noreferrer" onClick={() => olayGonder('paylas-wa')}>WhatsApp'ta paylaş</a>
       </div>
       <InstagramBaglanti tur="kucuk" />
     </section>

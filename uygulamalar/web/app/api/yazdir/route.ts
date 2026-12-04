@@ -1,4 +1,6 @@
 import { cocukPdf, EN_FAZLA_ADET, SAYFA_BASI } from '../../../sunucu/yazdir.ts';
+import { veritabani } from '../../../sunucu/db.ts';
+import { olayKaydet } from '../../../sunucu/olcum.ts';
 
 export const runtime = 'nodejs';
 
@@ -12,6 +14,7 @@ export async function GET(istek: Request) {
   const verilen = Number.parseInt(p.get('tohum') ?? '', 10);
   const tohum = Number.isFinite(verilen) && verilen >= 0 ? verilen % 2 ** 31 : Math.floor(Math.random() * 2 ** 31);
   const pdf = await cocukPdf({ boyut, adet, tohum });
+  if (!/bot|crawl|spider/i.test(istek.headers.get('user-agent') ?? '')) await olayKaydet(await veritabani(), 'pdf');
   return new Response(pdf as unknown as BodyInit, {
     headers: {
       'Content-Type': 'application/pdf',

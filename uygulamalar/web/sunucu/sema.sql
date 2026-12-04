@@ -192,3 +192,18 @@ CREATE TABLE IF NOT EXISTS ayarlar (
   anahtar TEXT PRIMARY KEY,
   deger TEXT NOT NULL
 );
+
+-- Çerezsiz, kişisel veri tutmayan ölçüm: günlük sayaçlar
+CREATE TABLE IF NOT EXISTS olaylar (
+  gun DATE NOT NULL,
+  tur TEXT NOT NULL,
+  yol TEXT NOT NULL DEFAULT '',
+  sayi INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (gun, tur, yol)
+);
+-- Günlük tekil ziyaretçi: günlük değişen gizli tuzla tek yönlü özet; 2 günden eskisi silinir, sayısı olaylar'a yazılır
+CREATE TABLE IF NOT EXISTS gunluk_ziyaretci (
+  gun DATE NOT NULL,
+  iz TEXT NOT NULL,
+  PRIMARY KEY (gun, iz)
+);

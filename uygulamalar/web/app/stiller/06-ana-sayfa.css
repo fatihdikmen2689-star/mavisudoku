@@ -33,4 +33,4 @@
 @media (max-width: 900px) { .seviye-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); } .seviye-kart { min-height: 0; } }
 @media (max-width: 420px) { .seviye-kart small { display: none; } .sk-simge span { display: none; } }
 
-.liste-hizli li { border-radius: 12px; }
+.liste-hizli li { border-radius: 14px; }

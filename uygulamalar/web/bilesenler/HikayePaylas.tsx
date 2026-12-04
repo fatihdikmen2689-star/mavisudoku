@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { videoDestekleniyor, videoUret } from '../lib/video-hikaye.ts';
+import { olayGonder } from './Olcum.tsx';
 
 /** bulmacaId: çözüm hikâyesi; macId: maç kazanma hikâyesi */
 export function HikayePaylas({ bulmacaId, macId, sampiyon = false }: { bulmacaId?: number; macId?: number; sampiyon?: boolean }) {
@@ -20,7 +21,7 @@ export function HikayePaylas({ bulmacaId, macId, sampiyon = false }: { bulmacaId
   const [videoOran, setVideoOran] = useState<number | null>(null);
   const videoYap = async () => {
     setDurum(null); setVideoOran(0);
-    try { setVideo(await videoUret(api, setVideoOran)); }
+    try { setVideo(await videoUret(api, setVideoOran)); olayGonder('video'); }
     catch (e) { setDurum((e as Error).message || 'Video hazırlanamadı.'); }
     finally { setVideoOran(null); }
   };
@@ -64,7 +65,7 @@ export function HikayePaylas({ bulmacaId, macId, sampiyon = false }: { bulmacaId
 
   return (
     <>
-      <button type="button" className="koyu-btn instagram-btn" onClick={() => setAcik(true)}>
+      <button type="button" className="koyu-btn instagram-btn" onClick={() => { setAcik(true); olayGonder('hikaye'); }}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" /></svg>
         Instagram'da paylaş
       </button>

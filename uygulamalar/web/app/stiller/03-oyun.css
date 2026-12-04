@@ -13,13 +13,13 @@
 .araclar button:disabled { opacity: .45; cursor: not-allowed; }
 .araclar button.acik { background: var(--acik); color: var(--mavi); box-shadow: inset 0 0 0 2px var(--mavi); }
 .araclar em { position: absolute; top: -7px; right: 6px; font-style: normal; font-size: 10px; font-weight: 700; line-height: 1; border-radius: 999px; }
-.araclar .etiket { padding: 4px 6px; background: #8796AC; color: #fff; }
+.araclar .etiket { padding: 4px 6px; background: #5B6B82; color: #fff; }
 .araclar .acik .etiket { background: var(--mavi); }
 .araclar .sayac { min-width: 20px; height: 20px; display: grid; place-items: center; background: var(--mavi); color: #fff; font-size: 11px; }
 .rakamlar { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
-.rakam { position: relative; min-height: 58px; border: 0; background: #E9F0FA; border-radius: 12px; color: var(--mavi); display: grid; place-items: center; line-height: 1; }
+.rakam { position: relative; min-height: 58px; border: 0; background: #E9F0FA; border-radius: 14px; color: var(--mavi); display: grid; place-items: center; line-height: 1; }
 .rakam b { font-size: 28px; font-weight: 500; }
-.rakam small { position: absolute; top: 5px; right: 7px; font-size: 10px; color: #6A7A92; font-weight: 500; }
+.rakam small { position: absolute; top: 5px; right: 7px; font-size: 10px; color: #4A5A72; font-weight: 500; }
 .rakam svg { width: 26px; height: 26px; fill: none; stroke: #9AAAC0; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .rakam.bitti { background: #F4F7FB; cursor: default; }
 .rakam:not(:disabled):hover { background: #DDE8F7; }
@@ -43,7 +43,7 @@
 
 /* Oyun sayfası beyaz zemin */
 body:has(.oyun-sayfa) { background: #fff; }
-.mod-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid #3E5F8C; border-radius: 12px; background: transparent; color: #fff; font-size: 14px; font-weight: 500; }
+.mod-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid #3E5F8C; border-radius: 14px; background: transparent; color: #fff; font-size: 14px; font-weight: 500; }
 .mod-btn:hover { background: rgba(255,255,255,.08); }
 .mod-btn.acik { background: #fff; color: var(--lacivert); border-color: #fff; }
 .mod-btn .kisa-yazi { display: none; }
@@ -72,7 +72,7 @@ html.koyu .araclar button, html.koyu .rakam { background: #16294A; color: #DCE8F
 html.koyu .rakam { color: #8FB8FF; }
 html.koyu .araclar button:hover:not(:disabled), html.koyu .rakam:not(:disabled):hover { background: #1E3762; }
 html.koyu .araclar button.acik { background: #1E3762; color: #8FB8FF; box-shadow: inset 0 0 0 2px #5C8FE0; }
-html.koyu .rakam small { color: #7088AC; }
+html.koyu .rakam small { color: #A3B8D6; }
 html.koyu .notlar { color: #8FA6C6; }
 html.koyu .rakam.bitti { background: #0E1B30; }
 html.koyu .rakam svg { stroke: #4D6688; }
@@ -86,7 +86,7 @@ html.koyu .rakam svg { stroke: #4D6688; }
 /* Koyu renkler: oyun modunda ya da telefon/bilgisayar karanlık moddayken oyun sayfasında */
 html.koyu .zorluk a { color: #9FB3CF; }
 html.koyu .zorluk a:hover, html.koyu .zorluk a[aria-current="page"] { color: #fff; background: #16294A; }
-html.koyu .zorluk-baslik { color: #7088AC; }
+html.koyu .zorluk-baslik { color: #93A9C9; }
 html.koyu .yan-sutun .kart { background: #10203A; border-color: #223A5E; color: #DCE8FF; }
 html.koyu .yan-sutun .kart h2, html.koyu .yan-sutun .kart b, html.koyu .yan-sutun .kart strong { color: #fff; }
 html.koyu .yan-sutun .kart small, html.koyu .yan-sutun .kart p { color: #8FA6C6; }

@@ -4,7 +4,7 @@ import { ADSENSE_ISTEMCI, REKLAM_SLOT, type ReklamYeri } from '../lib/reklam.ts'
 
 /**
  * Reklam alanı. Yer ayrılmış kutu sayfa kaymasını önler; "Reklam" etiketi içeriğe karışmasın diye görünür.
- * Çocuklara yönelik sayfalarda (yazdırılabilir) kullanılmaz.
+ * Çocuklara yönelik sayfalarda kullanılmaz: yazdırılabilir sudoku, Mini 4×4 / 6×6 oyunları ve bulmaca sayfaları.
  */
 export function Reklam({ yer, uzun = false, style }: { yer: ReklamYeri; uzun?: boolean; style?: React.CSSProperties }) {
   const slot = REKLAM_SLOT[yer];

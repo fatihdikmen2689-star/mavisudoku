@@ -1,0 +1,9 @@
+/* Hafif mod (zayıf cihaz / veri tasarrufu): yalnızca süs animasyonları kapanır.
+   Bilgi veren hareketler (uçan puan, tamamlandı etiketi, hata vurgusu, ipucu) çalışmaya devam eder. */
+html.hafif .maskot .m-govde, html.hafif .maskot .m-gozler, html.hafif .maskot .m-kol-sag, html.hafif .maskot .m-kol-sol,
+html.hafif .m-golge, html.hafif .m-yildizlar *, html.hafif .m-dusunce, html.hafif .m-tac, html.hafif .m-buyutec,
+html.hafif .takvim, html.hafif .sonuc-zemin span, html.hafif .konfeti *, html.hafif .gp-tahta,
+html.hafif .seviye-izgara > *, html.hafif .taktik-liste > *, html.hafif .yr-simgeler span,
+html.hafif .tahta.cozuldu .hucre, html.hafif .hucre .d.ilk { animation: none !important; transition: none !important; }
+html.hafif .sonuc-zemin, html.hafif .konfeti, html.hafif .gunun-pano::after { display: none !important; }
+html.hafif .ust, html.hafif .hikaye-pencere, html.hafif .cerez { backdrop-filter: none !important; }

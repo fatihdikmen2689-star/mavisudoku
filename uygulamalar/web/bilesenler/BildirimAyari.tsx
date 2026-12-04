@@ -4,6 +4,7 @@
  * iPhone/iPad'de bildirimler yalnızca site Ana Ekran'a eklendiğinde çalışır.
  */
 import { useEffect, useState } from 'react';
+import { olayGonder } from './Olcum.tsx';
 
 type Durum = 'yukleniyor' | 'desteklenmiyor' | 'ios-ekle' | 'kapali' | 'acik' | 'engelli';
 
@@ -40,7 +41,7 @@ export function BildirimAyari() {
       const abonelik = (await kayit.pushManager.getSubscription()) ?? (await kayit.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: anahtarCoz(anahtar) }));
       const r = await fetch('/api/bildirim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ucNokta: abonelik.endpoint }) });
       if (!r.ok) throw new Error((await r.json()).hata);
-      setDurum('acik');
+      setDurum('acik'); olayGonder('bildirim-ac');
     } catch (e) {
       setHata((e as Error).message || 'Bildirimler açılamadı.');
     } finally { setBekle(false); }

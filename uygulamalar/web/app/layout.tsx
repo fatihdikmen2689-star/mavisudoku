@@ -12,6 +12,7 @@ import './stiller/08-telefon.css';
 import './stiller/09-ana-sayfa-2.css';
 import './stiller/10-sabit.css';
 import './stiller/11-kare-seviye.css';
+import './stiller/12-hafif.css';
 import { SwKayit } from '../bilesenler/SwKayit.tsx';
 import { testSunucusu } from '../lib/ortam.ts';
 import { HataDinleyici } from '../bilesenler/HataDinleyici.tsx';
@@ -20,6 +21,7 @@ import { Suspense } from 'react';
 import { AltBilgi } from '../bilesenler/AltBilgi.tsx';
 import { CerezBandi } from '../bilesenler/CerezBandi.tsx';
 import { ADSENSE_ISTEMCI, ONAY_BETIGI } from '../lib/reklam.ts';
+import { Olcum } from '../bilesenler/Olcum.tsx';
 import { eksikBilgiVar } from '../lib/yasal.ts';
 
 if (process.env.NODE_ENV === 'production' && eksikBilgiVar()) console.warn('[yasal] lib/yasal.ts içinde veri sorumlusunun adı ve adresi eksik: yayından önce doldurun.');
@@ -38,16 +40,19 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: '#0B2545', width: 'device-width', initialScale: 1 };
 
+const HAFIF_BETIK = `try{var n=navigator,c=n.connection;if((n.hardwareConcurrency&&n.hardwareConcurrency<=4&&(n.deviceMemory||4)<=4)||(c&&c.saveData))document.documentElement.classList.add('hafif')}catch(e){}`;
+
 export default function KokDuzen({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr">
-      {ADSENSE_ISTEMCI && (
-        <head>
-          <script dangerouslySetInnerHTML={{ __html: ONAY_BETIGI }} />
-          <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_ISTEMCI}`} crossOrigin="anonymous" />
-        </head>
-      )}
+    <html lang="tr" suppressHydrationWarning>
+      <head>
+        {/* Zayıf cihaz ya da veri tasarrufu: süs animasyonları kapanır (html.hafif) */}
+        <script dangerouslySetInnerHTML={{ __html: HAFIF_BETIK }} />
+        {ADSENSE_ISTEMCI && <script dangerouslySetInnerHTML={{ __html: ONAY_BETIGI }} />}
+        {ADSENSE_ISTEMCI && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_ISTEMCI}`} crossOrigin="anonymous" />}
+      </head>
       <body>
+        <Olcum />
         {children}
         <AltBilgi />
         <CerezBandi />
