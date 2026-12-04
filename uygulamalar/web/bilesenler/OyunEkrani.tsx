@@ -468,7 +468,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
           {!panel && oyun && p && (
             <div className="genislik oyun-genis" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div className="durum">
-                <span>Hata: <b style={{ color: 'var(--kirmizi)' }}>{p.hata}</b>{hataHakki !== null && <>/{hataSiniri}</>}</span>
+                <span>Hata: <b style={{ color: '#E07A10' }}>{p.hata}</b>{hataHakki !== null && <>/{hataSiniri}</>}</span>
                 <span>İpucu: <b>{p.ipucu}/{ipucuSiniri}</b></span>
                 {canli && (
                   <span className="canli-puan" aria-live="polite" aria-label={`Puan ${canli.ham}`}>

@@ -188,7 +188,7 @@ html.koyu .canli-puan b { color: #fff; }
 .puan-ucan { position: absolute; left: 50%; top: -4px; margin-left: 46px; font-style: normal; font-weight: 800; font-size: 17px; pointer-events: none; white-space: nowrap; }
 .puan-ucan.arti { color: #1F9D5C; }
 .puan-ucan.bonus { color: #E07A10; font-size: 20px; }
-.puan-ucan.eksi { color: var(--kirmizi); }
+.puan-ucan.eksi { color: #E07A10; }
 @media (prefers-reduced-motion: no-preference) {
   .puan-ucan { animation: puan-uc 1.1s ease-out forwards; }
   @keyframes puan-uc { 0% { opacity: 0; transform: translateY(8px) scale(.8); } 15% { opacity: 1; transform: translateY(0) scale(1.1); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px) scale(1); } }
@@ -196,9 +196,9 @@ html.koyu .canli-puan b { color: #fff; }
 @media (prefers-reduced-motion: reduce) { .puan-ucan { opacity: 0; } }
 
 /* Hata tepkisi: yanlış rakamla çakışan hücreler */
-.hucre.cakisma { background: #FBE1E6 !important; color: #C0304A !important; }
-html.koyu .hucre.cakisma { background: #4A1F2A !important; color: #FF8F9E !important; }
-@media (prefers-reduced-motion: no-preference) { .hucre.cakisma { animation: cakisma-nabiz .5s ease-out 2; } @keyframes cakisma-nabiz { 50% { box-shadow: inset 0 0 0 3px rgba(224,72,96,.55); } } }
+.hucre.cakisma { background: #FFEBD6 !important; color: #C2620A !important; }
+html.koyu .hucre.cakisma { background: #4A3015 !important; color: #FFB46A !important; }
+@media (prefers-reduced-motion: no-preference) { .hucre.cakisma { animation: cakisma-nabiz .5s ease-out 2; } @keyframes cakisma-nabiz { 50% { box-shadow: inset 0 0 0 3px rgba(242,140,40,.6); } } }
 
 /* Açıklamalı ipucu: tahta kararır, ilgili hücreler aydınlanır, yanda adım kartı */
 .kontrol { position: relative; }
@@ -255,3 +255,7 @@ html.koyu .tamam-etiket { background: #7FB2FF; color: #0B2545; }
 .dokum-toplam small { font-size: 11.5px; font-weight: 700; color: var(--soluk); text-transform: uppercase; letter-spacing: .5px; }
 .dokum-toplam b { font-size: 28px; font-weight: 800; color: #1F9D5C; font-family: 'MS Rakam', 'Inter Variable', Inter, sans-serif; }
 @media (prefers-reduced-motion: no-preference) { .dokum-toplam { animation: cip-gel .5s cubic-bezier(.2,.9,.3,1.4) both; animation-delay: 1.1s; } }
+
+/* Hata rengi turuncu (kırmızı yerine) */
+.hucre.yanlis { background: #FFE2C4 !important; color: #C2620A !important; }
+html.koyu .hucre.yanlis { background: #5A3510 !important; color: #FFB46A !important; }
