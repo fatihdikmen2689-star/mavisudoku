@@ -80,10 +80,7 @@ export default async function AnaSayfa() {
         </p>
 
         <section id="seviyeler" aria-labelledby="seviye-baslik">
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 14 }}>
-            <h2 id="seviye-baslik" style={{ margin: 0, fontSize: 24, fontWeight: 700, color: 'var(--lacivert)' }}>Seviyeni seç</h2>
-            <Link href="/seviyeler" style={{ fontSize: 14, fontWeight: 600 }}>Seviyeleri tanı →</Link>
-          </div>
+          <h2 id="seviye-baslik" style={{ margin: '0 0 14px', fontSize: 24, fontWeight: 700, color: 'var(--lacivert)' }}>Seviyeni seç</h2>
           <div className="seviye-izgara">
             {SEVIYE_SIRASI.map((s, k) => {
               const o = ozet.seviyeler[s], sv = SEVIYELER[s];
