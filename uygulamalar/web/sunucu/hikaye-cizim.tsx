@@ -85,15 +85,21 @@ export function BuyukKupa({ boyut = 240 }: { boyut?: number }) {
 }
 
 /** Kupaya yaslanmış, güneş gözlüklü, el sallayan havalı Kare: büyük kupa, parıltı ve hareket çizgileri */
-export function HavaliMaskot({ boyut = 260, aksesuar = 'gozluk' }: { boyut?: number; aksesuar?: 'gozluk' | 'tac' }) {
+export const VIDEO_KARE = 12;
+/** kare: video için poz sırası (0..VIDEO_KARE-1); maskot sallanır, zıplar, el sallar */
+export function HavaliMaskot({ boyut = 260, aksesuar = 'gozluk', kare = 0 }: { boyut?: number; aksesuar?: 'gozluk' | 'tac'; kare?: number }) {
+  const a = (kare / VIDEO_KARE) * Math.PI * 2;
+  const don = -8 + Math.sin(a) * 7;
+  const zipla = -Math.abs(Math.sin(a)) * boyut * 0.07;
+  const cizgi = Math.floor(kare / 2) % 2 === 0;
   return (
     <div style={{ display: 'flex', alignItems: 'flex-end' }}>
       <BuyukKupa boyut={boyut * 1.05} />
-      <div style={{ display: 'flex', position: 'relative', transform: 'rotate(-8deg)', marginLeft: -boyut * 0.3, marginBottom: -boyut * 0.02 }}>
+      <div style={{ display: 'flex', position: 'relative', transform: `translateY(${zipla.toFixed(1)}px) rotate(${don.toFixed(1)}deg)`, marginLeft: -boyut * 0.3, marginBottom: -boyut * 0.02 }}>
         {Maskot({ hal: 'selam', aksesuar, boyut })}
         {/* el sallama çizgileri */}
-        <svg width={boyut * 0.34} height={boyut * 0.4} viewBox="0 0 40 48" style={{ position: 'absolute', right: -boyut * 0.2, top: -boyut * 0.06 }}>
-          <path d="M8 6 Q20 2 26 12 M10 18 Q24 14 32 24 M12 30 Q26 28 36 36" stroke="#7FB2FF" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+        <svg width={boyut * 0.34} height={boyut * 0.4} viewBox="0 0 40 48" style={{ position: 'absolute', right: -boyut * (cizgi ? 0.2 : 0.24), top: -boyut * (cizgi ? 0.06 : 0.1) }}>
+          <path d={cizgi ? 'M8 6 Q20 2 26 12 M10 18 Q24 14 32 24 M12 30 Q26 28 36 36' : 'M8 10 Q20 6 26 16 M10 22 Q24 18 32 28'} stroke="#7FB2FF" strokeWidth="3.2" strokeLinecap="round" fill="none" />
         </svg>
         {aksesuar === 'gozluk' && (
           <svg width={boyut * 0.2} height={boyut * 0.2} viewBox="0 0 24 24" style={{ position: 'absolute', left: boyut * 0.02, top: boyut * 0.26 }}>

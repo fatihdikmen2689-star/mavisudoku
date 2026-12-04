@@ -4,7 +4,7 @@
  */
 import { ImageResponse } from 'next/og';
 import { veritabani } from '../../../../sunucu/db.ts';
-import { L, L2, T, Izgara, Kutu, yaziRengi, Logo, siteAdi, fontListesi, HavaliMaskot, Zemin, ZEMIN_RENGI } from '../../../../sunucu/hikaye-cizim.tsx';
+import { L, L2, T, Izgara, Kutu, yaziRengi, Logo, siteAdi, fontListesi, HavaliMaskot, Zemin, ZEMIN_RENGI, VIDEO_KARE } from '../../../../sunucu/hikaye-cizim.tsx';
 import { mevcutOyuncu, hataYaniti } from '../../../../sunucu/istek.ts';
 import { hikayeVerisi } from '../../../../sunucu/hikaye.ts';
 import { OyunHatasi } from '../../../../sunucu/oyun.ts';
@@ -12,8 +12,9 @@ import { SEVIYE_UI, sureMetni, sayi } from '../../../../lib/bicim.ts';
 
 export const runtime = 'nodejs';
 
-export async function GET(_: Request, ctx: { params: Promise<{ bulmacaId: string }> }) {
+export async function GET(istek: Request, ctx: { params: Promise<{ bulmacaId: string }> }) {
   try {
+    const kare = Math.max(0, Math.min(VIDEO_KARE - 1, Number(new URL(istek.url).searchParams.get('kare')) || 0));
     const id = Number((await ctx.params).bulmacaId);
     if (!Number.isInteger(id) || id <= 0) throw new OyunHatasi('Bulmaca bulunamadı.', 404);
     const v = await hikayeVerisi(await veritabani(), await mevcutOyuncu(), id);
@@ -40,7 +41,7 @@ export async function GET(_: Request, ctx: { params: Promise<{ bulmacaId: string
           </div>
           {/* Bulmaca önizlemesi (yalnızca verilen rakamlar) */}
           <div style={{ display: 'flex', marginTop: 50, width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-            <HavaliMaskot boyut={235} />
+            <HavaliMaskot boyut={235} kare={kare} />
             <Izgara bulmaca={v.bulmaca} boyut={330} />
           </div>
           <div style={{ display: 'flex', flex: 1 }} />

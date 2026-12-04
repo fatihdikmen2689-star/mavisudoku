@@ -1,7 +1,7 @@
 /** Maç kazanma hikâyesi (1080×1920 PNG): "ali, ayse ile mücadeleyi kazandı" */
 import { ImageResponse } from 'next/og';
 import { veritabani } from '../../../../../sunucu/db.ts';
-import { L, T, MA, Kutu, yaziRengi, Logo, siteAdi, fontListesi, HavaliMaskot, Zemin, ZEMIN_RENGI } from '../../../../../sunucu/hikaye-cizim.tsx';
+import { L, T, MA, Kutu, yaziRengi, Logo, siteAdi, fontListesi, HavaliMaskot, Zemin, ZEMIN_RENGI, VIDEO_KARE } from '../../../../../sunucu/hikaye-cizim.tsx';
 import { mevcutOyuncu, hataYaniti } from '../../../../../sunucu/istek.ts';
 import { macHikayesiVerisi } from '../../../../../sunucu/hikaye.ts';
 import { OyunHatasi } from '../../../../../sunucu/oyun.ts';
@@ -9,8 +9,9 @@ import { SEVIYE_UI, sureMetni } from '../../../../../lib/bicim.ts';
 
 export const runtime = 'nodejs';
 
-export async function GET(_: Request, ctx: { params: Promise<{ macId: string }> }) {
+export async function GET(istek: Request, ctx: { params: Promise<{ macId: string }> }) {
   try {
+    const kare = Math.max(0, Math.min(VIDEO_KARE - 1, Number(new URL(istek.url).searchParams.get('kare')) || 0));
     const id = Number((await ctx.params).macId);
     if (!Number.isInteger(id) || id <= 0) throw new OyunHatasi('Maç bulunamadı.', 404);
     const v = await macHikayesiVerisi(await veritabani(), await mevcutOyuncu(), id);
@@ -25,7 +26,7 @@ export async function GET(_: Request, ctx: { params: Promise<{ macId: string }> 
             <div style={{ display: 'flex', background: '#F28C28', color: '#2B1400', borderRadius: 999, padding: '12px 30px', fontSize: 34, fontWeight: 700 }}>MÜCADELE</div>
             <div style={{ display: 'flex', background: ui.renk, color: yaziRengi(ui.renk), borderRadius: 999, padding: '12px 30px', fontSize: 34, fontWeight: 700 }}>{ui.ad}</div>
           </div>
-          <div style={{ display: 'flex', marginTop: 40 }}><HavaliMaskot boyut={270} /></div>
+          <div style={{ display: 'flex', marginTop: 40 }}><HavaliMaskot boyut={270} kare={kare} /></div>
           <div style={{ display: 'flex', marginTop: 30, fontSize: kucult(v.ben, 120), fontWeight: 700, color: '#fff', letterSpacing: -3 }}>{v.ben}</div>
           <div style={{ display: 'flex', marginTop: 10, fontSize: 48, fontWeight: 500, color: '#C9DBF5', textAlign: 'center' }}>
             <span style={{ color: MA, fontWeight: 700 }}>{v.rakip}</span>&nbsp;ile mücadeleyi kazandı!

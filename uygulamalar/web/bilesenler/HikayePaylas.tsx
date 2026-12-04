@@ -4,6 +4,7 @@
  * Telefonda paylaş menüsünü açar (Instagram seçilince görsel hikâye ekranına gider), bilgisayarda indirir.
  */
 import { useEffect, useRef, useState } from 'react';
+import { videoDestekleniyor, videoUret } from '../lib/video-hikaye.ts';
 
 /** bulmacaId: çözüm hikâyesi; macId: maç kazanma hikâyesi */
 export function HikayePaylas({ bulmacaId, macId, sampiyon = false }: { bulmacaId?: number; macId?: number; sampiyon?: boolean }) {
@@ -15,6 +16,21 @@ export function HikayePaylas({ bulmacaId, macId, sampiyon = false }: { bulmacaId
   const [adres, setAdres] = useState<string | null>(null);
   const [durum, setDurum] = useState<string | null>(null);
   const pencere = useRef<HTMLDialogElement>(null);
+  const [video, setVideo] = useState<{ dosya: File; adres: string } | null>(null);
+  const [videoOran, setVideoOran] = useState<number | null>(null);
+  const videoYap = async () => {
+    setDurum(null); setVideoOran(0);
+    try { setVideo(await videoUret(api, setVideoOran)); }
+    catch (e) { setDurum((e as Error).message || 'Video hazırlanamadı.'); }
+    finally { setVideoOran(null); }
+  };
+  const videoPaylas = async () => {
+    if (!video) return;
+    try {
+      if (navigator.canShare?.({ files: [video.dosya] })) await navigator.share({ files: [video.dosya], title: 'MaviSudoku', text: davet });
+      else { const a = document.createElement('a'); a.href = video.adres; a.download = video.dosya.name; a.click(); }
+    } catch (e) { if ((e as Error).name !== 'AbortError') setDurum('Paylaşılamadı; videoyu indirip Instagram\'dan seçebilirsin.'); }
+  };
   const paylasilabilir = typeof navigator !== 'undefined' && !!dosya && !!navigator.canShare?.({ files: [dosya] });
 
   useEffect(() => {
@@ -35,7 +51,7 @@ export function HikayePaylas({ bulmacaId, macId, sampiyon = false }: { bulmacaId
     return () => { iptal = true; if (url) URL.revokeObjectURL(url); };
   }, [acik, api, dosyaAdi]);
 
-  const kapat = () => { pencere.current?.close(); setAcik(false); setDosya(null); setAdres(null); setDurum(null); };
+  const kapat = () => { pencere.current?.close(); setAcik(false); setDosya(null); setAdres(null); setDurum(null); if (video) URL.revokeObjectURL(video.adres); setVideo(null); };
   const paylas = async () => {
     if (!dosya) return;
     try {
@@ -60,9 +76,16 @@ export function HikayePaylas({ bulmacaId, macId, sampiyon = false }: { bulmacaId
               <button type="button" className="kapat" aria-label="Kapat" onClick={kapat}>×</button>
             </div>
             <div className="hikaye-onizleme">
-              {adres ? <img src={adres} alt={macId ? "Paylaşılacak hikâye görseli: kazandığın maç" : "Paylaşılacak hikâye görseli: süren, sıran ve puanın"} /> : !durum && <span>Görsel hazırlanıyor…</span>}
+              {video ? <video src={video.adres} autoPlay loop muted playsInline aria-label="Hareketli hikâye önizlemesi" /> : adres ? <img src={adres} alt={macId ? "Paylaşılacak hikâye görseli: kazandığın maç" : "Paylaşılacak hikâye görseli: süren, sıran ve puanın"} /> : !durum && <span>Görsel hazırlanıyor…</span>}
             </div>
             {durum && <p className="bilgi" role="status" style={{ margin: 0 }}>{durum}</p>}
+            {adres && videoDestekleniyor() && (
+              <div className="video-satir">
+                {video ? <button type="button" className="ana-btn" style={{ flex: '1 1 160px', minHeight: 50 }} onClick={() => void videoPaylas()}>Videoyu paylaş</button>
+                  : videoOran !== null ? <span className="video-ilerleme" role="status"><i style={{ width: `${Math.round(videoOran * 100)}%` }} />Video hazırlanıyor… %{Math.round(videoOran * 100)}</span>
+                  : <button type="button" className="ikincil-btn" style={{ flex: '1 1 160px', minHeight: 50 }} onClick={() => void videoYap()}>🎬 Hareketli video yap</button>}
+              </div>
+            )}
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               {paylasilabilir && <button type="button" className="ana-btn" style={{ flex: '1 1 160px', minHeight: 50 }} onClick={() => void paylas()}>Paylaş</button>}
               {adres && <a className="ikincil-btn" style={{ flex: '1 1 160px', minHeight: 50 }} href={adres} download={dosyaAdi}>Görseli indir</a>}

@@ -83,3 +83,9 @@
 .yeni-rozet:hover { color: #5A3A00; background: #FFEFC4; }
 .yr-simgeler { font-size: 26px; display: flex; gap: 4px; }
 @media (prefers-reduced-motion: no-preference) { .yr-simgeler span { animation: rozet-zipla .7s cubic-bezier(.3,1.6,.5,1) both; } @keyframes rozet-zipla { from { transform: scale(.3) rotate(-20deg); opacity: 0; } } }
+
+/* Video hikâye */
+.hikaye-onizleme video { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 12px; }
+.video-satir { display: flex; gap: 10px; }
+.video-ilerleme { position: relative; flex: 1; min-height: 50px; display: grid; place-items: center; border-radius: 14px; background: var(--zemin); color: var(--lacivert); font-weight: 600; font-size: 14.5px; overflow: hidden; isolation: isolate; }
+.video-ilerleme i { position: absolute; left: 0; top: 0; bottom: 0; background: #D6E6FF; z-index: -1; transition: width .2s; }
