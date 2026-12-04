@@ -17,9 +17,8 @@ import { HikayePaylas } from './HikayePaylas.tsx';
 
 interface Adim { i: number; deger: number; not: number }
 interface Ilerleme { girilen: number[]; notlar: number[]; hata: number; ipucu: number; gecen: number }
-interface Ayar { hataGoster: boolean; ayniVurgula: boolean; sureGizle: boolean }
 
-const AYAR_ANAHTAR = 'ms:ayar';
+const MOD_ANAHTAR = 'ms:oyun-modu';
 const IPUCU_ANAHTAR = 'ms:ilk-ipucu';
 const ilerlemeAnahtar = (oyunId: number) => `ms:oyun:${oyunId}`;
 
@@ -46,7 +45,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
   const [secili, setSecili] = useState(-1);
   const [notModu, setNotModu] = useState(false);
   const [duraklat, setDuraklat] = useState(false);
-  const [ayar, setAyar] = useState<Ayar>({ hataGoster: true, ayniVurgula: true, sureGizle: false });
+  const [oyunModu, setOyunModu] = useState(false);
   const [ipucuAdimi, setIpucuAdimi] = useState(0);
   const [gonderiliyor, setGonderiliyor] = useState(false);
   const [sonuc, setSonuc] = useState<BittiSonucu | null>(null);
@@ -86,8 +85,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
   }, [seviye, bulmacaId]);
 
   useEffect(() => {
-    const a = oku<Ayar>(AYAR_ANAHTAR);
-    if (a) setAyar((x) => ({ ...x, ...a }));
+    if (oku<boolean>(MOD_ANAHTAR)) setOyunModu(true);
     if (!oku<boolean>(IPUCU_ANAHTAR)) setIpucuAdimi(1);
     void yukle(false);
   }, [yukle]);
@@ -112,7 +110,13 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
 
   // İlerlemeyi kaydet
   useEffect(() => { if (oyun && ilerleme && !bitti) yaz(ilerlemeAnahtar(oyun.oyunId), ilerleme); }, [oyun, ilerleme, bitti]);
-  useEffect(() => { yaz(AYAR_ANAHTAR, ayar); }, [ayar]);
+  // Oyun modu: sayfa kararır, yalnızca oyunla ilgili kısımlar kalır
+  useEffect(() => {
+    const kok = document.documentElement;
+    kok.classList.toggle('oyun-modu', oyunModu);
+    yaz(MOD_ANAHTAR, oyunModu);
+    return () => kok.classList.remove('oyun-modu');
+  }, [oyunModu]);
 
   // Süre: duraklatınca ve sekme gizlenince durur
   useEffect(() => {
@@ -264,6 +268,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
       else if (e.key === 'n' || e.key === 'N') setNotModu((x) => !x);
       else if (e.key === 'z' || e.key === 'Z') { geriAl(); e.preventDefault(); }
       else if ((e.key === 'p' || e.key === 'P') && !mac) setDuraklat((x) => !x);
+      else if (e.key === 'Escape') setOyunModu(false);
     };
     window.addEventListener('keydown', dinle);
     return () => window.removeEventListener('keydown', dinle);
@@ -289,8 +294,12 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
           <h1>{oyun ? `Bulmaca #${oyun.bulmacaId}` : 'Bulmaca yükleniyor…'}</h1>
           <span className="rozet tek">{mac ? `MAÇ · ${mac.rakip}` : 'TEK BAŞINA'}</span>
           <span className="rozet">{ui.ad}</span>
+          <button type="button" className={`mod-btn${oyunModu ? ' acik' : ''}`} aria-pressed={oyunModu} onClick={() => { setOyunModu((x) => !x); window.scrollTo({ top: 0 }); }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>
+            {oyunModu ? <><span className="uzun-yazi">Oyun modundan çık</span><span className="kisa-yazi">Çık</span></> : 'Oyun modu'}
+          </button>
           <div className="sure-kutu">
-            <span className="sure" role="timer" aria-label="Geçen süre">{ayar.sureGizle ? '––:––' : sureMetni(p?.gecen ?? 0)}</span>
+            <span className="sure" role="timer" aria-label="Geçen süre">{sureMetni(p?.gecen ?? 0)}</span>
             {!mac && <button type="button" className="kare-btn" aria-label={duraklat ? 'Devam et' : 'Duraklat'} onClick={() => !bitti && setDuraklat((x) => !x)}>
               {duraklat
                 ? <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
@@ -300,7 +309,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
         </div>
       </div>
 
-      <main className="sayfa iki-sutun">
+      <main className="sayfa iki-sutun oyun-sayfa">
         <section className="oyun-sol" aria-label="Sudoku">
           {hataMesaji && (
             <div className="uyari genislik" role="alert">
@@ -350,14 +359,14 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
                   {bulmaca.map((_, i) => {
                     const v = deger(p, i);
                     const verilen = !!bulmaca[i];
-                    const yanlis = !verilen && !!v && v !== cozum[i] && ayar.hataGoster;
+                    const yanlis = !verilen && !!v && v !== cozum[i];
                     const r = d.satirOf[i], c = d.sutunOf[i];
                     const bolge = secili >= 0 && i !== secili && (r === d.satirOf[secili] || c === d.sutunOf[secili] || d.kutuOf[i] === d.kutuOf[secili]);
                     const sinif = ['hucre',
                       c === d.n - 1 ? 'son-sutun' : (c + 1) % d.kutuSutun === 0 ? 'kalin-sag' : '',
                       r === d.n - 1 ? 'son-satir' : (r + 1) % d.kutuSatir === 0 ? 'kalin-alt' : '',
                       verilen ? 'verilen' : '', i === secili ? 'secili' : bolge ? 'bolge' : '',
-                      ayar.ayniVurgula && sDeger && i !== secili && v === sDeger ? 'ayni' : '', yanlis ? 'yanlis' : '',
+                      sDeger && i !== secili && v === sDeger ? 'ayni' : '', yanlis ? 'yanlis' : '',
                       dalga?.gecikme.has(i) ? (dalga.sayac % 2 ? 'tamamA' : 'tamamB') : ''].filter(Boolean).join(' ');
                     // Çözüm dalgası son yazılan hücreden yayılır; birim dalgası da kendi gecikmesini kullanır
                     const s0 = sonGiris.current >= 0 ? sonGiris.current : 0;
@@ -440,13 +449,6 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
               <div><dt>En iyi süre</dt><dd>{sureMetni(sonuc ? Math.min(ozet.enIyi ?? sonuc.sure, sonuc.sure) : ozet.enIyi)}</dd></div>
             </dl>
           </section>}
-          <section className="kart" aria-labelledby="ayar-b">
-            <h2 id="ayar-b">Oyun ayarları</h2>
-            <label className="ayar">Hataları hemen göster<input type="checkbox" checked={ayar.hataGoster} onChange={(e) => setAyar({ ...ayar, hataGoster: e.target.checked })} /></label>
-            <label className="ayar">Aynı rakamları vurgula<input type="checkbox" checked={ayar.ayniVurgula} onChange={(e) => setAyar({ ...ayar, ayniVurgula: e.target.checked })} /></label>
-            <label className="ayar">Süreyi gizle<input type="checkbox" checked={ayar.sureGizle} onChange={(e) => setAyar({ ...ayar, sureGizle: e.target.checked })} /></label>
-            <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--soluk)' }}>Klavye: rakamlar, ok tuşları, Sil, N (not), Z (geri al){mac ? '' : ', P (duraklat)'}</p>
-          </section>
           <Reklam yer="yan" uzun />
         </aside>
       </main>
