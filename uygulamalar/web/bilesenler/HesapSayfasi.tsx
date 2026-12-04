@@ -16,7 +16,7 @@ export async function HesapSayfasi({ sekme }: { sekme: 'kayit' | 'giris' }) {
   const misafirAdi = oyuncu?.tip === 'misafir' ? oyuncu.ad : null;
   return (
     <>
-      <UstMenu oyuncu={oyuncu} />
+      <UstMenu oyuncu={oyuncu} serit={false} />
       <main className="sayfa iki-sutun" style={{ gap: 32 }}>
         <section style={{ flex: '1 1 300px', paddingTop: 12 }}>
           <Maskot hal="selam" boyut={72} className="baslik-maskot" />

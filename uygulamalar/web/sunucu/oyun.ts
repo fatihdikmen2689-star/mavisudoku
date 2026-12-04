@@ -323,6 +323,16 @@ export interface OyuncuOzeti {
   yarim: { seviye: SeviyeId; bulmacaId: number; acilis: string } | null;
 }
 
+/** Yalnızca yarım kalan son bulmaca (üstteki ince şerit için; tek sorgu) */
+export async function yarimOyun(db: Veritabani, o: Oyuncu | null): Promise<OyuncuOzeti['yarim']> {
+  if (!o) return null;
+  const { sutun, id } = sahip(o);
+  const y = await db.sorgu<{ seviye: string; bulmaca_id: number; baslangic: Date }>(
+    `SELECT b.seviye, o.bulmaca_id, o.baslangic FROM oyunlar o JOIN bulmacalar b ON b.id = o.bulmaca_id
+     WHERE o.${sutun} = $1 AND o.bitis IS NULL AND NOT EXISTS (SELECT 1 FROM maclar m WHERE m.bulmaca_id = o.bulmaca_id AND m.durum = 'basladi') ORDER BY o.baslangic DESC LIMIT 1`, [id]);
+  return y.length ? { seviye: y[0].seviye as SeviyeId, bulmacaId: y[0].bulmaca_id, acilis: new Date(y[0].baslangic).toISOString() } : null;
+}
+
 export async function oyuncuOzeti(db: Veritabani, o: Oyuncu | null): Promise<OyuncuOzeti> {
   if (!o) return { seri: 0, seviyeler: {}, yarim: null };
   const { sutun, id } = sahip(o);

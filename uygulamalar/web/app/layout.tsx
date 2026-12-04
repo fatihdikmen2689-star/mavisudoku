@@ -9,6 +9,7 @@ import './stiller/05-ust-bar-rakam.css';
 import './stiller/06-ana-sayfa.css';
 import './stiller/07-menu.css';
 import './stiller/08-telefon.css';
+import './stiller/09-ana-sayfa-2.css';
 import { SwKayit } from '../bilesenler/SwKayit.tsx';
 import { testSunucusu } from '../lib/ortam.ts';
 import { HataDinleyici } from '../bilesenler/HataDinleyici.tsx';

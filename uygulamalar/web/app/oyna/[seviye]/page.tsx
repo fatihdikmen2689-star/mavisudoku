@@ -23,7 +23,7 @@ export default async function OynaSayfasi({ params, searchParams }: { params: Pr
   const s = ozet.seviyeler[seviye];
   return (
     <>
-      <UstMenu oyuncu={oyuncu} aktif="seviyeler" seri={ozet.seri} />
+      <UstMenu oyuncu={oyuncu} aktif="seviyeler" seri={ozet.seri} serit={false} />
       <OyunEkrani seviye={seviye} bulmacaId={Number.isInteger(b) && b > 0 ? b : undefined} ozet={{ cozulen: s?.cozulen ?? 0, enIyi: s?.enIyi ?? null }} uye={oyuncu?.tip === 'uye'} />
     </>
   );

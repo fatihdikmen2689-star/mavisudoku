@@ -43,7 +43,7 @@ export default async function BulmacaSayfasi({ params }: { params: Promise<{ id:
 
   return (
     <>
-      <UstMenu oyuncu={oyuncu} aktif={gunluk ? 'gunluk' : null} seri={seri} />
+      <UstMenu oyuncu={oyuncu} aktif={gunluk ? 'gunluk' : null} seri={seri} serit={false} />
       <main className="sayfa iki-sutun">
         <div className="ana-sutun">
           <nav aria-label="Konum" style={{ fontSize: 14, color: 'var(--soluk)' }}><Link href="/">Ana sayfa</Link> › <Link href={`/oyna/${b.seviye}`}>{ui.ad}</Link> › Bulmaca #{b.id}</nav>

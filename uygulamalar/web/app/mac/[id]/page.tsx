@@ -27,7 +27,7 @@ export default async function MacSayfasi({ params }: { params: Promise<{ id: str
   if (d.durum !== 'basladi' || !d.bulmacaId) {
     return (
       <>
-        <UstMenu oyuncu={oyuncu} aktif="arkadas" />
+        <UstMenu oyuncu={oyuncu} aktif="arkadas" serit={false} />
         <main className="sayfa"><section className="kart" style={{ maxWidth: 560, margin: '30px auto', textAlign: 'center', padding: 36 }}>
           <h1 style={{ margin: '0 0 10px', fontSize: 26, fontWeight: 700, color: 'var(--lacivert)' }}>{MESAJ[d.durum]}</h1>
           <Link className="ana-btn" href="/arkadas">Arkadaşla oyna sayfasına dön</Link>
@@ -37,7 +37,7 @@ export default async function MacSayfasi({ params }: { params: Promise<{ id: str
   }
   return (
     <>
-      <UstMenu oyuncu={oyuncu} aktif="arkadas" />
+      <UstMenu oyuncu={oyuncu} aktif="arkadas" serit={false} />
       <OyunEkrani seviye={d.seviye} bulmacaId={d.bulmacaId} ozet={{ cozulen: 0, enIyi: null }} uye mac={{ id: d.id, rakip: d.rakip.rumuz }} />
     </>
   );

@@ -13,7 +13,7 @@ export default async function SifreYenile({ searchParams }: { searchParams: Prom
   const gecerli = await sifirlamaJetonuGecerli(await veritabani(), jeton);
   return (
     <>
-      <UstMenu oyuncu={await mevcutOyuncu()} />
+      <UstMenu oyuncu={await mevcutOyuncu()} serit={false} />
       <main className="sayfa">
         <section className="kart" style={{ maxWidth: 480, margin: '20px auto', padding: 28 }}>
           <h1 style={{ margin: '0 0 8px', fontSize: 26, fontWeight: 700, color: 'var(--lacivert)' }}>Yeni şifre belirle</h1>

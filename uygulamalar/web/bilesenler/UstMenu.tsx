@@ -2,6 +2,8 @@ import Link from 'next/link';
 import type { Oyuncu } from '../sunucu/kimlik.ts';
 import { CikisButonu } from './CikisButonu.tsx';
 import { DavetBildirimi } from './DavetBildirimi.tsx';
+import { yarimOyun } from '../sunucu/oyun.ts';
+import { SEVIYE_UI } from '../lib/bicim.ts';
 import { AcilirKapat } from './AcilirKapat.tsx';
 import { veritabani } from '../sunucu/db.ts';
 import { bekleyenDavetSayisi } from '../sunucu/mac.ts';
@@ -11,14 +13,20 @@ export type MenuAktif = 'ana' | 'gunluk' | 'seviyeler' | 'arkadas' | 'siralama' 
 type MenuOgesi = { id: Exclude<MenuAktif, null>; ad: string; href: string };
 const MENU: MenuOgesi[] = [
   { id: 'gunluk', ad: 'Günlük', href: '/gunluk' },
-  { id: 'seviyeler', ad: 'Seviyeler', href: '/#seviyeler' },
+  { id: 'seviyeler', ad: 'Seviyeler', href: '/seviyeler' },
   { id: 'arkadas', ad: 'Arkadaşla Oyna', href: '/arkadas' },
   { id: 'siralama', ad: 'Sıralama', href: '/siralama' },
+  { id: 'yazdirilabilir', ad: 'Yazdır', href: '/yazdirilabilir' },
 ];
 /** Üst menüde "Daha fazla" altında toplananlar */
 const DAHA: MenuOgesi[] = [
   { id: 'taktikler', ad: 'Taktikler', href: '/taktikler' },
+];
+/** Telefonun "Daha" menüsünde: üst menüde olup alt çubukta olmayanlar */
+const TEL_DAHA: MenuOgesi[] = [
+  { id: 'seviyeler', ad: 'Seviyeler', href: '/seviyeler' },
   { id: 'yazdirilabilir', ad: 'Yazdırılabilir sudoku', href: '/yazdirilabilir' },
+  { id: 'taktikler', ad: 'Taktikler', href: '/taktikler' },
 ];
 
 const SIMGE: Record<string, React.ReactNode> = {
@@ -43,8 +51,12 @@ export function Logo() {
   );
 }
 
-export async function UstMenu({ oyuncu, aktif = null, seri = 0 }: { oyuncu: Oyuncu | null; aktif?: MenuAktif; seri?: number }) {
-  const davet = oyuncu?.tip === 'uye' ? await bekleyenDavetSayisi(await veritabani(), oyuncu) : 0;
+export async function UstMenu({ oyuncu, aktif = null, seri = 0, serit = true }: { oyuncu: Oyuncu | null; aktif?: MenuAktif; seri?: number; serit?: boolean }) {
+  const db = await veritabani();
+  const davet = oyuncu?.tip === 'uye' ? await bekleyenDavetSayisi(db, oyuncu) : 0;
+  // Ana sayfa ve oyun ekranları dışında üstte ince "Günün Sudokusu / devam et" şeridi
+  const seritGoster = serit && aktif !== 'ana';
+  const yarim = seritGoster ? await yarimOyun(db, oyuncu) : null;
   return (
     <header className="ust">
       <div className="ust-ic">
@@ -83,6 +95,14 @@ export async function UstMenu({ oyuncu, aktif = null, seri = 0 }: { oyuncu: Oyun
           )}
         </div>
       </div>
+      {seritGoster && (
+        <div className="gunluk-serit">
+          <div className="gs-ic">
+            <Link href="/gunluk" className="gs-gunluk"><span className="gs-nokta" aria-hidden="true" />Günün Sudokusu<span className="gs-oyna">Oyna →</span></Link>
+            {yarim && <Link href={`/oyna/${yarim.seviye}`} className="gs-devam">Kaldığın yerden devam et · {SEVIYE_UI[yarim.seviye].ad}</Link>}
+          </div>
+        </div>
+      )}
       <AcilirKapat />
       <nav className="alt-menu" aria-label="Hızlı menü">
         {[
@@ -97,10 +117,10 @@ export async function UstMenu({ oyuncu, aktif = null, seri = 0 }: { oyuncu: Oyun
           </Link>
         ))}
         <details className="alt-daha">
-          <summary aria-current={DAHA.some((m) => m.id === aktif) || aktif === 'profil' ? 'page' : undefined}><Simge ad="daha" />Daha</summary>
+          <summary aria-current={TEL_DAHA.some((m) => m.id === aktif) || aktif === 'profil' ? 'page' : undefined}><Simge ad="daha" />Daha</summary>
           <div className="alt-daha-liste">
             {oyuncu?.tip === 'uye' ? <Link href="/profil">Profilim</Link> : <Link href="/giris">Giriş yap</Link>}
-            {DAHA.map((m) => <Link key={m.id} href={m.href}>{m.ad}</Link>)}
+            {TEL_DAHA.map((m) => <Link key={m.id} href={m.href}>{m.ad}</Link>)}
             <Link href="/sudoku-kurallari">Sudoku kuralları</Link>
             <Link href="/hakkimizda">Hakkımızda</Link>
           </div>

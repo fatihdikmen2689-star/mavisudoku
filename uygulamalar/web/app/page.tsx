@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Maskot } from '../bilesenler/Maskot.tsx';
+import { SeviyeSimgesi } from '../bilesenler/SeviyeSimgesi.tsx';
 import { Reklam } from '../bilesenler/Reklam.tsx';
 import { SEVIYE_SIRASI, SEVIYELER } from '@mavisudoku/motor';
 import { UstMenu } from '../bilesenler/UstMenu.tsx';
@@ -26,46 +27,47 @@ export default async function AnaSayfa() {
       <UstMenu oyuncu={oyuncu} seri={ozet.seri} aktif="ana" />
       {oyuncu?.tip === 'uye' && <HosGeldin ad={oyuncu.rumuz} seri={ozet.seri} />}
       <main className="sayfa" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-        <section className="hero" aria-labelledby="hero-baslik">
-          <div className="hero-sol">
-            <Maskot hal="selam" boyut={96} className="hero-maskot" />
-            <p className="ust-yazi">{TARIH_BICIMI.format(new Date()).toLocaleUpperCase('tr')}</p>
-            <h1 id="hero-baslik">Bugünün sudokusu seni bekliyor.</h1>
-            <p>Her bulmaca sana bir kez gelir. Çöz, süreni bulmacanın sıralamasında gör, yorumlarda taktiğini paylaş.</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-              <Link className="ana-btn" href={`/oyna/${sonSeviye}`}>
+        <section className="gunluk-pano" aria-labelledby="hero-baslik">
+          <div className="gp-sol">
+            <p className="gp-tarih">{TARIH_BICIMI.format(new Date()).toLocaleUpperCase('tr')}</p>
+            <h1 id="hero-baslik">Günün Sudokusu</h1>
+            <div className="gp-rozetler">
+              <span className="rozet">{SEVIYE_UI[gunluk.seviye].ad}</span>
+              <span><strong>{sayi(gunluk.cozulme)}</strong> kişi çözdü</span>
+              <span>Rekor <strong>{sureMetni(gunluk.rekor)}</strong></span>
+            </div>
+            <p className="gp-yazi">Herkese aynı bulmaca. Çöz, süreni bugünün sıralamasında gör; her gün yeni bir tane.</p>
+            <div className="gp-dugmeler">
+              <Link className="ana-btn" href={`/bulmaca/${gunlukId}`}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
-                Hemen oyna <span style={{ fontSize: 14, fontWeight: 600, color: '#5A2E00' }}>· {SEVIYE_UI[sonSeviye].ad}</span>
+                Günün sudokusunu çöz
               </Link>
+              <Link className="gp-ikincil" href={`/oyna/${sonSeviye}`}>Hemen oyna · {SEVIYE_UI[sonSeviye].ad}</Link>
             </div>
-            {ozet.yarim && (
-              <Link className="devam" href={`/oyna/${ozet.yarim.seviye}`}>
-                <span style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--mavi)', color: '#fff', display: 'grid', placeItems: 'center' }}><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg></span>
-                <span style={{ flex: '1 1 200px' }}><strong style={{ display: 'block', fontSize: 15 }}>Kaldığın yerden devam et</strong><span style={{ fontSize: 13, color: 'var(--soluk)' }}>Bulmaca #{ozet.yarim.bulmacaId} · {SEVIYE_UI[ozet.yarim.seviye].ad}</span></span>
-              </Link>
-            )}
-            <p style={{ margin: '16px 0 0', fontSize: 13, color: 'var(--soluk)' }}>
-              {oyuncu?.tip === 'uye' ? 'Skorların ve serin hesabına kaydediliyor.' : 'Üye olmadan da oynayabilirsin: sana misafir adı verilir ve sıralamaya girersin.'}
-            </p>
           </div>
-          <Link className="hero-sag" href={`/bulmaca/${gunlukId}`} aria-label={`Günün sudokusu: ${SEVIYE_UI[gunluk.seviye].ad}`}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-              <span style={{ fontSize: 20, fontWeight: 700 }}>Günün Sudokusu</span>
-              <span className="rozet" style={{ background: 'var(--mavi)' }}>{SEVIYE_UI[gunluk.seviye].ad}</span>
-            </div>
-            <div style={{ alignSelf: 'center', width: '100%', maxWidth: 230 }}><MiniIzgara bulmaca={gunluk.bulmaca} boyut={230} koyu canli /></div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 14, color: '#C9DBF5' }}>
-              <span><strong style={{ color: '#fff', fontSize: 18 }}>{sayi(gunluk.cozulme)}</strong> kişi çözdü</span>
-              <span>Rekor <strong style={{ color: '#fff', fontSize: 18 }}>{sureMetni(gunluk.rekor)}</strong></span>
-            </div>
-            <span style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 48, borderRadius: 12, background: 'var(--mavi-acik)', fontWeight: 700 }}>Günün sudokusunu çöz</span>
+          <Link className="gp-sag" href={`/bulmaca/${gunlukId}`} aria-label={`Günün sudokusu: ${SEVIYE_UI[gunluk.seviye].ad}`}>
+            <Maskot hal="selam" boyut={84} className="gp-maskot" />
+            <div className="gp-tahta"><MiniIzgara bulmaca={gunluk.bulmaca} boyut={280} koyu canli /></div>
           </Link>
         </section>
+
+        {ozet.yarim && (
+          <Link className="devam-serit" href={`/oyna/${ozet.yarim.seviye}`}>
+            <span className="ds-ikon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg></span>
+            <span className="ds-metin"><strong>Kaldığın yerden devam et</strong><span>{SEVIYE_UI[ozet.yarim.seviye].ad} · Bulmaca #{ozet.yarim.bulmacaId} · {gecenZaman(ozet.yarim.acilis)} başladın</span></span>
+            <span className="ds-ok" aria-hidden="true">→</span>
+          </Link>
+        )}
+
+        <p className="tanitim-satir">
+          Her bulmaca sana bir kez gelir; çöz, süreni bulmacanın sıralamasında gör.{' '}
+          {oyuncu?.tip === 'uye' ? 'Skorların ve serin hesabına kaydediliyor.' : 'Üye olmadan da oynayabilirsin, misafir olarak sıralamaya girersin.'}
+        </p>
 
         <section id="seviyeler" aria-labelledby="seviye-baslik">
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 14 }}>
             <h2 id="seviye-baslik" style={{ margin: 0, fontSize: 24, fontWeight: 700, color: 'var(--lacivert)' }}>Seviyeni seç</h2>
-            <span style={{ fontSize: 14, color: 'var(--soluk)' }}>Her seviyede daha önce çözmediğin bir bulmaca gelir</span>
+            <Link href="/seviyeler" style={{ fontSize: 14, fontWeight: 600 }}>Seviyeleri tanı →</Link>
           </div>
           <div className="seviye-izgara">
             {SEVIYE_SIRASI.map((s, k) => {
@@ -78,7 +80,6 @@ export default async function AnaSayfa() {
                     <span className="yo-cubuk" aria-label={`Zorluk ${k + 1}/8`}>{Array.from({ length: 8 }, (_, i) => <i key={i} className={i <= k ? 'dolu' : ''} />)}</span>
                   </span>
                   <b>{SEVIYE_UI[s].ad}</b>
-                  <small>{SEVIYE_UI[s].aciklama}</small>
                   <span className="sk-bilgi">
                     {o ? <><em>{sayi(o.cozulen)} çözüm</em><em>En iyi {sureMetni(o.enIyi)}</em></> : <em>~{Math.round(sv.hedefSaniye / 60)} dk</em>}
                     {devam && <em className="sk-devam">Yarım bulmacan var</em>}
@@ -89,6 +90,17 @@ export default async function AnaSayfa() {
             })}
           </div>
         </section>
+
+        <Link className="yazdir-kart" href="/yazdirilabilir">
+          <span className="yk-sayfa" aria-hidden="true">
+            <svg viewBox="0 0 60 78"><rect x="1" y="1" width="58" height="76" rx="5" /><g className="yk-izgara"><rect x="10" y="14" width="40" height="40" /><path d="M20 14v40M30 14v40M40 14v40M10 24h40M10 34h40M10 44h40" /></g><path className="yk-satir" d="M10 62h28M10 68h18" /></svg>
+          </span>
+          <span className="yk-metin">
+            <strong>Yazdırılabilir sudoku</strong>
+            <span>Çocuğun için 4×4 ve 6×6 bulmacaları PDF olarak indir, kağıtta çöz. Cevap anahtarı son sayfada.</span>
+          </span>
+          <span className="yk-dugme">PDF hazırla</span>
+        </Link>
 
         <Reklam yer="icerik" />
 
@@ -124,19 +136,12 @@ export default async function AnaSayfa() {
   );
 }
 
-/** Seviyenin ızgara boyunu gösteren küçük simge: 4×4, 6×6 ya da 9×9 kutu çizgileri */
-function SeviyeSimgesi({ n }: { n: number }) {
-  const kS = n === 9 ? 3 : 2, kW = n === 4 ? 2 : 3, h = 36 / n;
-  const ince: string[] = [], kalin: string[] = [];
-  for (let i = 1; i < n; i++) {
-    const p = (2 + i * h).toFixed(2);
-    (i % kW === 0 ? kalin : ince).push(`M${p} 2V38`);
-    (i % kS === 0 ? kalin : ince).push(`M2 ${p}H38`);
-  }
-  return (
-    <span className="sk-simge" aria-hidden="true">
-      <svg viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="6" /><path className="i" d={ince.join('')} /><path className="k" d={kalin.join('')} /></svg>
-      <span>{n}×{n}</span>
-    </span>
-  );
+/** "12 dakika önce", "3 saat önce", "dün" gibi */
+function gecenZaman(iso: string): string {
+  const dk = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (dk < 60) return `${dk} dakika önce`;
+  const sa = Math.round(dk / 60);
+  if (sa < 24) return `${sa} saat önce`;
+  const gun = Math.round(sa / 24);
+  return gun === 1 ? 'dün' : `${gun} gün önce`;
 }

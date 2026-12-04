@@ -8,7 +8,7 @@ export const metadata = { title: 'Şifremi unuttum', robots: { index: false } };
 export default async function SifremiUnuttum() {
   return (
     <>
-      <UstMenu oyuncu={await mevcutOyuncu()} />
+      <UstMenu oyuncu={await mevcutOyuncu()} serit={false} />
       <main className="sayfa">
         <section className="kart" style={{ maxWidth: 480, margin: '20px auto', padding: 28 }}>
           <h1 style={{ margin: '0 0 8px', fontSize: 26, fontWeight: 700, color: 'var(--lacivert)' }}>Şifreni mi unuttun?</h1>
