@@ -650,8 +650,8 @@ function SonucPaneli({ sonuc, uye, oyuncuAdi, onSiradaki, mac = false, izgara }:
           </>
         )}
         <Link className="koyu-btn" href={`/bulmaca/${sonuc.bulmacaId}`}>{uye ? 'Sıralama ve yorumlar' : 'Sıralamayı gör'}</Link>
-        <a className="koyu-btn" href={`https://wa.me/?text=${encodeURIComponent(`${paylasMetni} ${paylasUrl}`)}`} target="_blank" rel="noopener noreferrer">WhatsApp'ta paylaş</a>
         {!mac && <HikayePaylas bulmacaId={sonuc.bulmacaId} />}
+        <a className="koyu-btn" href={`https://wa.me/?text=${encodeURIComponent(`${paylasMetni} ${paylasUrl}`)}`} target="_blank" rel="noopener noreferrer">WhatsApp'ta paylaş</a>
       </div>
       <InstagramBaglanti tur="kucuk" />
     </section>

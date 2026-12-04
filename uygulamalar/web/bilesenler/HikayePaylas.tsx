@@ -66,7 +66,7 @@ export function HikayePaylas({ bulmacaId, macId, sampiyon = false }: { bulmacaId
     <>
       <button type="button" className="koyu-btn instagram-btn" onClick={() => setAcik(true)}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" /></svg>
-        Instagram hikâyesi
+        Instagram'da paylaş
       </button>
       {acik && (
         <dialog ref={pencere} className="hikaye-pencere" onClose={kapat} onClick={(e) => { if (e.target === pencere.current) kapat(); }} aria-labelledby="hikaye-baslik">
