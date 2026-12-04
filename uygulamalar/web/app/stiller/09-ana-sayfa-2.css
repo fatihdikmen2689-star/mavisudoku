@@ -104,3 +104,26 @@ html.oyun-modu .gunluk-serit { display: none; }
 .alt-ic { align-items: center; }
 .alt nav { display: flex; flex-wrap: wrap; align-items: center; }
 .alt nav button { line-height: inherit; vertical-align: middle; }
+
+/* Arkadaşla Oyna: rastgele rakip ve çevrimiçi liste */
+.rastgele-kart { background: radial-gradient(80% 120% at 0% 0%, rgba(47,123,245,.10), rgba(47,123,245,0) 60%), #fff; }
+.rastgele-satir { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.rastgele-satir select { flex: 1 1 180px; min-height: 52px; border-radius: 12px; border: 1px solid var(--cizgi2); padding: 0 12px; font-size: 16px; background: #fff; color: var(--lacivert); }
+.rastgele-satir .ana-btn { flex: 1 1 180px; justify-content: center; }
+.rastgele-bekle { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.cv-nokta { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #2FBF71; box-shadow: 0 0 0 4px rgba(47,191,113,.18); margin-right: 10px; vertical-align: middle; }
+.cv-liste { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cv-liste li { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 14px; background: var(--zemin); }
+.cv-avatar { position: relative; width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--lacivert); background: #CFE1FF; }
+.cv-avatar::after { content: ''; position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; background: #2FBF71; border: 2px solid var(--zemin); }
+.cv-ad { flex: 1; min-width: 0; font-weight: 600; color: var(--lacivert); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-liste .btn-mavi { min-height: 38px; padding: 0 14px; font-size: 14px; }
+.cv-menu { position: relative; }
+.cv-daha { width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--soluk); font-size: 20px; line-height: 1; }
+.cv-daha:hover { background: #E2EAF6; }
+.cv-acilir { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; background: #fff; border-radius: 12px; box-shadow: 0 12px 30px rgba(11,37,69,.2); padding: 4px; min-width: 120px; }
+.cv-acilir button { width: 100%; text-align: left; border: 0; background: none; padding: 10px 12px; border-radius: 8px; color: var(--kirmizi); font-weight: 500; }
+.cv-acilir button:hover { background: #FDECEA; }
+.cv-gorun { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 14px; color: var(--lacivert); cursor: pointer; }
+.cv-gorun input { width: 20px; height: 20px; accent-color: var(--mavi); }
+.cv-gorun small { color: var(--soluk); }

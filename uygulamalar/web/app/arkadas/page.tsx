@@ -10,7 +10,7 @@ import { macListesi } from '../../sunucu/mac.ts';
 import { seriHesapla } from '../../sunucu/oyun.ts';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Arkadaşınla oyna', description: 'Arkadaşını rumuzuyla davet et, aynı sudokuyu aynı anda çözün. İlk bitiren kazanır.' };
+export const metadata: Metadata = { title: 'Arkadaşınla oyna', description: 'Rastgele bir rakiple eşleş ya da arkadaşını davet et; aynı sudokuyu aynı anda çözün. İlk bitiren kazanır.' };
 
 export default async function Arkadas({ searchParams }: { searchParams: Promise<{ rakip?: string }> }) {
   const oyuncu = await mevcutOyuncu();
@@ -42,11 +42,12 @@ export default async function Arkadas({ searchParams }: { searchParams: Promise<
           <section className="kart">
             <h2>Nasıl oynanır?</h2>
             <ol style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14.5, lineHeight: 1.55 }}>
-              <li>Arkadaşının rumuzunu yaz ve seviye seç.</li>
-              <li>Arkadaşın daveti 10 dakika içinde kabul eder.</li>
+              <li>Rastgele bir rakip bul, çevrimiçi listesinden birini davet et ya da arkadaşının rumuzunu yaz.</li>
+              <li>Davet 10 dakika geçerlidir; rastgele eşleşmede maç hemen başlar.</li>
               <li>5 saniyelik geri sayımdan sonra ikiniz de aynı bulmacayı çözmeye başlarsınız.</li>
               <li>İlk doğru çözen kazanır. Maçta ipucu ve duraklatma yoktur.</li>
               <li>Süren, bulmacanın genel sıralamasına da girer.</li>
+              <li>Listede yalnızca rumuzun görünür. 18 yaş altı üyeler varsayılan olarak listede görünmez; dilersen listeden çıkabilir, istemediğin birini engelleyebilirsin.</li>
             </ol>
           </section>
           <Reklam yer="yan" uzun />

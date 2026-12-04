@@ -37,6 +37,8 @@ export async function davetGonder(db: Veritabani, o: Oyuncu | null, rakipRumuz: 
   if (!r.length) throw new OyunHatasi('Bu rumuzla bir üye bulunamadı.', 404);
   const rakip = r[0].id;
   if (rakip === ben.id) throw new OyunHatasi('Kendini davet edemezsin.');
+  const engel = await db.sorgu(`SELECT 1 FROM engeller WHERE (engelleyen = $1 AND engellenen = $2) OR (engelleyen = $2 AND engellenen = $1)`, [ben.id, rakip]);
+  if (engel.length) throw new OyunHatasi('Bu oyuncuya davet gönderemezsin.', 403);
   await suresiGecenleriKapat(db);
   const [{ n }] = await db.sorgu<{ n: number }>(
     `SELECT count(*)::int AS n FROM maclar WHERE davet_eden = $1 AND olusturma > now() - interval '1 hour'`, [ben.id]);

@@ -5,6 +5,7 @@ import { DavetBildirimi } from './DavetBildirimi.tsx';
 import { yarimOyun } from '../sunucu/oyun.ts';
 import { SEVIYE_UI } from '../lib/bicim.ts';
 import { AcilirKapat } from './AcilirKapat.tsx';
+import { Nabiz } from './Nabiz.tsx';
 import { INSTAGRAM, instagramAdresi } from './Instagram.tsx';
 import { veritabani } from '../sunucu/db.ts';
 import { bekleyenDavetSayisi } from '../sunucu/mac.ts';
@@ -105,6 +106,7 @@ export async function UstMenu({ oyuncu, aktif = null, seri = 0, serit = true }: 
         </div>
       )}
       <AcilirKapat />
+      {oyuncu?.tip === 'uye' && <Nabiz />}
       <nav className="alt-menu" aria-label="Hızlı menü">
         {[
           { id: 'ana', ad: 'Ana sayfa', href: '/' },

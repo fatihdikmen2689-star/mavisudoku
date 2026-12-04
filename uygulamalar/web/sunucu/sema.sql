@@ -144,3 +144,28 @@ CREATE TABLE IF NOT EXISTS hata_kayitlari (
   son timestamptz NOT NULL DEFAULT now(),
   imza text NOT NULL UNIQUE
 );
+
+-- Çevrimiçi oyuncular: açık sekmeden dakikada bir "nabız" gelir
+CREATE TABLE IF NOT EXISTS cevrimici (
+  kullanici_id INTEGER PRIMARY KEY REFERENCES kullanicilar(id) ON DELETE CASCADE,
+  son TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+-- NULL: otomatik (18 yaş ve üstü görünür, altı gizli); TRUE/FALSE: oyuncunun seçimi
+ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS cevrimici_gorun BOOLEAN;
+
+-- Engellenen oyuncular davet gönderemez, birbirlerini listede görmez
+CREATE TABLE IF NOT EXISTS engeller (
+  engelleyen INTEGER NOT NULL REFERENCES kullanicilar(id) ON DELETE CASCADE,
+  engellenen INTEGER NOT NULL REFERENCES kullanicilar(id) ON DELETE CASCADE,
+  tarih TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (engelleyen, engellenen)
+);
+
+-- Rastgele rakip kuyruğu: aynı seviyeyi bekleyen iki oyuncu eşleşir
+CREATE TABLE IF NOT EXISTS eslesme_kuyrugu (
+  kullanici_id INTEGER PRIMARY KEY REFERENCES kullanicilar(id) ON DELETE CASCADE,
+  seviye TEXT NOT NULL,
+  giris TIMESTAMPTZ NOT NULL DEFAULT now(),
+  son TIMESTAMPTZ NOT NULL DEFAULT now(),
+  mac_id INTEGER REFERENCES maclar(id) ON DELETE SET NULL
+);

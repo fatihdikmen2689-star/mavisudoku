@@ -6,6 +6,7 @@ import { SEVIYE_SIRASI } from '@mavisudoku/motor';
 import type { SeviyeId } from '@mavisudoku/motor';
 import type { MacListesi } from '../sunucu/mac.ts';
 import { SEVIYE_UI } from '../lib/bicim.ts';
+import { CevrimiciPaneli } from './CevrimiciPaneli.tsx';
 
 const SONUC_ADI = { kazandin: 'Kazandın', kaybettin: 'Kaybettin', 'zaman-asimi': 'Süre doldu', devam: 'Devam ediyor' } as const;
 const dakika = (sn: number) => `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
@@ -67,8 +68,21 @@ export function ArkadasPaneli({ ilk, rakip: onerilen }: { ilk: MacListesi; rakip
   };
   const yenile = async () => { const r = await fetch('/api/mac', { cache: 'no-store' }); if (r.ok) setListe(await r.json()); };
 
+  // Listeden "Davet et": seçili seviyeyle doğrudan davet gönder
+  const listedenDavet = async (r: string) => {
+    setMesaj(null);
+    const v = await istek('/api/mac', { rakip: r, seviye });
+    if (v) {
+      gidenler.current.add(v.macId);
+      setMesaj({ tur: 'iyi', metin: `${r} oyuncusuna ${SEVIYE_UI[seviye].ad} daveti gönderildi. Kabul edince maç kendiliğinden başlar; bu sayfada bekle.` });
+      await yenile();
+      document.getElementById('giden-b')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <CevrimiciPaneli seviye={seviye} setSeviye={setSeviye} davetEt={listedenDavet} />
       <section className="kart" aria-labelledby="davet-b">
         <h2 id="davet-b">Arkadaşını davet et</h2>
         <p className="kart-alt">İkiniz de aynı bulmacayı aynı anda kendi ekranınızda çözersiniz. Rakibinin ilerlemesini canlı görürsün; ilk bitiren kazanır.</p>
@@ -110,6 +124,7 @@ export function ArkadasPaneli({ ilk, rakip: onerilen }: { ilk: MacListesi; rakip
                 <span className="ek">{SEVIYE_UI[d.seviye].ad} · {dakika(d.kalanSaniye)} içinde yanıtla</span>
                 <button type="button" className="btn-mavi" disabled={bekle} onClick={async () => { if (await istek(`/api/mac/${d.macId}/yanit`, { kabul: true })) router.push(`/mac/${d.macId}`); }}>Kabul et</button>
                 <button type="button" className="ikincil-btn" disabled={bekle} onClick={async () => { if (await istek(`/api/mac/${d.macId}/yanit`, { kabul: false })) await yenile(); }}>Reddet</button>
+                <button type="button" className="metin-btn" disabled={bekle} onClick={async () => { if (await istek('/api/engelle', { rumuz: d.rumuz })) { setMesaj({ tur: 'iyi', metin: `${d.rumuz} engellendi.` }); await yenile(); } }}>Engelle</button>
               </div>
             ))}
           </div>
