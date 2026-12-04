@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Maskot } from '../bilesenler/Maskot.tsx';
 import { Reklam } from '../bilesenler/Reklam.tsx';
-import { SEVIYE_SIRASI } from '@mavisudoku/motor';
+import { SEVIYE_SIRASI, SEVIYELER } from '@mavisudoku/motor';
 import { UstMenu } from '../bilesenler/UstMenu.tsx';
 import { MiniIzgara } from '../bilesenler/MiniIzgara.tsx';
 import { HosGeldin } from '../bilesenler/Kutlama.tsx';
@@ -69,14 +69,21 @@ export default async function AnaSayfa() {
           </div>
           <div className="seviye-izgara">
             {SEVIYE_SIRASI.map((s, k) => {
-              const o = ozet.seviyeler[s];
+              const o = ozet.seviyeler[s], sv = SEVIYELER[s];
+              const devam = ozet.yarim?.seviye === s;
               return (
-                <Link key={s} className="seviye-kart" href={`/oyna/${s}`} style={{ ['--sira' as string]: k } as React.CSSProperties}>
-                  <span className="serit" style={{ background: SEVIYE_UI[s].renk }} />
+                <Link key={s} className={`seviye-kart${devam ? ' devam-ediyor' : ''}`} href={`/oyna/${s}`} style={{ ['--sira' as string]: k, ['--renk' as string]: SEVIYE_UI[s].renk } as React.CSSProperties}>
+                  <span className="sk-ust">
+                    <SeviyeSimgesi n={sv.boyut} />
+                    <span className="yo-cubuk" aria-label={`Zorluk ${k + 1}/8`}>{Array.from({ length: 8 }, (_, i) => <i key={i} className={i <= k ? 'dolu' : ''} />)}</span>
+                  </span>
                   <b>{SEVIYE_UI[s].ad}</b>
                   <small>{SEVIYE_UI[s].aciklama}</small>
-                  <small>{o ? `${o.cozulen} çözüldü · en iyi ${sureMetni(o.enIyi)}` : 'Henüz çözmedin'}</small>
-                  <span style={{ marginTop: 6, fontWeight: 700, fontSize: 14, color: 'var(--mavi)' }}>Oyna</span>
+                  <span className="sk-bilgi">
+                    {o ? <><em>{sayi(o.cozulen)} çözüm</em><em>En iyi {sureMetni(o.enIyi)}</em></> : <em>~{Math.round(sv.hedefSaniye / 60)} dk</em>}
+                    {devam && <em className="sk-devam">Yarım bulmacan var</em>}
+                  </span>
+                  <span className="sk-oyna">{devam ? 'Devam et' : 'Oyna'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
                 </Link>
               );
             })}
@@ -114,5 +121,22 @@ export default async function AnaSayfa() {
         </section>
       </main>
     </>
+  );
+}
+
+/** Seviyenin ızgara boyunu gösteren küçük simge: 4×4, 6×6 ya da 9×9 kutu çizgileri */
+function SeviyeSimgesi({ n }: { n: number }) {
+  const kS = n === 9 ? 3 : 2, kW = n === 4 ? 2 : 3, h = 36 / n;
+  const ince: string[] = [], kalin: string[] = [];
+  for (let i = 1; i < n; i++) {
+    const p = (2 + i * h).toFixed(2);
+    (i % kW === 0 ? kalin : ince).push(`M${p} 2V38`);
+    (i % kS === 0 ? kalin : ince).push(`M2 ${p}H38`);
+  }
+  return (
+    <span className="sk-simge" aria-hidden="true">
+      <svg viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="6" /><path className="i" d={ince.join('')} /><path className="k" d={kalin.join('')} /></svg>
+      <span>{n}×{n}</span>
+    </span>
   );
 }

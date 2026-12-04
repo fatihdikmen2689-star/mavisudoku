@@ -6,6 +6,7 @@ import './stiller/02-hareket.css';
 import './stiller/03-oyun.css';
 import './stiller/04-maskot-sonuc.css';
 import './stiller/05-ust-bar-rakam.css';
+import './stiller/06-ana-sayfa.css';
 import { AltBilgi } from '../bilesenler/AltBilgi.tsx';
 import { CerezBandi } from '../bilesenler/CerezBandi.tsx';
 import { ADSENSE_ISTEMCI, ONAY_BETIGI } from '../lib/reklam.ts';
