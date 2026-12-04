@@ -49,7 +49,7 @@ export default async function AnaSayfa() {
               <span style={{ fontSize: 20, fontWeight: 700 }}>Günün Sudokusu</span>
               <span className="rozet" style={{ background: 'var(--mavi)' }}>{SEVIYE_UI[gunluk.seviye].ad}</span>
             </div>
-            <div style={{ alignSelf: 'center', width: '100%', maxWidth: 230 }}><MiniIzgara bulmaca={gunluk.bulmaca} boyut={230} koyu /></div>
+            <div style={{ alignSelf: 'center', width: '100%', maxWidth: 230 }}><MiniIzgara bulmaca={gunluk.bulmaca} boyut={230} koyu canli /></div>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 14, color: '#C9DBF5' }}>
               <span><strong style={{ color: '#fff', fontSize: 18 }}>{sayi(gunluk.cozulme)}</strong> kişi çözdü</span>
               <span>Rekor <strong style={{ color: '#fff', fontSize: 18 }}>{sureMetni(gunluk.rekor)}</strong></span>
@@ -64,10 +64,10 @@ export default async function AnaSayfa() {
             <span style={{ fontSize: 14, color: 'var(--soluk)' }}>Her seviyede daha önce çözmediğin bir bulmaca gelir</span>
           </div>
           <div className="seviye-izgara">
-            {SEVIYE_SIRASI.map((s) => {
+            {SEVIYE_SIRASI.map((s, k) => {
               const o = ozet.seviyeler[s];
               return (
-                <Link key={s} className="seviye-kart" href={`/oyna/${s}`}>
+                <Link key={s} className="seviye-kart" href={`/oyna/${s}`} style={{ ['--sira' as string]: k } as React.CSSProperties}>
                   <span className="serit" style={{ background: SEVIYE_UI[s].renk }} />
                   <b>{SEVIYE_UI[s].ad}</b>
                   <small>{SEVIYE_UI[s].aciklama}</small>

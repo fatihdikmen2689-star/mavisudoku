@@ -24,7 +24,7 @@ export default async function Taktikler() {
         </header>
         <div className="taktik-liste">
           {TAKTIKLER.map((t, i) => (
-            <Link key={t.slug} className="taktik-kart" href={`/taktikler/${t.slug}`}>
+            <Link key={t.slug} className="taktik-kart" href={`/taktikler/${t.slug}`} style={{ ['--sira' as string]: i } as React.CSSProperties}>
               <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <span className="rozet" style={{ background: SEVIYE_UI[t.seviye].renk, color: '#fff' }}>{SEVIYE_UI[t.seviye].ad}</span>
                 <span>{i + 1}. adım</span>

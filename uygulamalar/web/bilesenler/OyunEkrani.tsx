@@ -50,6 +50,9 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
   const [sonuc, setSonuc] = useState<BittiSonucu | null>(null);
   const [oyuncuAdi, setOyuncuAdi] = useState('');
   const gecmis = useRef<Adim[]>([]);
+  /** Tamamlanan satır/sütun/kutu üzerinden geçen dalga (her seferinde A/B değişir ki animasyon yeniden başlasın) */
+  const [dalga, setDalga] = useState<{ gecikme: Map<number, number>; sayac: number } | null>(null);
+  const sonGiris = useRef<number>(-1);
 
   const yukle = useCallback(async (yeni: boolean) => {
     setHataMesaji(null);
@@ -91,6 +94,15 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
   const cozum = useMemo(() => (oyun ? cozumAc(oyun.cozumK, oyun.oyunId) : []), [oyun]);
   const d = useMemo(() => duzen((oyun ? Math.round(Math.sqrt(oyun.bulmaca.length)) : 9) as 4 | 6 | 9), [oyun]);
   const bitti = !!sonuc;
+  /** Çözüm dalgası tahtada oynasın diye sonuç paneli kısa bir gecikmeyle görünür (hareketi azalt açıksa hemen) */
+  const [sonucGoster, setSonucGoster] = useState(false);
+  useEffect(() => {
+    if (!sonuc) { setSonucGoster(false); return; }
+    const hemen = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t = setTimeout(() => setSonucGoster(true), hemen ? 0 : 950);
+    return () => clearTimeout(t);
+  }, [sonuc]);
+  const panel = sonuc && sonucGoster ? sonuc : null;
   const dogruSayisi = ilerleme ? bulmaca.filter((v, i) => !v && ilerleme.girilen[i] === cozum[i]).length : 0;
   const macB = useMac(mac?.id, dogruSayisi, ilerleme?.hata ?? 0);
   /** Maç modunda geri sayım bitene kadar tahta kapalı */
@@ -168,12 +180,36 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
       if (notModu) notlar[i] ^= 1 << (v - 1);
       else {
         girilen[i] = v; notlar[i] = 0;
+        sonGiris.current = i;
         if (v !== cozum[i]) hata++;
-        else for (const j of d.komsular[i]) notlar[j] &= ~(1 << (v - 1));
+        else {
+          for (const j of d.komsular[i]) notlar[j] &= ~(1 << (v - 1));
+          birimDalgasi(i, girilen);
+        }
       }
       return { ...p, girilen, notlar, hata };
     });
   };
+  /** i hücresinin satırı, sütunu ya da kutusu doğru tamamlandıysa o birimlerin üzerinden dalga geçir */
+  const birimDalgasi = (i: number, girilen: number[]) => {
+    const dogru = (k: number) => (bulmaca[k] || girilen[k]) === cozum[k];
+    if (cozum.every((_, k) => dogru(k))) return; // bulmaca bitti: çözüm dalgası ayrıca oynar
+    const birimler = [
+      bulmaca.map((_, k) => k).filter((k) => d.satirOf[k] === d.satirOf[i]),
+      bulmaca.map((_, k) => k).filter((k) => d.sutunOf[k] === d.sutunOf[i]),
+      bulmaca.map((_, k) => k).filter((k) => d.kutuOf[k] === d.kutuOf[i]),
+    ].filter((b) => b.every(dogru));
+    if (!birimler.length) return;
+    const gecikme = new Map<number, number>();
+    const r0 = d.satirOf[i], c0 = d.sutunOf[i];
+    for (const b of birimler) for (const k of b) gecikme.set(k, (Math.abs(d.satirOf[k] - r0) + Math.abs(d.sutunOf[k] - c0)) * 45);
+    setDalga((x) => ({ gecikme, sayac: (x?.sayac ?? 0) + 1 }));
+  };
+  useEffect(() => {
+    if (!dalga) return;
+    const t = setTimeout(() => setDalga(null), 1100);
+    return () => clearTimeout(t);
+  }, [dalga]);
   const temizle = () => {
     if (bitti || bekliyor || secili < 0 || bulmaca[secili]) return;
     guncelle((p) => {
@@ -205,6 +241,8 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
       const girilen = p.girilen.slice(), notlar = p.notlar.slice();
       girilen[i] = cozum[i]; notlar[i] = 0;
       for (const j of d.komsular[i]) notlar[j] &= ~(1 << (cozum[i] - 1));
+      sonGiris.current = i;
+      birimDalgasi(i, girilen);
       return { ...p, girilen, notlar, ipucu: p.ipucu + 1 };
     });
   };
@@ -272,10 +310,10 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
           )}
 
           {mac && macB.hata && !sonuc && <p className="uyari genislik" role="status" style={{ margin: 0 }}>{macB.hata}</p>}
-          {sonuc && mac && <MacSonucu durum={macB.durum} rakip={mac.rakip} />}
-          {sonuc && <SonucPaneli sonuc={sonuc} uye={uye} oyuncuAdi={oyuncuAdi} onSiradaki={() => void yukle(true)} mac={!!mac} />}
+          {panel && mac && <MacSonucu durum={macB.durum} rakip={mac.rakip} />}
+          {panel && <SonucPaneli sonuc={panel} uye={uye} oyuncuAdi={oyuncuAdi} onSiradaki={() => void yukle(true)} mac={!!mac} />}
 
-          {!sonuc && oyun && p && (
+          {!panel && oyun && p && (
             <div className="genislik" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div className="durum">
                 <span>Hata: <b style={{ color: 'var(--kirmizi)' }}>{p.hata}</b></span>
@@ -296,7 +334,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
                 </div>
               )}
               <div className={`tahta-alani${duraklat || bekliyor ? ' duraklatildi' : ''}`}>
-                <div className={`tahta n${d.n}`} role="grid" aria-label="Sudoku tahtası" style={{ gridTemplateColumns: `repeat(${d.n}, minmax(0, 1fr))` }}>
+                <div className={`tahta n${d.n}${bitti ? ' cozuldu' : ''}`} role="grid" aria-label="Sudoku tahtası" style={{ gridTemplateColumns: `repeat(${d.n}, minmax(0, 1fr))` }}>
                   {bulmaca.map((_, i) => {
                     const v = deger(p, i);
                     const verilen = !!bulmaca[i];
@@ -307,11 +345,15 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
                       c === d.n - 1 ? 'son-sutun' : (c + 1) % d.kutuSutun === 0 ? 'kalin-sag' : '',
                       r === d.n - 1 ? 'son-satir' : (r + 1) % d.kutuSatir === 0 ? 'kalin-alt' : '',
                       verilen ? 'verilen' : '', i === secili ? 'secili' : bolge ? 'bolge' : '',
-                      ayar.ayniVurgula && sDeger && i !== secili && v === sDeger ? 'ayni' : '', yanlis ? 'yanlis' : ''].filter(Boolean).join(' ');
+                      ayar.ayniVurgula && sDeger && i !== secili && v === sDeger ? 'ayni' : '', yanlis ? 'yanlis' : '',
+                      dalga?.gecikme.has(i) ? (dalga.sayac % 2 ? 'tamamA' : 'tamamB') : ''].filter(Boolean).join(' ');
+                    // Çözüm dalgası son yazılan hücreden yayılır; birim dalgası da kendi gecikmesini kullanır
+                    const s0 = sonGiris.current >= 0 ? sonGiris.current : 0;
+                    const g = bitti ? (Math.abs(r - d.satirOf[s0]) + Math.abs(c - d.sutunOf[s0])) * 40 : dalga?.gecikme.get(i);
                     return (
-                      <button key={i} type="button" role="gridcell" className={sinif} onClick={() => setSecili(i)}
+                      <button key={i} type="button" role="gridcell" className={sinif} onClick={() => setSecili(i)} style={g !== undefined ? { ['--g' as string]: `${g}ms` } as React.CSSProperties : undefined}
                         aria-label={`Satır ${r + 1}, sütun ${c + 1}, ${v || (p.notlar[i] ? 'notlu' : 'boş')}${verilen ? ', verilen' : ''}${yanlis ? ', hatalı' : ''}`}>
-                        {v ? v : p.notlar[i] ? (
+                        {v ? <span key={`${i}-${v}`} className={`d ${verilen ? 'ilk' : yanlis ? 'salla' : 'pop'}`} style={verilen ? { ['--i' as string]: i } as React.CSSProperties : undefined}>{v}</span> : p.notlar[i] ? (
                           <span className="notlar" style={{ gridTemplateColumns: `repeat(${d.kutuSutun}, 1fr)` }}>
                             {Array.from({ length: d.n }, (_, k) => <span key={k}>{p.notlar[i] & (1 << k) ? k + 1 : ''}</span>)}
                           </span>
@@ -390,6 +432,8 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
 }
 
 function SonucPaneli({ sonuc, uye, oyuncuAdi, onSiradaki, mac = false }: { sonuc: BittiSonucu; uye: boolean; oyuncuAdi: string; onSiradaki: () => void; mac?: boolean }) {
+  const puan = useSayac(sonuc.puan);
+  const sira = useSayac(sonuc.sira ?? 0, true);
   const ui = SEVIYE_UI[sonuc.seviye];
   const paylasMetni = `MaviSudoku'da ${ui.ad} bir bulmacayı ${sureMetni(sonuc.sure)} sürede çözdüm. Sen geçebilir misin?`;
   const paylasUrl = typeof window !== 'undefined' ? `${window.location.origin}/bulmaca/${sonuc.bulmacaId}` : '';
@@ -402,8 +446,8 @@ function SonucPaneli({ sonuc, uye, oyuncuAdi, onSiradaki, mac = false }: { sonuc
       <h2 id="tebrik">{mac ? 'Bulmacayı çözdün' : 'Tebrikler, çözdün!'}</h2>
       <div className="sonuc-kutular">
         <div><small>Süre</small><strong>{sureMetni(sonuc.sure)}</strong><em>{sonuc.oncekiEnIyi ? `Önceki en iyin ${sureMetni(sonuc.oncekiEnIyi)}` : 'Bu seviyedeki ilk çözümün'}</em></div>
-        <div><small>Sıralamada</small><strong>{sonuc.sira ? `${sayi(sonuc.sira)}.` : '—'}</strong><em>{sonuc.siralamada ? `${sayi(sonuc.toplam)} kişi içinde` : 'Sıralamaya alınmadı'}</em></div>
-        <div><small>Puan</small><strong>+{sayi(sonuc.puan)}</strong><em>{sonuc.hata} hata · {sonuc.ipucu ? `${sonuc.ipucu} ipucu` : 'ipucu yok'}</em></div>
+        <div><small>Sıralamada</small><strong>{sonuc.sira ? `${sayi(sira)}.` : '—'}</strong><em>{sonuc.siralamada ? `${sayi(sonuc.toplam)} kişi içinde` : 'Sıralamaya alınmadı'}</em></div>
+        <div><small>Puan</small><strong>+{sayi(puan)}</strong><em>{sonuc.hata} hata · {sonuc.ipucu ? `${sonuc.ipucu} ipucu` : 'ipucu yok'}</em></div>
         <div><small>Seri</small><strong style={{ color: '#FFC58F' }}>{sonuc.seri} gün</strong><em>Bugünkü seri tamam</em></div>
       </div>
       {!sonuc.siralamada && <p className="uyari" style={{ margin: 0 }}>Bu süre insan için olağan dışı kısa olduğundan skor sıralamaya alınmadı.</p>}
@@ -465,4 +509,22 @@ function MacSonucu({ durum, rakip }: { durum: MacDurumu | null; rakip: string })
       <Link className="btn-mavi" style={{ minHeight: 46, padding: '0 20px' }} href={`/arkadas?rakip=${encodeURIComponent(rakip)}`}>Rövanş</Link>
     </section>
   );
+}
+
+/** Sayının 0'dan (ters için toplamdan) hedefe ~0,7 sn'de yükselmesi; hareketi azalt açıksa doğrudan hedef */
+function useSayac(hedef: number, ters = false): number {
+  const [deger, setDeger] = useState(hedef);
+  useEffect(() => {
+    if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches || hedef <= 1) { setDeger(hedef); return; }
+    const bas = performance.now(), sure = 700, baslangic = ters ? Math.max(hedef * 3, hedef + 20) : 0;
+    let id = 0;
+    const adim = (t: number) => {
+      const x = Math.min(1, (t - bas) / sure), e = 1 - (1 - x) ** 3;
+      setDeger(Math.round(baslangic + (hedef - baslangic) * e));
+      if (x < 1) id = requestAnimationFrame(adim);
+    };
+    id = requestAnimationFrame(adim);
+    return () => cancelAnimationFrame(id);
+  }, [hedef, ters]);
+  return deger;
 }
