@@ -17,6 +17,7 @@ import { Maskot } from './Maskot.tsx';
 import { YeniOyunMenusu } from './YeniOyunMenusu.tsx';
 import { MiniIzgara } from './MiniIzgara.tsx';
 import { HikayePaylas } from './HikayePaylas.tsx';
+import { sesCal, sesAcikMi, sesAyarla } from '../lib/ses.ts';
 
 interface Adim { i: number; deger: number; not: number }
 interface Ilerleme { girilen: number[]; notlar: number[]; hata: number; ipucu: number; gecen: number }
@@ -147,7 +148,12 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
     const kok = document.documentElement;
     kok.classList.toggle('oyun-modu', oyunModu);
     yaz(MOD_ANAHTAR, oyunModu);
-    return () => kok.classList.remove('oyun-modu');
+    // Koyu renkler: oyun modunda ya da sistem karanlık moddayken
+    const sistem = window.matchMedia('(prefers-color-scheme: dark)');
+    const uygula = () => kok.classList.toggle('koyu', oyunModu || sistem.matches);
+    uygula();
+    sistem.addEventListener('change', uygula);
+    return () => { sistem.removeEventListener('change', uygula); kok.classList.remove('oyun-modu', 'koyu'); };
   }, [oyunModu]);
 
   // Süre: duraklatınca ve sekme gizlenince durur
@@ -220,33 +226,34 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
       gecmis.current.push({ i, deger: p.girilen[i], not: p.notlar[i] });
       const girilen = p.girilen.slice(), notlar = p.notlar.slice();
       let hata = p.hata;
-      if (notModu) notlar[i] ^= 1 << (v - 1);
+      if (notModu) { notlar[i] ^= 1 << (v - 1); sesCal('not'); }
       else {
         girilen[i] = v; notlar[i] = 0;
         sonGiris.current = i;
-        if (v !== cozum[i]) hata++;
+        if (v !== cozum[i]) { hata++; sesCal('yanlis'); }
         else {
           for (const j of d.komsular[i]) notlar[j] &= ~(1 << (v - 1));
-          birimDalgasi(i, girilen);
+          sesCal(birimDalgasi(i, girilen));
         }
       }
       return { ...p, girilen, notlar, hata };
     });
   };
   /** i hücresinin satırı, sütunu ya da kutusu doğru tamamlandıysa o birimlerin üzerinden dalga geçir */
-  const birimDalgasi = (i: number, girilen: number[]) => {
+  const birimDalgasi = (i: number, girilen: number[]): 'dogru' | 'birim' | 'bitti' => {
     const dogru = (k: number) => (bulmaca[k] || girilen[k]) === cozum[k];
-    if (cozum.every((_, k) => dogru(k))) return; // bulmaca bitti: çözüm dalgası ayrıca oynar
+    if (cozum.every((_, k) => dogru(k))) return 'bitti'; // bulmaca bitti: çözüm dalgası ayrıca oynar
     const birimler = [
       bulmaca.map((_, k) => k).filter((k) => d.satirOf[k] === d.satirOf[i]),
       bulmaca.map((_, k) => k).filter((k) => d.sutunOf[k] === d.sutunOf[i]),
       bulmaca.map((_, k) => k).filter((k) => d.kutuOf[k] === d.kutuOf[i]),
     ].filter((b) => b.every(dogru));
-    if (!birimler.length) return;
+    if (!birimler.length) return 'dogru';
     const gecikme = new Map<number, number>();
     const r0 = d.satirOf[i], c0 = d.sutunOf[i];
     for (const b of birimler) for (const k of b) gecikme.set(k, (Math.abs(d.satirOf[k] - r0) + Math.abs(d.sutunOf[k] - c0)) * 45);
     setDalga((x) => ({ gecikme, sayac: (x?.sayac ?? 0) + 1 }));
+    return 'birim';
   };
   useEffect(() => {
     if (!dalga) return;
@@ -335,6 +342,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
           <h1>{oyun ? `Bulmaca #${oyun.bulmacaId}` : 'Bulmaca yükleniyor…'}</h1>
           <span className="rozet tek">{mac ? `MAÇ · ${mac.rakip}` : 'TEK BAŞINA'}</span>
           <span className="rozet">{ui.ad}</span>
+          <SesDugmesi />
           <button type="button" className={`mod-btn${oyunModu ? ' acik' : ''}`} aria-pressed={oyunModu} onClick={() => { setOyunModu((x) => !x); window.scrollTo({ top: 0 }); }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>
             {oyunModu ? <><span className="uzun-yazi">Oyun modundan çık</span><span className="kisa-yazi">Çık</span></> : 'Oyun modu'}
@@ -571,6 +579,18 @@ function SonucPaneli({ sonuc, uye, oyuncuAdi, onSiradaki, mac = false, izgara }:
         <HikayePaylas bulmacaId={sonuc.bulmacaId} />
       </div>
     </section>
+  );
+}
+
+/** Ses ve titreşimi açıp kapatır (varsayılan kapalı) */
+function SesDugmesi() {
+  const [acik, setAcik] = useState(false);
+  useEffect(() => { setAcik(sesAcikMi()); }, []);
+  return (
+    <button type="button" className={`kare-btn ses-btn${acik ? ' acik' : ''}`} aria-pressed={acik} aria-label={acik ? 'Ses ve titreşim açık' : 'Ses ve titreşim kapalı'} title={acik ? 'Sesi kapat' : 'Ses ve titreşimi aç'}
+      onClick={() => { const y = !acik; setAcik(y); sesAyarla(y); if (y) sesCal('dogru'); }}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />{acik ? <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /> : <path d="m16 9.5 5 5m0-5-5 5" />}</svg>
+    </button>
   );
 }
 
