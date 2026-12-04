@@ -7,6 +7,7 @@ import type { SeviyeId } from '@mavisudoku/motor';
 import type { MacListesi } from '../sunucu/mac.ts';
 import { SEVIYE_UI } from '../lib/bicim.ts';
 import { CevrimiciPaneli } from './CevrimiciPaneli.tsx';
+import { ArkadasListesi, arkadasEkleIstek } from './ArkadasListesi.tsx';
 
 const SONUC_ADI = { kazandin: 'Kazandın', kaybettin: 'Kaybettin', 'zaman-asimi': 'Süre doldu', devam: 'Devam ediyor' } as const;
 const dakika = (sn: number) => `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
@@ -93,6 +94,7 @@ export function ArkadasPaneli({ ilk, rakip: onerilen, seviye: onerilenSeviye, go
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <CevrimiciPaneli seviye={seviye} setSeviye={setSeviye} davetEt={listedenDavet} />
+      <ArkadasListesi davetEt={(r) => listedenDavet(r)} bekle={bekle} />
       <section className="kart" aria-labelledby="davet-b">
         <h2 id="davet-b">Arkadaşını davet et</h2>
         <p className="kart-alt">İkiniz de aynı bulmacayı aynı anda kendi ekranınızda çözersiniz. Rakibinin ilerlemesini canlı görürsün; ilk bitiren kazanır.</p>
@@ -171,6 +173,7 @@ export function ArkadasPaneli({ ilk, rakip: onerilen, seviye: onerilenSeviye, go
                   </div>
                   <span className="rakip-durum">{durum === 'onde' ? 'Öndesin' : durum === 'geride' ? 'Geridesin' : 'Berabere'}</span>
                   <button type="button" className="ikincil-btn" disabled={bekle} onClick={() => void listedenDavet(r.rumuz, r.sonSeviye)}>Rövanş</button>
+                  <button type="button" className="metin-dugme" onClick={async () => { const h = await arkadasEkleIstek(r.rumuz); setMesaj(h ? { tur: 'hata', metin: h } : { tur: 'iyi', metin: `${r.rumuz} arkadaşlarına eklendi.` }); }}>+ Arkadaş ekle</button>
                 </div>
               );
             })}

@@ -15,3 +15,22 @@ html.kaydirildi .oyun-cubuk { box-shadow: 0 6px 18px rgba(8,25,52,.22); }
 html { scroll-padding-top: calc(var(--ust-h, 64px) + 12px); }
 @media (prefers-reduced-motion: reduce) { .ust, .ust-ic, .gunluk-serit { transition: none; } }
 .ust .seri { white-space: nowrap; }
+
+/* Dar masaüstü (901–1199 px): menü tek satırda kalsın */
+.cikis-simge { display: none; }
+@media (min-width: 901px) and (max-width: 1199px) {
+  .ust-ic { flex-wrap: nowrap; gap: 8px 12px; padding-left: 18px; padding-right: 18px; }
+  .logo { font-size: 19px; gap: 8px; }
+  .logo svg { width: 30px; height: 30px; }
+  .ust .menu { flex-wrap: nowrap; gap: 0; }
+  .ust .menu a, .ust .daha-fazla summary { padding: 8px 6px; font-size: 14.5px; white-space: nowrap; }
+  .ust-sag { gap: 6px; flex-wrap: nowrap; }
+  .ust .btn-mavi, .ust .btn-cizgi { padding: 6px 12px; font-size: 14px; white-space: nowrap; }
+  .ust .kayit-btn .uzun-yazi { display: none; }
+  .ust .kayit-btn .kisa-yazi { display: inline; }
+  .ust .cikis-btn { padding: 6px 9px; }
+  .ust .cikis-simge { display: block; }
+  .ust .cikis-yazi { display: none; }
+  .ust .cip { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ust .seri { padding: 4px 8px; }
+}

@@ -1,4 +1,5 @@
 'use client';
+import { arkadasEkleIstek } from './ArkadasListesi.tsx';
 /**
  * "Rastgele rakip bul" ve "Şu an çevrimiçi" bölümleri (Arkadaşla Oyna sayfası).
  * Liste 15 sn'de bir, eşleşme beklerken 2 sn'de bir yenilenir.
@@ -111,7 +112,10 @@ export function CevrimiciPaneli({ seviye, setSeviye, davetEt }: { seviye: Seviye
                 <button type="button" className="btn-mavi" onClick={() => void davetEt(o.rumuz)}>Davet et</button>
                 <div className="cv-menu">
                   <button type="button" className="cv-daha" aria-label={`${o.rumuz} için seçenekler`} aria-expanded={menu === o.rumuz} onClick={() => setMenu(menu === o.rumuz ? null : o.rumuz)}>⋯</button>
-                  {menu === o.rumuz && <div className="cv-acilir"><button type="button" onClick={() => void engelle(o.rumuz)}>Engelle</button></div>}
+                  {menu === o.rumuz && <div className="cv-acilir">
+                    <button type="button" className="olumlu" onClick={async () => { setMenu(null); const h = await arkadasEkleIstek(o.rumuz); setMesaj(h ?? `${o.rumuz} arkadaşlarına eklendi.`); }}>Arkadaş ekle</button>
+                    <button type="button" onClick={() => void engelle(o.rumuz)}>Engelle</button>
+                  </div>}
                 </div>
               </li>
             ))}

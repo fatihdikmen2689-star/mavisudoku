@@ -169,3 +169,26 @@ CREATE TABLE IF NOT EXISTS eslesme_kuyrugu (
   son TIMESTAMPTZ NOT NULL DEFAULT now(),
   mac_id INTEGER REFERENCES maclar(id) ON DELETE SET NULL
 );
+
+-- Arkadaş listesi (tek yönlü "kayıtlı kişiler"; karşı tarafın onayı gerekmez, yalnızca davet kolaylığı)
+CREATE TABLE IF NOT EXISTS arkadaslar (
+  kullanici_id INTEGER NOT NULL REFERENCES kullanicilar(id) ON DELETE CASCADE,
+  arkadas_id   INTEGER NOT NULL REFERENCES kullanicilar(id) ON DELETE CASCADE,
+  tarih TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (kullanici_id, arkadas_id),
+  CHECK (kullanici_id <> arkadas_id)
+);
+
+-- Tarayıcı bildirim abonelikleri (Web Push). Bildirimler içeriksiz gönderilir; metni tarayıcı sunucudan çeker.
+CREATE TABLE IF NOT EXISTS bildirim_abonelikleri (
+  uc_nokta TEXT PRIMARY KEY,
+  kullanici_id INTEGER NOT NULL REFERENCES kullanicilar(id) ON DELETE CASCADE,
+  tarih TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS bildirim_kullanici ON bildirim_abonelikleri (kullanici_id);
+
+-- Sunucu ayarları (ör. kendiliğinden üretilen bildirim anahtarları)
+CREATE TABLE IF NOT EXISTS ayarlar (
+  anahtar TEXT PRIMARY KEY,
+  deger TEXT NOT NULL
+);

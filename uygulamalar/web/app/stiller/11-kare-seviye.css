@@ -37,3 +37,19 @@
   .pd-1 .m-tac { animation: tac-parla 2.6s ease-in-out infinite; transform-origin: 60px 10px; }
   @keyframes tac-parla { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-1px); } }
 }
+
+/* Arkadaş listesi */
+.ark-ekle { display: flex; gap: 8px; }
+.ark-ekle input { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border: 1px solid var(--cizgi); border-radius: 12px; font: inherit; }
+.ark-ekle .ikincil-btn { min-height: 46px; }
+.ark-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ark-satir { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--zemin); }
+.ark-nokta { width: 10px; height: 10px; border-radius: 50%; background: #B9C7DA; flex: none; }
+.ark-nokta.acik { background: #2FBF71; box-shadow: 0 0 0 4px rgba(47,191,113,.18); }
+.ark-ad { font-weight: 700; color: var(--lacivert); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ark-durum { font-size: 12.5px; color: var(--soluk); }
+.ark-satir .btn-mavi { min-height: 38px; padding: 0 14px; }
+.metin-dugme { border: 0; background: none; padding: 6px 4px; color: var(--mavi); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.metin-dugme:hover { text-decoration: underline; }
+@media (max-width: 480px) { .ark-durum { display: none; } }
+.cv-acilir { min-width: 150px; } .cv-acilir .olumlu { color: var(--lacivert); } .cv-acilir .olumlu:hover { background: var(--zemin); }
