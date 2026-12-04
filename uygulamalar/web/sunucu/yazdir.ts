@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { bulmacaUret } from '@mavisudoku/motor';
-import { depoKoku } from './db.ts';
+import { webKoku } from './db.ts';
 
 export type CocukBoyut = 4 | 6;
 export interface YazdirAyari { boyut: CocukBoyut; sayfa: number; tohum: number }
@@ -22,7 +22,7 @@ const SAYFA_BASI = { 4: 6, 6: 4 } as const;
 let fontOnbellek: { normal: Buffer; kalin: Buffer } | null = null;
 function fontlar() {
   if (!fontOnbellek) {
-    const klasor = join(depoKoku(), 'uygulamalar', 'web', 'sunucu', 'yazitipi');
+    const klasor = join(webKoku(), 'sunucu', 'yazitipi');
     fontOnbellek = {
       normal: readFileSync(/*turbopackIgnore: true*/ join(klasor, 'Nunito-600.ttf')),
       kalin: readFileSync(/*turbopackIgnore: true*/ join(klasor, 'Nunito-900.ttf')),

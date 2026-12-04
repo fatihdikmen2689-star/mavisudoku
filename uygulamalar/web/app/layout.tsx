@@ -23,6 +23,8 @@ export const metadata: Metadata = {
   description: 'Her gün yeni bir sudoku. Mini, Kolay, Orta, Zor, Uzman, Usta ve Ekstrem seviyelerde çöz; her bulmacanın kendi sıralamasında yerini gör.',
   openGraph: { siteName: 'MaviSudoku', locale: 'tr_TR', type: 'website' },
   applicationName: 'MaviSudoku',
+  // Test sunucusu dizine eklenmesin
+  ...(!(process.env.SITE_URL ?? 'https://mavisudoku.com').includes('mavisudoku.com') ? { robots: { index: false, follow: false } } : {}),
   appleWebApp: { capable: true, title: 'MaviSudoku', statusBarStyle: 'black-translucent' },
   icons: { icon: [{ url: '/simge/simge-192.png', sizes: '192x192', type: 'image/png' }], apple: '/simge/apple.png' },
 };

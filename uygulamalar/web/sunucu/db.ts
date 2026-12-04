@@ -18,6 +18,15 @@ export interface Veritabani {
 }
 
 /** Depo kökünü bulur (veri/ klasörü ve şema dosyası için) */
+/**
+ * Web uygulamasının klasörü (sunucu/, app/ burada). Vercel gibi ortamlarda çalışma klasörü
+ * doğrudan burasıdır; yerelde depo kökünden de çalıştırılabilir.
+ */
+export function webKoku(): string {
+  if (existsSync(/*turbopackIgnore: true*/ join(process.cwd(), 'sunucu'))) return process.cwd();
+  return join(depoKoku(), 'uygulamalar', 'web');
+}
+
 export function depoKoku(): string {
   let d = process.cwd();
   for (let i = 0; i < 5; i++) {
@@ -96,7 +105,8 @@ async function hazirla(db: Veritabani): Promise<void> {
   }
   const [{ sayi }] = await db.sorgu<{ sayi: number }>('SELECT count(*)::int AS sayi FROM bulmacalar');
   if (sayi === 0) {
-    const yol = process.env.HAVUZ_YOLU ?? join(depoKoku(), 'veri', 'havuz.json');
+    const adaylar = [process.env.HAVUZ_YOLU, join(depoKoku(), 'veri', 'havuz.json'), join(webKoku(), '..', '..', 'veri', 'havuz.json')];
+    const yol = adaylar.find((y): y is string => !!y && existsSync(/*turbopackIgnore: true*/ y)) ?? '';
     if (existsSync(/*turbopackIgnore: true*/ yol)) await havuzYukle(db, JSON.parse(readFileSync(/*turbopackIgnore: true*/ yol, 'utf8')).havuz);
   }
 }
@@ -106,12 +116,12 @@ export interface HavuzKaydi { tohum: number; bulmaca: string; cozum: string; ipu
 export async function havuzYukle(db: Veritabani, havuz: Record<string, HavuzKaydi[]>): Promise<number> {
   let eklenen = 0;
   for (const [seviye, liste] of Object.entries(havuz)) {
-    for (const b of liste) {
+    // Uzak veritabanında yüzlerce ayrı sorgu yavaş: seviye başına 100'lük toplu ekleme
+    for (let i = 0; i < liste.length; i += 100) {
+      const parca = liste.slice(i, i + 100), p: Deger[] = [];
+      const satirlar = parca.map((b, k) => { p.push(seviye, b.bulmaca, b.cozum, b.ipucu, b.tohum); const o = k * 5; return `($${o + 1}, $${o + 2}, $${o + 3}, $${o + 4}, $${o + 5})`; });
       const r = await db.sorgu(
-        `INSERT INTO bulmacalar (seviye, bulmaca, cozum, ipucu, tohum) VALUES ($1, $2, $3, $4, $5)
-         ON CONFLICT (bulmaca) DO NOTHING RETURNING id`,
-        [seviye, b.bulmaca, b.cozum, b.ipucu, b.tohum],
-      );
+        `INSERT INTO bulmacalar (seviye, bulmaca, cozum, ipucu, tohum) VALUES ${satirlar.join(', ')} ON CONFLICT (bulmaca) DO NOTHING RETURNING id`, p);
       eklenen += r.length;
     }
   }

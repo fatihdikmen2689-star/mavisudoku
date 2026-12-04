@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
-import { veritabani, depoKoku } from '../../../../sunucu/db.ts';
+import { veritabani, webKoku } from '../../../../sunucu/db.ts';
 import { mevcutOyuncu, hataYaniti } from '../../../../sunucu/istek.ts';
 import { hikayeVerisi } from '../../../../sunucu/hikaye.ts';
 import { OyunHatasi } from '../../../../sunucu/oyun.ts';
@@ -16,7 +16,7 @@ export const runtime = 'nodejs';
 let fontlar: { orta: Buffer; kalin: Buffer } | null = null;
 function fontlariYukle() {
   if (!fontlar) {
-    const k = join(depoKoku(), 'uygulamalar', 'web', 'sunucu', 'yazitipi');
+    const k = join(webKoku(), 'sunucu', 'yazitipi');
     fontlar = { orta: readFileSync(/*turbopackIgnore: true*/ join(k, 'Inter-Medium.ttf')), kalin: readFileSync(/*turbopackIgnore: true*/ join(k, 'Inter-Bold.ttf')) };
   }
   return fontlar;
