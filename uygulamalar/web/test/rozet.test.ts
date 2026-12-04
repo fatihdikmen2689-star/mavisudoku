@@ -34,3 +34,11 @@ test('ilk çözüm "İlk adım" rozetini verir, ikinci çözüm vermez; seri ge�
   assert.ok(r.find((x) => x.id === 'seri-3')!.kazanildi);
   assert.equal(r.find((x) => x.id === 'on-bulmaca')!.deger, 3);
 });
+
+test('hata hakkı bitince baştan başlanan çözüm sıralamaya girmez', async () => {
+  const v = await oyunVer(db, u, 'mini6', undefined, true);
+  await db.sorgu(`UPDATE oyunlar SET baslangic = now() - interval '5 minutes' WHERE id = $1`, [v.oyunId]);
+  const s = await oyunBitir(db, u, v.oyunId, { cevap: cozumKaristir(v.cozumK, v.oyunId), sure: 200, hata: 0, ipucu: 0, bastan: true });
+  assert.equal(s.siralamada, false);
+  assert.equal(s.siralamaDisi, 'bastan');
+});

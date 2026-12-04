@@ -108,7 +108,8 @@ export async function havuzaBulmacaEkle(db: Veritabani, seviye: SeviyeId): Promi
   return r[0]?.id ?? null;
 }
 
-export interface BitirGirdisi { cevap: string; sure: number; hata: number; ipucu: number; hamleler?: unknown }
+/** bastan: hata hakkı bitince "Baştan başla" seçildi (hata sayacı sıfırlandığı için çözüm sıralamaya girmez) */
+export interface BitirGirdisi { cevap: string; sure: number; hata: number; ipucu: number; hamleler?: unknown; bastan?: unknown }
 
 /**
  * Hamle kaydının insan eliyle oynanmış bir oyuna benzeyip benzemediği.
@@ -150,6 +151,8 @@ export interface BittiSonucu {
   hata: number;
   ipucu: number;
   siralamada: boolean;
+  /** Sıralama dışı kalma nedeni */
+  siralamaDisi?: 'bastan' | 'denetim';
   sira: number | null;
   toplam: number;
   oncekiEnIyi: number | null;
@@ -179,6 +182,7 @@ export async function oyunBitir(db: Veritabani, o: Oyuncu, oyunId: number, g: Bi
   const makul = hamlelerMakulMu(g.hamleler, oyun.bulmaca, simdi - oyun.gecen * 1000 - 1000, simdi);
   // Şüpheli kayıt: oyun biter, puan yazılır ama sıralamaya girmez
   if (makul === false) p.siralamayaUygun = false;
+  if (g.bastan === true) p.siralamayaUygun = false;
 
   const onceki = await db.sorgu<{ en_iyi: number | null }>(
     `SELECT min(o.sure) AS en_iyi FROM oyunlar o JOIN bulmacalar b ON b.id = o.bulmaca_id
@@ -205,6 +209,7 @@ export async function oyunBitir(db: Veritabani, o: Oyuncu, oyunId: number, g: Bi
   return {
     bulmacaId: oyun.bulmaca_id, seviye, sure, puan: p.puan, hata, ipucu,
     siralamada: p.siralamayaUygun, sira, toplam,
+    siralamaDisi: p.siralamayaUygun ? undefined : g.bastan === true ? 'bastan' : 'denetim',
     oncekiEnIyi, rekor: oncekiEnIyi !== null && sure < oncekiEnIyi,
     seri: await seriHesapla(db, o), cozulenSeviyede: cozulen,
     yeniRozetler: rozetOnce && o.tip === 'uye'

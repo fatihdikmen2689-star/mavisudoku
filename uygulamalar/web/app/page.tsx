@@ -74,10 +74,6 @@ export default async function AnaSayfa() {
           </div>
         )}
 
-        <p className="tanitim-satir">
-          Her bulmaca sana bir kez gelir; çöz, süreni bulmacanın sıralamasında gör.{' '}
-          {oyuncu?.tip === 'uye' ? 'Skorların ve serin hesabına kaydediliyor.' : 'Üye olmadan da oynayabilirsin, misafir olarak sıralamaya girersin.'}
-        </p>
 
         <section id="seviyeler" aria-labelledby="seviye-baslik">
           <h2 id="seviye-baslik" style={{ margin: '0 0 14px', fontSize: 24, fontWeight: 700, color: 'var(--lacivert)' }}>Seviyeni seç</h2>

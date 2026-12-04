@@ -2,8 +2,6 @@ import Link from 'next/link';
 import type { Oyuncu } from '../sunucu/kimlik.ts';
 import { CikisButonu } from './CikisButonu.tsx';
 import { DavetBildirimi } from './DavetBildirimi.tsx';
-import { yarimOyun } from '../sunucu/oyun.ts';
-import { SEVIYE_UI } from '../lib/bicim.ts';
 import { AcilirKapat } from './AcilirKapat.tsx';
 import { Nabiz } from './Nabiz.tsx';
 import { SabitUst } from './SabitUst.tsx';
@@ -49,12 +47,10 @@ export function Logo() {
   );
 }
 
-export async function UstMenu({ oyuncu, aktif = null, seri = 0, serit = true }: { oyuncu: Oyuncu | null; aktif?: MenuAktif; seri?: number; serit?: boolean }) {
+/** serit: eski prop (ince günlük şeridi kaldırıldı); çağıran sayfalar bozulmasın diye kabul ediliyor */
+export async function UstMenu({ oyuncu, aktif = null, seri = 0 }: { oyuncu: Oyuncu | null; aktif?: MenuAktif; seri?: number; serit?: boolean }) {
   const db = await veritabani();
   const davet = oyuncu?.tip === 'uye' ? await bekleyenDavetSayisi(db, oyuncu) : 0;
-  // Ana sayfa ve oyun ekranları dışında üstte ince "Günün Sudokusu / devam et" şeridi
-  const seritGoster = serit && aktif !== 'ana';
-  const yarim = seritGoster ? await yarimOyun(db, oyuncu) : null;
   return (
     <header className="ust">
       <div className="ust-ic">
@@ -86,14 +82,6 @@ export async function UstMenu({ oyuncu, aktif = null, seri = 0, serit = true }: 
           )}
         </div>
       </div>
-      {seritGoster && (
-        <div className="gunluk-serit">
-          <div className="gs-ic">
-            <Link href="/gunluk" className="gs-gunluk"><span className="gs-nokta" aria-hidden="true" />Günün Sudokusu<span className="gs-oyna">Oyna →</span></Link>
-            {yarim && <Link href={`/oyna/${yarim.seviye}`} className="gs-devam">Kaldığın yerden devam et · {SEVIYE_UI[yarim.seviye].ad}</Link>}
-          </div>
-        </div>
-      )}
       <AcilirKapat />
       <SabitUst />
       {oyuncu?.tip === 'uye' && <Nabiz />}

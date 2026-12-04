@@ -69,7 +69,7 @@ export default async function Siralama({ searchParams }: { searchParams: Promise
           <section className="kart">
             <h2>Sıralamaya gir</h2>
             <p className="kart-alt">Her çözüm puan getirir; seri de motivasyon.</p>
-            <Link className="ana-btn" href="/gunluk" style={{ width: '100%' }}>Günün sudokusunu çöz</Link>
+            <Link className="ana-btn yan-btn" href="/gunluk"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>Günün sudokusu</Link>
           </section>
           <Reklam yer="yan" uzun />
         </aside>
@@ -128,7 +128,7 @@ async function MucadeleSayfasi({ ay }: { ay?: string }) {
           <section className="kart">
             <h2>Şampiyon ol</h2>
             <p className="kart-alt">Rastgele bir rakiple eşleş ya da arkadaşını davet et.</p>
-            <Link className="ana-btn" href="/arkadas" style={{ width: '100%' }}>Arkadaşla oyna</Link>
+            <Link className="ana-btn yan-btn" href="/arkadas">Arkadaşla oyna</Link>
           </section>
           <Reklam yer="yan" uzun />
         </aside>

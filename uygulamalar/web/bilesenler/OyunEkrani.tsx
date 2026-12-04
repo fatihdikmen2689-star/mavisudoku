@@ -25,7 +25,7 @@ const EK_HAK_SINIRI = EK_HAK;
 interface Adim { i: number; deger: number; not: number }
 /** hamleler: [zaman (ms), hücre, rakam] — sunucu sıralamaya almadan önce zamanlamanın insana uygunluğuna bakar */
 /** ekHata/ekIpucu: ödüllü reklamla kazanılan ek haklar (bulmaca başına en fazla EK_HAK_SINIRI) */
-interface Ilerleme { girilen: number[]; notlar: number[]; hata: number; ipucu: number; gecen: number; hamleler?: [number, number, number][]; ekHata?: number; ekIpucu?: number }
+interface Ilerleme { girilen: number[]; notlar: number[]; hata: number; ipucu: number; gecen: number; hamleler?: [number, number, number][]; ekHata?: number; ekIpucu?: number; bastan?: boolean }
 
 const MOD_ANAHTAR = 'ms:oyun-modu';
 const IPUCU_ANAHTAR = 'ms:ilk-ipucu';
@@ -204,7 +204,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
       const cevap = bulmaca.map((v, i) => v || p.girilen[i]).join('');
       const r = await fetch(`/api/oyun/${oyun.oyunId}/bitir`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cevap, sure: p.gecen, hata: p.hata, ipucu: p.ipucu, hamleler: p.hamleler ?? [] }),
+        body: JSON.stringify({ cevap, sure: p.gecen, hata: p.hata, ipucu: p.ipucu, hamleler: p.hamleler ?? [], bastan: p.bastan === true }),
       });
       const veri = await r.json();
       if (!r.ok) { setHataMesaji(veri.hata ?? 'Sonuç kaydedilemedi.'); return; }
@@ -467,8 +467,9 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
                         </>
                       ) : <p>Bu bulmacada reklamla alınabilecek ek hakları kullandın.</p>}
                       {reklamMesaj && <p role="status">{reklamMesaj}</p>}
+                      <p style={{ fontSize: 12.5 }}>Baştan başlarsan bu bulmacayı yine çözebilirsin, ama çözüm sıralamaya girmez.</p>
                       <div className="hak-ikincil">
-                        <button type="button" className="ikincil-btn" onClick={() => { bastan(); guncelle((x) => ({ ...x, hata: 0, ekHata: 0 })); }}>Baştan başla</button>
+                        <button type="button" className="ikincil-btn" onClick={() => { bastan(); guncelle((x) => ({ ...x, hata: 0, ekHata: 0, bastan: true })); }}>Baştan başla</button>
                         <button type="button" className="ikincil-btn" onClick={() => void yukle(true)}>Yeni bulmaca</button>
                       </div>
                     </div>
@@ -632,7 +633,7 @@ function SonucPaneli({ sonuc, uye, oyuncuAdi, onSiradaki, mac = false, izgara }:
           </div>
           {sonuc.siralamada
             ? <SiralamaTablosu kazanilan={sonuc.puan} bulmacaSira={sonuc.sira} bulmacaToplam={sonuc.toplam} bulmacaId={sonuc.bulmacaId} />
-            : <p className="uyari" style={{ margin: 0 }}>Bu çözüm sıralama denetiminden geçmedi (süre ya da girişler olağan dışı hızlı), bu yüzden skor sıralamaya alınmadı.</p>}
+            : <p className="uyari" style={{ margin: 0 }}>{sonuc.siralamaDisi === 'bastan' ? 'Hata hakkın bittiğinde baştan başladığın için bu çözüm sıralamaya alınmadı. Yeni bir bulmacada şansını dene!' : 'Bu çözüm sıralama denetiminden geçmedi (süre ya da girişler olağan dışı hızlı), bu yüzden skor sıralamaya alınmadı.'}</p>}
         </div>
       </div>
       {!uye && (
