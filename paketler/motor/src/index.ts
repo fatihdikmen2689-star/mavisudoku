@@ -11,3 +11,5 @@ export { SEVIYELER, SEVIYE_SIRASI, EN_FAZLA_IPUCU, IPUCU_HAKKI, HATA_HAKKI, EK_H
 export type { SeviyeId, Seviye, PuanGirdisi, PuanSonucu } from './seviyeler.ts';
 export { cozumuDogrula } from './dogrulama.ts';
 export type { DogrulamaSonucu, DogrulamaHatasi } from './dogrulama.ts';
+export { canliPuan, PUAN_OLCEK } from './puan.ts';
+export type { Hamle, PuanAdimi, CanliPuanSonucu } from './puan.ts';

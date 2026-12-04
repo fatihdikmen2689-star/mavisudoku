@@ -7,7 +7,7 @@
  *  - Süre sunucuda da ölçülür; tarayıcının bildirdiği süre sunucu süresini aşamaz.
  */
 
-import { SEVIYELER, SEVIYE_SIRASI, puanHesapla, cozumuDogrula, bulmacaUret, IPUCU_HAKKI, EK_HAK } from '@mavisudoku/motor';
+import { SEVIYELER, SEVIYE_SIRASI, puanHesapla, cozumuDogrula, bulmacaUret, IPUCU_HAKKI, EK_HAK, canliPuan, PUAN_OLCEK, type Hamle } from '@mavisudoku/motor';
 import { rozetler, kazanilanlar } from './rozet.ts';
 import type { SeviyeId } from '@mavisudoku/motor';
 import type { Veritabani } from './db.ts';
@@ -109,7 +109,7 @@ export async function havuzaBulmacaEkle(db: Veritabani, seviye: SeviyeId): Promi
 }
 
 /** bastan: hata hakkı bitince "Baştan başla" seçildi (hata sayacı sıfırlandığı için çözüm sıralamaya girmez) */
-export interface BitirGirdisi { cevap: string; sure: number; hata: number; ipucu: number; hamleler?: unknown; bastan?: unknown }
+export interface BitirGirdisi { cevap: string; sure: number; hata: number; ipucu: number; hamleler?: unknown; bastan?: unknown; ipuclari?: unknown }
 
 /**
  * Hamle kaydının insan eliyle oynanmış bir oyuna benzeyip benzemediği.
@@ -175,9 +175,19 @@ export async function oyunBitir(db: Veritabani, o: Oyuncu, oyunId: number, g: Bi
   if (!dogru.gecerli) throw new OyunHatasi('Çözüm doğru değil.', 422);
   const seviye = oyun.seviye as SeviyeId;
   const sure = tamSayi(g.sure, 1, oyun.gecen + 5); // sunucu süresinden uzun olamaz (duraklatmalar düşülmüş olabilir)
-  const hata = tamSayi(g.hata, 0, 999);
-  const ipucu = tamSayi(g.ipucu, 0, IPUCU_HAKKI[seviye] + EK_HAK); // seviyenin hakkı + reklamla alınabilen ek ipuçları
+  let hata = tamSayi(g.hata, 0, 999);
+  let ipucu = tamSayi(g.ipucu, 0, IPUCU_HAKKI[seviye] + EK_HAK); // seviyenin hakkı + reklamla alınabilen ek ipuçları
   const p = puanHesapla({ seviye, sureSaniye: sure, hata, ipucu });
+  p.puan *= PUAN_OLCEK; // hamle kaydı olmayan eski istemciler: eski formül, yeni ölçekte
+  // Hamle kaydı varsa puan, oyun ekranında görülen canlı puanla aynı hesapla yeniden üretilir
+  const kayit = Array.isArray(g.hamleler) ? (g.hamleler as unknown[]).filter((x): x is Hamle => Array.isArray(x) && x.length === 3 && x.every((y) => Number.isFinite(y))).slice(0, 3000) : [];
+  if (kayit.length) {
+    const ipuclari = Array.isArray(g.ipuclari) ? (g.ipuclari as unknown[]).map(Number).filter((x) => Number.isInteger(x) && x >= 0 && x < oyun.bulmaca.length).slice(0, IPUCU_HAKKI[seviye] + EK_HAK) : [];
+    const c = canliPuan({ seviye, bulmaca: oyun.bulmaca, cozum: oyun.cozum, hamleler: kayit, ipuclari });
+    p.puan = c.toplam;
+    hata = Math.max(hata, c.hata);
+    ipucu = Math.min(IPUCU_HAKKI[seviye] + EK_HAK, Math.max(ipucu, c.ipucu));
+  }
   const simdi = Date.now();
   const makul = hamlelerMakulMu(g.hamleler, oyun.bulmaca, simdi - oyun.gecen * 1000 - 1000, simdi);
   // Şüpheli kayıt: oyun biter, puan yazılır ama sıralamaya girmez
