@@ -547,3 +547,34 @@ html.oyun-modu .rakam svg { stroke: #4D6688; }
 html.oyun-modu .yo-dugme { background: #2D5BA3; }
 .maskot.ortala { margin: 0 auto; }
 @media (max-width: 700px) { .hero-sol .ust-yazi, .hero-sol h1 { padding-right: 70px; } }
+.baslik-maskot { float: right; margin: 0 0 6px 16px; }
+@media (max-width: 600px) { .baslik-maskot { width: 54px; height: 60px; } }
+.bos-durum { margin: 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--soluk); }
+
+/* Kare'nin oyun içi tezahüratı: hücreleri hiç kapatmaz.
+   Geniş ekranda rakamların altındaki boşlukta; dar ekranda tahtanın üstündeki durum satırının üzerinde. */
+.oyun-genis { position: relative; }
+.kare-tezahurat { position: absolute; z-index: 20; top: -10px; right: 0; display: flex; flex-direction: row-reverse; align-items: center; gap: 6px; pointer-events: none; }
+.kare-tezahurat .maskot { width: 46px; height: 51px; filter: drop-shadow(0 6px 10px rgba(11,37,69,.2)); }
+.kt-balon { pointer-events: auto; background: #fff; color: var(--lacivert); border: 1px solid var(--cizgi); border-radius: 14px 4px 14px 14px; padding: 7px 12px; box-shadow: 0 10px 28px rgba(11,37,69,.16); display: flex; align-items: center; gap: 10px; }
+.kt-balon strong { font-size: 14px; font-weight: 700; white-space: nowrap; }
+.kt-balon button { border: 0; background: none; padding: 0; font-size: 11.5px; color: var(--soluk); text-decoration: underline; cursor: pointer; }
+html.oyun-modu .kt-balon { background: #16294A; color: #fff; border-color: #2A4570; }
+html.oyun-modu .kt-balon button { color: #8FA6C6; }
+@media (min-width: 1080px) {
+  .kare-tezahurat { position: static; flex-direction: row; align-items: flex-end; margin-top: 4px; }
+  .kare-tezahurat .maskot { width: 78px; height: 86px; }
+  .kt-balon { flex-direction: column; align-items: flex-start; gap: 2px; margin-bottom: 40px; border-radius: 16px 16px 16px 4px; }
+  .kt-balon strong { white-space: normal; font-size: 15px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kare-tezahurat { animation: kt-gel 3.4s cubic-bezier(.2,.8,.2,1) both; }
+  .kt-balon { animation: kt-balon 3.4s ease both; transform-origin: 100% 0; }
+  .kt-mutlu .maskot .m-govde { animation: m-dans .5s ease-in-out infinite alternate; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 1080px) { .kt-balon { transform-origin: 0 100%; } }
+@media (prefers-reduced-motion: reduce) { .kare-tezahurat { animation: kt-sade 3.4s linear both; } }
+@keyframes kt-gel { 0% { transform: translateY(24px) scale(.6); opacity: 0; } 12% { transform: translateY(-4px) scale(1.04); opacity: 1; } 18%, 86% { transform: none; opacity: 1; } 100% { transform: translateY(16px) scale(.8); opacity: 0; } }
+@keyframes kt-balon { 0%, 14% { transform: scale(.4); opacity: 0; } 22%, 84% { transform: none; opacity: 1; } 92%, 100% { transform: scale(.8); opacity: 0; } }
+@keyframes kt-sade { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes m-dans { from { transform: rotate(-6deg) translateY(0); } to { transform: rotate(6deg) translateY(-4px); } }

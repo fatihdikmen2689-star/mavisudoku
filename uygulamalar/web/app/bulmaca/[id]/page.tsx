@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Maskot } from '../../../bilesenler/Maskot.tsx';
 import { Reklam } from '../../../bilesenler/Reklam.tsx';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -88,7 +89,7 @@ export default async function BulmacaSayfasi({ params }: { params: Promise<{ id:
                   </tbody>
                 </table>
               </div>
-            ) : <p style={{ margin: 0, color: 'var(--soluk)' }}>Henüz kimse çözmedi. İlk sıraya sen yerleş!</p>}
+            ) : <p className="bos-durum"><Maskot hal="selam" boyut={56} />Henüz kimse çözmedi. İlk sıraya sen yerleş!</p>}
             <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--soluk)' }}>Oyuncular sıralamada ad soyadıyla ya da rumuzuyla görünmeyi kendileri seçer. Yaş yalnızca izin verilirse görünür. Üye olmayanlar misafir adıyla sıralamaya girer.</p>
           </section>
 

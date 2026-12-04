@@ -3,8 +3,8 @@
  * Kutlama parçaları: kısa konfeti patlaması, sonuç ekranındaki sıralama tablosu ve giriş sonrası hoş geldin bildirimi.
  * Hepsi "hareketi azalt" ayarına uyar: o ayar açıksa konfeti hiç çizilmez, sayılar doğrudan son haliyle görünür.
  */
-import { useEffect, useMemo, useState } from 'react';
-import { Maskot } from './Maskot.tsx';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Maskot, type MaskotHali } from './Maskot.tsx';
 
 const hareketAzalt = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const RENKLER = ['#2F7BF5', '#7FB2FF', '#F28C28', '#FFC58F', '#5BC48A', '#FFFFFF'];
@@ -168,4 +168,55 @@ export function HosGeldin({ ad, seri }: { ad: string; seri: number }) {
 /** Giriş/kayıt formları yönlendirmeden önce çağırır */
 export function hosGeldinIsaretle(tip: 'giris' | 'kayit', aktarilan: number): void {
   try { sessionStorage.setItem('ms:hosgeldin', JSON.stringify({ tip, aktarilan })); } catch { /* yok say */ }
+}
+
+const KARE_SESSIZ = 'ms:kare-sessiz';
+const ESIKLER: { yuzde: number; hal: MaskotHali; sozler: string[] }[] = [
+  { yuzde: 25, hal: 'selam', sozler: ['Güzel başlangıç!', 'Isındın bile!', 'Çeyreği bitti, devam!'] },
+  { yuzde: 50, hal: 'kutlama', sozler: ['Yarısı tamam!', 'Yarı yoldasın, harikasın!', 'Tam ortadasın, böyle devam!'] },
+  { yuzde: 75, hal: 'mutlu', sozler: ['Son düzlük!', 'Az kaldı, odaklan!', 'Bitişe çok yakınsın!'] },
+];
+
+/**
+ * Bulmacanın %25, %50 ve %75'i doğru dolunca Kare köşeden çıkıp kısa bir söz söyler ve ~3 sn'de gider.
+ * Her eşik bulmaca başına bir kez; yarım kalan bulmaca açılınca geçilmiş eşikler sessizce sayılır.
+ * Oyunu engellemez (tıklamalar geçer), "Sustur" ile kalıcı kapanır.
+ */
+export function KareTezahurat({ oyunId, dogru, toplam, durdu }: { oyunId: number; dogru: number; toplam: number; durdu: boolean }) {
+  const gecilen = useRef<{ oyunId: number; esikler: Set<number> } | null>(null);
+  const [goster, setGoster] = useState<{ hal: MaskotHali; soz: string; anahtar: number } | null>(null);
+  const [sessiz, setSessiz] = useState(true);
+  useEffect(() => { try { setSessiz(localStorage.getItem(KARE_SESSIZ) === '1'); } catch { setSessiz(false); } }, []);
+
+  useEffect(() => {
+    if (!toplam) return;
+    const yuzde = (dogru / toplam) * 100;
+    if (gecilen.current?.oyunId !== oyunId) {
+      // Bu bulmacayı ilk görüşümüz: zaten geçilmiş eşikleri kutlamadan işaretle
+      gecilen.current = { oyunId, esikler: new Set(ESIKLER.filter((e) => yuzde >= e.yuzde).map((e) => e.yuzde)) };
+      return;
+    }
+    const yeni = ESIKLER.filter((e) => yuzde >= e.yuzde && !gecilen.current!.esikler.has(e.yuzde)).pop();
+    if (!yeni) return;
+    ESIKLER.forEach((e) => { if (yuzde >= e.yuzde) gecilen.current!.esikler.add(e.yuzde); });
+    if (sessiz || durdu || yuzde >= 100) return;
+    setGoster({ hal: yeni.hal, soz: yeni.sozler[Math.floor(Math.random() * yeni.sozler.length)], anahtar: Date.now() });
+  }, [dogru, toplam, oyunId, sessiz, durdu]);
+
+  useEffect(() => {
+    if (!goster) return;
+    const t = setTimeout(() => setGoster(null), 3400);
+    return () => clearTimeout(t);
+  }, [goster]);
+
+  if (!goster) return null;
+  return (
+    <div key={goster.anahtar} className={`kare-tezahurat kt-${goster.hal}`} role="status" aria-live="polite">
+      <Maskot hal={goster.hal} boyut={78} />
+      <div className="kt-balon">
+        <strong>{goster.soz}</strong>
+        <button type="button" onClick={() => { setGoster(null); setSessiz(true); try { localStorage.setItem(KARE_SESSIZ, '1'); } catch { /* yok say */ } }}>Sustur</button>
+      </div>
+    </div>
+  );
 }

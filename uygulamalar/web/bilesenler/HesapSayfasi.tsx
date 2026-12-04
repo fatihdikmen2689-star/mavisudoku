@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Maskot } from './Maskot.tsx';
 import { redirect } from 'next/navigation';
 import { UstMenu } from './UstMenu.tsx';
 import { KayitFormu, GirisFormu } from './HesapFormlari.tsx';
@@ -18,6 +19,7 @@ export async function HesapSayfasi({ sekme }: { sekme: 'kayit' | 'giris' }) {
       <UstMenu oyuncu={oyuncu} />
       <main className="sayfa iki-sutun" style={{ gap: 32 }}>
         <section style={{ flex: '1 1 300px', paddingTop: 12 }}>
+          <Maskot hal="selam" boyut={72} className="baslik-maskot" />
           <h1 style={{ margin: '0 0 14px', fontSize: 34, lineHeight: 1.15, fontWeight: 700, color: 'var(--lacivert)' }}>Skorların kaybolmasın.</h1>
           <ul style={{ listStyle: 'none', margin: '0 0 22px', padding: 0, display: 'flex', flexDirection: 'column', gap: 14, fontSize: 16 }}>
             {['Serin ve istatistiklerin her cihazda seninle', 'Bulmacalara yorum yaz, taktiğini paylaş', 'Sıralamada ad soyadınla ya da rumuzunla görün', 'Yakında: arkadaşlarını kullanıcı adıyla davet et'].map((m) => (

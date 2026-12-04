@@ -12,7 +12,7 @@ import { sureMetni, sayi, SEVIYE_UI } from '../lib/bicim.ts';
 import type { VerilenOyun, BittiSonucu } from '../sunucu/oyun.ts';
 import type { MacDurumu } from '../sunucu/mac.ts';
 import { useMac } from './MacBaglantisi.tsx';
-import { Konfeti, SiralamaTablosu, seriDonumu } from './Kutlama.tsx';
+import { Konfeti, SiralamaTablosu, KareTezahurat, seriDonumu } from './Kutlama.tsx';
 import { Maskot } from './Maskot.tsx';
 import { YeniOyunMenusu } from './YeniOyunMenusu.tsx';
 import { MiniIzgara } from './MiniIzgara.tsx';
@@ -440,6 +440,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
                   })}
                 </div>
                 {!mac && <YeniOyunMenusu seviye={seviye} onAyniSeviye={() => void yukle(true)} onBastan={bastan} />}
+                {!mac && <KareTezahurat oyunId={oyun.oyunId} dogru={dogruSayisi} toplam={bulmaca.filter((v) => !v).length} durdu={duraklat || bitti} />}
               </div>
               </div>
               {gonderiliyor && <p className="bilgi" role="status">Çözümün kontrol ediliyor…</p>}

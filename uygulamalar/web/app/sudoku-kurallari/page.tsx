@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Maskot } from '../../bilesenler/Maskot.tsx';
 import type { Metadata } from 'next';
 import { UstMenu } from '../../bilesenler/UstMenu.tsx';
 import { TaktikIzgara } from '../../bilesenler/TaktikIzgara.tsx';
@@ -16,6 +17,7 @@ export default async function Kurallar() {
       <UstMenu oyuncu={await mevcutOyuncu()} />
       <main className="sayfa">
         <article className="makale" style={{ margin: '0 auto', maxWidth: 820 }}>
+          <Maskot hal="dusunuyor" boyut={72} className="baslik-maskot" />
           <h1>Sudoku kuralları</h1>
           <p className="giris-metni">Sudokunun tek bir kuralı var: her satır, her sütun ve kalın çizgili her kutu, rakamları birer kez içermelidir.</p>
           <h2>9×9 sudoku</h2>

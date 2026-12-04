@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Maskot } from '../../bilesenler/Maskot.tsx';
 import type { Metadata } from 'next';
 import { UstMenu } from '../../bilesenler/UstMenu.tsx';
 import { mevcutOyuncu } from '../../sunucu/istek.ts';
@@ -16,6 +17,7 @@ export default async function Hakkimizda() {
       <UstMenu oyuncu={await mevcutOyuncu()} />
       <main className="sayfa">
         <article className="makale" style={{ margin: '0 auto', maxWidth: 760 }}>
+          <Maskot hal="selam" boyut={72} className="baslik-maskot" />
           <h1>Hakkımızda</h1>
           <p className="giris-metni">MaviSudoku, sudokuyu sevenler için Türkçe, ücretsiz ve sade bir oyun yeri. Amacımız basit: her gün iyi bir bulmaca, adil bir sıralama ve rahatsız etmeyen bir deneyim.</p>
 

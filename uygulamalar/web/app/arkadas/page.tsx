@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Maskot } from '../../bilesenler/Maskot.tsx';
 import { Reklam } from '../../bilesenler/Reklam.tsx';
 import type { Metadata } from 'next';
 import { UstMenu } from '../../bilesenler/UstMenu.tsx';
@@ -22,6 +23,7 @@ export default async function Arkadas({ searchParams }: { searchParams: Promise<
       <main className="sayfa iki-sutun">
         <div className="ana-sutun">
           <header>
+            <Maskot hal="selam" boyut={72} className="baslik-maskot" />
             <h1 style={{ margin: '6px 0 8px', fontSize: 34, fontWeight: 700, color: 'var(--lacivert)' }}>Arkadaşınla oyna</h1>
             <p style={{ margin: 0, fontSize: 17, color: '#3B4A60' }}>Aynı bulmaca, aynı an, iki ekran. Kim önce çözecek?</p>
           </header>

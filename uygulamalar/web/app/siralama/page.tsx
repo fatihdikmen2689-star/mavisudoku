@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Maskot } from '../../bilesenler/Maskot.tsx';
 import type { Metadata } from 'next';
 import { UstMenu } from '../../bilesenler/UstMenu.tsx';
 import { Reklam } from '../../bilesenler/Reklam.tsx';
@@ -27,6 +28,7 @@ export default async function Siralama({ searchParams }: { searchParams: Promise
       <main className="sayfa iki-sutun">
         <div className="ana-sutun">
           <header>
+            <Maskot hal="mutlu" boyut={72} className="baslik-maskot" />
             <h1 style={{ margin: '6px 0 8px', fontSize: 34, fontWeight: 700, color: 'var(--lacivert)' }}>Genel sıralama</h1>
             <p style={{ margin: 0, fontSize: 16, color: '#3B4A60' }}>Sıralamaya giren her çözümün puanı toplanır. Zor seviyeler ve hızlı çözümler daha çok puan getirir.</p>
           </header>
@@ -34,7 +36,7 @@ export default async function Siralama({ searchParams }: { searchParams: Promise
             {(Object.keys(SEKME) as Donem[]).map((k) => <Link key={k} href={`/siralama?donem=${k}`} aria-current={k === donem ? 'page' : undefined}>{SEKME[k]}</Link>)}
           </nav>
           <section className="kart" aria-label={`${SEKME[donem]} sıralaması`}>
-            {ust.length === 0 ? <p style={{ margin: 0, color: 'var(--soluk)' }}>Bu dönemde henüz kimse puan almadı. <Link href="/gunluk" style={{ fontWeight: 600 }}>İlk sen ol!</Link></p> : (
+            {ust.length === 0 ? <p className="bos-durum"><Maskot hal="dusunuyor" boyut={56} />Bu dönemde henüz kimse puan almadı. <Link href="/gunluk" style={{ fontWeight: 600 }}>İlk sen ol!</Link></p> : (
               <div className="tablo-kutu">
                 <table className="tablo">
                   <thead><tr><th scope="col">Sıra</th><th scope="col">Oyuncu</th><th scope="col">Yaş</th><th scope="col">Çözülen</th><th scope="col">Puan</th></tr></thead>

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Maskot } from '../../bilesenler/Maskot.tsx';
 import type { Metadata } from 'next';
 import { UstMenu } from '../../bilesenler/UstMenu.tsx';
 import { MiniIzgara } from '../../bilesenler/MiniIzgara.tsx';
@@ -24,6 +25,7 @@ export default async function Yazdirilabilir() {
       <main className="sayfa iki-sutun" style={{ gap: 28 }}>
         <div className="ana-sutun">
           <header>
+            <Maskot hal="mutlu" boyut={72} className="baslik-maskot" />
             <h1 style={{ margin: '6px 0 10px', fontSize: 34, lineHeight: 1.15, fontWeight: 700, color: 'var(--lacivert)' }}>Çocuklar için yazdırılabilir sudoku</h1>
             <p style={{ margin: 0, fontSize: 17, color: '#3B4A60', maxWidth: 640 }}>Boyutu ve sayfa sayısını seç, PDF&apos;i indir ve yazdır. Ücretsiz, üyelik gerekmez. Her bulmacanın tek çözümü var ve tahmin gerektirmeden mantıkla çözülebiliyor.</p>
           </header>
