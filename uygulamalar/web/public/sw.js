@@ -5,7 +5,7 @@
  * - API istekleri asla önbelleğe alınmaz (skor, oturum, sıralama hep canlı)
  * Oyun sayfaları kurulumda önbelleğe alınır; internet yokken oyun bulmacayı cihazda üretir.
  */
-const SURUM = 'ms-v2';
+const SURUM = 'ms-v3';
 const SAYFALAR = ['/', '/cevrimdisi', '/oyna/mini4', '/oyna/mini6', '/oyna/kolay', '/oyna/orta', '/oyna/zor', '/oyna/uzman', '/oyna/usta', '/oyna/ekstrem'];
 
 self.addEventListener('install', (e) => {
@@ -70,4 +70,27 @@ self.addEventListener('fetch', (e) => {
       }
     })());
   }
+});
+
+// Davet bildirimleri: sunucu içeriksiz "dürtme" gönderir, metin buradan çekilir
+self.addEventListener('push', (e) => {
+  e.waitUntil((async () => {
+    let b = null;
+    try { const r = await fetch('/api/bildirim', { credentials: 'same-origin', cache: 'no-store' }); if (r.ok) b = await r.json(); } catch { /* çevrimdışı */ }
+    const baslik = b?.baslik ?? 'MaviSudoku';
+    await self.registration.showNotification(baslik, {
+      body: b?.govde ?? 'Seni bekleyen bir davet olabilir.',
+      icon: '/simge/simge-192.png', badge: '/simge/simge-192.png', tag: b?.etiket ?? 'mavisudoku', renotify: true,
+      data: { adres: b?.adres ?? '/arkadas' },
+    });
+  })());
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const adres = new URL(e.notification.data?.adres ?? '/arkadas', self.location.origin).href;
+  e.waitUntil((async () => {
+    const pencereler = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const p of pencereler) { if (p.url.startsWith(self.location.origin)) { await p.navigate(adres).catch(() => null); return p.focus(); } }
+    return self.clients.openWindow(adres);
+  })());
 });

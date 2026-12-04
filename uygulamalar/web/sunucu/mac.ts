@@ -11,6 +11,7 @@ import type { Oyuncu } from './kimlik.ts';
 import { OyunHatasi, seviyeMi, havuzaBulmacaEkle, bugun } from './oyun.ts';
 
 import { rakiplerim, type RakipSkoru } from './mucadele.ts';
+import { bildirimGonder } from './bildirim.ts';
 
 export const DAVET_DAKIKA = 10;
 export const GERI_SAYIM_SANIYE = 5;
@@ -52,6 +53,7 @@ export async function davetGonder(db: Veritabani, o: Oyuncu | null, rakipRumuz: 
   const eklenen = await db.sorgu<{ id: number }>(
     `INSERT INTO maclar (davet_eden, davet_edilen, seviye) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING RETURNING id`, [ben.id, rakip, seviye]);
   if (!eklenen.length) throw new OyunHatasi('Bu oyuncuyla aranızda zaten bekleyen bir davet var.', 409);
+  await bildirimGonder(db, rakip); // davet edilenin telefonuna/bilgisayarına bildirim (açıksa)
   return { macId: eklenen[0].id };
 }
 

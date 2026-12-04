@@ -57,6 +57,7 @@ export default function Gizlilik() {
             <tr><td>İletişim</td><td>E-posta adresi</td><td>Üyeler</td></tr>
             <tr><td>Oyun ve işlem bilgileri</td><td>Açılan ve çözülen bulmacalar, süre, hata ve ipucu sayısı, puan, seri, arkadaşla oynanan maçlar (rakibin rumuzu dahil), yazılan yorumlar</td><td>Üyeler ve misafirler</td></tr>
             <tr><td>Çevrimiçi durumu</td><td>Sitede en son ne zaman bulunduğunuz (açık sekmeden dakikada bir güncellenir), "listede görün" tercihiniz, engellediğiniz üyeler, rastgele rakip ararken seçtiğiniz seviye</td><td>Üyeler</td></tr>
+            <tr><td>Arkadaş listesi ve bildirim aboneliği</td><td>Arkadaş olarak eklediğiniz rumuzlar; davet bildirimlerini açtıysanız tarayıcınızın bildirim servisinin verdiği adres (bildirimler içeriksiz gönderilir, metin cihazınız siteye bağlanınca gösterilir)</td><td>Üyeler</td></tr>
             <tr><td>Misafir kimliği</td><td>Sistemin rastgele verdiği misafir adı (ör. misafir1234) ve cihazınızda saklanan misafir anahtarı</td><td>Misafirler</td></tr>
             <tr><td>İşlem güvenliği</td><td>Şifrenizin geri çevrilemez özeti (şifrenin kendisi değil), oturum anahtarlarının özeti, IP adresinden türetilen karma değer, giriş ve şifre sıfırlama denemeleri, barındırma ve güvenlik hizmetlerinin tuttuğu erişim kayıtları (IP adresi, tarih-saat, tarayıcı bilgisi)</td><td>Üyeler ve misafirler</td></tr>
             <tr><td>Tercihler</td><td>Sıralamada görünüm ve yaş gösterimi tercihi, çerez tercihi, kişiselleştirilmiş reklam tercihi</td><td>Üyeler ve misafirler</td></tr>
@@ -104,6 +105,7 @@ export default function Gizlilik() {
         <li><strong>Yorumlar:</strong> yorum metni, sıralamadaki görünen adınız ve çözüm süreniz.</li>
         <li><strong>Arkadaşla oyna:</strong> rumuzunuzu bilen üyeler size davet gönderebilir. Maçta karşı tarafa yalnızca rumuzunuz ve ilerlemeniz görünür.</li>
         <li><strong>Çevrimiçi listesi:</strong> "Listede görün" açıksa, son iki dakikada sitede bulunduğunuz sürece diğer üyeler "Arkadaşla Oyna" sayfasında yalnızca rumuzunuzu görür ve size davet gönderebilir. 18 yaşından küçük üyelerde bu ayar başlangıçta kapalıdır; dilediğiniz zaman açıp kapatabilir, istemediğiniz üyeleri engelleyebilirsiniz. Son görülme bilgisi yalnızca bu liste için tutulur ve hesabınızla birlikte silinir.</li>
+        <li><strong>Arkadaş listesi ve bildirimler:</strong> Bir üyeyi rumuzuyla arkadaş listenize eklediğinizde karşı tarafın onayı gerekmez; listede yalnızca rumuzu ve (görünmeyi seçtiyse) çevrimiçi olup olmadığı görünür. Davet bildirimlerini açarsanız tarayıcınızın bildirim servisi (ör. Google, Apple, Mozilla) size yalnızca içeriksiz bir uyarı iletir; bildirimleri istediğiniz an kapatabilirsiniz.</li>
       </ul>
       <p>Bu ayarları profilinizden dilediğiniz an değiştirebilirsiniz. E-posta adresiniz ve doğum yılınız hiçbir yerde herkese açık gösterilmez.</p>
 

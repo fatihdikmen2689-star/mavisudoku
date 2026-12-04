@@ -8,6 +8,7 @@ import type { MacListesi } from '../sunucu/mac.ts';
 import { SEVIYE_UI } from '../lib/bicim.ts';
 import { CevrimiciPaneli } from './CevrimiciPaneli.tsx';
 import { ArkadasListesi, arkadasEkleIstek } from './ArkadasListesi.tsx';
+import { BildirimAyari } from './BildirimAyari.tsx';
 
 const SONUC_ADI = { kazandin: 'Kazandın', kaybettin: 'Kaybettin', 'zaman-asimi': 'Süre doldu', devam: 'Devam ediyor' } as const;
 const dakika = (sn: number) => `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
@@ -93,6 +94,7 @@ export function ArkadasPaneli({ ilk, rakip: onerilen, seviye: onerilenSeviye, go
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <BildirimAyari />
       <CevrimiciPaneli seviye={seviye} setSeviye={setSeviye} davetEt={listedenDavet} />
       <ArkadasListesi davetEt={(r) => listedenDavet(r)} bekle={bekle} />
       <section className="kart" aria-labelledby="davet-b">
