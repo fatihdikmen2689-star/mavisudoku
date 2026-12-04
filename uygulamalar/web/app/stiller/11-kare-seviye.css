@@ -162,3 +162,20 @@
   html.oyun-modu .oyun-sayfa { padding-left: 6px; padding-right: 6px; }
   html.oyun-modu .araclar button { min-height: 62px; }
 }
+
+/* Oyun modu (koyu): oyuncunun yazdığı rakamlar daha açık ve belirgin mavi */
+html.koyu .hucre:not(.verilen):not(.yanlis) { color: #A9CCFF; font-weight: 500; }
+html.koyu .hucre.secili:not(.verilen):not(.yanlis) { color: #fff; }
+
+/* Puan açıklaması */
+.puan-aciklama { margin: 4px 0 18px; border-radius: 14px; background: #EEF5FF; box-shadow: inset 0 0 0 1px #CFE0FA; }
+.puan-aciklama summary { cursor: pointer; padding: 12px 16px; font-weight: 700; color: var(--lacivert); list-style: none; display: flex; align-items: center; gap: 8px; }
+.puan-aciklama summary::-webkit-details-marker { display: none; }
+.puan-aciklama summary::before { content: '?'; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--mavi); color: #fff; font-size: 13px; }
+.puan-aciklama[open] summary { padding-bottom: 6px; }
+.puan-aciklama > div { padding: 0 16px 14px; font-size: 14.5px; line-height: 1.55; color: #3B4A60; }
+.puan-aciklama p { margin: 6px 0; }
+.puan-aciklama ul { margin: 6px 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.puan-aciklama .kucuk { font-size: 12.5px; color: var(--soluk); }
+.puan-nasil { display: inline-block; margin-top: 6px; font-size: 12.5px; color: #A9C8F5; text-decoration: underline; }
+.puan-nasil:hover { color: #fff; }

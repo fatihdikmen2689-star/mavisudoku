@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { UstMenu } from '../../bilesenler/UstMenu.tsx';
 import { Reklam } from '../../bilesenler/Reklam.tsx';
 import { Podyum } from '../../bilesenler/Podyum.tsx';
+import { PuanAciklama } from '../../bilesenler/PuanAciklama.tsx';
 import { mevcutOyuncu } from '../../sunucu/istek.ts';
 import { veritabani } from '../../sunucu/db.ts';
 import { genelSiralama, donemMi, type Donem } from '../../sunucu/siralama.ts';
@@ -35,8 +36,9 @@ export default async function Siralama({ searchParams }: { searchParams: Promise
           <header>
             <Maskot hal="mutlu" boyut={72} className="baslik-maskot" />
             <h1 style={{ margin: '6px 0 8px', fontSize: 34, fontWeight: 700, color: 'var(--lacivert)' }}>Genel sıralama</h1>
-            <p style={{ margin: 0, fontSize: 16, color: '#3B4A60' }}>Sıralamaya giren her çözümün puanı toplanır. Zor seviyeler ve hızlı çözümler daha çok puan getirir.</p>
+            <p style={{ margin: 0, fontSize: 16, color: '#3B4A60' }}>Sıralamaya giren her çözümün puanı toplanır. En kısa sürede, en az hata ve ipucuyla çözen en çok puanı alır.</p>
           </header>
+          <PuanAciklama />
           <nav className="sekmeler" aria-label="Dönem" style={{ maxWidth: 480 }}>
             {(Object.keys(SEKME) as Donem[]).map((k) => <Link key={k} href={`/siralama?donem=${k}`} aria-current={k === donem ? 'page' : undefined}>{SEKME[k]}</Link>)}
             <Link href="/siralama?donem=mucadele">Mücadele</Link>
