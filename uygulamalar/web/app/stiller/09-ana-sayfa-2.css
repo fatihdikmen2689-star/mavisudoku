@@ -127,3 +127,21 @@ html.oyun-modu .gunluk-serit { display: none; }
 .cv-gorun { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 14px; color: var(--lacivert); cursor: pointer; }
 .cv-gorun input { width: 20px; height: 20px; accent-color: var(--mavi); }
 .cv-gorun small { color: var(--soluk); }
+
+/* Deneme reklamı penceresi (NEXT_PUBLIC_ODULLU_REKLAM=test) */
+.deneme-reklam { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: rgba(11,37,69,.7); }
+.deneme-reklam > div { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 28px 36px; border-radius: 20px; background: #fff; color: var(--lacivert); text-align: center; }
+.deneme-reklam b { font-size: 44px; }
+.deneme-reklam button { border: 0; background: none; color: var(--soluk); text-decoration: underline; }
+
+/* Hata hakkı bitti perdesi */
+.hak-perde { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: 16px; border-radius: 14px; background: rgba(243,247,252,.94); backdrop-filter: blur(3px); }
+.hak-kutu { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 340px; text-align: center; color: var(--lacivert); }
+.hak-kutu h2 { margin: 0; font-size: 22px; }
+.hak-kutu p { margin: 0; color: var(--soluk); font-size: 14.5px; }
+.hak-kutu .ana-btn { width: 100%; justify-content: center; }
+.hak-kutu .hak-ikincil { display: flex; gap: 8px; width: 100%; }
+.hak-kutu .hak-ikincil > * { flex: 1; min-height: 46px; justify-content: center; }
+html.koyu .hak-perde { background: rgba(10,20,36,.92); }
+html.koyu .hak-kutu { color: #fff; }
+.araclar .reklam-rozet { background: var(--turuncu); color: var(--turuncu-yazi); padding: 3px 6px; }

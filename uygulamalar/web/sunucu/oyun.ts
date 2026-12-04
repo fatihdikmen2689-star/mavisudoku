@@ -170,7 +170,7 @@ export async function oyunBitir(db: Veritabani, o: Oyuncu, oyunId: number, g: Bi
   const seviye = oyun.seviye as SeviyeId;
   const sure = tamSayi(g.sure, 1, oyun.gecen + 5); // sunucu süresinden uzun olamaz (duraklatmalar düşülmüş olabilir)
   const hata = tamSayi(g.hata, 0, 999);
-  const ipucu = tamSayi(g.ipucu, 0, EN_FAZLA_IPUCU);
+  const ipucu = tamSayi(g.ipucu, 0, EN_FAZLA_IPUCU + 2); // +2: ödüllü reklamla alınabilen ek ipuçları
   const p = puanHesapla({ seviye, sureSaniye: sure, hata, ipucu });
   const simdi = Date.now();
   const makul = hamlelerMakulMu(g.hamleler, oyun.bulmaca, simdi - oyun.gecen * 1000 - 1000, simdi);
