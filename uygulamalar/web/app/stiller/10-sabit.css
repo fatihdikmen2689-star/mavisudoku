@@ -26,3 +26,7 @@ html { scroll-padding-top: calc(var(--ust-h, 64px) + 12px); }
   .ust .cip { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ust .seri { padding: 4px 8px; }
 }
+
+/* Üst menüde "Ücretsiz kayıt ol": sitenin eylem rengi turuncu */
+.ust .kayit-btn { background: linear-gradient(180deg, #FFA24C, #F28C28); color: var(--turuncu-yazi, #2B1400); font-weight: 700; box-shadow: 0 6px 16px rgba(242,140,40,.35), inset 0 1px 0 rgba(255,255,255,.3); }
+.ust .kayit-btn:hover { background: linear-gradient(180deg, #FFAE60, #F59A3C); color: var(--turuncu-yazi, #2B1400); }
