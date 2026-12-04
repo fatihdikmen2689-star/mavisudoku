@@ -123,17 +123,6 @@ button { cursor: pointer; }
 .perde { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
 .perde > div { background: #fff; border: 1px solid var(--cizgi); border-radius: 18px; padding: 22px 28px; box-shadow: 0 10px 30px rgba(11, 37, 69, .15); }
 .perde p { margin: 0 0 12px; font-size: 18px; font-weight: 600; }
-.rakamlar { display: grid; gap: 6px; }
-.rakam { min-height: 58px; border: 1px solid var(--cizgi2); background: #fff; border-radius: 12px; color: var(--mavi); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
-.rakam b { font-size: 26px; font-weight: 600; }
-.rakam small { font-size: 11px; color: #5B6B82; font-weight: 500; margin-top: 3px; }
-.rakam:disabled { opacity: .35; cursor: default; }
-.rakam:not(:disabled):hover { background: var(--acik); }
-.araclar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.araclar button { min-height: 52px; border: 0; background: #E9F0FA; border-radius: 12px; font-weight: 500; font-size: 14px; color: var(--lacivert); }
-.araclar button:hover:not(:disabled) { background: #DDE8F7; }
-.araclar button:disabled { opacity: .45; cursor: not-allowed; }
-.araclar button.acik { border: 2px solid var(--mavi); background: var(--acik); color: var(--mavi); }
 dl.ist { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 dl.ist dt { font-size: 12px; color: var(--soluk); font-weight: 500; }
 dl.ist dd { margin: 0; font-size: 18px; font-weight: 700; }
@@ -196,7 +185,6 @@ fieldset.kutu legend { font-size: 14px; font-weight: 600; padding: 0 6px; }
   .ust-ic .btn-mavi, .ust-ic .btn-cizgi { min-height: 38px; padding: 6px 12px; font-size: 14px; }
   .oyun-cubuk h1 { font-size: 17px; }
   .sure { font-size: 20px; min-width: 84px; }
-  .rakam { min-height: 52px; } .rakam small { display: none; }
   .sayfa { padding-top: 16px; }
   .hero-sol { padding: 24px; }
   .ikili { grid-template-columns: 1fr; }
@@ -367,3 +355,46 @@ fieldset.kutu legend { font-size: 14px; font-weight: 600; padding: 0 6px; }
 .hikaye-onizleme { aspect-ratio: 9 / 16; max-height: 56dvh; margin: 0 auto; border-radius: 14px; overflow: hidden; background: var(--lacivert); display: grid; place-items: center; color: #C9DBF5; font-size: 14px; }
 .hikaye-onizleme img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @media (prefers-reduced-motion: no-preference) { .hikaye-pencere[open] { animation: belir .3s cubic-bezier(.2,.7,.2,1) both; } }
+
+/* Oyun yerleşimi: üstte seviyeler; geniş ekranda tahta solda, araçlar ve rakamlar sağda */
+.zorluk { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 2px; }
+.zorluk-baslik { color: var(--soluk); font-size: 14px; font-weight: 500; margin-right: 6px; }
+.zorluk a { padding: 6px 10px; border-radius: 10px; color: var(--soluk); font-size: 15px; font-weight: 500; text-decoration: none; }
+.zorluk a:hover { color: var(--mavi); background: var(--acik); }
+.zorluk a[aria-current="page"] { color: var(--mavi); font-weight: 600; background: var(--acik); }
+.oyun-duzen { display: flex; flex-direction: column; gap: 14px; }
+.kontrol { display: flex; flex-direction: column; gap: 12px; }
+.araclar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.araclar button { position: relative; min-height: 56px; border: 0; background: #E9F0FA; border-radius: 14px; color: var(--lacivert); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 500; }
+.araclar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.araclar button:hover:not(:disabled) { background: #DDE8F7; }
+.araclar button:disabled { opacity: .45; cursor: not-allowed; }
+.araclar button.acik { background: var(--acik); color: var(--mavi); box-shadow: inset 0 0 0 2px var(--mavi); }
+.araclar em { position: absolute; top: -7px; right: 6px; font-style: normal; font-size: 10px; font-weight: 700; line-height: 1; border-radius: 999px; }
+.araclar .etiket { padding: 4px 6px; background: #8796AC; color: #fff; }
+.araclar .acik .etiket { background: var(--mavi); }
+.araclar .sayac { min-width: 20px; height: 20px; display: grid; place-items: center; background: var(--mavi); color: #fff; font-size: 11px; }
+.rakamlar { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
+.rakam { position: relative; min-height: 58px; border: 0; background: #E9F0FA; border-radius: 12px; color: var(--mavi); display: grid; place-items: center; line-height: 1; }
+.rakam b { font-size: 28px; font-weight: 500; }
+.rakam small { position: absolute; top: 5px; right: 7px; font-size: 10px; color: #6A7A92; font-weight: 500; }
+.rakam svg { width: 26px; height: 26px; fill: none; stroke: #9AAAC0; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.rakam.bitti { background: #F4F7FB; cursor: default; }
+.rakam:not(:disabled):hover { background: #DDE8F7; }
+@media (max-width: 600px) { .rakam { min-height: 50px; } .rakam b { font-size: 24px; } .rakam small { display: none; } }
+@media (min-width: 1080px) {
+  .oyun-genis { max-width: 860px; }
+  .oyun-duzen { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 22px; align-items: start; }
+  .rakamlar { grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: 8px; }
+  .rakam { aspect-ratio: 1 / 1; min-height: 0; border-radius: 14px; }
+  .rakam b { font-size: 40px; font-weight: 400; }
+  .rakam small { top: 8px; right: 10px; font-size: 12px; }
+  .rakam svg { width: 34px; height: 34px; }
+  .araclar button { min-height: 64px; }
+}
+@media (prefers-reduced-motion: no-preference) { .rakam.bitti svg { animation: pop .35s cubic-bezier(.2,.9,.3,1.4) both; } }
+@media (max-width: 700px) {
+  .zorluk { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 0 14px; width: calc(100% + 28px); max-width: none; }
+  .zorluk::-webkit-scrollbar { display: none; }
+  .zorluk a, .zorluk-baslik { white-space: nowrap; flex: none; }
+}

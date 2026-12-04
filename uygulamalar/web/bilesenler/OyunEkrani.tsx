@@ -273,7 +273,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
   const ipucuMetni = [
     null,
     ['Bir boş hücre seç', 'Seçtiğin hücrenin satırı, sütunu ve kutusu vurgulanır.'],
-    ['Alttaki rakama bas', `Her satır, sütun ve kalın çizgili kutuda 1–${d.n} rakamları birer kez olmalı.`],
+    ['Bir rakam tuşuna bas', `Her satır, sütun ve kalın çizgili kutuda 1–${d.n} rakamları birer kez olmalı.`],
     ['Emin değilsen Not modunu aç', 'Not modunda küçük aday rakamlar yazarsın. Yanlış girişler kırmızı görünür.'],
   ][ipucuAdimi];
   const ipucuKapat = () => { setIpucuAdimi(0); yaz(IPUCU_ANAHTAR, true); };
@@ -315,8 +315,17 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
           {panel && mac && <MacSonucu durum={macB.durum} rakip={mac.rakip} />}
           {panel && <SonucPaneli sonuc={panel} uye={uye} oyuncuAdi={oyuncuAdi} onSiradaki={() => void yukle(true)} mac={!!mac} />}
 
+          {!mac && (
+            <nav className="zorluk genislik oyun-genis" aria-label="Seviyeler">
+              <span className="zorluk-baslik">Seviye:</span>
+              {(Object.keys(SEVIYELER) as SeviyeId[]).map((s) => (
+                <Link key={s} href={`/oyna/${s}`} aria-current={s === seviye ? 'page' : undefined}>{SEVIYE_UI[s].ad}</Link>
+              ))}
+            </nav>
+          )}
+
           {!panel && oyun && p && (
-            <div className="genislik" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div className="genislik oyun-genis" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div className="durum">
                 <span>Hata: <b style={{ color: 'var(--kirmizi)' }}>{p.hata}</b></span>
                 <span>İpucu: <b>{p.ipucu}/{EN_FAZLA_IPUCU}</b></span>
@@ -335,6 +344,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
                   </div>
                 </div>
               )}
+              <div className="oyun-duzen">
               <div className={`tahta-alani${duraklat || bekliyor ? ' duraklatildi' : ''}`}>
                 <div className={`tahta n${d.n}${bitti ? ' cozuldu' : ''}`} role="grid" aria-label="Sudoku tahtası" style={{ gridTemplateColumns: `repeat(${d.n}, minmax(0, 1fr))` }}>
                   {bulmaca.map((_, i) => {
@@ -375,24 +385,44 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
                   <div className="perde"><div><p>Oyun duraklatıldı</p><button type="button" className="ana-btn" onClick={() => setDuraklat(false)}>Devam et</button></div></div>
                 )}
               </div>
-              <div className="rakamlar" role="group" aria-label="Rakam seç" style={{ gridTemplateColumns: `repeat(${d.n}, minmax(0, 1fr))` }}>
-                {Array.from({ length: d.n }, (_, k) => {
-                  const v = k + 1;
-                  let yerlesen = 0;
-                  for (let i = 0; i < cozum.length; i++) if (deger(p, i) === v && cozum[i] === v) yerlesen++;
-                  const kalanRakam = d.n - yerlesen;
-                  return (
-                    <button key={v} type="button" className="rakam" disabled={kalanRakam === 0 && !notModu} onClick={() => rakamGir(v)}>
-                      <b>{v}</b><small>{kalanRakam ? `${kalanRakam} kaldı` : 'tamam'}</small>
-                    </button>
-                  );
-                })}
+              <div className="kontrol">
+                <div className="araclar">
+                  <button type="button" onClick={geriAl} aria-label="Geri al">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5V3" /><path d="M5.6 7A8 8 0 1 1 4 12" /></svg>
+                    <span>Geri al</span>
+                  </button>
+                  <button type="button" onClick={temizle} aria-label="Sil">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4-4a2 2 0 0 1 0-2.8L13.2 4a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L10 21" /><path d="M7 21h14" /><path d="m9 8 7 7" /></svg>
+                    <span>Sil</span>
+                  </button>
+                  <button type="button" className={notModu ? 'acik' : ''} aria-pressed={notModu} aria-label="Not modu" onClick={() => setNotModu((x) => !x)}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.8 2.8 0 0 1 4 4L8 20l-5 1 1-5Z" /><path d="m15 5 4 4" /></svg>
+                    <span>Not</span>
+                    <em className="etiket">{notModu ? 'AÇIK' : 'KAPALI'}</em>
+                  </button>
+                  {!mac && <button type="button" onClick={ipucuVer} disabled={(p?.ipucu ?? 0) >= EN_FAZLA_IPUCU} aria-label={`İpucu, ${EN_FAZLA_IPUCU - (p?.ipucu ?? 0)} hakkın kaldı`}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6" /><path d="M10 22h4" /><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2.3h6c0-1.1.4-1.8 1-2.3A7 7 0 0 0 12 2Z" /></svg>
+                    <span>İpucu</span>
+                    <em className="sayac">{EN_FAZLA_IPUCU - (p?.ipucu ?? 0)}</em>
+                  </button>}
+                </div>
+                <div className="rakamlar" role="group" aria-label="Rakam seç" style={{ ['--n' as string]: d.n, ['--k' as string]: d.n === 4 ? 2 : 3 } as React.CSSProperties}>
+                  {Array.from({ length: d.n }, (_, k) => {
+                    const v = k + 1;
+                    let yerlesen = 0;
+                    for (let i = 0; i < cozum.length; i++) if (deger(p, i) === v && cozum[i] === v) yerlesen++;
+                    const kalanRakam = d.n - yerlesen;
+                    return (
+                      <button key={v} type="button" className={`rakam${kalanRakam ? '' : ' bitti'}`} disabled={kalanRakam === 0}
+                        aria-label={kalanRakam ? `${v}, ${kalanRakam} tane kaldı` : `${v}, hepsi yerleşti`} onClick={() => rakamGir(v)}>
+                        {kalanRakam
+                          ? <><b>{v}</b><small>{kalanRakam}</small></>
+                          : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="araclar">
-                <button type="button" onClick={geriAl}>Geri al</button>
-                <button type="button" onClick={temizle}>Sil</button>
-                <button type="button" className={notModu ? 'acik' : ''} aria-pressed={notModu} onClick={() => setNotModu((x) => !x)}>{notModu ? 'Not: Açık' : 'Not: Kapalı'}</button>
-                {!mac && <button type="button" onClick={ipucuVer} disabled={(p?.ipucu ?? 0) >= EN_FAZLA_IPUCU} aria-label={`İpucu, ${EN_FAZLA_IPUCU - (p?.ipucu ?? 0)} hakkın kaldı`}>İpucu ({EN_FAZLA_IPUCU - (p?.ipucu ?? 0)})</button>}
               </div>
               {gonderiliyor && <p className="bilgi" role="status">Çözümün kontrol ediliyor…</p>}
             </div>
@@ -409,15 +439,6 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
               <div><dt>Çözülen</dt><dd>{ozet.cozulen + (sonuc ? 1 : 0)}</dd></div>
               <div><dt>En iyi süre</dt><dd>{sureMetni(sonuc ? Math.min(ozet.enIyi ?? sonuc.sure, sonuc.sure) : ozet.enIyi)}</dd></div>
             </dl>
-          </section>}
-          {!mac && <section className="kart" aria-labelledby="seviye-b">
-            <h2 id="seviye-b">Seviye seç</h2>
-            <nav className="seviye-listesi" aria-label="Seviyeler">
-              {(Object.keys(SEVIYELER) as SeviyeId[]).map((s) => (
-                <Link key={s} href={`/oyna/${s}`} aria-current={s === seviye ? 'page' : undefined}>{SEVIYE_UI[s].ad}</Link>
-              ))}
-            </nav>
-            <p style={{ margin: '12px 0 0', fontSize: 13, color: 'var(--soluk)' }}>Her seviyede daha önce açmadığın bir bulmaca gelir. Yarım kalan bulmacan kaydedilir.</p>
           </section>}
           <section className="kart" aria-labelledby="ayar-b">
             <h2 id="ayar-b">Oyun ayarları</h2>
