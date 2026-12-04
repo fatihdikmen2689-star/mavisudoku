@@ -84,5 +84,14 @@ export function hataYaniti(e: unknown): Response {
   if (e instanceof OyunHatasi) return Response.json({ hata: e.message }, { status: e.durum });
   if (e instanceof KimlikHatasi) return Response.json({ hata: e.message, alan: e.alan }, { status: 400 });
   console.error(e);
+  // Beklenmeyen sunucu hatası: hata takibine yaz (yazılamazsa yanıtı bekletme)
+  void (async () => {
+    try {
+      const { veritabani } = await import('./db.ts');
+      const { hataKaydet } = await import('./hata-kaydi.ts');
+      const h = e instanceof Error ? e : new Error(String(e));
+      await hataKaydet(await veritabani(), { kaynak: 'sunucu', mesaj: h.message, ayrinti: h.stack });
+    } catch { /* yok say */ }
+  })();
   return Response.json({ hata: 'Beklenmeyen bir sorun oluştu. Lütfen tekrar dene.' }, { status: 500 });
 }

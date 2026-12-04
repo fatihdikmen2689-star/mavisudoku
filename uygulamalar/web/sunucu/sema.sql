@@ -123,3 +123,24 @@ CREATE INDEX IF NOT EXISTS sifre_sifirlama_kullanici ON sifre_sifirlama (kullani
 -- Yasal kayıtlar: 13–17 yaş veli onayı, ticari ileti izninin verildiği/geri alındığı tarih
 ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS veli_onay BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS pazarlama_tarih TIMESTAMPTZ;
+
+-- Başarısız giriş denemeleri: kaba kuvvet koruması (IP ve hesap başına); süresi dolanlar temizlik işinde silinir
+CREATE TABLE IF NOT EXISTS giris_denemeleri (
+  anahtar text PRIMARY KEY,
+  sayi int NOT NULL,
+  bitis timestamptz NOT NULL
+);
+
+-- Tarayıcıdan ve sunucudan gelen hata kayıtları (hata takibi); 30 gün sonra silinir
+CREATE TABLE IF NOT EXISTS hata_kayitlari (
+  id bigserial PRIMARY KEY,
+  kaynak text NOT NULL,
+  mesaj text NOT NULL,
+  ayrinti text,
+  adres text,
+  tarayici text,
+  sayi int NOT NULL DEFAULT 1,
+  ilk timestamptz NOT NULL DEFAULT now(),
+  son timestamptz NOT NULL DEFAULT now(),
+  imza text NOT NULL UNIQUE
+);

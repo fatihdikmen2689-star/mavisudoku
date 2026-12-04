@@ -9,6 +9,7 @@ import './stiller/05-ust-bar-rakam.css';
 import './stiller/06-ana-sayfa.css';
 import './stiller/07-menu.css';
 import { SwKayit } from '../bilesenler/SwKayit.tsx';
+import { HataDinleyici } from '../bilesenler/HataDinleyici.tsx';
 import { AltBilgi } from '../bilesenler/AltBilgi.tsx';
 import { CerezBandi } from '../bilesenler/CerezBandi.tsx';
 import { ADSENSE_ISTEMCI, ONAY_BETIGI } from '../lib/reklam.ts';
@@ -42,6 +43,7 @@ export default function KokDuzen({ children }: { children: React.ReactNode }) {
         <AltBilgi />
         <CerezBandi />
         <SwKayit />
+        <HataDinleyici />
       </body>
     </html>
   );

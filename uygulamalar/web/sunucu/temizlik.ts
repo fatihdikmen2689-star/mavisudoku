@@ -25,6 +25,8 @@ export async function temizlikYap(db: Veritabani): Promise<TemizlikSonucu> {
      RETURNING id`);
   const oturum = await db.sorgu(`DELETE FROM oturumlar WHERE bitis < now() RETURNING kullanici_id`);
   const sifirlama = await db.sorgu(`DELETE FROM sifre_sifirlama WHERE olusturma < now() - interval '1 day' RETURNING kullanici_id`);
+  await db.sorgu(`DELETE FROM giris_denemeleri WHERE bitis < now()`);
+  await db.sorgu(`DELETE FROM hata_kayitlari WHERE son < now() - interval '30 days'`);
   const davet = await db.sorgu(`DELETE FROM maclar WHERE durum IN ('bekliyor', 'reddedildi', 'iptal', 'suresi-doldu') AND olusturma < now() - interval '30 days' RETURNING id`);
   return { misafir: misafir.length, oturum: oturum.length, sifirlama: sifirlama.length, davet: davet.length };
 }

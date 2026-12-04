@@ -3,24 +3,22 @@ import { girisYap, oturumAc, misafirAktar } from '../../../sunucu/kimlik.ts';
 import { OyunHatasi } from '../../../sunucu/oyun.ts';
 import { mevcutOyuncu, kaynakKontrol, govde, hataYaniti, oturumCereziYaz, cerezleriTemizle, MISAFIR_CEREZ, ipAl, mobilIstek } from '../../../sunucu/istek.ts';
 
-/** Basit kaba kuvvet koruması: IP başına 15 dakikada en fazla 10 başarısız deneme (sunucu belleğinde) */
-const denemeler = new Map<string, { sayi: number; bitis: number }>();
+import { girisEngelliMi, girisBasarisiz, girisBasarili } from '../../../sunucu/giris-siniri.ts';
 
 export async function POST(istek: Request) {
   try {
     kaynakKontrol(istek);
     const ip = ipAl(istek);
-    const d = denemeler.get(ip);
-    if (d && d.bitis > Date.now() && d.sayi >= 10) throw new OyunHatasi('Çok fazla deneme yapıldı. 15 dakika sonra tekrar dene.', 429);
     const g = await govde<{ kimlik: string; sifre: string; aktar?: boolean }>(istek);
     const db = await veritabani();
+    const kimlik = String(g.kimlik ?? '');
+    if (await girisEngelliMi(db, ip, kimlik)) throw new OyunHatasi('Çok fazla deneme yapıldı. 15 dakika sonra tekrar dene.', 429);
     const uye = await girisYap(db, g.kimlik, g.sifre);
     if (!uye) {
-      const yeni = d && d.bitis > Date.now() ? { sayi: d.sayi + 1, bitis: d.bitis } : { sayi: 1, bitis: Date.now() + 15 * 60_000 };
-      denemeler.set(ip, yeni);
+      await girisBasarisiz(db, ip, kimlik);
       throw new OyunHatasi('E-posta/rumuz veya şifre hatalı.', 401);
     }
-    denemeler.delete(ip);
+    await girisBasarili(db, ip);
     const onceki = await mevcutOyuncu();
     let aktarilan = 0;
     if (onceki?.tip === 'misafir' && g.aktar !== false) aktarilan = await misafirAktar(db, onceki.id, uye.id);

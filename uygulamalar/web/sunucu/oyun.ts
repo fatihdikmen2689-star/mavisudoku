@@ -107,7 +107,39 @@ export async function havuzaBulmacaEkle(db: Veritabani, seviye: SeviyeId): Promi
   return r[0]?.id ?? null;
 }
 
-export interface BitirGirdisi { cevap: string; sure: number; hata: number; ipucu: number }
+export interface BitirGirdisi { cevap: string; sure: number; hata: number; ipucu: number; hamleler?: unknown }
+
+/**
+ * Hamle kaydının insan eliyle oynanmış bir oyuna benzeyip benzemediği.
+ * Not: Çözümü tarayıcıdan gizlemek hileyi önlemez; bilgisayar sudokuyu milisaniyede kendisi çözer.
+ * Asıl koruma zamanlamadır: kayıt [zaman (ms, epoch), hücre, rakam] üçlülerinden oluşur.
+ * Dönüş: true makul, false şüpheli, null kayıt yok (eski uygulama sürümleri).
+ */
+export function hamlelerMakulMu(hamleler: unknown, bulmaca: string, baslangicMs: number, simdiMs: number): boolean | null {
+  if (hamleler === undefined || hamleler === null) return null;
+  if (!Array.isArray(hamleler) || hamleler.length > 3000) return false;
+  const h: [number, number, number][] = [];
+  for (const x of hamleler) {
+    if (!Array.isArray(x) || x.length !== 3 || !x.every((y) => Number.isFinite(y))) return false;
+    h.push([Number(x[0]), Number(x[1]), Number(x[2])]);
+  }
+  const bos = [...bulmaca].filter((c) => c === '0').length;
+  // Her boş hücreye en az bir giriş yapılmış olmalı
+  const dolan = new Set(h.filter(([, i]) => i >= 0 && i < bulmaca.length && bulmaca[i] === '0').map(([, i]) => i));
+  if (dolan.size < bos) return false;
+  // Zamanlar oyun penceresi içinde ve sıralı olmalı (5 sn saat payı)
+  for (let k = 0; k < h.length; k++) {
+    const t = h[k][0];
+    if (t < baslangicMs - 5000 || t > simdiMs + 5000) return false;
+    if (k && t < h[k - 1][0]) return false;
+  }
+  // İnsan eli: girişlerin hepsi birkaç saniyeye sığamaz, çoğu ardışık giriş 80 ms'den hızlı olamaz
+  const yayilim = h[h.length - 1][0] - h[0][0];
+  if (yayilim < bos * 150) return false;
+  let cokHizli = 0;
+  for (let k = 1; k < h.length; k++) if (h[k][0] - h[k - 1][0] < 80) cokHizli++;
+  return cokHizli <= Math.max(2, (h.length - 1) * 0.3);
+}
 
 export interface BittiSonucu {
   bulmacaId: number;
@@ -140,6 +172,10 @@ export async function oyunBitir(db: Veritabani, o: Oyuncu, oyunId: number, g: Bi
   const hata = tamSayi(g.hata, 0, 999);
   const ipucu = tamSayi(g.ipucu, 0, EN_FAZLA_IPUCU);
   const p = puanHesapla({ seviye, sureSaniye: sure, hata, ipucu });
+  const simdi = Date.now();
+  const makul = hamlelerMakulMu(g.hamleler, oyun.bulmaca, simdi - oyun.gecen * 1000 - 1000, simdi);
+  // Şüpheli kayıt: oyun biter, puan yazılır ama sıralamaya girmez
+  if (makul === false) p.siralamayaUygun = false;
 
   const onceki = await db.sorgu<{ en_iyi: number | null }>(
     `SELECT min(o.sure) AS en_iyi FROM oyunlar o JOIN bulmacalar b ON b.id = o.bulmaca_id
