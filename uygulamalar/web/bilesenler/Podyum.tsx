@@ -13,7 +13,16 @@ export function Podyum({ ilkUc, baslik }: { ilkUc: PodyumSatiri[]; baslik: strin
     <section className="podyum" aria-label={baslik}>
       {DIZILIS.map((i) => {
         const s = ilkUc[i];
-        if (!s) return <div key={i} className="pd-bos" aria-hidden="true" />;
+        if (!s) {
+          return (
+            <div key={i} className={`pd-sutun pd-${i + 1} pd-bos`} aria-hidden="true">
+              <Maskot hal="dusunuyor" aksesuar={AKSESUAR[i]} boyut={i === 0 ? 96 : 76} className="pd-maskot" />
+              <strong className="pd-ad">Boş</strong>
+              <span className="pd-deger">Sen olabilirsin!</span>
+              <div className="pd-basamak"><span>{i + 1}</span></div>
+            </div>
+          );
+        }
         return (
           <div key={i} className={`pd-sutun pd-${i + 1}${s.ben ? ' ben' : ''}`}>
             <Maskot hal={HAL[i]} aksesuar={AKSESUAR[i]} boyut={i === 0 ? 96 : 76} className="pd-maskot" />

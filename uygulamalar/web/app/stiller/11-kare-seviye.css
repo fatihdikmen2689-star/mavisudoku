@@ -136,3 +136,5 @@
   .takvim { width: 70px; } .tk-gun { font-size: 30px; }
 }
 .gunun-pano h1 { font-size: clamp(28px, 3.3vw, 42px); white-space: nowrap; }
+.mucadele-kart .podyum { margin: 14px 0 10px; } .mucadele-kart .lider-liste { margin-top: 4px; }
+.pd-bos .pd-maskot { opacity: .38; filter: grayscale(.6); } .pd-bos .pd-ad { color: var(--soluk); } .pd-bos .pd-deger { color: var(--soluk); font-weight: 500; } .pd-bos .pd-basamak { opacity: .55; }

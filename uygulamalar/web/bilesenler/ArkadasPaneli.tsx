@@ -13,7 +13,7 @@ import { BildirimAyari } from './BildirimAyari.tsx';
 const SONUC_ADI = { kazandin: 'Kazandın', kaybettin: 'Kaybettin', 'zaman-asimi': 'Süre doldu', devam: 'Devam ediyor' } as const;
 const dakika = (sn: number) => `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
 
-export function ArkadasPaneli({ ilk, rakip: onerilen, seviye: onerilenSeviye, gonder = false }: { ilk: MacListesi; rakip?: string; seviye?: SeviyeId; gonder?: boolean }) {
+export function ArkadasPaneli({ ilk, rakip: onerilen, seviye: onerilenSeviye, gonder = false, lider }: { ilk: MacListesi; rakip?: string; seviye?: SeviyeId; gonder?: boolean; lider?: React.ReactNode }) {
   const [liste, setListe] = useState(ilk);
   const [rakip, setRakip] = useState(onerilen ?? '');
   const [seviye, setSeviye] = useState<SeviyeId>(onerilenSeviye ?? 'kolay');
@@ -96,6 +96,7 @@ export function ArkadasPaneli({ ilk, rakip: onerilen, seviye: onerilenSeviye, go
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <BildirimAyari />
       <CevrimiciPaneli seviye={seviye} setSeviye={setSeviye} davetEt={listedenDavet} />
+      {lider}
       <ArkadasListesi davetEt={(r) => listedenDavet(r)} bekle={bekle} />
       <section className="kart" aria-labelledby="davet-b">
         <h2 id="davet-b">Arkadaşını davet et</h2>
