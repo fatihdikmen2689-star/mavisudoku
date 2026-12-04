@@ -139,3 +139,26 @@
 .mucadele-kart .podyum { margin: 14px 0 10px; } .mucadele-kart .lider-liste { margin-top: 4px; }
 .pd-bos .pd-maskot { opacity: .38; filter: grayscale(.6); } .pd-bos .pd-ad { color: var(--soluk); } .pd-bos .pd-deger { color: var(--soluk); font-weight: 500; } .pd-bos .pd-basamak { opacity: .55; }
 .yan-btn { width: 100%; justify-content: center; gap: 8px; white-space: nowrap; padding-left: 16px; padding-right: 16px; }
+
+/* Oyun modu: tahta ekran yüksekliğine sığacak kadar büyük, rakamlar ve düğmeler de iri */
+@media (min-width: 1080px) {
+  html.oyun-modu { --tb: min(calc(100dvh - 168px), 860px); }
+  html.oyun-modu .oyun-genis { max-width: calc(var(--tb) + 372px); }
+  html.oyun-modu .oyun-duzen { grid-template-columns: var(--tb) 340px; justify-content: center; gap: 32px; }
+  html.oyun-modu .tahta .hucre { font-size: calc(var(--tb) / 9 * .5); }
+  html.oyun-modu .tahta.n6 .hucre { font-size: calc(var(--tb) / 6 * .46); }
+  html.oyun-modu .tahta.n4 .hucre { font-size: calc(var(--tb) / 4 * .42); }
+  html.oyun-modu .notlar { font-size: calc(var(--tb) / 27 * .62); }
+  html.oyun-modu .rakamlar { gap: 10px; }
+  html.oyun-modu .rakam b { font-size: 50px; }
+  html.oyun-modu .rakam small { font-size: 13px; }
+  html.oyun-modu .araclar button { min-height: 74px; font-size: 13.5px; }
+  html.oyun-modu .araclar svg { width: 26px; height: 26px; }
+}
+@media (max-width: 1079px) {
+  html.oyun-modu .tahta .hucre { font-size: clamp(20px, 5.8vw, 40px); }
+  html.oyun-modu .rakam { min-height: 72px; }
+  html.oyun-modu .rakam b { font-size: 32px; }
+  html.oyun-modu .oyun-sayfa { padding-left: 6px; padding-right: 6px; }
+  html.oyun-modu .araclar button { min-height: 62px; }
+}
