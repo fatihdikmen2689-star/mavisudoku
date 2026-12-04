@@ -3,6 +3,7 @@ import { Reklam } from '../bilesenler/Reklam.tsx';
 import { SEVIYE_SIRASI } from '@mavisudoku/motor';
 import { UstMenu } from '../bilesenler/UstMenu.tsx';
 import { MiniIzgara } from '../bilesenler/MiniIzgara.tsx';
+import { HosGeldin } from '../bilesenler/Kutlama.tsx';
 import { mevcutOyuncu } from '../sunucu/istek.ts';
 import { veritabani } from '../sunucu/db.ts';
 import { oyuncuOzeti, gununBulmacasi, bulmacaBilgisi, bulmacaSiralamasi } from '../sunucu/oyun.ts';
@@ -22,6 +23,7 @@ export default async function AnaSayfa() {
   return (
     <>
       <UstMenu oyuncu={oyuncu} seri={ozet.seri} />
+      {oyuncu?.tip === 'uye' && <HosGeldin ad={oyuncu.rumuz} seri={ozet.seri} />}
       <main className="sayfa" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
         <section className="hero" aria-labelledby="hero-baslik">
           <div className="hero-sol">

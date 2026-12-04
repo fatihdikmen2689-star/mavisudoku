@@ -12,6 +12,7 @@ import { sureMetni, sayi, SEVIYE_UI } from '../lib/bicim.ts';
 import type { VerilenOyun, BittiSonucu } from '../sunucu/oyun.ts';
 import type { MacDurumu } from '../sunucu/mac.ts';
 import { useMac } from './MacBaglantisi.tsx';
+import { Konfeti, HaftalikSira, seriDonumu } from './Kutlama.tsx';
 
 interface Adim { i: number; deger: number; not: number }
 interface Ilerleme { girilen: number[]; notlar: number[]; hata: number; ipucu: number; gecen: number }
@@ -433,6 +434,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
 
 function SonucPaneli({ sonuc, uye, oyuncuAdi, onSiradaki, mac = false }: { sonuc: BittiSonucu; uye: boolean; oyuncuAdi: string; onSiradaki: () => void; mac?: boolean }) {
   const puan = useSayac(sonuc.puan);
+  const birinci = sonuc.sira === 1 && sonuc.toplam >= 3;
   const sira = useSayac(sonuc.sira ?? 0, true);
   const ui = SEVIYE_UI[sonuc.seviye];
   const paylasMetni = `MaviSudoku'da ${ui.ad} bir bulmacayı ${sureMetni(sonuc.sure)} sürede çözdüm. Sen geçebilir misin?`;
@@ -443,13 +445,17 @@ function SonucPaneli({ sonuc, uye, oyuncuAdi, onSiradaki, mac = false }: { sonuc
         <span>{ui.ad} · {sonuc.cozulenSeviyede} çözüldü</span>
         {sonuc.rekor && <span className="rekor">Yeni kişisel rekor!</span>}
       </div>
-      <h2 id="tebrik">{mac ? 'Bulmacayı çözdün' : 'Tebrikler, çözdün!'}</h2>
+      {/* Birincilik ancak en az 3 kişinin çözdüğü bulmacada kutlanır; yoksa yeni sitede her çözüm "birinci" olurdu */}
+      {(sonuc.rekor || birinci || seriDonumu(sonuc.seri)) && <Konfeti />}
+      <h2 id="tebrik">{mac ? 'Bulmacayı çözdün' : birinci ? 'Bu bulmacada birincisin!' : sonuc.rekor ? 'Yeni rekor!' : 'Tebrikler, çözdün!'}</h2>
+      {seriDonumu(sonuc.seri) && <span className="seri-donum"><span className="alev" aria-hidden="true">🔥</span>{sonuc.seri} günlük seri! Böyle devam.</span>}
       <div className="sonuc-kutular">
         <div><small>Süre</small><strong>{sureMetni(sonuc.sure)}</strong><em>{sonuc.oncekiEnIyi ? `Önceki en iyin ${sureMetni(sonuc.oncekiEnIyi)}` : 'Bu seviyedeki ilk çözümün'}</em></div>
         <div><small>Sıralamada</small><strong>{sonuc.sira ? `${sayi(sira)}.` : '—'}</strong><em>{sonuc.siralamada ? `${sayi(sonuc.toplam)} kişi içinde` : 'Sıralamaya alınmadı'}</em></div>
         <div><small>Puan</small><strong>+{sayi(puan)}</strong><em>{sonuc.hata} hata · {sonuc.ipucu ? `${sonuc.ipucu} ipucu` : 'ipucu yok'}</em></div>
         <div><small>Seri</small><strong style={{ color: '#FFC58F' }}>{sonuc.seri} gün</strong><em>Bugünkü seri tamam</em></div>
       </div>
+      {sonuc.siralamada && <HaftalikSira />}
       {!sonuc.siralamada && <p className="uyari" style={{ margin: 0 }}>Bu süre insan için olağan dışı kısa olduğundan skor sıralamaya alınmadı.</p>}
       {!uye && (
         <div className="beyaz-kutu">

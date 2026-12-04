@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { hosGeldinIsaretle } from './Kutlama.tsx';
 
 type Hatalar = Partial<Record<string, string>>;
 
@@ -53,7 +54,7 @@ export function KayitFormu({ misafirAdi, yil }: { misafirAdi: string | null; yil
     setGenel(null);
     const { ok, veri } = await gonder('/api/kayit', { ...f, dogumYili: Number(f.dogumYili), rumuz: f.rumuz.trim().toLowerCase() });
     setBekle(false);
-    if (ok) { window.location.href = '/'; return; }
+    if (ok) { hosGeldinIsaretle('kayit', veri.aktarilan ?? 0); window.location.href = '/'; return; }
     if (veri.alan) setHatalar({ [veri.alan]: veri.hata });
     else setGenel(veri.hata ?? 'Kayıt tamamlanamadı.');
   };
@@ -127,7 +128,7 @@ export function GirisFormu({ misafirAdi }: { misafirAdi: string | null }) {
       setBekle(true);
       const { ok, veri } = await gonder('/api/giris', { kimlik, sifre });
       setBekle(false);
-      if (ok) window.location.href = '/';
+      if (ok) { hosGeldinIsaretle('giris', veri.aktarilan ?? 0); window.location.href = '/'; }
       else setHata(veri.hata ?? 'Giriş yapılamadı.');
     }}>
       <div className="alan"><label htmlFor="g-kimlik">E-posta veya rumuz</label><input id="g-kimlik" type="text" autoComplete="username" autoCapitalize="none" value={kimlik} onChange={(e) => { setKimlik(e.target.value); setHata(null); }} /></div>
