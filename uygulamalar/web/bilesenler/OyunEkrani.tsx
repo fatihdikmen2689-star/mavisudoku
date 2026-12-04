@@ -406,8 +406,8 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
                 <div className="ipucu-balon" role="dialog" aria-labelledby="ipucu-baslik">
                   <Maskot hal={ipucuAdimi === 3 ? 'dusunuyor' : 'selam'} boyut={54} />
                   <span className="no">{ipucuAdimi}/3</span>
-                  <div style={{ flex: '1 1 240px' }}><p className="b" id="ipucu-baslik">{ipucuMetni[0]}</p><p className="m">{ipucuMetni[1]}</p></div>
-                  <div style={{ display: 'flex', gap: 8 }}>
+                  <div className="ipucu-metin" style={{ flex: '1 1 240px' }}><p className="b" id="ipucu-baslik">{ipucuMetni[0]}</p><p className="m">{ipucuMetni[1]}</p></div>
+                  <div className="ipucu-dugmeler" style={{ display: 'flex', gap: 8 }}>
                     <button type="button" onClick={ipucuKapat} style={{ border: '1px solid #4E73A6', background: 'transparent', color: '#fff' }}>Geç</button>
                     <button type="button" onClick={() => (ipucuAdimi >= 3 ? ipucuKapat() : setIpucuAdimi(ipucuAdimi + 1))} style={{ border: 0, background: '#fff', color: 'var(--lacivert)', fontWeight: 600 }}>{ipucuAdimi >= 3 ? 'Anladım' : 'İleri'}</button>
                   </div>

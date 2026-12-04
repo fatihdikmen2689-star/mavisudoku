@@ -1,0 +1,45 @@
+/* ——— Telefon düzeltmeleri ——— */
+
+/* Misafir rozeti: "?" yerine kişi simgesi; geniş ekranda ad, telefonda "Misafir" */
+.cip.misafir i svg { display: block; }
+.cip-etiket { display: none; }
+@media (max-width: 700px) {
+  .ust .cip.misafir { padding: 3px 10px 3px 3px; gap: 6px; font-size: 13px; }
+  .ust .cip.misafir i { width: 28px; height: 28px; }
+  .ust .cip.misafir .cip-etiket { display: inline; }
+}
+
+/* Çerez bandı: telefonda ince, iki düğme yan yana */
+.cerez-kisa { display: none; }
+@media (max-width: 700px) {
+  .cerez { border-top-width: 3px; }
+  .cerez-ic { padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); gap: 8px; }
+  .cerez p { flex-basis: 100%; font-size: 12.5px; line-height: 1.4; }
+  .cerez p strong { display: inline; font-size: 13px; margin-right: 6px; }
+  .cerez-uzun { display: none; }
+  .cerez-kisa { display: inline; }
+  .cerez-ic > div { display: flex; gap: 8px; width: 100%; }
+  .cerez-ic > div button { flex: 1; min-height: 40px; font-size: 13.5px; padding: 0 10px; }
+}
+
+/* İlk oyun ipucu balonu: telefonda tek sıra, tahtayı az itsin */
+@media (max-width: 700px) {
+  .ipucu-balon { flex-wrap: nowrap; padding: 8px 10px; gap: 8px; border-radius: 14px; }
+  .ipucu-balon .maskot { width: 36px; height: 40px; margin: 0; }
+  .ipucu-balon .no { display: none; }
+  .ipucu-balon .ipucu-metin { flex: 1 1 auto !important; }
+  .ipucu-balon .b { font-size: 14px; line-height: 1.25; }
+  .ipucu-balon .m { font-size: 12px; line-height: 1.3; margin-top: 1px; }
+  .ipucu-dugmeler { flex-direction: column; gap: 4px !important; }
+  .ipucu-balon button { min-height: 30px; padding: 0 10px; font-size: 12.5px; }
+}
+
+/* Üstteki kayıt düğmesi: telefonda kısa ve tek satır */
+.kayit-btn .kisa-yazi { display: none; }
+@media (max-width: 700px) {
+  .ust .kayit-btn { white-space: nowrap; min-height: 40px; padding: 0 14px; font-size: 14px; }
+  .ust .kayit-btn .uzun-yazi { display: none; }
+  .ust .kayit-btn .kisa-yazi { display: inline; }
+  .ust .logo { font-size: 20px; gap: 8px; }
+}
+@media (max-width: 380px) { .ust .cip.misafir .cip-etiket { display: none; } .ust .cip.misafir { padding-right: 3px; } }

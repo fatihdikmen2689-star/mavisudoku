@@ -70,9 +70,15 @@ export async function UstMenu({ oyuncu, aktif = null, seri = 0 }: { oyuncu: Oyun
             </>
           ) : (
             <>
-              {oyuncu && <span className="cip misafir" title={`Misafir olarak oynuyorsun: ${oyuncu.ad}`}><i aria-hidden="true">?</i><span className="cip-ad">{oyuncu.ad}</span></span>}
+              {oyuncu && (
+                <span className="cip misafir" title={`Misafir olarak oynuyorsun: ${oyuncu.ad}`} aria-label={`Misafir olarak oynuyorsun: ${oyuncu.ad}`}>
+                  <i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4.2 4.2-6.5 8-6.5s7 2.3 8 6.5" /></svg></i>
+                  <span className="cip-ad">{oyuncu.ad}</span>
+                  <span className="cip-etiket" aria-hidden="true">Misafir</span>
+                </span>
+              )}
               <Link className="btn-cizgi" href="/giris">Giriş yap</Link>
-              <Link className="btn-mavi" href="/kayit">Ücretsiz kayıt ol</Link>
+              <Link className="btn-mavi kayit-btn" href="/kayit"><span className="uzun-yazi">Ücretsiz kayıt ol</span><span className="kisa-yazi">Kayıt ol</span></Link>
             </>
           )}
         </div>
