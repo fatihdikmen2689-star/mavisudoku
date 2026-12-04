@@ -13,6 +13,7 @@ import type { VerilenOyun, BittiSonucu } from '../sunucu/oyun.ts';
 import type { MacDurumu } from '../sunucu/mac.ts';
 import { useMac } from './MacBaglantisi.tsx';
 import { Konfeti, HaftalikSira, seriDonumu } from './Kutlama.tsx';
+import { HikayePaylas } from './HikayePaylas.tsx';
 
 interface Adim { i: number; deger: number; not: number }
 interface Ilerleme { girilen: number[]; notlar: number[]; hata: number; ipucu: number; gecen: number }
@@ -467,6 +468,7 @@ function SonucPaneli({ sonuc, uye, oyuncuAdi, onSiradaki, mac = false }: { sonuc
         {mac ? <Link className="ana-btn" href="/arkadas">Yeni maç</Link> : <button type="button" className="ana-btn" onClick={onSiradaki}>Sıradaki bulmaca</button>}
         <Link className="koyu-btn" href={`/bulmaca/${sonuc.bulmacaId}`}>{uye ? 'Sıralama ve yorumlar' : 'Sıralamayı gör'}</Link>
         <a className="koyu-btn" href={`https://wa.me/?text=${encodeURIComponent(`${paylasMetni} ${paylasUrl}`)}`} target="_blank" rel="noopener noreferrer">WhatsApp'ta paylaş</a>
+        <HikayePaylas bulmacaId={sonuc.bulmacaId} />
       </div>
     </section>
   );
