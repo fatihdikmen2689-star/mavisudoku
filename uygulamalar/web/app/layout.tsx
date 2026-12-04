@@ -8,6 +8,7 @@ import './stiller/04-maskot-sonuc.css';
 import './stiller/05-ust-bar-rakam.css';
 import './stiller/06-ana-sayfa.css';
 import './stiller/07-menu.css';
+import { SwKayit } from '../bilesenler/SwKayit.tsx';
 import { AltBilgi } from '../bilesenler/AltBilgi.tsx';
 import { CerezBandi } from '../bilesenler/CerezBandi.tsx';
 import { ADSENSE_ISTEMCI, ONAY_BETIGI } from '../lib/reklam.ts';
@@ -20,6 +21,9 @@ export const metadata: Metadata = {
   title: { default: 'MaviSudoku · Ücretsiz online sudoku', template: '%s · MaviSudoku' },
   description: 'Her gün yeni bir sudoku. Mini, Kolay, Orta, Zor, Uzman, Usta ve Ekstrem seviyelerde çöz; her bulmacanın kendi sıralamasında yerini gör.',
   openGraph: { siteName: 'MaviSudoku', locale: 'tr_TR', type: 'website' },
+  applicationName: 'MaviSudoku',
+  appleWebApp: { capable: true, title: 'MaviSudoku', statusBarStyle: 'black-translucent' },
+  icons: { icon: [{ url: '/simge/simge-192.png', sizes: '192x192', type: 'image/png' }], apple: '/simge/apple.png' },
 };
 
 export const viewport: Viewport = { themeColor: '#0B2545', width: 'device-width', initialScale: 1 };
@@ -37,6 +41,7 @@ export default function KokDuzen({ children }: { children: React.ReactNode }) {
         {children}
         <AltBilgi />
         <CerezBandi />
+        <SwKayit />
       </body>
     </html>
   );

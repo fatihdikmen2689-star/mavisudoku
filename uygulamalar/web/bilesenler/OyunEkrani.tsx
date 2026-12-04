@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Reklam } from './Reklam.tsx';
 import Link from 'next/link';
-import { duzen, metindenIzgara, SEVIYELER, EN_FAZLA_IPUCU } from '@mavisudoku/motor';
+import { duzen, metindenIzgara, bulmacaUret, SEVIYELER, EN_FAZLA_IPUCU } from '@mavisudoku/motor';
 import type { SeviyeId } from '@mavisudoku/motor';
 import { sureMetni, sayi, SEVIYE_UI } from '../lib/bicim.ts';
 import type { VerilenOyun, BittiSonucu } from '../sunucu/oyun.ts';
@@ -39,6 +39,23 @@ function cozumAc(k: string, anahtar: number): number[] {
   return [...k].map((c, i) => Number(String.fromCharCode(c.charCodeAt(0) ^ (((anahtar * 31 + i * 17) % 23) + 1))));
 }
 
+/**
+ * İnternet yokken bulmacayı tarayıcıda üretir. Bu oyunlar sunucuya gitmez, sıralamaya girmez.
+ * Kimlikler negatiftir ki sunucudaki oyunlarla karışmasın.
+ */
+function yerelOyun(seviye: SeviyeId): VerilenOyun | null {
+  for (let deneme = 0; deneme < 6; deneme++) {
+    const b = bulmacaUret(seviye, Math.floor(Math.random() * 2 ** 31));
+    if (!b) continue;
+    const oyunId = -1 - Math.floor(Math.random() * 1e9);
+    const cozum = b.cozum;
+    // cozumAc'ın tersi: aynı XOR anahtarıyla karıştır
+    const cozumK = [...cozum].map((c, i) => String.fromCharCode(c.charCodeAt(0) ^ (((oyunId * 31 + i * 17) % 23) + 1))).join('');
+    return { oyunId, bulmacaId: 0, seviye, bulmaca: b.bulmaca, cozumK, gecenSaniye: 0, devam: false };
+  }
+  return null;
+}
+
 export interface OyuncuOzetiIstemci { cozulen: number; enIyi: number | null }
 
 export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: SeviyeId; bulmacaId?: number; ozet: OyuncuOzetiIstemci; uye: boolean; mac?: { id: number; rakip: string } }) {
@@ -63,6 +80,16 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
     setSonuc(null);
     setOyun(null);
     gecmis.current = [];
+    const yerelBaslat = () => {
+      const v = yerelOyun(seviye);
+      if (!v) { setHataMesaji('İnternet bağlantısı yok ve bulmaca üretilemedi. Bağlanınca tekrar dene.'); return; }
+      const n = v.bulmaca.length;
+      setIlerleme({ girilen: new Array(n).fill(0), notlar: new Array(n).fill(0), hata: 0, ipucu: 0, gecen: 0 });
+      setOyun(v);
+      setSecili(metindenIzgara(v.bulmaca).findIndex((x) => !x));
+      setDuraklat(false); setNotModu(false);
+    };
+    if (!mac && typeof navigator !== 'undefined' && navigator.onLine === false) { yerelBaslat(); return; }
     try {
       const r = await fetch('/api/oyna', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -83,9 +110,11 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
       setNotModu(false);
       if (yeni) window.history.replaceState(null, '', `/oyna/${seviye}`);
     } catch {
-      setHataMesaji('Bağlantı sorunu. İnternetini kontrol edip tekrar dene.');
+      // Sunucuya ulaşılamadı: maç dışında beklemeden çevrimdışı bulmacayla devam
+      if (!mac) yerelBaslat();
+      else setHataMesaji('Bağlantı sorunu. İnternetini kontrol edip tekrar dene.');
     }
-  }, [seviye, bulmacaId]);
+  }, [seviye, bulmacaId, mac]);
 
   useEffect(() => {
     if (oku<boolean>(MOD_ANAHTAR)) setOyunModu(true);
@@ -143,6 +172,11 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
 
   const bitir = useCallback(async (p: Ilerleme) => {
     if (!oyun) return;
+    if (oyun.oyunId < 0) {
+      setSonuc({ bulmacaId: 0, seviye: oyun.seviye, sure: p.gecen, puan: 0, hata: p.hata, ipucu: p.ipucu, siralamada: false, sira: null, toplam: 0, oncekiEnIyi: null, rekor: false, seri: 0, cozulenSeviyede: 0 });
+      sil(ilerlemeAnahtar(oyun.oyunId));
+      return;
+    }
     setGonderiliyor(true);
     try {
       const cevap = bulmaca.map((v, i) => v || p.girilen[i]).join('');
@@ -329,7 +363,15 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
 
           {mac && macB.hata && !sonuc && <p className="uyari genislik" role="status" style={{ margin: 0 }}>{macB.hata}</p>}
           {panel && mac && <MacSonucu durum={macB.durum} rakip={mac.rakip} />}
-          {panel && <SonucPaneli sonuc={panel} uye={uye} oyuncuAdi={oyuncuAdi} onSiradaki={() => void yukle(true)} mac={!!mac} izgara={cozum.join('')} />}
+          {panel && (oyun && oyun.oyunId < 0
+            ? <YerelSonuc sonuc={panel} izgara={cozum.join('')} onSiradaki={() => void yukle(true)} />
+            : <SonucPaneli sonuc={panel} uye={uye} oyuncuAdi={oyuncuAdi} onSiradaki={() => void yukle(true)} mac={!!mac} izgara={cozum.join('')} />)}
+          {!panel && oyun && oyun.oyunId < 0 && (
+            <p className="cevrimdisi-not genislik oyun-genis" role="status">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0" /><circle cx="12" cy="19" r="1.3" /><path d="M3 3l18 18" /></svg>
+              İnternet yok: bu bulmaca cihazında üretildi, sıralamaya girmez.
+            </p>
+          )}
 
           {!mac && (
             <nav className="zorluk genislik oyun-genis" aria-label="Seviyeler">
@@ -527,6 +569,31 @@ function SonucPaneli({ sonuc, uye, oyuncuAdi, onSiradaki, mac = false, izgara }:
         <Link className="koyu-btn" href={`/bulmaca/${sonuc.bulmacaId}`}>{uye ? 'Sıralama ve yorumlar' : 'Sıralamayı gör'}</Link>
         <a className="koyu-btn" href={`https://wa.me/?text=${encodeURIComponent(`${paylasMetni} ${paylasUrl}`)}`} target="_blank" rel="noopener noreferrer">WhatsApp'ta paylaş</a>
         <HikayePaylas bulmacaId={sonuc.bulmacaId} />
+      </div>
+    </section>
+  );
+}
+
+function YerelSonuc({ sonuc, izgara, onSiradaki }: { sonuc: BittiSonucu; izgara: string; onSiradaki: () => void }) {
+  return (
+    <section className="sonuc genislik oyun-genis" aria-labelledby="tebrik">
+      <div className="sonuc-sahne">
+        <div className="sonuc-sol">
+          <div className="sonuc-maskot"><Maskot hal="kutlama" boyut={112} /></div>
+          <div className="sonuc-tahta"><MiniIzgara bulmaca={izgara} boyut={220} canli /></div>
+        </div>
+        <div className="sonuc-sag">
+          <h2 id="tebrik">Tebrikler, çözdün!</h2>
+          <div className="sonuc-ozet">
+            <div className="sonuc-buyuk"><small>Süre</small><strong>{sureMetni(sonuc.sure)}</strong><em>{SEVIYE_UI[sonuc.seviye].ad}</em></div>
+            <div className="sonuc-buyuk"><small>Hata · ipucu</small><strong>{sonuc.hata} · {sonuc.ipucu}</strong><em>Çevrimdışı oyun</em></div>
+          </div>
+          <p className="uyari" style={{ margin: 0 }}>Bu bulmaca internet yokken cihazında üretildi; puan ve sıralamaya girmez. Bağlanınca oynadıkların yine sıralamaya girer.</p>
+        </div>
+      </div>
+      <div className="sonuc-btnlar">
+        <button type="button" className="ana-btn" onClick={onSiradaki}>Sıradaki bulmaca</button>
+        <YeniOyunMenusu seviye={sonuc.seviye} onAyniSeviye={onSiradaki} koyu />
       </div>
     </section>
   );
