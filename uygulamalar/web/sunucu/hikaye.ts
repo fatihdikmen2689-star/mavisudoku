@@ -24,9 +24,9 @@ export async function hikayeVerisi(db: Veritabani, o: Oyuncu | null, bulmacaId: 
      WHERE o.bulmaca_id = $1 AND o.${sutun} = $2 AND o.bitis IS NOT NULL`, [bulmacaId, o.id]);
   if (!r.length) throw new OyunHatasi('Bu bulmacanın sonucunu paylaşmak için önce çözmelisin.', 404);
   const g = r[0];
-  // Sıra, sıralama listesiyle aynı düzene göre: puan büyükten, eşitse süre küçükten, eşitse önce bitiren
+  // Sıra, sonuç ekranındakiyle aynı kural: puanı büyük ya da eşit puanda süresi kısa olanlar öndedir
   const [s] = await db.sorgu<{ once: number; toplam: number }>(
-    `SELECT count(*) FILTER (WHERE puan > $2 OR (puan = $2 AND sure < $3) OR (puan = $2 AND sure = $3 AND id < $4))::int AS once,
+    `SELECT count(*) FILTER (WHERE id <> $4 AND (puan > $2 OR (puan = $2 AND sure < $3)))::int AS once,
             count(*)::int AS toplam
      FROM oyunlar WHERE bulmaca_id = $1 AND siralamada`, [bulmacaId, g.puan, g.sure, g.id]);
   return {
