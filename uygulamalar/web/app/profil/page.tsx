@@ -21,7 +21,7 @@ export default async function Profil() {
   const seviyeler = SEVIYE_SIRASI.map((s) => ({ s, v: p.seviyeler.find((x) => x.seviye === s) }));
   return (
     <>
-      <UstMenu oyuncu={oyuncu} seri={p.seri} />
+      <UstMenu oyuncu={oyuncu} seri={p.seri} aktif="profil" />
       <main className="sayfa iki-sutun">
         <div className="ana-sutun">
           <header style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>

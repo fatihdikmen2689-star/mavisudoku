@@ -23,7 +23,7 @@ export default async function AnaSayfa() {
 
   return (
     <>
-      <UstMenu oyuncu={oyuncu} seri={ozet.seri} />
+      <UstMenu oyuncu={oyuncu} seri={ozet.seri} aktif="ana" />
       {oyuncu?.tip === 'uye' && <HosGeldin ad={oyuncu.rumuz} seri={ozet.seri} />}
       <main className="sayfa" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
         <section className="hero" aria-labelledby="hero-baslik">

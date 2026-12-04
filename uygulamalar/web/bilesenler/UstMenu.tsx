@@ -2,19 +2,33 @@ import Link from 'next/link';
 import type { Oyuncu } from '../sunucu/kimlik.ts';
 import { CikisButonu } from './CikisButonu.tsx';
 import { DavetBildirimi } from './DavetBildirimi.tsx';
+import { AcilirKapat } from './AcilirKapat.tsx';
 import { veritabani } from '../sunucu/db.ts';
 import { bekleyenDavetSayisi } from '../sunucu/mac.ts';
 
-export type MenuAktif = 'gunluk' | 'seviyeler' | 'arkadas' | 'siralama' | 'taktikler' | 'yazdirilabilir' | null;
+export type MenuAktif = 'ana' | 'gunluk' | 'seviyeler' | 'arkadas' | 'siralama' | 'taktikler' | 'yazdirilabilir' | 'profil' | null;
 
-const MENU: { id: Exclude<MenuAktif, null>; ad: string; href: string }[] = [
+type MenuOgesi = { id: Exclude<MenuAktif, null>; ad: string; href: string };
+const MENU: MenuOgesi[] = [
   { id: 'gunluk', ad: 'Günlük', href: '/gunluk' },
   { id: 'seviyeler', ad: 'Seviyeler', href: '/#seviyeler' },
   { id: 'arkadas', ad: 'Arkadaşla Oyna', href: '/arkadas' },
   { id: 'siralama', ad: 'Sıralama', href: '/siralama' },
-  { id: 'taktikler', ad: 'Taktikler', href: '/taktikler' },
-  { id: 'yazdirilabilir', ad: 'Yazdırılabilir', href: '/yazdirilabilir' },
 ];
+/** Üst menüde "Daha fazla" altında toplananlar */
+const DAHA: MenuOgesi[] = [
+  { id: 'taktikler', ad: 'Taktikler', href: '/taktikler' },
+  { id: 'yazdirilabilir', ad: 'Yazdırılabilir sudoku', href: '/yazdirilabilir' },
+];
+
+const SIMGE: Record<string, React.ReactNode> = {
+  ana: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
+  gunluk: <><rect x="3" y="4.5" width="18" height="16.5" rx="3" /><path d="M3 9.5h18M8 2.5v4M16 2.5v4" /><path d="m9 15 2 2 4-4" /></>,
+  siralama: <><path d="M8 21V11h8v10M3 21v-6h5M16 21v-8h5" /><path d="M2 21h20" /></>,
+  arkadas: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" /><circle cx="17" cy="9" r="2.6" /><path d="M16.5 14.6c2.6.2 4.4 1.9 5 4.6" /></>,
+  daha: <><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></>,
+};
+const Simge = ({ ad }: { ad: string }) => <svg viewBox="0 0 24 24" aria-hidden="true">{SIMGE[ad]}</svg>;
 
 export function Logo() {
   return (
@@ -39,6 +53,13 @@ export async function UstMenu({ oyuncu, aktif = null, seri = 0 }: { oyuncu: Oyun
           {MENU.map((m) => (
             <Link key={m.id} href={m.href} aria-current={aktif === m.id ? 'page' : undefined}>{m.ad}{m.id === 'arkadas' && davet > 0 && <span className="rozet-sayi" aria-label={`${davet} yeni davet`}>{davet}</span>}</Link>
           ))}
+          <details className="daha-fazla">
+            <summary aria-current={DAHA.some((m) => m.id === aktif) ? 'page' : undefined}>Daha fazla<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
+            <div className="daha-liste">
+              {DAHA.map((m) => <Link key={m.id} href={m.href} aria-current={aktif === m.id ? 'page' : undefined}>{m.ad}</Link>)}
+              <Link href="/sudoku-kurallari">Sudoku kuralları</Link>
+            </div>
+          </details>
         </nav>
         <div className="ust-sag">
           {oyuncu?.tip === 'uye' ? (
@@ -56,6 +77,29 @@ export async function UstMenu({ oyuncu, aktif = null, seri = 0 }: { oyuncu: Oyun
           )}
         </div>
       </div>
+      <AcilirKapat />
+      <nav className="alt-menu" aria-label="Hızlı menü">
+        {[
+          { id: 'ana', ad: 'Ana sayfa', href: '/' },
+          { id: 'gunluk', ad: 'Günlük', href: '/gunluk' },
+          { id: 'siralama', ad: 'Sıralama', href: '/siralama' },
+          { id: 'arkadas', ad: 'Arkadaşla', href: '/arkadas' },
+        ].map((m) => (
+          <Link key={m.id} href={m.href} aria-current={aktif === m.id ? 'page' : undefined}>
+            <Simge ad={m.id} />{m.ad}
+            {m.id === 'arkadas' && davet > 0 && <span className="rozet-sayi" aria-label={`${davet} yeni davet`}>{davet}</span>}
+          </Link>
+        ))}
+        <details className="alt-daha">
+          <summary aria-current={DAHA.some((m) => m.id === aktif) || aktif === 'profil' ? 'page' : undefined}><Simge ad="daha" />Daha</summary>
+          <div className="alt-daha-liste">
+            {oyuncu?.tip === 'uye' ? <Link href="/profil">Profilim</Link> : <Link href="/giris">Giriş yap</Link>}
+            {DAHA.map((m) => <Link key={m.id} href={m.href}>{m.ad}</Link>)}
+            <Link href="/sudoku-kurallari">Sudoku kuralları</Link>
+            <Link href="/hakkimizda">Hakkımızda</Link>
+          </div>
+        </details>
+      </nav>
       {oyuncu?.tip === 'uye' && <DavetBildirimi />}
     </header>
   );
