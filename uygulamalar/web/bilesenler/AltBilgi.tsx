@@ -12,6 +12,7 @@ export function AltBilgi() {
           <Link href="/hakkimizda">Hakkımızda</Link>
           <Link href="/iletisim">İletişim</Link>
           <Link href="/sudoku-kurallari">Sudoku kuralları</Link>
+          <Link href="/taktikler">Taktikler</Link>
           <Link href="/gizlilik">Gizlilik politikası</Link>
           <Link href="/cerezler">Çerez politikası</Link>
           <Link href="/kullanim-kosullari">Kullanım koşulları</Link>

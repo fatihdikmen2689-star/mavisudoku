@@ -20,7 +20,6 @@ const MENU: MenuOgesi[] = [
   { id: 'arkadas', ad: 'Arkadaşla Oyna', href: '/arkadas' },
   { id: 'siralama', ad: 'Sıralama', href: '/siralama' },
   { id: 'yazdirilabilir', ad: 'Yazdır', href: '/yazdirilabilir' },
-  { id: 'taktikler', ad: 'Taktikler', href: '/taktikler' },
 ];
 /** Telefonun "Daha" menüsünde: üst menüde olup alt çubukta olmayanlar */
 const TEL_DAHA: MenuOgesi[] = [
