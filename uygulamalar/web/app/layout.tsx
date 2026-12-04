@@ -9,6 +9,7 @@ import './stiller/05-ust-bar-rakam.css';
 import './stiller/06-ana-sayfa.css';
 import './stiller/07-menu.css';
 import { SwKayit } from '../bilesenler/SwKayit.tsx';
+import { testSunucusu } from '../lib/ortam.ts';
 import { HataDinleyici } from '../bilesenler/HataDinleyici.tsx';
 import { AltBilgi } from '../bilesenler/AltBilgi.tsx';
 import { CerezBandi } from '../bilesenler/CerezBandi.tsx';
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: 'MaviSudoku', locale: 'tr_TR', type: 'website' },
   applicationName: 'MaviSudoku',
   // Test sunucusu dizine eklenmesin
-  ...(!(process.env.SITE_URL ?? 'https://mavisudoku.com').includes('mavisudoku.com') ? { robots: { index: false, follow: false } } : {}),
+  ...(testSunucusu() ? { robots: { index: false, follow: false } } : {}),
   appleWebApp: { capable: true, title: 'MaviSudoku', statusBarStyle: 'black-translucent' },
   icons: { icon: [{ url: '/simge/simge-192.png', sizes: '192x192', type: 'image/png' }], apple: '/simge/apple.png' },
 };
