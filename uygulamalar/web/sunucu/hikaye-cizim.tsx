@@ -85,27 +85,30 @@ export function BuyukKupa({ boyut = 240 }: { boyut?: number }) {
 }
 
 /** Kupaya yaslanmış, güneş gözlüklü, el sallayan havalı Kare: büyük kupa, parıltı ve hareket çizgileri */
-export const VIDEO_KARE = 12;
-/** kare: video için poz sırası (0..VIDEO_KARE-1); maskot sallanır, zıplar, el sallar */
+export const VIDEO_KARE = 8;
+/**
+ * Kupaya yaslanmış, güneş gözlüklü Kare oyun havası oynar: kaşıklar elinde, kollarını sırayla kaldırır,
+ * omuz atıp sallanır, çevresinde notalar uçuşur. kare: video pozu (0..VIDEO_KARE-1); 0 durağan görsel içindir.
+ */
 export function HavaliMaskot({ boyut = 260, aksesuar = 'gozluk', kare = 0 }: { boyut?: number; aksesuar?: 'gozluk' | 'tac'; kare?: number }) {
-  const a = (kare / VIDEO_KARE) * Math.PI * 2;
-  const don = -8 + Math.sin(a) * 7;
-  const zipla = -Math.abs(Math.sin(a)) * boyut * 0.07;
-  const cizgi = Math.floor(kare / 2) % 2 === 0;
+  const vurus = kare % 2; // her vuruşta kol değişir
+  const kol = vurus === 0 ? 'sag' : 'sol';
+  const don = [-10, 4, -4, 10, -10, 4, -4, 10][kare % 8];
+  const zipla = vurus === 0 ? 0 : -boyut * 0.06;
+  const kay = [0, 6, 0, -6, 0, 6, 0, -6][kare % 8] * (boyut / 260);
+  const nota = (x: number, y: number, b: number, renk: string, k: string) => (
+    <svg key={k} width={b} height={b * 1.3} viewBox="0 0 20 26" style={{ position: 'absolute', left: x, top: y }}>
+      <path d="M7 20 V4 L18 1 V16" stroke={renk} strokeWidth="2.6" fill="none" strokeLinecap="round" />
+      <ellipse cx="4.5" cy="20.5" rx="4.5" ry="3.6" fill={renk} /><ellipse cx="15.5" cy="16.5" rx="4.5" ry="3.6" fill={renk} />
+    </svg>
+  );
+  const notalar = [[-0.12, -0.05, '#FFC24B'], [0.85, -0.12, '#7FB2FF'], [0.95, 0.35, '#FF6B8B']] as const;
   return (
     <div style={{ display: 'flex', alignItems: 'flex-end' }}>
       <BuyukKupa boyut={boyut * 1.05} />
-      <div style={{ display: 'flex', position: 'relative', transform: `translateY(${zipla.toFixed(1)}px) rotate(${don.toFixed(1)}deg)`, marginLeft: -boyut * 0.3, marginBottom: -boyut * 0.02 }}>
-        {Maskot({ hal: 'selam', aksesuar, boyut })}
-        {/* el sallama çizgileri */}
-        <svg width={boyut * 0.34} height={boyut * 0.4} viewBox="0 0 40 48" style={{ position: 'absolute', right: -boyut * (cizgi ? 0.2 : 0.24), top: -boyut * (cizgi ? 0.06 : 0.1) }}>
-          <path d={cizgi ? 'M8 6 Q20 2 26 12 M10 18 Q24 14 32 24 M12 30 Q26 28 36 36' : 'M8 10 Q20 6 26 16 M10 22 Q24 18 32 28'} stroke="#7FB2FF" strokeWidth="3.2" strokeLinecap="round" fill="none" />
-        </svg>
-        {aksesuar === 'gozluk' && (
-          <svg width={boyut * 0.2} height={boyut * 0.2} viewBox="0 0 24 24" style={{ position: 'absolute', left: boyut * 0.02, top: boyut * 0.26 }}>
-            <path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z" fill="#FFE27A" />
-          </svg>
-        )}
+      <div style={{ display: 'flex', position: 'relative', transform: `translate(${kay.toFixed(1)}px, ${zipla.toFixed(1)}px) rotate(${don}deg)`, marginLeft: -boyut * 0.3, marginBottom: -boyut * 0.02 }}>
+        {Maskot({ hal: 'mutlu', aksesuar, boyut, kol, kasik: true })}
+        {notalar.map(([x, y, r], i) => nota(boyut * x + (vurus ? 4 : -4) * (i + 1), boyut * y + ((kare + i) % 3) * -6, boyut * (i === 1 ? 0.16 : 0.12), r, 'n' + i))}
       </div>
     </div>
   );

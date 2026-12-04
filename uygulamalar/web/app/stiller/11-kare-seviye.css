@@ -89,3 +89,25 @@
 .video-satir { display: flex; gap: 10px; }
 .video-ilerleme { position: relative; flex: 1; min-height: 50px; display: grid; place-items: center; border-radius: 14px; background: var(--zemin); color: var(--lacivert); font-weight: 600; font-size: 14.5px; overflow: hidden; isolation: isolate; }
 .video-ilerleme i { position: absolute; left: 0; top: 0; bottom: 0; background: #D6E6FF; z-index: -1; transition: width .2s; }
+
+/* Bulmaca sayfası panosu (günün sudokusu ve diğer bulmacalar) */
+.bulmaca-pano { padding: 30px 34px; }
+.bulmaca-pano h1 { font-size: clamp(30px, 4.2vw, 46px); }
+.bulmaca-pano .gp-tahta { width: 250px; }
+.gp-not { margin: 10px 0 0; font-size: 13px; color: #A9C8F5; }
+.gp-cozuldu { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 999px; background: rgba(111,227,162,.18); color: #B8F3D2; font-weight: 700; box-shadow: inset 0 0 0 1px rgba(111,227,162,.35); }
+.geri-sayim { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.1); color: #fff; font-size: 14px; white-space: nowrap; }
+.geri-sayim b { font-variant-numeric: tabular-nums; font-family: 'MS Rakam', 'Inter Variable', Inter, sans-serif; }
+@media (max-width: 900px) { .bulmaca-pano { padding: 22px 20px; } .bulmaca-pano .gp-sag { order: -1; justify-self: center; } .bulmaca-pano .gp-tahta { width: 220px; } }
+
+/* Arkadaşla Oyna: mücadele sıralaması */
+.lider-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.lider-liste li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: var(--zemin); }
+.lider-liste li:first-child { background: linear-gradient(100deg, #FFF4D6, #FFFBEF); box-shadow: inset 0 0 0 1px #F1D48A; }
+.lider-liste li.ben { box-shadow: inset 0 0 0 2px var(--mavi-acik); }
+.lider-sira { width: 26px; text-align: center; font-weight: 800; color: var(--soluk); font-size: 15px; }
+.lider-sira.s1, .lider-sira.s2, .lider-sira.s3 { font-size: 19px; }
+.lider-ad { flex: 1; min-width: 0; font-weight: 700; color: var(--lacivert); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lider-ad em { font-style: normal; font-weight: 600; color: var(--mavi); }
+.lider-deger { font-size: 13px; color: var(--soluk); white-space: nowrap; }
+.lider-deger b { color: var(--mavi); font-size: 15px; }

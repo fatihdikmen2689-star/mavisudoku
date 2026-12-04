@@ -45,7 +45,7 @@ export function ArkadasListesi({ davetEt, bekle }: { davetEt: (rumuz: string) =>
 
   const cevrimici = liste?.filter((a) => a.cevrimici).length ?? 0;
   return (
-    <section className="kart" aria-labelledby="ark-b">
+    <section className="kart" aria-labelledby="ark-b" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
         <h2 id="ark-b" style={{ margin: 0 }}>Arkadaşların</h2>
         {liste && liste.length > 0 && <span className="kart-alt" style={{ margin: 0 }}>{cevrimici} çevrimiçi</span>}

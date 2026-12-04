@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { UstMenu } from '../../../bilesenler/UstMenu.tsx';
 import { MiniIzgara } from '../../../bilesenler/MiniIzgara.tsx';
+import { GeriSayim } from '../../../bilesenler/GeriSayim.tsx';
 import { YorumFormu } from '../../../bilesenler/YorumFormu.tsx';
 import { mevcutOyuncu } from '../../../sunucu/istek.ts';
 import { veritabani } from '../../../sunucu/db.ts';
@@ -47,25 +48,37 @@ export default async function BulmacaSayfasi({ params }: { params: Promise<{ id:
       <main className="sayfa iki-sutun">
         <div className="ana-sutun">
           <nav aria-label="Konum" style={{ fontSize: 14, color: 'var(--soluk)' }}><Link href="/">Ana sayfa</Link> › <Link href={`/oyna/${b.seviye}`}>{ui.ad}</Link> › Bulmaca #{b.id}</nav>
-          <section className="kart" style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center' }}>
-            <MiniIzgara bulmaca={b.bulmaca} boyut={180} />
-            <div style={{ flex: '1 1 280px' }}>
-              {gunluk && <p style={{ margin: '0 0 6px', fontSize: 13, fontWeight: 600, color: 'var(--mavi)', letterSpacing: '.5px' }}>GÜNÜN SUDOKUSU · {gunluk.toLocaleUpperCase('tr')}</p>}
-              <h1 style={{ margin: '0 0 12px', fontSize: 32, fontWeight: 700, color: 'var(--lacivert)', lineHeight: 1.15 }}>Bulmaca #{b.id} · {ui.ad}</h1>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 22px', fontSize: 14, color: 'var(--soluk)', marginBottom: 18 }}>
-                <span><strong style={{ color: 'var(--lacivert)', fontSize: 18 }}>{sayi(b.cozulme)}</strong> kişi çözdü</span>
-                <span>Ortalama <strong style={{ color: 'var(--lacivert)', fontSize: 18 }}>{sureMetni(b.ortalamaSure)}</strong></span>
-                <span>Rekor <strong style={{ color: 'var(--lacivert)', fontSize: 18 }}>{sureMetni(b.rekor)}</strong></span>
-                <span><strong style={{ color: 'var(--lacivert)', fontSize: 18 }}>{b.yorumSayisi}</strong> yorum</span>
+          <section className="gunluk-pano bulmaca-pano" aria-labelledby="bulmaca-baslik">
+            <div className="gp-sol">
+              <p className="gp-tarih">{gunluk ? `GÜNÜN SUDOKUSU · ${gunluk.toLocaleUpperCase('tr')}` : `${ui.ad.toLocaleUpperCase('tr')} SUDOKU`}</p>
+              <h1 id="bulmaca-baslik">{gunluk ? 'Günün Sudokusu' : `Bulmaca #${b.id}`}</h1>
+              <div className="gp-rozetler">
+                <span className="rozet">{ui.ad}</span>
+                {gunluk && <span>#{b.id}</span>}
+                <span><strong>{sayi(b.cozulme)}</strong> kişi çözdü</span>
+                <span>Ortalama <strong>{sureMetni(b.ortalamaSure)}</strong></span>
+                <span>Rekor <strong>{sureMetni(b.rekor)}</strong></span>
+                <span><strong>{b.yorumSayisi}</strong> yorum</span>
               </div>
-              {durum === 'bitti' ? (
-                <p className="bilgi" style={{ margin: 0 }}>Bu bulmacayı çözdün. <Link href={`/oyna/${b.seviye}`} style={{ fontWeight: 600 }}>Sıradaki {ui.ad} bulmacaya geç</Link></p>
-              ) : (
-                <>
-                  <Link className="ana-btn" href={`/oyna/${b.seviye}?bulmaca=${b.id}`}>{durum === 'yarim' ? 'Kaldığın yerden devam et' : 'Çözmeye başla'}</Link>
-                  <p style={{ margin: '12px 0 0', fontSize: 13, color: 'var(--soluk)' }}>{durum === 'yarim' ? 'Bu bulmacayı açmıştın; süren kaldığı yerden sayılır.' : 'Bu bulmacayı daha önce açmadın. Sıralamaya yalnızca ilk denemen girer.'}</p>
-                </>
-              )}
+              {gunluk && <p className="gp-yazi">Bugün herkes bu bulmacayı çözüyor. Süreni gör, sıralamada yerini al. <GeriSayim /></p>}
+              <div className="gp-dugmeler">
+                {durum === 'bitti' ? (
+                  <>
+                    <span className="gp-cozuldu">✓ Bu bulmacayı çözdün</span>
+                    <Link className="gp-ikincil" href={`/oyna/${b.seviye}`}>Sıradaki {ui.ad} bulmaca →</Link>
+                  </>
+                ) : (
+                  <Link className="ana-btn" href={`/oyna/${b.seviye}?bulmaca=${b.id}`}>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+                    {durum === 'yarim' ? 'Kaldığın yerden devam et' : 'Çözmeye başla'}
+                  </Link>
+                )}
+              </div>
+              {durum !== 'bitti' && <p className="gp-not">{durum === 'yarim' ? 'Bu bulmacayı açmıştın; süren kaldığı yerden sayılır.' : 'Sıralamaya yalnızca ilk denemen girer.'}</p>}
+            </div>
+            <div className="gp-sag" aria-hidden="true">
+              <Maskot hal={durum === 'bitti' ? 'kutlama' : 'selam'} boyut={84} className="gp-maskot" />
+              <div className="gp-tahta"><MiniIzgara bulmaca={b.bulmaca} boyut={260} koyu canli /></div>
             </div>
           </section>
 

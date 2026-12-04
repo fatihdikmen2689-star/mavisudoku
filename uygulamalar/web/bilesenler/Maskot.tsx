@@ -9,7 +9,7 @@ export type MaskotAksesuar = 'tac' | 'gozluk' | 'papyon';
 
 const KOYU = '#0B2545';
 
-export function Maskot({ hal = 'mutlu', boyut = 120, className = '', aksesuar, kirp = false }: { hal?: MaskotHali; boyut?: number; className?: string; aksesuar?: MaskotAksesuar; kirp?: boolean }) {
+export function Maskot({ hal = 'mutlu', boyut = 120, className = '', aksesuar, kirp = false, kol, kasik = false }: { hal?: MaskotHali; boyut?: number; className?: string; aksesuar?: MaskotAksesuar; kirp?: boolean; kol?: 'sol' | 'sag'; kasik?: boolean }) {
   const kollarYukari = hal === 'kutlama';
   const gozluk = aksesuar === 'gozluk';
   return (
@@ -20,9 +20,9 @@ export function Maskot({ hal = 'mutlu', boyut = 120, className = '', aksesuar, k
         <ellipse cx="44" cy="110" rx="10" ry="6" fill="#1D5FD1" />
         <ellipse cx="76" cy="110" rx="10" ry="6" fill="#1D5FD1" />
         {/* Sol kol */}
-        <path className="m-kol-sol" d={kollarYukari ? 'M22 60 Q8 46 12 30' : 'M22 70 Q9 78 13 92'} stroke="#2F7BF5" strokeWidth="9" strokeLinecap="round" fill="none" />
+        <path className="m-kol-sol" d={kollarYukari || kol === 'sol' ? 'M22 60 Q8 46 12 30' : 'M22 70 Q9 78 13 92'} stroke="#2F7BF5" strokeWidth="9" strokeLinecap="round" fill="none" />
         {/* Sağ kol: selamda el sallar */}
-        <path className="m-kol-sag" d={kollarYukari || hal === 'selam' ? 'M98 60 Q112 46 108 30' : hal === 'dusunuyor' ? 'M98 72 Q106 80 84 84' : 'M98 70 Q111 78 107 92'} stroke="#2F7BF5" strokeWidth="9" strokeLinecap="round" fill="none" />
+        <path className="m-kol-sag" d={kol === 'sol' ? 'M98 70 Q111 78 107 92' : kollarYukari || hal === 'selam' || kol === 'sag' ? 'M98 60 Q112 46 108 30' : hal === 'dusunuyor' ? 'M98 72 Q106 80 84 84' : 'M98 70 Q111 78 107 92'} stroke="#2F7BF5" strokeWidth="9" strokeLinecap="round" fill="none" />
         {/* Gövde */}
         <rect x="18" y="18" width="84" height="90" rx="26" fill="#2F7BF5" />
         <rect x="18" y="62" width="84" height="46" rx="26" fill="#2A6FE0" />
@@ -58,6 +58,7 @@ export function Maskot({ hal = 'mutlu', boyut = 120, className = '', aksesuar, k
         )}
       </g>
       {aksesuar && Aksesuar({ tur: aksesuar, kirp })}
+      {kasik && Kasiklar({ kol: kol ?? (hal === 'selam' ? 'sag' : undefined) })}
       {hal === 'kutlama' && (
         <g className="m-yildizlar" fill="#FFC93D">
           <path className="m-y1" d="M10 14l2.4 5 5.4.7-4 3.7 1 5.3-4.8-2.6-4.8 2.6 1-5.3-4-3.7 5.4-.7z" />
@@ -107,4 +108,18 @@ function Aksesuar({ tur, kirp }: { tur: MaskotAksesuar; kirp: boolean }) {
       <rect x="55" y="89" width="10" height="10" rx="3" fill="#D63D59" />
     </g>
   );
+}
+
+/** Oyun havası kaşıkları: kalkan elde yukarıda, inen elde aşağıda */
+function Kasiklar({ kol }: { kol?: 'sol' | 'sag' }) {
+  const kasik = (x: number, y: number, aci: number, k: string) => (
+    <g key={k} transform={`rotate(${aci} ${x} ${y})`}>
+      <rect x={x - 1.6} y={y - 2} width="3.2" height="16" rx="1.6" fill="#A86A32" />
+      <ellipse cx={x} cy={y - 6} rx="5" ry="7" fill="#C98A4B" />
+      <ellipse cx={x - 1.2} cy={y - 7.5} rx="1.6" ry="3" fill="#E8B57E" />
+    </g>
+  );
+  const sol = kol === 'sol' ? kasik(12, 26, -18, 'sl') : kasik(13, 94, 160, 'sl');
+  const sag = kol === 'sag' ? kasik(108, 26, 18, 'sg') : kasik(107, 94, -160, 'sg');
+  return <g className="m-kasik">{sol}{sag}</g>;
 }

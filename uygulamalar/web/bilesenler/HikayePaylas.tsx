@@ -76,7 +76,7 @@ export function HikayePaylas({ bulmacaId, macId, sampiyon = false }: { bulmacaId
               <button type="button" className="kapat" aria-label="Kapat" onClick={kapat}>×</button>
             </div>
             <div className="hikaye-onizleme">
-              {video ? <video src={video.adres} autoPlay loop muted playsInline aria-label="Hareketli hikâye önizlemesi" /> : adres ? <img src={adres} alt={macId ? "Paylaşılacak hikâye görseli: kazandığın maç" : "Paylaşılacak hikâye görseli: süren, sıran ve puanın"} /> : !durum && <span>Görsel hazırlanıyor…</span>}
+              {video ? <video src={video.adres} autoPlay loop muted playsInline controls aria-label="Hareketli hikâye önizlemesi (sesi açabilirsin)" /> : adres ? <img src={adres} alt={macId ? "Paylaşılacak hikâye görseli: kazandığın maç" : "Paylaşılacak hikâye görseli: süren, sıran ve puanın"} /> : !durum && <span>Görsel hazırlanıyor…</span>}
             </div>
             {durum && <p className="bilgi" role="status" style={{ margin: 0 }}>{durum}</p>}
             {adres && videoDestekleniyor() && (
