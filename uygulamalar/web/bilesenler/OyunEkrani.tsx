@@ -341,13 +341,13 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
     <>
       <div className="oyun-cubuk">
         <div className="oyun-cubuk-ic">
-          <h1>{oyun ? `Bulmaca #${oyun.bulmacaId}` : 'Bulmaca yükleniyor…'}</h1>
-          <span className="rozet tek">{mac ? `MAÇ · ${mac.rakip}` : 'TEK BAŞINA'}</span>
+          <h1>{oyun ? <><span className="uzun-yazi">Bulmaca </span>#{oyun.bulmacaId || '—'}</> : <span className="uzun-yazi">Bulmaca yükleniyor…</span>}</h1>
+          <span className={`rozet tek${mac ? ' mac' : ''}`}>{mac ? <><span className="uzun-yazi">MAÇ · {mac.rakip}</span><span className="kisa-yazi">MAÇ</span></> : 'TEK BAŞINA'}</span>
           <span className="rozet">{ui.ad}</span>
           <SesDugmesi />
-          <button type="button" className={`mod-btn${oyunModu ? ' acik' : ''}`} aria-pressed={oyunModu} onClick={() => { setOyunModu((x) => !x); window.scrollTo({ top: 0 }); }}>
+          <button type="button" className={`mod-btn${oyunModu ? ' acik' : ''}`} aria-pressed={oyunModu} aria-label={oyunModu ? 'Oyun modundan çık' : 'Oyun modu'} onClick={() => { setOyunModu((x) => !x); window.scrollTo({ top: 0 }); }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>
-            {oyunModu ? <><span className="uzun-yazi">Oyun modundan çık</span><span className="kisa-yazi">Çık</span></> : 'Oyun modu'}
+            <span className="mod-yazi">{oyunModu ? 'Oyun modundan çık' : 'Oyun modu'}</span>
           </button>
           <div className="sure-kutu">
             <span className="sure" role="timer" aria-label="Geçen süre">{sureMetni(p?.gecen ?? 0)}</span>

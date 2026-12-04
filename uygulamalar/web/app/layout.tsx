@@ -12,6 +12,8 @@ import './stiller/08-telefon.css';
 import { SwKayit } from '../bilesenler/SwKayit.tsx';
 import { testSunucusu } from '../lib/ortam.ts';
 import { HataDinleyici } from '../bilesenler/HataDinleyici.tsx';
+import { YuklemeCubugu } from '../bilesenler/YuklemeCubugu.tsx';
+import { Suspense } from 'react';
 import { AltBilgi } from '../bilesenler/AltBilgi.tsx';
 import { CerezBandi } from '../bilesenler/CerezBandi.tsx';
 import { ADSENSE_ISTEMCI, ONAY_BETIGI } from '../lib/reklam.ts';
@@ -46,6 +48,7 @@ export default function KokDuzen({ children }: { children: React.ReactNode }) {
         {children}
         <AltBilgi />
         <CerezBandi />
+        <Suspense fallback={null}><YuklemeCubugu /></Suspense>
         <SwKayit />
         <HataDinleyici />
       </body>

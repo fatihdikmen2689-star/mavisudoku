@@ -22,7 +22,7 @@ export async function HesapSayfasi({ sekme }: { sekme: 'kayit' | 'giris' }) {
           <Maskot hal="selam" boyut={72} className="baslik-maskot" />
           <h1 style={{ margin: '0 0 14px', fontSize: 34, lineHeight: 1.15, fontWeight: 700, color: 'var(--lacivert)' }}>Skorların kaybolmasın.</h1>
           <ul style={{ listStyle: 'none', margin: '0 0 22px', padding: 0, display: 'flex', flexDirection: 'column', gap: 14, fontSize: 16 }}>
-            {['Serin ve istatistiklerin her cihazda seninle', 'Bulmacalara yorum yaz, taktiğini paylaş', 'Sıralamada ad soyadınla ya da rumuzunla görün', 'Yakında: arkadaşlarını kullanıcı adıyla davet et'].map((m) => (
+            {['Serin ve istatistiklerin her cihazda seninle', 'Bulmacalara yorum yaz, taktiğini paylaş', 'Sıralamada ad soyadınla ya da rumuzunla görün', 'Arkadaşlarını davet et, maç yap'].map((m) => (
               <li key={m} style={{ display: 'flex', gap: 12 }}><span style={{ width: 28, height: 28, flex: 'none', borderRadius: '50%', background: 'var(--mavi)', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 14 }} aria-hidden="true">✓</span>{m}</li>
             ))}
           </ul>

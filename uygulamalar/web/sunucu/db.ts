@@ -7,6 +7,7 @@
  */
 
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
 
 export type Deger = string | number | boolean | null | Date;
@@ -100,6 +101,12 @@ async function postgresAc(url: string): Promise<Veritabani> {
 /** Şemayı uygular ve bulmaca tablosu boşsa havuz dosyasını yükler */
 async function hazirla(db: Veritabani): Promise<void> {
   const sema = readFileSync(/*turbopackIgnore: true*/ semaYolu(), 'utf8');
+  // Hızlı yol: şema bu sürümüyle zaten uygulanmışsa tek sorguyla geç (sunucu her uyandığında onlarca sorgu yerine)
+  const imza = createHash('sha256').update(sema).digest('hex').slice(0, 32);
+  try {
+    const r = await db.sorgu<{ imza: string }>('SELECT imza FROM sema_surumu WHERE imza = $1', [imza]);
+    if (r.length) return;
+  } catch { /* tablo henüz yok: ilk kurulum */ }
   for (const ifade of sema.split(/;\s*\n/).map((s) => s.replace(/^\s*--.*$/gm, '').trim()).filter(Boolean)) {
     await db.sorgu(ifade);
   }
@@ -109,6 +116,8 @@ async function hazirla(db: Veritabani): Promise<void> {
     const yol = adaylar.find((y): y is string => !!y && existsSync(/*turbopackIgnore: true*/ y)) ?? '';
     if (existsSync(/*turbopackIgnore: true*/ yol)) await havuzYukle(db, JSON.parse(readFileSync(/*turbopackIgnore: true*/ yol, 'utf8')).havuz);
   }
+  await db.sorgu('CREATE TABLE IF NOT EXISTS sema_surumu (imza text PRIMARY KEY, tarih timestamptz NOT NULL DEFAULT now())');
+  await db.sorgu('INSERT INTO sema_surumu (imza) VALUES ($1) ON CONFLICT DO NOTHING', [imza]);
 }
 
 export interface HavuzKaydi { tohum: number; bulmaca: string; cozum: string; ipucu: number }
