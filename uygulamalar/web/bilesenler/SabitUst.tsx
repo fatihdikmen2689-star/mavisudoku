@@ -1,7 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 
-/** Üst menü sabit: yüksekliğini --ust-h olarak yazar (oyun çubuğu onun altına yapışır), kaydırınca menüyü inceltir */
+/** Üst menü sabit: yüksekliğini --ust-h olarak yazar (oyun çubuğu onun altına yapışır); kaydırınca yalnızca gölge (boy değişmez) */
 export function SabitUst() {
   useEffect(() => {
     const kok = document.documentElement;
