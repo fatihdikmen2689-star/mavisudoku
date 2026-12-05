@@ -13,6 +13,7 @@ import './stiller/09-ana-sayfa-2.css';
 import './stiller/10-sabit.css';
 import './stiller/11-kare-seviye.css';
 import './stiller/12-hafif.css';
+import './stiller/13-kontrol-panel.css';
 import { SwKayit } from '../bilesenler/SwKayit.tsx';
 import { testSunucusu } from '../lib/ortam.ts';
 import { HataDinleyici } from '../bilesenler/HataDinleyici.tsx';

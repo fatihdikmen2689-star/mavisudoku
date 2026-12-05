@@ -583,19 +583,26 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
                   const a = plan.adimlar[adim], son = adim === plan.adimlar.length - 1;
                   return (
                     <div className="ip-kart" role="dialog" aria-labelledby="ip-baslik" aria-live="polite">
-                      <button type="button" className="ip-kapat" aria-label="İpucunu kapat" onClick={() => setIpucuAkis(null)}>×</button>
-                      <h3 id="ip-baslik">{a.baslik}</h3>
-                      <p>{kalinParcala(a.metin).map((x, k) => (x.kalin ? <b key={k}>{x.metin}</b> : <span key={k}>{x.metin}</span>))}</p>
+                      <div className="ip-ust">
+                        <span className="ip-etiket">İpucu · Adım {adim + 1}/{plan.adimlar.length}</span>
+                        <button type="button" className="ip-kapat" aria-label="İpucunu kapat" onClick={() => setIpucuAkis(null)}>×</button>
+                      </div>
+                      <div className="ip-maskot" aria-hidden="true"><Maskot boyut={78} hal={son ? 'mutlu' : 'dusunuyor'} /></div>
+                      <div className="ip-balon">
+                        <h3 id="ip-baslik">{a.baslik}</h3>
+                        <p>{kalinParcala(a.metin).map((x, k) => (x.kalin ? <b key={k}>{x.metin}</b> : <span key={k}>{x.metin}</span>))}</p>
+                      </div>
+                      <span className="ip-noktalar" aria-hidden="true">{plan.adimlar.map((_, k) => <i key={k} className={k === adim ? 'acik' : k < adim ? 'gecti' : ''} />)}</span>
                       <div className="ip-alt">
-                        <button type="button" className="ip-ok" aria-label="Önceki adım" disabled={adim === 0} onClick={() => setIpucuAkis({ ...ipucuAkis, adim: adim - 1 })}>←</button>
-                        <span className="ip-noktalar" aria-hidden="true">{plan.adimlar.map((_, k) => <i key={k} className={k === adim ? 'acik' : ''} />)}</span>
+                        <button type="button" className="ip-ok ip-geri" aria-label="Önceki adım" disabled={adim === 0} onClick={() => setIpucuAkis({ ...ipucuAkis, adim: adim - 1 })}>←</button>
                         {son
-                          ? <button type="button" className="ip-ok ip-uygula" aria-label="Rakamı yerleştir" onClick={() => { const { plan: pl, ekle } = ipucuAkis; setIpucuAkis(null); setSecili(pl.hucre); ipucuVer(ekle, pl.hucre); }}>✓</button>
-                          : <button type="button" className="ip-ok" aria-label="Sonraki adım" onClick={() => setIpucuAkis({ ...ipucuAkis, adim: adim + 1 })}>→</button>}
+                          ? <button type="button" className="ip-ok ip-uygula" aria-label="Rakamı yerleştir" onClick={() => { const { plan: pl, ekle } = ipucuAkis; setIpucuAkis(null); setSecili(pl.hucre); ipucuVer(ekle, pl.hucre); }}>Yerleştir <span aria-hidden="true">✓</span></button>
+                          : <button type="button" className="ip-ok ip-ileri" aria-label="Sonraki adım" onClick={() => setIpucuAkis({ ...ipucuAkis, adim: adim + 1 })}>Devam <span aria-hidden="true">→</span></button>}
                       </div>
                     </div>
                   );
                 })()}
+                <div className="kontrol-panel">
                 <div className="araclar">
                   <button type="button" onClick={geriAl} aria-label="Geri al">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5V3" /><path d="M5.6 7A8 8 0 1 1 4 12" /></svg>
@@ -607,18 +614,19 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
                   </button>
                   <button type="button" className={notModu ? 'acik' : ''} aria-pressed={notModu} aria-label="Not modu" onClick={() => setNotModu((x) => !x)}>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.8 2.8 0 0 1 4 4L8 20l-5 1 1-5Z" /><path d="m15 5 4 4" /></svg>
-                    <span>Not</span>
-                    <em className="etiket">{notModu ? 'AÇIK' : 'KAPALI'}</em>
+                    <span className="not-yazi">Not <i className="anahtar" aria-hidden="true"><i /></i></span>
                   </button>
                   {!mac && (() => {
                     const kalan = ipucuSiniri - (p?.ipucu ?? 0);
                     const reklamla = sinirli && kalan <= 0 && (p?.ekIpucu ?? 0) < EK_HAK_SINIRI;
                     return (
-                      <button type="button" onClick={() => (reklamla ? (setReklamMesaj(null), setIpucuOnay(true)) : ipucuBaslat())} disabled={kalan <= 0 && !reklamla}
+                      <button type="button" className={`ipucu-tus${reklamla ? ' ekle' : ''}`} onClick={() => (reklamla ? (setReklamMesaj(null), setIpucuOnay(true)) : ipucuBaslat())} disabled={kalan <= 0 && !reklamla}
                         aria-label={reklamla ? 'İpucu ekle' : `İpucu, ${Math.max(0, kalan)} hakkın kaldı`}>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6" /><path d="M10 22h4" /><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2.3h6c0-1.1.4-1.8 1-2.3A7 7 0 0 0 12 2Z" /></svg>
-                        <span>{reklamla ? 'Ekle' : 'İpucu'}</span>
-                        {reklamla ? <em className="sayac ekle-rozet" aria-hidden="true">+</em> : <em className="sayac">{Math.max(0, kalan)}</em>}
+                        <span className="ipucu-maskot" aria-hidden="true"><Maskot boyut={34} hal={kalan > 0 || reklamla ? 'mutlu' : 'dusunuyor'} kirp /></span>
+                        <span className="ipucu-yazi"><b>{reklamla ? 'İpucu ekle' : 'İpucu'}</b>
+                          <small className="ipucu-hak" aria-hidden="true">{reklamla ? 'Kısa bir reklamla' : <>{Array.from({ length: ipucuSiniri }, (_, k) => <i key={k} className={k < Math.max(0, kalan) ? 'dolu' : undefined} />)}<span>{Math.max(0, kalan)} hak</span></>}</small>
+                        </span>
+                        <em className="sayac" aria-hidden="true">{reklamla ? '+' : Math.max(0, kalan)}</em>
                       </button>
                     );
                   })()}
@@ -630,14 +638,15 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
                     for (let i = 0; i < cozum.length; i++) if (deger(p, i) === v && cozum[i] === v) yerlesen++;
                     const kalanRakam = d.n - yerlesen;
                     return (
-                      <button key={v} type="button" className={`rakam${kalanRakam ? '' : ' bitti'}`} disabled={kalanRakam === 0}
+                      <button key={v} type="button" className={`rakam${kalanRakam ? '' : ' bitti'}${secili >= 0 && deger(p, secili) === v ? ' etkin' : ''}`} disabled={kalanRakam === 0}
                         aria-label={kalanRakam ? `${v}, ${kalanRakam} tane kaldı` : `${v}, hepsi yerleşti`} onClick={() => rakamGir(v)}>
                         {kalanRakam
-                          ? <><b>{v}</b><small>{kalanRakam}</small></>
+                          ? <><b>{v}</b><small>{kalanRakam}</small><span className="rakam-cizgi" aria-hidden="true"><i style={{ width: `${(yerlesen / d.n) * 100}%` }} /></span></>
                           : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>}
                       </button>
                     );
                   })}
+                </div>
                 </div>
                 {!mac && <YeniOyunMenusu seviye={seviye} onAyniSeviye={() => void yukle(true)} onBastan={bastan} />}
                 {!mac && <KareTezahurat oyunId={oyun.oyunId} dogru={dogruSayisi} toplam={bulmaca.filter((v) => !v).length} durdu={duraklat || bitti} />}
