@@ -135,6 +135,13 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
     }
   }, [seviye, bulmacaId, mac]);
 
+  /** Yeni bulmaca gerçek bir sayfa açılışıyla gelir: her bulmaca yeni içerikli ayrı bir sayfa görüntülemesidir
+   *  (reklamlar kurallara uygun biçimde yenilenir, "Bu seviyede sen" istatistiği de tazelenir).
+   *  Maçta ve çevrimdışıyken sayfa içinde yüklenir. */
+  const yeniBulmaca = useCallback(() => {
+    if (mac || (typeof navigator !== 'undefined' && navigator.onLine === false)) { void yukle(true); return; }
+    window.location.assign(`/oyna/${seviye}?yeni=1`);
+  }, [mac, seviye, yukle]);
   useEffect(() => {
     if (oku<boolean>(MOD_ANAHTAR)) setOyunModu(true);
     if (!oku<boolean>(IPUCU_ANAHTAR)) setIpucuAdimi(1);
@@ -480,15 +487,15 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
               {hataMesaji}{' '}
               {p && oyun && !sonuc && cozum.every((v, i) => (bulmaca[i] || p.girilen[i]) === v)
                 ? <button type="button" className="ikincil-btn" style={{ minHeight: 36, marginLeft: 8 }} onClick={() => void bitir(p)}>Tekrar gönder</button>
-                : !mac && <button type="button" className="ikincil-btn" style={{ minHeight: 36, marginLeft: 8 }} onClick={() => void yukle(true)}>Yeni bulmaca</button>}
+                : !mac && <button type="button" className="ikincil-btn" style={{ minHeight: 36, marginLeft: 8 }} onClick={yeniBulmaca}>Yeni bulmaca</button>}
             </div>
           )}
 
           {mac && macB.hata && !sonuc && <p className="uyari genislik" role="status" style={{ margin: 0 }}>{macB.hata}</p>}
           {panel && mac && <MacSonucu durum={macB.durum} rakip={mac.rakip} />}
           {panel && (oyun && oyun.oyunId < 0
-            ? <YerelSonuc sonuc={panel} izgara={cozum.join('')} onSiradaki={() => void yukle(true)} />
-            : <SonucPaneli sonuc={panel} uye={uye} oyuncuAdi={oyuncuAdi} onSiradaki={() => void yukle(true)} mac={!!mac} izgara={cozum.join('')} />)}
+            ? <YerelSonuc sonuc={panel} izgara={cozum.join('')} onSiradaki={yeniBulmaca} />
+            : <SonucPaneli sonuc={panel} uye={uye} oyuncuAdi={oyuncuAdi} onSiradaki={yeniBulmaca} mac={!!mac} izgara={cozum.join('')} />)}
           {!panel && oyun && oyun.oyunId < 0 && (
             <p className="cevrimdisi-not genislik oyun-genis" role="status">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0" /><circle cx="12" cy="19" r="1.3" /><path d="M3 3l18 18" /></svg>
@@ -557,7 +564,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
                       <p style={{ fontSize: 12.5 }}>Baştan başlarsan bu bulmacayı yine çözebilirsin, ama çözüm sıralamaya girmez.</p>
                       <div className="hak-ikincil">
                         <button type="button" className="ikincil-btn" onClick={() => { bastan(); guncelle((x) => ({ ...x, hata: 0, ekHata: 0, bastan: true })); }}>Baştan başla</button>
-                        <button type="button" className="ikincil-btn" onClick={() => void yukle(true)}>Yeni bulmaca</button>
+                        <button type="button" className="ikincil-btn" onClick={yeniBulmaca}>Yeni bulmaca</button>
                       </div>
                     </div>
                   </div>
@@ -611,7 +618,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
                       <p>{ui.ad} #{devamSor.bulmacaId}{devamSor.dolu > 0 ? ` · ${devamSor.dolu} hücre doldurdun` : ''} · {sureMetni(devamSor.sure)}</p>
                       {canli && canli.ham > 0 && <p className="devam-not">Bu bulmacada <b>{canli.ham.toLocaleString('tr-TR')} puanın</b> var. Puan yalnızca bulmacayı bitirince yazılır; yeni bulmacaya geçersen bu puan sayılmaz.</p>}
                       <button type="button" className="ana-btn" onClick={() => { setDevamSor(null); setDuraklat(false); }}>Kaldığım yerden devam et</button>
-                      <div className="hak-ikincil"><button type="button" className="ikincil-btn" onClick={() => void yukle(true)}>Yeni bulmaca başlat</button></div>
+                      <div className="hak-ikincil"><button type="button" className="ikincil-btn" onClick={yeniBulmaca}>Yeni bulmaca başlat</button></div>
                     </div>
                   </div>
                 )}
@@ -694,7 +701,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
                   // Aynı seviyede Yeni oyun: her zaman sor, devam mı yeni mi (yarıda bırakılan bulmacanın puanı yazılmaz)
                   const dolu = p.girilen.filter((x, i) => x > 0 && !bulmaca[i]).length;
                   if (!bitti) { setDevamSor({ bulmacaId: oyun.bulmacaId, dolu, sure: p.gecen }); setDuraklat(true); }
-                  else void yukle(true);
+                  else yeniBulmaca();
                 }} onBastan={bastan} />}
                 {!mac && <KareTezahurat oyunId={oyun.oyunId} dogru={dogruSayisi} toplam={bulmaca.filter((v) => !v).length} durdu={duraklat || bitti} />}
               </div>
