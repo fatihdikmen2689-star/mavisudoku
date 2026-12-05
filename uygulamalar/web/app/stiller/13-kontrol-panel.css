@@ -261,3 +261,5 @@ html.oyun-modu .oyun-alt-reklam { display: none; }
   .skor .puan-ucan { right: auto; left: 50%; top: auto; bottom: -22px; margin: 0; transform: translateX(-50%); font-size: 14px; }
 }
 html.oyun-modu .skor { background: #10203A; }
+.hak-kutu .devam-not { margin: -2px 0 4px; padding: 10px 12px; border-radius: 12px; background: #FFF6E8; color: #6B3A06; font-size: 14px; line-height: 1.45; }
+.hak-kutu .devam-not b { color: #9A4A05; }
