@@ -470,10 +470,13 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
           {!panel && oyun && p && (
             <div className="genislik oyun-genis" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div className="durum">
-                <span>Hata: <b style={{ color: '#E07A10' }}>{p.hata}</b>{hataHakki !== null && <>/{hataSiniri}</>}</span>
-                <span>İpucu: <b>{p.ipucu}/{ipucuSiniri}</b></span>
+                <span className="durum-sol">
+                  <span>Hata: <b style={{ color: '#E07A10' }}>{p.hata}</b>{hataHakki !== null && <>/{hataSiniri}</>}</span>
+                  <span>İpucu: <b>{p.ipucu}/{ipucuSiniri}</b></span>
+                </span>
                 {canli && (
                   <span className="canli-puan" aria-live="polite" aria-label={`Puan ${canli.ham}`}>
+                    <small aria-hidden="true">PUAN</small>
                     <b>{canli.ham.toLocaleString('tr-TR')}</b>
                     {sonAdim && sonAdimToplam !== 0 && (
                       <i key={canli.adimlar.length} className={`puan-ucan ${sonAdimToplam > 0 ? 'arti' : 'eksi'}${sonAdim.tur === 'birim' || sonAdim.tur === 'bitis' ? ' bonus' : ''}`} aria-hidden="true">
@@ -482,7 +485,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
                     )}
                   </span>
                 )}
-                <span>Kalan hücre: <b style={{ color: 'var(--mavi)' }}>{kalan}</b></span>
+                <span className="durum-sag">Kalan<span className="uzun-yazi"> hücre</span>: <b style={{ color: 'var(--mavi)' }}>{kalan}</b></span>
               </div>
               {mac && macB.durum?.rakip.bitti && (
                 <p className="uyari" role="status" style={{ margin: 0 }}><strong>{mac.rakip}</strong> bulmacayı {sureMetni(macB.durum.rakip.sure)} sürede bitirdi. Sen de bitir; süren bulmacanın sıralamasına girer.</p>

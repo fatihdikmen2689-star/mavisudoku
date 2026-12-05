@@ -135,3 +135,45 @@ html.koyu .kontrol .ip-kart p b { color: var(--mavi); }
   .kontrol:has(> .ip-kart) > :not(.ip-kart) { display: none; }
   .kontrol .ip-kart { position: relative; inset: auto; }
 }
+
+/* Durum şeridi: solda hata ve ipucu, ortada puan rozeti, sağda kalan hücre */
+.durum { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.durum-sol { display: flex; gap: 6px 18px; flex-wrap: wrap; }
+.durum-sag { justify-self: end; grid-column: 3; text-align: right; }
+.durum .canli-puan { grid-column: 2; order: 0; flex-basis: auto; margin: 0; display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 16px 7px; border-radius: 999px;
+  background: linear-gradient(160deg, #1A3D6B, var(--lacivert)); box-shadow: 0 6px 14px -8px rgba(11, 37, 69, .6); }
+.durum .canli-puan small { font-size: 11px; font-weight: 700; letter-spacing: .8px; color: #9FC2FF; }
+.durum .canli-puan b { font-size: 22px; color: #fff; min-width: 2ch; text-align: center; }
+.durum .puan-ucan { left: auto; right: -6px; top: -22px; margin: 0; }
+html.koyu .durum .canli-puan { background: #16294A; box-shadow: inset 0 0 0 1px #2C4A78; }
+@media (max-width: 600px) {
+  .durum { gap: 6px; font-size: 13px; }
+  .durum-sol { flex-direction: column; gap: 2px; }
+  .durum .uzun-yazi { display: none; }
+  .durum .canli-puan { padding: 5px 13px 6px; gap: 6px; }
+  .durum .canli-puan small { font-size: 10px; }
+  .durum .canli-puan b { font-size: 20px; }
+}
+
+/* İpucu sırasında tahta: MaviSudoku lacivertine kararır, bakılan hücreler aydınlanır,
+   engel rakamlar mavi rozet olur, hedef hücre turuncu halkayla "burayı doldur" der */
+.tahta.ip-modu .hucre.ip-sonuk { background: #1E3558 !important; color: #6E86A8 !important; border-right-color: #2C4770; border-bottom-color: #2C4770; }
+.tahta.ip-modu .hucre.ip-sonuk.kalin-sag { border-right-color: var(--lacivert); }
+.tahta.ip-modu .hucre.ip-sonuk.kalin-alt { border-bottom-color: var(--lacivert); }
+.tahta.ip-modu .hucre.ip-sonuk .notlar { opacity: .25; }
+.tahta.ip-modu .hucre.ip-vurgu { background: #fff !important; color: var(--lacivert) !important; box-shadow: none; }
+.tahta.ip-modu .hucre.ip-engel { background: #EEF4FF !important; color: #fff !important; font-weight: 700; position: relative; }
+.tahta.ip-modu .hucre.ip-engel .d { display: grid; place-items: center; width: 74%; aspect-ratio: 1; border-radius: 50%; background: var(--mavi-acik); box-shadow: 0 4px 10px -4px rgba(29, 95, 209, .7); }
+.tahta.ip-modu .hucre.ip-hedef { background: #FFF7EE !important; box-shadow: inset 0 0 0 3px var(--turuncu); }
+.tahta.ip-modu .ip-onizleme { color: var(--turuncu-golge); }
+@media (prefers-reduced-motion: no-preference) {
+  .tahta.ip-modu .hucre.ip-hedef { animation: ip-nabiz 1.6s ease-in-out infinite; }
+  @keyframes ip-nabiz { 50% { box-shadow: inset 0 0 0 3px var(--turuncu), 0 0 0 4px rgba(242, 140, 40, .35); } }
+  .tahta.ip-modu .hucre.ip-engel .d { animation: ip-rozet .35s cubic-bezier(.2,.9,.3,1.4) both; }
+  @keyframes ip-rozet { from { transform: scale(.4); opacity: 0; } }
+}
+html.koyu .tahta.ip-modu .hucre.ip-sonuk { background: #070E1A !important; color: #2E4262 !important; border-right-color: #15233B; border-bottom-color: #15233B; }
+html.koyu .tahta.ip-modu .hucre.ip-vurgu { background: #1E3762 !important; color: #E8F0FF !important; }
+html.koyu .tahta.ip-modu .hucre.ip-engel { background: #1E3762 !important; }
+html.koyu .tahta.ip-modu .hucre.ip-hedef { background: #2A2A3A !important; box-shadow: inset 0 0 0 3px var(--turuncu); }
+html.koyu .tahta.ip-modu .ip-onizleme { color: #FFB46B; }
