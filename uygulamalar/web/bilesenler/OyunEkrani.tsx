@@ -66,7 +66,7 @@ function yerelOyun(seviye: SeviyeId): VerilenOyun | null {
 
 export interface OyuncuOzetiIstemci { cozulen: number; enIyi: number | null }
 
-export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = false }: { seviye: SeviyeId; bulmacaId?: number; ozet: OyuncuOzetiIstemci; uye: boolean; mac?: { id: number; rakip: string }; yeniBaslat?: boolean }) {
+export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = false, devamSorulsun = false }: { seviye: SeviyeId; bulmacaId?: number; ozet: OyuncuOzetiIstemci; uye: boolean; mac?: { id: number; rakip: string }; yeniBaslat?: boolean; devamSorulsun?: boolean }) {
   const [oyun, setOyun] = useState<VerilenOyun | null>(null);
   const [hataMesaji, setHataMesaji] = useState<string | null>(null);
   const [ilerleme, setIlerleme] = useState<Ilerleme | null>(null);
@@ -86,7 +86,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
   const [tamamEtiket, setTamamEtiket] = useState<{ metin: string; anahtar: number } | null>(null);
   const sonGiris = useRef<number>(-1);
 
-  const yukle = useCallback(async (yeni: boolean) => {
+  const yukle = useCallback(async (yeni: boolean, sorulsun = false) => {
     setHataMesaji(null);
     setDevamSor(null);
     setSonuc(null);
@@ -125,7 +125,9 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
       // Yarım kalan oyun: oyuncuya sor (süre o sırada durur)
       const dolu = kayitli?.girilen.filter((x) => x > 0).length ?? 0;
       const sure = kayitli?.gecen ?? v.gecenSaniye;
-      if (!yeni && !mac && v.devam && (dolu > 0 || sure >= 20)) { setDevamSor({ bulmacaId: v.bulmacaId, dolu, sure }); setDuraklat(true); }
+      // Yalnızca "Yeni oyun" menüsünden gelindiyse sorulur; seviye sekmeleri yarım oyunu doğrudan açar
+      if (sorulsun && !yeni && !mac && v.devam && (dolu > 0 || sure >= 20)) { setDevamSor({ bulmacaId: v.bulmacaId, dolu, sure }); setDuraklat(true); }
+      if (sorulsun) window.history.replaceState(null, '', `/oyna/${seviye}`);
     } catch {
       // Sunucuya ulaşılamadı: maç dışında beklemeden çevrimdışı bulmacayla devam
       if (!mac) yerelBaslat();
@@ -136,7 +138,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
   useEffect(() => {
     if (oku<boolean>(MOD_ANAHTAR)) setOyunModu(true);
     if (!oku<boolean>(IPUCU_ANAHTAR)) setIpucuAdimi(1);
-    void yukle(yeniBaslat); // "Yeni oyun" menüsünden gelindiyse yarım oyun devam etmez, yeni bulmaca açılır
+    void yukle(yeniBaslat, devamSorulsun); // "Yeni oyun" menüsünden başka seviyeye gelindiyse yarım oyun için sorulur
   }, [yukle]);
 
   const bulmaca = useMemo(() => (oyun ? metindenIzgara(oyun.bulmaca) : []), [oyun]);
