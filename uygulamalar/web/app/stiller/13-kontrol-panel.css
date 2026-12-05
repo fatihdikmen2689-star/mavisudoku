@@ -291,3 +291,31 @@ html.oyun-modu .oyun-duzen > .kontrol > .kontrol-panel { box-shadow: 0 -8px 24px
 @media (max-width: 380px) { .ust .btn-cizgi.giris-btn { padding: 6px 10px; } }
 @media (max-width: 480px) { .ust .cip.misafir { display: none; } }
 @media (max-width: 340px) { .ust .logo { font-size: 18px; gap: 6px; } .ust .logo svg { width: 28px; height: 28px; } .ust .kayit-btn { padding: 6px 10px; } }
+
+/* Telefonda oyun sayfası menüsü (☰): yalnızca oyun sayfasında, alt menü gizliyken */
+.oyun-menu { display: none; }
+@media (max-width: 700px) {
+  body:has(.oyun-sayfa) .ust .oyun-menu { display: block; position: static; }
+  .oyun-menu summary { list-style: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: #fff; cursor: pointer;
+    background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+  .oyun-menu summary::-webkit-details-marker { display: none; }
+  .oyun-menu summary svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .oyun-menu[open] summary { background: #fff; color: var(--lacivert); }
+  .oyun-menu .alt-daha-liste { position: fixed; top: calc(var(--ust-h, 52px) + 6px); right: 10px; bottom: auto; z-index: 90; min-width: 220px; }
+  .oyun-menu .alt-daha-liste a { display: flex; align-items: center; gap: 12px; }
+  .oyun-menu .alt-daha-liste svg { width: 20px; height: 20px; fill: none; stroke: var(--mavi); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  body:has(.oyun-sayfa) .ust .seri { display: none; }
+}
+@media (max-width: 360px) { .oyun-menu summary { width: 36px; height: 36px; } }
+
+/* Telefonda seviyeler: yana kaydırma yok, 4'erli iki satırda hepsi görünür */
+@media (max-width: 700px) {
+  .zorluk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; overflow: visible; margin: 0; padding: 0; width: 100%; }
+  .zorluk .zorluk-baslik { display: none; }
+  .zorluk a { text-align: center; padding: 8px 2px; font-size: 14px; border-radius: 10px; background: #F2F6FC; white-space: nowrap; }
+  .zorluk a[aria-current="page"] { background: var(--mavi); color: #fff; }
+  html.koyu .zorluk a { background: #16294A; }
+  html.koyu .zorluk a[aria-current="page"] { background: #2F7BF5; color: #fff; }
+}
+@media (max-width: 340px) { .zorluk a { font-size: 12.5px; } }
+@media (max-width: 700px) { body:has(.oyun-sayfa) .ust .giris-btn { display: none; } }

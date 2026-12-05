@@ -25,6 +25,7 @@ const SIMGE: Record<string, React.ReactNode> = {
   siralama: <><path d="M8 21V11h8v10M3 21v-6h5M16 21v-8h5" /><path d="M2 21h20" /></>,
   arkadas: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" /><circle cx="17" cy="9" r="2.6" /><path d="M16.5 14.6c2.6.2 4.4 1.9 5 4.6" /></>,
   daha: <><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></>,
+  profil: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4.2 4.2-6.5 8-6.5s7 2.3 8 6.5" /></>,
   yazdir: <><path d="M7 8V3h10v5" /><rect x="3" y="8" width="18" height="9" rx="2" /><path d="M7 14h10v7H7z" /><path d="M17.5 11.5h.01" /></>,
 };
 const Simge = ({ ad }: { ad: string }) => <svg viewBox="0 0 24 24" aria-hidden="true">{SIMGE[ad]}</svg>;
@@ -75,6 +76,20 @@ export async function UstMenu({ oyuncu, aktif = null, seri = 0 }: { oyuncu: Oyun
               <Link className="btn-mavi kayit-btn" href="/kayit"><span className="uzun-yazi">Ücretsiz kayıt ol</span><span className="kisa-yazi">Kayıt ol</span></Link>
             </>
           )}
+          {/* Telefonda oyun sayfasında alt menü gizli: sayfalara bu menüden gidilir */}
+          <details className="alt-daha oyun-menu">
+            <summary aria-label="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></summary>
+            <div className="alt-daha-liste">
+              {[
+                { id: 'ana', ad: 'Ana sayfa', href: '/' },
+                { id: 'gunluk', ad: 'Günlük bulmaca', href: '/gunluk' },
+                { id: 'siralama', ad: 'Sıralama', href: '/siralama' },
+                { id: 'arkadas', ad: 'Arkadaşla oyna', href: '/arkadas' },
+                { id: 'yazdir', ad: 'Yazdır', href: '/yazdirilabilir' },
+              ].map((m) => <Link key={m.id} href={m.href}><Simge ad={m.id} />{m.ad}</Link>)}
+              {oyuncu?.tip === 'uye' ? <Link href="/profil"><Simge ad="profil" />Profilim</Link> : <Link href="/giris"><Simge ad="profil" />Giriş yap</Link>}
+            </div>
+          </details>
         </div>
       </div>
       <AcilirKapat />
