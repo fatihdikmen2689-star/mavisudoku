@@ -57,7 +57,7 @@ export function YeniOyunMenusu({ seviye, onAyniSeviye, onBastan, acik: disAcik =
               );
               return s === seviye
                 ? <button key={s} type="button" role="menuitem" className="yo-oge secili" style={{ ['--s' as string]: i } as React.CSSProperties} onClick={() => { setAcik(false); onAyniSeviye(); }}>{icerik}</button>
-                : <Link key={s} role="menuitem" className="yo-oge" href={`/oyna/${s}`} style={{ ['--s' as string]: i } as React.CSSProperties} onClick={() => setAcik(false)}>{icerik}</Link>;
+                : <Link key={s} role="menuitem" className="yo-oge" href={`/oyna/${s}?yeni=1`} style={{ ['--s' as string]: i } as React.CSSProperties} onClick={() => setAcik(false)}>{icerik}</Link>;
             })}
           </div>
           {onBastan && (

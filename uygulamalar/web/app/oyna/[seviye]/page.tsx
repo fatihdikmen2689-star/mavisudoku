@@ -14,17 +14,18 @@ export async function generateMetadata({ params }: { params: Promise<{ seviye: s
   return seviyeMi(seviye) ? { title: `${SEVIYE_UI[seviye].ad} sudoku çöz` } : {};
 }
 
-export default async function OynaSayfasi({ params, searchParams }: { params: Promise<{ seviye: string }>; searchParams: Promise<{ bulmaca?: string }> }) {
+export default async function OynaSayfasi({ params, searchParams }: { params: Promise<{ seviye: string }>; searchParams: Promise<{ bulmaca?: string; yeni?: string }> }) {
   const { seviye } = await params;
   if (!seviyeMi(seviye)) notFound();
-  const b = Number((await searchParams).bulmaca);
+  const sp = await searchParams;
+  const b = Number(sp.bulmaca);
   const oyuncu = await mevcutOyuncu();
   const ozet = await oyuncuOzeti(await veritabani(), oyuncu);
   const s = ozet.seviyeler[seviye];
   return (
     <>
       <UstMenu oyuncu={oyuncu} aktif="seviyeler" seri={ozet.seri} serit={false} />
-      <OyunEkrani seviye={seviye} bulmacaId={Number.isInteger(b) && b > 0 ? b : undefined} ozet={{ cozulen: s?.cozulen ?? 0, enIyi: s?.enIyi ?? null }} uye={oyuncu?.tip === 'uye'} />
+      <OyunEkrani seviye={seviye} bulmacaId={Number.isInteger(b) && b > 0 ? b : undefined} ozet={{ cozulen: s?.cozulen ?? 0, enIyi: s?.enIyi ?? null }} uye={oyuncu?.tip === 'uye'} yeniBaslat={sp.yeni === '1'} />
     </>
   );
 }

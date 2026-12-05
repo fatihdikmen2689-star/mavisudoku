@@ -66,7 +66,7 @@ function yerelOyun(seviye: SeviyeId): VerilenOyun | null {
 
 export interface OyuncuOzetiIstemci { cozulen: number; enIyi: number | null }
 
-export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: SeviyeId; bulmacaId?: number; ozet: OyuncuOzetiIstemci; uye: boolean; mac?: { id: number; rakip: string } }) {
+export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = false }: { seviye: SeviyeId; bulmacaId?: number; ozet: OyuncuOzetiIstemci; uye: boolean; mac?: { id: number; rakip: string }; yeniBaslat?: boolean }) {
   const [oyun, setOyun] = useState<VerilenOyun | null>(null);
   const [hataMesaji, setHataMesaji] = useState<string | null>(null);
   const [ilerleme, setIlerleme] = useState<Ilerleme | null>(null);
@@ -129,7 +129,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
   useEffect(() => {
     if (oku<boolean>(MOD_ANAHTAR)) setOyunModu(true);
     if (!oku<boolean>(IPUCU_ANAHTAR)) setIpucuAdimi(1);
-    void yukle(false);
+    void yukle(yeniBaslat); // "Yeni oyun" menüsünden gelindiyse yarım oyun devam etmez, yeni bulmaca açılır
   }, [yukle]);
 
   const bulmaca = useMemo(() => (oyun ? metindenIzgara(oyun.bulmaca) : []), [oyun]);
