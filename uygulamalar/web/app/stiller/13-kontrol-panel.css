@@ -239,3 +239,25 @@ html.oyun-modu .yan-sol { display: none !important; }
 html.oyun-modu .sayfa.oyun-sayfa { display: flex; }
 .oyun-alt-reklam { margin-top: 28px; width: 100%; }
 html.oyun-modu .oyun-alt-reklam { display: none; }
+
+/* Süre + puan tek gösterge (üst sabit çubukta): masaüstünde yan yana, telefonda puan sürenin altında */
+.durum { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.durum-sag { grid-column: 2; }
+.skor { display: flex; align-items: stretch; border-radius: 14px; background: rgba(5, 18, 38, .45); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.skor .sure { background: none; box-shadow: none; }
+.skor-puan { position: relative; display: flex; align-items: baseline; gap: 8px; padding: 8px 14px 8px 16px; border-right: 1px solid rgba(255, 255, 255, .14); white-space: nowrap; }
+.skor-puan small { font-size: 11px; font-weight: 700; letter-spacing: .8px; color: #9FC2FF; }
+.skor-puan b { font-size: 22px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; font-family: 'MS Rakam', 'Inter Variable', Inter, sans-serif; min-width: 2ch; }
+.skor .puan-ucan { left: auto; right: calc(100% + 10px); top: 50%; margin: -12px 0 0; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+.oyun-cubuk .puan-ucan.arti { color: #6BE3A0; }
+.oyun-cubuk .puan-ucan.eksi { color: #FFB46B; }
+.oyun-cubuk .puan-ucan.bonus { color: #FFD15C; }
+@media (max-width: 600px) {
+  .skor { flex-direction: column-reverse; align-items: center; justify-content: center; padding: 3px 8px 4px; border-radius: 10px; }
+  .oyun-cubuk .skor .sure { padding: 0; font-size: 17px; line-height: 1.1; }
+  .skor-puan { padding: 0; border: 0; gap: 4px; align-items: baseline; }
+  .skor-puan small { font-size: 9px; letter-spacing: .5px; }
+  .skor-puan b { font-size: 12px; font-weight: 700; color: #DCE8FF; }
+  .skor .puan-ucan { right: auto; left: 50%; top: auto; bottom: -22px; margin: 0; transform: translateX(-50%); font-size: 14px; }
+}
+html.oyun-modu .skor { background: #10203A; }

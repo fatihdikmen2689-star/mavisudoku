@@ -61,14 +61,17 @@ export function canliPuan(g: CanliPuanGirdisi): CanliPuanSonucu {
     onceki = t;
     if (v !== cozum[i]) {
       hata++; deger[i] = v;
-      adimlar.push({ hucre: i, puan: -hataCezasi, tur: 'hata' }); toplam -= hataCezasi;
+      // Puan sıfırın altına inmez: ceza en fazla eldeki puan kadar düşer (borç birikmez, sonraki doğrular hemen görünür)
+      const c = Math.min(toplam, hataCezasi);
+      adimlar.push({ hucre: i, puan: -c, tur: 'hata' }); toplam -= c;
       continue;
     }
     if (deger[i] === v) continue; // zaten doğruydu
     deger[i] = v;
     if (ipuclari.has(i)) {
       ipucu++;
-      adimlar.push({ hucre: i, puan: -ipucuCezasi, tur: 'ipucu' }); toplam -= ipucuCezasi;
+      const c = Math.min(toplam, ipucuCezasi);
+      adimlar.push({ hucre: i, puan: -c, tur: 'ipucu' }); toplam -= c;
     } else {
       const carpan = Math.min(2, Math.max(0.5, hedefHucreMs / dt));
       const p = Math.round(hucrePuani * carpan);

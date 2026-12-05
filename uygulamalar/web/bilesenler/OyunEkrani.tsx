@@ -425,7 +425,20 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
             <span className="mod-yazi">{oyunModu ? 'Oyun modundan çık' : 'Oyun modu'}</span>
           </button>
           <div className="sure-kutu">
-            <span className="sure" role="timer" aria-label="Geçen süre">{sureMetni(p?.gecen ?? 0)}</span>
+            <div className="skor">
+              {canli && (
+                <span className="skor-puan" aria-live="polite" aria-label={`Puan ${canli.ham}`}>
+                  <small aria-hidden="true">PUAN</small>
+                  <b>{canli.ham.toLocaleString('tr-TR')}</b>
+                  {sonAdim && sonAdimToplam !== 0 && (
+                    <i key={canli.adimlar.length} className={`puan-ucan ${sonAdimToplam > 0 ? 'arti' : 'eksi'}${sonAdim.tur === 'birim' || sonAdim.tur === 'bitis' ? ' bonus' : ''}`} aria-hidden="true">
+                      {sonAdimToplam > 0 ? '+' : ''}{sonAdimToplam}
+                    </i>
+                  )}
+                </span>
+              )}
+              <span className="sure" role="timer" aria-label="Geçen süre">{sureMetni(p?.gecen ?? 0)}</span>
+            </div>
             {!mac && <button type="button" className="kare-btn" aria-label={duraklat ? 'Devam et' : 'Duraklat'} onClick={() => !bitti && setDuraklat((x) => !x)}>
               {duraklat
                 ? <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
@@ -478,17 +491,6 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
                   <span>Hata: <b style={{ color: '#E07A10' }}>{p.hata}</b>{hataHakki !== null && <>/{hataSiniri}</>}</span>
                   <span>İpucu: <b>{p.ipucu}/{ipucuSiniri}</b></span>
                 </span>
-                {canli && (
-                  <span className="canli-puan" aria-live="polite" aria-label={`Puan ${canli.ham}`}>
-                    <small aria-hidden="true">PUAN</small>
-                    <b>{canli.ham.toLocaleString('tr-TR')}</b>
-                    {sonAdim && sonAdimToplam !== 0 && (
-                      <i key={canli.adimlar.length} className={`puan-ucan ${sonAdimToplam > 0 ? 'arti' : 'eksi'}${sonAdim.tur === 'birim' || sonAdim.tur === 'bitis' ? ' bonus' : ''}`} aria-hidden="true">
-                        {sonAdimToplam > 0 ? '+' : ''}{sonAdimToplam}
-                      </i>
-                    )}
-                  </span>
-                )}
                 <span className="durum-sag">Kalan<span className="uzun-yazi"> hücre</span>: <b style={{ color: 'var(--mavi)' }}>{kalan}</b></span>
               </div>
               {mac && macB.durum?.rakip.bitti && (

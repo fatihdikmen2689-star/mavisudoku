@@ -39,3 +39,16 @@ test('baştan başla (-1) tahtayı sıfırlar; yeniden girilen doğrular puan ge
   const sonra = canliPuan({ seviye: 'kolay', bulmaca: b.bulmaca, cozum: b.cozum, hamleler: h });
   assert.ok(sonra.ham > once.ham);
 });
+
+test('puan sıfırın altına inmez: hata ve ipuçlarından sonra ilk doğru rakam hemen puan kazandırır', () => {
+  const b = bulmacaUret('ekstrem', 7)!;
+  const bos = [...b.bulmaca].map((c, i) => (c === '0' ? i : -1)).filter((i) => i >= 0);
+  const yanlis = (i: number) => (Number(b.cozum[i]) % 9) + 1;
+  const ip = bos.slice(0, 3);
+  const h: Hamle[] = [[1000, bos[3], yanlis(bos[3])], ...ip.map((i, k) => [2000 + k * 1000, i, Number(b.cozum[i])] as Hamle)];
+  const once = canliPuan({ seviye: 'ekstrem', bulmaca: b.bulmaca, cozum: b.cozum, hamleler: h, ipuclari: ip });
+  assert.equal(once.ham, 0);
+  assert.ok(once.adimlar.every((a) => a.puan === 0 || a.tur === 'dogru'), 'eldeki puan yokken ceza düşülmez');
+  const sonra = canliPuan({ seviye: 'ekstrem', bulmaca: b.bulmaca, cozum: b.cozum, hamleler: [...h, [9000, bos[4], Number(b.cozum[bos[4]])]], ipuclari: ip });
+  assert.ok(sonra.ham > 0, 'doğru rakam puanı hemen artırır');
+});
