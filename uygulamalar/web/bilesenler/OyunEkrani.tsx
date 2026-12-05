@@ -109,7 +109,8 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
       const v: VerilenOyun = veri.oyun;
       const n = v.bulmaca.length;
       const kayitli = oku<Ilerleme>(ilerlemeAnahtar(v.oyunId));
-      setIlerleme(kayitli && kayitli.girilen.length === n ? kayitli
+      // Kayıtlı oyuna dönüşte hız saati sıfırlanır (aradaki süre puanı düşürmesin)
+      setIlerleme(kayitli && kayitli.girilen.length === n ? (kayitli.hamleler?.length ? { ...kayitli, hamleler: [...kayitli.hamleler, [Date.now(), -2, 0]] } : kayitli)
         : { girilen: new Array(n).fill(0), notlar: new Array(n).fill(0), hata: 0, ipucu: 0, gecen: v.devam ? Math.max(0, Math.min(v.gecenSaniye, 3600)) : 0 });
       setOyun(v);
       setOyuncuAdi(veri.oyuncu?.ad ?? '');
@@ -179,6 +180,17 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
     return () => { kok.classList.remove('oyun-modu', 'koyu'); };
   }, [oyunModu]);
 
+  // Hız puanı duraklatılan/görünmeyen süreyi saymasın: oyuna dönüşte hamle kaydına "saat sıfırla" işareti (-2) düşülür
+  const saatSifirla = useCallback(() => {
+    setIlerleme((p) => (p && (p.hamleler?.length ?? 0) > 0 ? { ...p, hamleler: [...(p.hamleler ?? []), [Date.now(), -2, 0]] } : p));
+  }, []);
+  const oncekiDuraklat = useRef(duraklat);
+  useEffect(() => { if (oncekiDuraklat.current && !duraklat) saatSifirla(); oncekiDuraklat.current = duraklat; }, [duraklat, saatSifirla]);
+  useEffect(() => {
+    const gor = () => { if (!document.hidden) saatSifirla(); };
+    document.addEventListener('visibilitychange', gor);
+    return () => document.removeEventListener('visibilitychange', gor);
+  }, [saatSifirla]);
   // Süre: duraklatınca ve sekme gizlenince durur
   useEffect(() => {
     if (!oyun || bitti || duraklat || mac || hakBitti) return;

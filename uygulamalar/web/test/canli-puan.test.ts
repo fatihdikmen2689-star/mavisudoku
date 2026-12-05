@@ -52,3 +52,20 @@ test('puan sıfırın altına inmez: hata ve ipuçlarından sonra ilk doğru rak
   const sonra = canliPuan({ seviye: 'ekstrem', bulmaca: b.bulmaca, cozum: b.cozum, hamleler: [...h, [9000, bos[4], Number(b.cozum[bos[4]])]], ipuclari: ip });
   assert.ok(sonra.ham > 0, 'doğru rakam puanı hemen artırır');
 });
+
+test('hafif cezalar: hata ¼, ipucu ½ hücre; Mini seviyelerde ceza yok; duraklatma işareti hız saatini sıfırlar', () => {
+  const b = bulmacaUret('kolay', 99)!;
+  const bos = [...b.bulmaca].map((c, i) => (c === '0' ? i : -1)).filter((i) => i >= 0);
+  const dogru = (t: number, i: number): Hamle => [t, i, Number(b.cozum[i])];
+  const a = canliPuan({ seviye: 'kolay', bulmaca: b.bulmaca, cozum: b.cozum, hamleler: [dogru(1000, bos[0]), [2000, bos[1], (Number(b.cozum[bos[1]]) % 9) + 1]] });
+  const hucre = a.adimlar[0].puan, hata = -a.adimlar.find((x) => x.tur === 'hata')!.puan;
+  assert.ok(hata > 0 && hata <= Math.ceil(hucre / 4) + 1, `hata cezası ${hata}, hücre ${hucre}`);
+  const m = bulmacaUret('mini4', 5)!;
+  const mb = [...m.bulmaca].map((c, i) => (c === '0' ? i : -1)).filter((i) => i >= 0);
+  const mp = canliPuan({ seviye: 'mini4', bulmaca: m.bulmaca, cozum: m.cozum, hamleler: [[1000, mb[0], Number(m.cozum[mb[0]])], [2000, mb[1], (Number(m.cozum[mb[1]]) % 4) + 1]] });
+  assert.equal(mp.adimlar.find((x) => x.tur === 'hata')!.puan, 0);
+  // 10 dakika ara: işaret yoksa yarım puan, işaretle (duraklatmadan dönüş) normal puan
+  const yavas = canliPuan({ seviye: 'kolay', bulmaca: b.bulmaca, cozum: b.cozum, hamleler: [dogru(1000, bos[0]), dogru(601_000, bos[1])] });
+  const isaretli = canliPuan({ seviye: 'kolay', bulmaca: b.bulmaca, cozum: b.cozum, hamleler: [dogru(1000, bos[0]), [600_000, -2, 0], dogru(605_000, bos[1])] });
+  assert.ok(isaretli.adimlar[1].puan > yavas.adimlar[1].puan);
+});

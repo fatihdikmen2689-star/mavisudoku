@@ -38,8 +38,11 @@ export function canliPuan(g: CanliPuanGirdisi): CanliPuanSonucu {
   const hucrePuani = (taban * 1.6) / bos;
   const birimBonusu = Math.round((taban * 0.8) / d.birimler.length);
   const bitisBonusu = Math.round(taban * 0.3);
-  const hataCezasi = Math.round(taban * 0.1);
-  const ipucuCezasi = Math.round(taban * 0.15);
+  // Cezalar ortalama hücre puanına göre: hata ¼ hücre, ipucu ½ hücre (o hücre ayrıca puan getirmez).
+  // Çocuklara yönelik Mini seviyelerde ceza yok.
+  const mini = g.seviye === 'mini4' || g.seviye === 'mini6';
+  const hataCezasi = mini ? 0 : Math.round(hucrePuani * 0.25);
+  const ipucuCezasi = mini ? 0 : Math.round(hucrePuani * 0.5);
   const hedefHucreMs = (s.hedefSaniye * 1000) / bos;
   const ipuclari = new Set(g.ipuclari ?? []);
 
@@ -51,6 +54,7 @@ export function canliPuan(g: CanliPuanGirdisi): CanliPuanSonucu {
   let toplam = 0, hata = 0, ipucu = 0, onceki: number | null = null, bitti = false;
 
   for (const [t, i, v] of g.hamleler) {
+    if (i === -2) { onceki = t; continue; } // duraklatmadan dönüş / sayfaya yeniden giriş: hız saati sıfırlanır
     if (i === -1) { // baştan başla
       for (let k = 0; k < deger.length; k++) deger[k] = Number(g.bulmaca[k]);
       d.birimler.forEach((b, k) => { birimTamam[k] = b.every(dogruMu); });
@@ -63,7 +67,7 @@ export function canliPuan(g: CanliPuanGirdisi): CanliPuanSonucu {
       hata++; deger[i] = v;
       // Puan sıfırın altına inmez: ceza en fazla eldeki puan kadar düşer (borç birikmez, sonraki doğrular hemen görünür)
       const c = Math.min(toplam, hataCezasi);
-      adimlar.push({ hucre: i, puan: -c, tur: 'hata' }); toplam -= c;
+      adimlar.push({ hucre: i, puan: c ? -c : 0, tur: 'hata' }); toplam -= c;
       continue;
     }
     if (deger[i] === v) continue; // zaten doğruydu
@@ -71,7 +75,7 @@ export function canliPuan(g: CanliPuanGirdisi): CanliPuanSonucu {
     if (ipuclari.has(i)) {
       ipucu++;
       const c = Math.min(toplam, ipucuCezasi);
-      adimlar.push({ hucre: i, puan: -c, tur: 'ipucu' }); toplam -= c;
+      adimlar.push({ hucre: i, puan: c ? -c : 0, tur: 'ipucu' }); toplam -= c;
     } else {
       const carpan = Math.min(2, Math.max(0.5, hedefHucreMs / dt));
       const p = Math.round(hucrePuani * carpan);
