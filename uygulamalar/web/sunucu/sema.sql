@@ -221,3 +221,30 @@ CREATE TABLE IF NOT EXISTS yonetim_kayitlari (
   ayrinti TEXT,
   tarih TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Çok oyunculu oda (2–6 kişi, bağlantıyla katılım, kazanan puana göre)
+CREATE TABLE IF NOT EXISTS odalar (
+  id          SERIAL PRIMARY KEY,
+  kod         TEXT NOT NULL UNIQUE,
+  seviye      TEXT NOT NULL,
+  kapasite    INTEGER NOT NULL CHECK (kapasite BETWEEN 2 AND 6),
+  durum       TEXT NOT NULL DEFAULT 'bekliyor' CHECK (durum IN ('bekliyor', 'basladi', 'iptal')),
+  bulmaca_id  INTEGER REFERENCES bulmacalar(id),
+  baslangic   TIMESTAMPTZ,
+  olusturma   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS oda_oyunculari (
+  id            SERIAL PRIMARY KEY,
+  oda_id        INTEGER NOT NULL REFERENCES odalar(id) ON DELETE CASCADE,
+  kullanici_id  INTEGER REFERENCES kullanicilar(id) ON DELETE CASCADE,
+  misafir_id    INTEGER REFERENCES misafirler(id) ON DELETE CASCADE,
+  ad            TEXT NOT NULL,
+  kurucu        BOOLEAN NOT NULL DEFAULT FALSE,
+  dogru         INTEGER NOT NULL DEFAULT 0,
+  hata          INTEGER NOT NULL DEFAULT 0,
+  canli_puan    INTEGER NOT NULL DEFAULT 0,
+  katilma       TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK ((kullanici_id IS NULL) <> (misafir_id IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS oda_oyuncu_uye ON oda_oyunculari (oda_id, kullanici_id) WHERE kullanici_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS oda_oyuncu_misafir ON oda_oyunculari (oda_id, misafir_id) WHERE misafir_id IS NOT NULL;

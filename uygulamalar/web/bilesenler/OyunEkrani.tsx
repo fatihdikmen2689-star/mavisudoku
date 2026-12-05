@@ -12,6 +12,8 @@ import { sureMetni, sayi, SEVIYE_UI } from '../lib/bicim.ts';
 import type { VerilenOyun, BittiSonucu } from '../sunucu/oyun.ts';
 import type { MacDurumu } from '../sunucu/mac.ts';
 import { useMac } from './MacBaglantisi.tsx';
+import { useOda } from './OdaBaglantisi.tsx';
+import type { OdaDurumu } from '../sunucu/oda.ts';
 import { Konfeti, SiralamaTablosu, KareTezahurat, seriDonumu } from './Kutlama.tsx';
 import { Maskot } from './Maskot.tsx';
 import { YeniOyunMenusu } from './YeniOyunMenusu.tsx';
@@ -66,7 +68,9 @@ function yerelOyun(seviye: SeviyeId): VerilenOyun | null {
 
 export interface OyuncuOzetiIstemci { cozulen: number; enIyi: number | null }
 
-export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = false, devamSorulsun = false }: { seviye: SeviyeId; bulmacaId?: number; ozet: OyuncuOzetiIstemci; uye: boolean; mac?: { id: number; rakip: string }; yeniBaslat?: boolean; devamSorulsun?: boolean }) {
+export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat = false, devamSorulsun = false }: { seviye: SeviyeId; bulmacaId?: number; ozet: OyuncuOzetiIstemci; uye: boolean; mac?: { id: number; rakip: string }; oda?: { kod: string; kapasite: number }; yeniBaslat?: boolean; devamSorulsun?: boolean }) {
+  /** Yarış: arkadaşla maç ya da çok oyunculu oda (ortak başlangıç, ipucu ve duraklatma yok) */
+  const yaris = !!mac || !!oda;
   const [oyun, setOyun] = useState<VerilenOyun | null>(null);
   const [hataMesaji, setHataMesaji] = useState<string | null>(null);
   const [ilerleme, setIlerleme] = useState<Ilerleme | null>(null);
@@ -101,7 +105,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
       setSecili(metindenIzgara(v.bulmaca).findIndex((x) => !x));
       setDuraklat(false); setNotModu(false);
     };
-    if (!mac && typeof navigator !== 'undefined' && navigator.onLine === false) { yerelBaslat(); return; }
+    if (!yaris && typeof navigator !== 'undefined' && navigator.onLine === false) { yerelBaslat(); return; }
     try {
       const r = await fetch('/api/oyna', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -126,22 +130,22 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
       const dolu = kayitli?.girilen.filter((x) => x > 0).length ?? 0;
       const sure = kayitli?.gecen ?? v.gecenSaniye;
       // Yalnızca "Yeni oyun" menüsünden gelindiyse sorulur; seviye sekmeleri yarım oyunu doğrudan açar
-      if (sorulsun && !yeni && !mac && v.devam && (dolu > 0 || sure >= 20)) { setDevamSor({ bulmacaId: v.bulmacaId, dolu, sure }); setDuraklat(true); }
+      if (sorulsun && !yeni && !yaris && v.devam && (dolu > 0 || sure >= 20)) { setDevamSor({ bulmacaId: v.bulmacaId, dolu, sure }); setDuraklat(true); }
       if (sorulsun) window.history.replaceState(null, '', `/oyna/${seviye}`);
     } catch {
       // Sunucuya ulaşılamadı: maç dışında beklemeden çevrimdışı bulmacayla devam
-      if (!mac) yerelBaslat();
+      if (!yaris) yerelBaslat();
       else setHataMesaji('Bağlantı sorunu. İnternetini kontrol edip tekrar dene.');
     }
-  }, [seviye, bulmacaId, mac]);
+  }, [seviye, bulmacaId, yaris]);
 
   /** Yeni bulmaca gerçek bir sayfa açılışıyla gelir: her bulmaca yeni içerikli ayrı bir sayfa görüntülemesidir
    *  (reklamlar kurallara uygun biçimde yenilenir, "Bu seviyede sen" istatistiği de tazelenir).
    *  Maçta ve çevrimdışıyken sayfa içinde yüklenir. */
   const yeniBulmaca = useCallback(() => {
-    if (mac || (typeof navigator !== 'undefined' && navigator.onLine === false)) { void yukle(true); return; }
+    if (yaris || (typeof navigator !== 'undefined' && navigator.onLine === false)) { void yukle(true); return; }
     window.location.assign(`/oyna/${seviye}?yeni=1`);
-  }, [mac, seviye, yukle]);
+  }, [yaris, seviye, yukle]);
   useEffect(() => {
     if (oku<boolean>(MOD_ANAHTAR)) setOyunModu(true);
     if (!oku<boolean>(IPUCU_ANAHTAR)) setIpucuAdimi(1);
@@ -154,7 +158,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
   const bitti = !!sonuc;
   // Haklar seviyeye göre (motor: IPUCU_HAKKI, HATA_HAKKI). Hata sınırı ve reklamla ek hak yalnızca ödüllü reklam
   // açıkken geçerli; Mini seviyelerde (çocuklar, reklamsız) hata sınırsız, maçta sınır yok.
-  const sinirli = odulluAcik() && !mac && seviye !== 'mini4' && seviye !== 'mini6';
+  const sinirli = odulluAcik() && !yaris && seviye !== 'mini4' && seviye !== 'mini6';
   const hataHakki = sinirli ? HATA_HAKKI[seviye] : null;
   const hataSiniri = (hataHakki ?? 0) + (ilerleme?.ekHata ?? 0);
   const ipucuSiniri = IPUCU_HAKKI[seviye] + (sinirli ? ilerleme?.ekIpucu ?? 0 : 0);
@@ -180,9 +184,12 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
   const dokum = !!sonuc && !sonucGoster && !!sonuc.bulmacaId;
   useEffect(() => { if (!tamamEtiket) return; const t = setTimeout(() => setTamamEtiket(null), 1600); return () => clearTimeout(t); }, [tamamEtiket]);
   const dogruSayisi = ilerleme ? bulmaca.filter((v, i) => !v && ilerleme.girilen[i] === cozum[i]).length : 0;
+  const [canliHam, setCanliHam] = useState(0); // odadaki canlı puan bildirimi için (puan aşağıda hesaplanır)
   const macB = useMac(mac?.id, dogruSayisi, ilerleme?.hata ?? 0);
+  const odaB = useOda(oda?.kod, dogruSayisi, ilerleme?.hata ?? 0, canliHam);
+  const yarisB = oda ? odaB : macB;
   /** Maç modunda geri sayım bitene kadar tahta kapalı */
-  const bekliyor = !!mac && !macB.basladi;
+  const bekliyor = yaris && !yarisB.basladi;
 
   // İlerlemeyi kaydet
   useEffect(() => { if (oyun && ilerleme && !bitti) yaz(ilerlemeAnahtar(oyun.oyunId), ilerleme); }, [oyun, ilerleme, bitti]);
@@ -209,21 +216,21 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
   }, [saatSifirla]);
   // Süre: duraklatınca ve sekme gizlenince durur
   useEffect(() => {
-    if (!oyun || bitti || duraklat || mac || hakBitti) return;
+    if (!oyun || bitti || duraklat || yaris || hakBitti) return;
     const t = setInterval(() => {
       if (!document.hidden) setIlerleme((p) => (p ? { ...p, gecen: p.gecen + 1 } : p));
     }, 1000);
     return () => clearInterval(t);
-  }, [oyun, bitti, duraklat, mac, hakBitti]);
+  }, [oyun, bitti, duraklat, yaris, hakBitti]);
   // Maçta süre, iki oyuncu için aynı olan başlangıç anından hesaplanır ve sekme gizlense de işler
-  const baslangicYerel = macB.baslangicYerel;
+  const baslangicYerel = yarisB.baslangicYerel;
   useEffect(() => {
-    if (!mac || !oyun || bitti || baslangicYerel === null) return;
+    if (!yaris || !oyun || bitti || baslangicYerel === null) return;
     const ayarla = () => setIlerleme((p) => (p ? { ...p, gecen: Math.max(0, Math.floor((Date.now() - baslangicYerel) / 1000)) } : p));
     ayarla();
     const t = setInterval(ayarla, 500);
     return () => clearInterval(t);
-  }, [mac, oyun, bitti, baslangicYerel]);
+  }, [yaris, oyun, bitti, baslangicYerel]);
 
   const deger = (p: Ilerleme, i: number) => bulmaca[i] || p.girilen[i];
 
@@ -345,14 +352,14 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
   };
   /** Açıklamalı ipucunu başlatır (ipucu hakkı ✓ ile uygulanınca harcanır) */
   const ipucuBaslat = (ekle = false) => {
-    if (!oyun || bitti || duraklat || mac || hakBitti || !ilerleme) return;
+    if (!oyun || bitti || duraklat || yaris || hakBitti || !ilerleme) return;
     if (!ekle && ilerleme.ipucu >= ipucuSiniri) return;
     const plan = ipucuPlani(bulmaca, ilerleme.girilen, cozum, d, secili);
     if (!plan) return;
     setIpucuAkis({ plan, adim: 0, ekle });
   };
   const ipucuVer = (ekle = false, hedef?: number) => {
-    if (!oyun || bitti || duraklat || mac || hakBitti || !ilerleme) return;
+    if (!oyun || bitti || duraklat || yaris || hakBitti || !ilerleme) return;
     if (!ekle && ilerleme.ipucu >= ipucuSiniri) return;
     let i = hedef ?? secili;
     if (i < 0 || bulmaca[i] || ilerleme.girilen[i] === cozum[i]) i = cozum.findIndex((v, k) => !bulmaca[k] && ilerleme.girilen[k] !== v);
@@ -397,7 +404,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
       } else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') { temizle(); e.preventDefault(); }
       else if (e.key === 'n' || e.key === 'N') setNotModu((x) => !x);
       else if (e.key === 'z' || e.key === 'Z') { geriAl(); e.preventDefault(); }
-      else if ((e.key === 'p' || e.key === 'P') && !mac && !devamSor) setDuraklat((x) => !x);
+      else if ((e.key === 'p' || e.key === 'P') && !yaris && !devamSor) setDuraklat((x) => !x);
       else if (e.key === 'Escape') setOyunModu(false);
     };
     window.addEventListener('keydown', dinle);
@@ -435,6 +442,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
     for (const a of canli?.adimlar ?? []) if (a.tur === 'dogru') m.set(a.hucre, (m.get(a.hucre) ?? 0) + a.puan);
     return m;
   }, [canli]);
+  useEffect(() => { setCanliHam(canli?.ham ?? 0); }, [canli]);
   const sonAdim = canli?.adimlar.length ? canli.adimlar.slice(-1)[0] : null;
   const sonAdimToplam = canli ? (() => { const a = canli.adimlar; if (!a.length) return 0; const h = a[a.length - 1].hucre; let t = 0; for (let k = a.length - 1; k >= 0 && a[k].hucre === h; k--) t += a[k].puan; return t; })() : 0;
   const sDeger = p && secili >= 0 ? deger(p, secili) : 0;
@@ -445,7 +453,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
       <div className="oyun-cubuk">
         <div className="oyun-cubuk-ic">
           <h1>{oyun ? <><span className="uzun-yazi">Bulmaca </span>#{oyun.bulmacaId || '—'}</> : <span className="uzun-yazi">Bulmaca yükleniyor…</span>}</h1>
-          <span className={`rozet tek${mac ? ' mac' : ''}`}>{mac ? <><span className="uzun-yazi">MAÇ · {mac.rakip}</span><span className="kisa-yazi">MAÇ</span></> : 'TEK BAŞINA'}</span>
+          <span className={`rozet tek${yaris ? ' mac' : ''}`}>{mac ? <><span className="uzun-yazi">MAÇ · {mac.rakip}</span><span className="kisa-yazi">MAÇ</span></> : oda ? <><span className="uzun-yazi">ODA · {oda.kapasite} KİŞİ</span><span className="kisa-yazi">ODA</span></> : 'TEK BAŞINA'}</span>
           <span className="rozet">{ui.ad}</span>
           <SesDugmesi />
           <button type="button" className={`mod-btn${oyunModu ? ' acik' : ''}`} aria-pressed={oyunModu} aria-label={oyunModu ? 'Oyun modundan çık' : 'Oyun modu'} onClick={() => { setOyunModu((x) => !x); window.scrollTo({ top: 0 }); }}>
@@ -467,7 +475,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
               )}
               <span className="sure" role="timer" aria-label="Geçen süre">{sureMetni(p?.gecen ?? 0)}</span>
             </div>
-            {!mac && <button type="button" className="kare-btn" aria-label={duraklat ? 'Devam et' : 'Duraklat'} onClick={() => !bitti && !devamSor && setDuraklat((x) => !x)}>
+            {!yaris && <button type="button" className="kare-btn" aria-label={duraklat ? 'Devam et' : 'Duraklat'} onClick={() => !bitti && !devamSor && setDuraklat((x) => !x)}>
               {duraklat
                 ? <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
                 : <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>}
@@ -487,15 +495,16 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
               {hataMesaji}{' '}
               {p && oyun && !sonuc && cozum.every((v, i) => (bulmaca[i] || p.girilen[i]) === v)
                 ? <button type="button" className="ikincil-btn" style={{ minHeight: 36, marginLeft: 8 }} onClick={() => void bitir(p)}>Tekrar gönder</button>
-                : !mac && <button type="button" className="ikincil-btn" style={{ minHeight: 36, marginLeft: 8 }} onClick={yeniBulmaca}>Yeni bulmaca</button>}
+                : !yaris && <button type="button" className="ikincil-btn" style={{ minHeight: 36, marginLeft: 8 }} onClick={yeniBulmaca}>Yeni bulmaca</button>}
             </div>
           )}
 
-          {mac && macB.hata && !sonuc && <p className="uyari genislik" role="status" style={{ margin: 0 }}>{macB.hata}</p>}
+          {yaris && yarisB.hata && !sonuc && <p className="uyari genislik" role="status" style={{ margin: 0 }}>{yarisB.hata}</p>}
           {panel && mac && <MacSonucu durum={macB.durum} rakip={mac.rakip} />}
+          {panel && oda && <OdaSonucKarti durum={odaB.durum} />}
           {panel && (oyun && oyun.oyunId < 0
             ? <YerelSonuc sonuc={panel} izgara={cozum.join('')} onSiradaki={yeniBulmaca} />
-            : <SonucPaneli sonuc={panel} uye={uye} oyuncuAdi={oyuncuAdi} onSiradaki={yeniBulmaca} mac={!!mac} izgara={cozum.join('')} />)}
+            : <SonucPaneli sonuc={panel} uye={uye} oyuncuAdi={oyuncuAdi} onSiradaki={yeniBulmaca} mac={yaris} izgara={cozum.join('')} />)}
           {!panel && oyun && oyun.oyunId < 0 && (
             <p className="cevrimdisi-not genislik oyun-genis" role="status">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0" /><circle cx="12" cy="19" r="1.3" /><path d="M3 3l18 18" /></svg>
@@ -503,7 +512,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
             </p>
           )}
 
-          {!mac && (
+          {!yaris && (
             <nav className="zorluk genislik oyun-genis" aria-label="Seviyeler">
               <span className="zorluk-baslik">Seviye:</span>
               {(Object.keys(SEVIYELER) as SeviyeId[]).map((s) => (
@@ -517,14 +526,14 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
               <div className="durum">
                 <span className="durum-sol">
                   <span>Hata: <b style={{ color: '#E07A10' }}>{p.hata}</b>{hataHakki !== null && <>/{hataSiniri}</>}</span>
-                  <span>İpucu: <b>{p.ipucu}/{ipucuSiniri}</b></span>
+                  {!yaris && <span>İpucu: <b>{p.ipucu}/{ipucuSiniri}</b></span>}
                 </span>
                 <span className="durum-sag">Kalan<span className="uzun-yazi"> hücre</span>: <b style={{ color: 'var(--mavi)' }}>{kalan}</b></span>
               </div>
               {mac && macB.durum?.rakip.bitti && (
                 <p className="uyari" role="status" style={{ margin: 0 }}><strong>{mac.rakip}</strong> bulmacayı {sureMetni(macB.durum.rakip.sure)} sürede bitirdi. Sen de bitir; süren bulmacanın sıralamasına girer.</p>
               )}
-              {ipucuMetni && !mac && (
+              {ipucuMetni && !yaris && (
                 <div className="ipucu-balon" role="dialog" aria-labelledby="ipucu-baslik">
                   <Maskot hal={ipucuAdimi === 3 ? 'dusunuyor' : 'selam'} boyut={54} />
                   <span className="no">{ipucuAdimi}/3</span>
@@ -605,9 +614,9 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
                 {dokum && sonuc && <div className="dokum-toplam" role="status"><small>Toplam puan</small><b>+{sonuc.puan.toLocaleString('tr-TR')}</b></div>}
                 {bekliyor && (
                   <div className="perde" role="status" aria-live="polite"><div>
-                    <p>{mac!.rakip} ile maç</p>
-                    <span className="geri-sayim">{macB.durum ? macB.kalanSaniye : '…'}</span>
-                    <p style={{ fontSize: 15, fontWeight: 600, marginTop: 10 }}>{macB.durum ? 'saniye sonra başlıyor' : 'Maç bilgisi alınıyor'}</p>
+                    <p>{mac ? `${mac.rakip} ile maç` : `${odaB.durum?.oyuncular.length ?? oda?.kapasite} kişilik oda`}</p>
+                    <span className="geri-sayim">{yarisB.durum ? yarisB.kalanSaniye : '…'}</span>
+                    <p style={{ fontSize: 15, fontWeight: 600, marginTop: 10 }}>{yarisB.durum ? 'saniye sonra başlıyor' : 'Maç bilgisi alınıyor'}</p>
                   </div></div>
                 )}
                 {devamSor && (
@@ -665,7 +674,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.8 2.8 0 0 1 4 4L8 20l-5 1 1-5Z" /><path d="m15 5 4 4" /></svg>
                     <span className="not-yazi">Not <i className="anahtar" aria-hidden="true"><i /></i></span>
                   </button>
-                  {!mac && (() => {
+                  {!yaris && (() => {
                     const kalan = ipucuSiniri - (p?.ipucu ?? 0);
                     const reklamla = sinirli && kalan <= 0 && (p?.ekIpucu ?? 0) < EK_HAK_SINIRI;
                     return (
@@ -697,13 +706,13 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
                   })}
                 </div>
                 </div>
-                {!mac && <YeniOyunMenusu seviye={seviye} onAyniSeviye={() => {
+                {!yaris && <YeniOyunMenusu seviye={seviye} onAyniSeviye={() => {
                   // Aynı seviyede Yeni oyun: her zaman sor, devam mı yeni mi (yarıda bırakılan bulmacanın puanı yazılmaz)
                   const dolu = p.girilen.filter((x, i) => x > 0 && !bulmaca[i]).length;
                   if (!bitti) { setDevamSor({ bulmacaId: oyun.bulmacaId, dolu, sure: p.gecen }); setDuraklat(true); }
                   else yeniBulmaca();
                 }} onBastan={bastan} />}
-                {!mac && <KareTezahurat oyunId={oyun.oyunId} dogru={dogruSayisi} toplam={bulmaca.filter((v) => !v).length} durdu={duraklat || bitti} />}
+                {!yaris && <KareTezahurat oyunId={oyun.oyunId} dogru={dogruSayisi} toplam={bulmaca.filter((v) => !v).length} durdu={duraklat || bitti} />}
               </div>
               </div>
               {gonderiliyor && <p className="bilgi" role="status">Çözümün kontrol ediliyor…</p>}
@@ -716,8 +725,9 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
         </section>
 
         <aside className="yan-sutun">
+          {oda && <OdaKarti durum={odaB.durum} benimDogru={dogruSayisi} benimPuan={canliHam} bitti={bitti} />}
           {mac && <RakipKarti durum={macB.durum} rakip={mac.rakip} benimDogru={dogruSayisi} benimHata={p?.hata ?? 0} bitti={bitti} />}
-          {!mac && <section className="kart" aria-labelledby="bilgi-b">
+          {!yaris && <section className="kart" aria-labelledby="bilgi-b">
             <h2 id="bilgi-b">Bu seviyede sen</h2>
             <dl className="ist">
               <div><dt>Çözülen</dt><dd>{ozet.cozulen + (sonuc ? 1 : 0)}</dd></div>
@@ -907,4 +917,44 @@ function useSayac(hedef: number, ters = false): number {
     return () => cancelAnimationFrame(id);
   }, [hedef, ters]);
   return deger;
+}
+
+/** Odada canlı sıralama: herkesin ilerlemesi ve puanı (bitirenler kesin puanla) */
+function OdaKarti({ durum, benimDogru, benimPuan, bitti }: { durum: OdaDurumu | null; benimDogru: number; benimPuan: number; bitti: boolean }) {
+  const toplam = durum?.bosHucre ?? 0;
+  const liste = (durum?.oyuncular ?? []).map((o) => (o.ben && !o.bitti ? { ...o, dogru: benimDogru, canliPuan: benimPuan, bitti: bitti || o.bitti } : o));
+  const sirali = [...liste].sort((a, b) => Number(b.bitti) - Number(a.bitti) || (b.bitti && a.bitti ? (b.puan ?? 0) - (a.puan ?? 0) : b.canliPuan - a.canliPuan));
+  return (
+    <section className="kart oda-karti" aria-labelledby="oda-b">
+      <h2 id="oda-b" style={{ margin: 0 }}>Oda sıralaması</h2>
+      <ol className="oda-liste">
+        {sirali.map((o, i) => (
+          <li key={o.ad} className={o.ben ? 'ben' : undefined}>
+            <span className="oda-sira">{i + 1}</span>
+            <div className="oda-orta">
+              <div className="oda-ust"><strong>{o.ben ? 'Sen' : o.ad}</strong><span>{o.bitti ? `Bitirdi${o.sure != null ? ` · ${sureMetni(o.sure)}` : ''}` : `${o.dogru}/${toplam}`}</span></div>
+              <Cubuk dogru={o.bitti ? toplam : o.dogru} toplam={toplam} rakip={!o.ben} etiket={`${o.ad} ilerlemesi`} />
+            </div>
+            <b className="oda-puan">{(o.bitti && o.puan != null ? o.puan : o.canliPuan).toLocaleString('tr-TR')}</b>
+          </li>
+        ))}
+      </ol>
+      <p style={{ margin: 0, fontSize: 12.5, color: 'var(--soluk)' }}>Kazananı puan belirler: hız, hata ve doğru rakamlar. Bitirmeyenin puanı geçici görünür. Odada ipucu ve duraklatma yoktur.</p>
+    </section>
+  );
+}
+
+function OdaSonucKarti({ durum }: { durum: OdaDurumu | null }) {
+  const ben = durum?.oyuncular.find((o) => o.ben);
+  const herkes = durum?.bitti;
+  const baslik = !ben ? 'Sonuç hesaplanıyor…' : herkes ? (ben.sira === 1 ? 'Odada birincisin! 🏆' : `Odada ${ben.sira}. oldun`) : 'Bitirdin! Diğerleri hâlâ çözüyor…';
+  return (
+    <section className="kart genislik" role="status" aria-live="polite" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between', borderColor: herkes && ben?.sira === 1 ? '#5BC48A' : undefined, borderWidth: 2 }}>
+      <div>
+        <strong style={{ display: 'block', fontSize: 24, fontWeight: 700, color: 'var(--lacivert)' }}>{baslik}</strong>
+        {ben?.puan != null && <span style={{ fontSize: 14, color: 'var(--soluk)' }}>Puanın: {ben.puan.toLocaleString('tr-TR')}{herkes ? '' : ' · sıralama herkes bitince kesinleşir'}</span>}
+      </div>
+      {durum && <Link className="ana-btn" href={`/oda/${durum.kod}`}>Oda sonuçları</Link>}
+    </section>
+  );
 }

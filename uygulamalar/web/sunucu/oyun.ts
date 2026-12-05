@@ -82,7 +82,7 @@ export async function oyunVer(db: Veritabani, o: Oyuncu, seviye: SeviyeId, bulma
   }
   if (!yeniIste) {
     const yarim = await db.sorgu<OyunSatiri>(
-      `${OYUN_SEC} WHERE o.${sutun} = $1 AND o.bitis IS NULL AND b.seviye = $2 AND NOT EXISTS (SELECT 1 FROM maclar m WHERE m.bulmaca_id = o.bulmaca_id AND m.durum = 'basladi') ORDER BY o.baslangic DESC LIMIT 1`, [id, seviye]);
+      `${OYUN_SEC} WHERE o.${sutun} = $1 AND o.bitis IS NULL AND b.seviye = $2 AND NOT EXISTS (SELECT 1 FROM maclar m WHERE m.bulmaca_id = o.bulmaca_id AND m.durum = 'basladi') AND NOT EXISTS (SELECT 1 FROM odalar d WHERE d.bulmaca_id = o.bulmaca_id AND d.durum = 'basladi') ORDER BY o.baslangic DESC LIMIT 1`, [id, seviye]);
     if (yarim.length) return cikti(yarim[0], true);
   }
   for (let deneme = 0; deneme < 3; deneme++) {
@@ -351,7 +351,7 @@ export async function yarimOyun(db: Veritabani, o: Oyuncu | null): Promise<Oyunc
   const { sutun, id } = sahip(o);
   const y = await db.sorgu<{ seviye: string; bulmaca_id: number; baslangic: Date }>(
     `SELECT b.seviye, o.bulmaca_id, o.baslangic FROM oyunlar o JOIN bulmacalar b ON b.id = o.bulmaca_id
-     WHERE o.${sutun} = $1 AND o.bitis IS NULL AND NOT EXISTS (SELECT 1 FROM maclar m WHERE m.bulmaca_id = o.bulmaca_id AND m.durum = 'basladi') ORDER BY o.baslangic DESC LIMIT 1`, [id]);
+     WHERE o.${sutun} = $1 AND o.bitis IS NULL AND NOT EXISTS (SELECT 1 FROM maclar m WHERE m.bulmaca_id = o.bulmaca_id AND m.durum = 'basladi') AND NOT EXISTS (SELECT 1 FROM odalar d WHERE d.bulmaca_id = o.bulmaca_id AND d.durum = 'basladi') ORDER BY o.baslangic DESC LIMIT 1`, [id]);
   return y.length ? { seviye: y[0].seviye as SeviyeId, bulmacaId: y[0].bulmaca_id, acilis: new Date(y[0].baslangic).toISOString() } : null;
 }
 
@@ -363,7 +363,7 @@ export async function oyuncuOzeti(db: Veritabani, o: Oyuncu | null): Promise<Oyu
      WHERE o.${sutun} = $1 AND o.bitis IS NOT NULL GROUP BY b.seviye`, [id]);
   const y = await db.sorgu<{ seviye: string; bulmaca_id: number; baslangic: Date }>(
     `SELECT b.seviye, o.bulmaca_id, o.baslangic FROM oyunlar o JOIN bulmacalar b ON b.id = o.bulmaca_id
-     WHERE o.${sutun} = $1 AND o.bitis IS NULL AND NOT EXISTS (SELECT 1 FROM maclar m WHERE m.bulmaca_id = o.bulmaca_id AND m.durum = 'basladi') ORDER BY o.baslangic DESC LIMIT 1`, [id]);
+     WHERE o.${sutun} = $1 AND o.bitis IS NULL AND NOT EXISTS (SELECT 1 FROM maclar m WHERE m.bulmaca_id = o.bulmaca_id AND m.durum = 'basladi') AND NOT EXISTS (SELECT 1 FROM odalar d WHERE d.bulmaca_id = o.bulmaca_id AND d.durum = 'basladi') ORDER BY o.baslangic DESC LIMIT 1`, [id]);
   const seviyeler: OyuncuOzeti['seviyeler'] = {};
   for (const s of r) seviyeler[s.seviye as SeviyeId] = { cozulen: s.cozulen, enIyi: s.en_iyi };
   return {

@@ -9,6 +9,7 @@ import { veritabani } from '../../sunucu/db.ts';
 import { macListesi } from '../../sunucu/mac.ts';
 import { mucadeleSiralama } from '../../sunucu/mucadele.ts';
 import { MucadeleKarti } from '../../bilesenler/MucadeleKarti.tsx';
+import { OdaKur } from '../../bilesenler/OdaKur.tsx';
 import { seriHesapla } from '../../sunucu/oyun.ts';
 import { SEVIYE_SIRASI, type SeviyeId } from '@mavisudoku/motor';
 
@@ -33,11 +34,12 @@ export default async function Arkadas({ searchParams }: { searchParams: Promise<
           <header>
             <Maskot hal="selam" boyut={72} className="baslik-maskot" />
             <h1 style={{ margin: '6px 0 8px', fontSize: 34, fontWeight: 700, color: 'var(--lacivert)' }}>Arkadaşınla oyna</h1>
-            <p style={{ margin: 0, fontSize: 17, color: '#3B4A60' }}>Aynı bulmaca, aynı an, iki ekran. Kim önce çözecek?</p>
+            <p style={{ margin: 0, fontSize: 17, color: '#3B4A60' }}>Aynı bulmaca, aynı an. 2 ile 6 kişi arasında oda kur ya da bire bir maç yap.</p>
           </header>
+          <OdaKur />
           {uye ? <ArkadasPaneli ilk={await macListesi(db, oyuncu)} rakip={typeof rakip === 'string' ? rakip.slice(0, 20) : undefined} seviye={sv} gonder={sp.gonder === '1'} lider={lider} /> : (<>
             <section className="kart" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <h2 style={{ margin: 0 }}>Bu bölüm üyelere özel</h2>
+              <h2 style={{ margin: 0 }}>Bire bir maç üyelere özel</h2>
               <p style={{ margin: 0, color: '#3B4A60' }}>Arkadaşını rumuzuyla davet edebilmen ve arkadaşının seni bulabilmesi için ücretsiz bir hesap gerekiyor.{oyuncu ? ` ${oyuncu.ad} olarak çözdüğün bulmacalar hesabına aktarılır.` : ''}</p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 <Link className="ana-btn" href="/kayit">Ücretsiz kayıt ol</Link>

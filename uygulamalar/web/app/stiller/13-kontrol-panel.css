@@ -338,3 +338,71 @@ html.oyun-modu .oyun-duzen > .kontrol > .kontrol-panel { box-shadow: 0 -8px 24px
   .tablo.uyumlu th:last-child, .tablo.uyumlu td:last-child { padding-right: 10px; }
   .tablo.uyumlu td:nth-child(2) { overflow-wrap: break-word; }
 }
+
+/* ——— Çok oyunculu oda ——— */
+.oda-kur { display: flex; flex-direction: column; gap: 16px; }
+.oda-kur h2, .oda-salon h1 { margin: 0; color: var(--lacivert); }
+.oda-alt { margin: 0; color: var(--soluk); font-size: 15px; line-height: 1.5; }
+.oda-secim { display: flex; flex-direction: column; gap: 8px; }
+.oda-etiket { font-size: 14px; font-weight: 700; color: var(--lacivert); }
+.oda-kisiler { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.oda-kisiler button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border: 0; border-radius: 14px; cursor: pointer;
+  background: var(--acik); color: var(--lacivert); box-shadow: inset 0 0 0 1px #C9DBF5; }
+.oda-kisiler button b { font-size: 24px; font-weight: 800; line-height: 1; }
+.oda-kisiler button small { font-size: 12px; font-weight: 600; color: var(--soluk); }
+.oda-kisiler button.secili { background: linear-gradient(160deg, #1A3D6B, var(--lacivert)); color: #fff; box-shadow: 0 6px 14px -8px rgba(11, 37, 69, .7); }
+.oda-kisiler button.secili small { color: #9FC2FF; }
+.oda-kur select { min-height: 48px; border-radius: 12px; border: 1px solid #C9DBF5; padding: 0 12px; font-size: 16px; background: #fff; color: var(--lacivert); }
+.oda-kur > .ana-btn { align-self: stretch; }
+.oda-katil { display: flex; flex-direction: column; gap: 6px; padding-top: 14px; border-top: 1px solid #E4EBF5; }
+.oda-katil > div { display: flex; gap: 8px; }
+.oda-katil input { flex: 1; min-width: 0; min-height: 48px; border-radius: 12px; border: 1px solid #C9DBF5; padding: 0 14px; font-size: 17px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; color: var(--lacivert); }
+
+.oda-salon { max-width: 640px; margin: 10px auto; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 28px 22px; }
+.oda-salon h1 { font-size: 26px; }
+.oda-kod { display: flex; gap: 6px; }
+.oda-kod span { width: 40px; height: 50px; display: grid; place-items: center; border-radius: 10px; font-size: 26px; font-weight: 800; color: #fff;
+  background: linear-gradient(160deg, #1A3D6B, var(--lacivert)); font-family: 'MS Rakam', 'Inter Variable', Inter, sans-serif; }
+.oda-koltuklar { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.oda-koltuklar li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--acik); text-align: left; min-width: 0; }
+.oda-koltuklar li.ben { box-shadow: inset 0 0 0 2px var(--mavi-acik); }
+.oda-koltuklar li.bos { background: #F7F9FC; box-shadow: inset 0 0 0 1px dashed #C9D6E8; color: var(--soluk); }
+.oda-koltuklar .avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--mavi-acik); color: #fff; }
+.oda-koltuklar li.bos .avatar { background: #DCE5F1; color: #7A889C; }
+.oda-koltuklar .ad { flex: 1; min-width: 0; font-weight: 700; color: var(--lacivert); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oda-koltuklar li.bos .ad { font-weight: 500; color: var(--soluk); }
+.oda-koltuklar .etiket { font-size: 11px; }
+.oda-paylas, .oda-dugmeler { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; }
+.oda-paylas > *, .oda-dugmeler > * { flex: 1 1 200px; }
+.oda-baslat { min-height: 52px; font-size: 16px; }
+.oda-not { margin: 0; font-size: 12.5px; color: var(--soluk); }
+@media (max-width: 480px) { .oda-koltuklar { grid-template-columns: 1fr; } .oda-kod span { width: 36px; height: 46px; font-size: 23px; } }
+
+/* Oda sıralama listesi (oyun yan kartı ve sonuç) */
+.oda-karti { display: flex; flex-direction: column; gap: 12px; }
+.oda-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.oda-liste li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #F7F9FC; text-align: left; }
+.oda-liste li.ben { background: var(--acik); box-shadow: inset 0 0 0 2px var(--mavi-acik); }
+.oda-sira { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: #DCE5F1; color: var(--lacivert); }
+.oda-liste li:nth-child(1) .oda-sira { background: #F5B82E; color: #4A3200; }
+.oda-liste li:nth-child(2) .oda-sira { background: #C9D3E0; }
+.oda-liste li:nth-child(3) .oda-sira { background: #E3A877; color: #4A2600; }
+.oda-orta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.oda-ust { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; color: var(--soluk); }
+.oda-ust strong { color: var(--lacivert); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oda-ust span { white-space: nowrap; }
+.oda-puan { flex: none; min-width: 3.5ch; text-align: right; font-size: 17px; font-weight: 800; color: var(--mavi); font-variant-numeric: tabular-nums; }
+.oda-liste.genis li { padding: 12px 14px; }
+html.koyu .oda-liste li { background: #10203A; } html.koyu .oda-liste li.ben { background: #16294A; }
+html.koyu .oda-ust strong { color: #E8F0FF; } html.koyu .oda-puan { color: #8FB8FF; }
+
+/* Sonuç podyumu */
+.oda-podyum { display: flex; align-items: flex-end; justify-content: center; gap: 8px; width: 100%; max-width: 380px; margin-top: 4px; }
+.oda-basamak { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.oda-basamak .ad { font-weight: 700; color: var(--lacivert); font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oda-basamak .puan { font-size: 13px; font-weight: 700; color: var(--mavi); }
+.oda-basamak .kup { width: 100%; display: grid; place-items: center; border-radius: 12px 12px 4px 4px; color: #fff; font-size: 26px; font-weight: 800;
+  background: linear-gradient(180deg, #2F7BF5, var(--lacivert)); }
+.oda-basamak.s1 .kup { height: 96px; background: linear-gradient(180deg, #F5B82E, #C98A06); }
+.oda-basamak.s2 .kup { height: 72px; }
+.oda-basamak.s3 .kup { height: 54px; background: linear-gradient(180deg, #E3A877, #B5703A); }
