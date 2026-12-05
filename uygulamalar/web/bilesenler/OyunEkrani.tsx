@@ -73,6 +73,8 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
   const [secili, setSecili] = useState(-1);
   const [notModu, setNotModu] = useState(false);
   const [duraklat, setDuraklat] = useState(false);
+  /** Yarım kalan oyuna dönüldüğünde sorulur: kaldığı yerden mi, yeni bulmaca mı */
+  const [devamSor, setDevamSor] = useState<{ bulmacaId: number; dolu: number; sure: number } | null>(null);
   const [oyunModu, setOyunModu] = useState(false);
   const [ipucuAdimi, setIpucuAdimi] = useState(0);
   const [gonderiliyor, setGonderiliyor] = useState(false);
@@ -86,6 +88,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
 
   const yukle = useCallback(async (yeni: boolean) => {
     setHataMesaji(null);
+    setDevamSor(null);
     setSonuc(null);
     setOyun(null);
     gecmis.current = [];
@@ -119,6 +122,10 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
       setDuraklat(false);
       setNotModu(false);
       if (yeni) window.history.replaceState(null, '', `/oyna/${seviye}`);
+      // Yarım kalan oyun: oyuncuya sor (süre o sırada durur)
+      const dolu = kayitli?.girilen.filter((x) => x > 0).length ?? 0;
+      const sure = kayitli?.gecen ?? v.gecenSaniye;
+      if (!yeni && !mac && v.devam && (dolu > 0 || sure >= 20)) { setDevamSor({ bulmacaId: v.bulmacaId, dolu, sure }); setDuraklat(true); }
     } catch {
       // Sunucuya ulaşılamadı: maç dışında beklemeden çevrimdışı bulmacayla devam
       if (!mac) yerelBaslat();
@@ -381,7 +388,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
       } else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') { temizle(); e.preventDefault(); }
       else if (e.key === 'n' || e.key === 'N') setNotModu((x) => !x);
       else if (e.key === 'z' || e.key === 'Z') { geriAl(); e.preventDefault(); }
-      else if ((e.key === 'p' || e.key === 'P') && !mac) setDuraklat((x) => !x);
+      else if ((e.key === 'p' || e.key === 'P') && !mac && !devamSor) setDuraklat((x) => !x);
       else if (e.key === 'Escape') setOyunModu(false);
     };
     window.addEventListener('keydown', dinle);
@@ -451,7 +458,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
               )}
               <span className="sure" role="timer" aria-label="Geçen süre">{sureMetni(p?.gecen ?? 0)}</span>
             </div>
-            {!mac && <button type="button" className="kare-btn" aria-label={duraklat ? 'Devam et' : 'Duraklat'} onClick={() => !bitti && setDuraklat((x) => !x)}>
+            {!mac && <button type="button" className="kare-btn" aria-label={duraklat ? 'Devam et' : 'Duraklat'} onClick={() => !bitti && !devamSor && setDuraklat((x) => !x)}>
               {duraklat
                 ? <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
                 : <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>}
@@ -594,7 +601,18 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
                     <p style={{ fontSize: 15, fontWeight: 600, marginTop: 10 }}>{macB.durum ? 'saniye sonra başlıyor' : 'Maç bilgisi alınıyor'}</p>
                   </div></div>
                 )}
-                {duraklat && (
+                {devamSor && (
+                  <div className="hak-perde" role="dialog" aria-labelledby="devam-b">
+                    <div className="hak-kutu">
+                      <Maskot hal="selam" boyut={64} />
+                      <h2 id="devam-b">Yarım kalan bir bulmacan var</h2>
+                      <p>{ui.ad} #{devamSor.bulmacaId}{devamSor.dolu > 0 ? ` · ${devamSor.dolu} hücre doldurdun` : ''} · {sureMetni(devamSor.sure)}</p>
+                      <button type="button" className="ana-btn" onClick={() => { setDevamSor(null); setDuraklat(false); }}>Kaldığım yerden devam et</button>
+                      <div className="hak-ikincil"><button type="button" className="ikincil-btn" onClick={() => void yukle(true)}>Yeni bulmaca başlat</button></div>
+                    </div>
+                  </div>
+                )}
+                {duraklat && !devamSor && (
                   <div className="perde"><div><p>Oyun duraklatıldı</p><button type="button" className="ana-btn" onClick={() => setDuraklat(false)}>Devam et</button></div></div>
                 )}
               </div>
