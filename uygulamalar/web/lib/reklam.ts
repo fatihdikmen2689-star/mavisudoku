@@ -3,12 +3,14 @@
  *   NEXT_PUBLIC_ADSENSE_ISTEMCI      ca-pub-1234567890123456
  *   NEXT_PUBLIC_ADSENSE_SLOT_ICERIK  sayfa içi (yatay) reklam biriminin numarası
  *   NEXT_PUBLIC_ADSENSE_SLOT_YAN     yan sütun (dikey) reklam biriminin numarası
+ *   NEXT_PUBLIC_ADSENSE_SLOT_SOL     oyun sayfası sol sütun (dikey); tanımlı değilse YAN birimi kullanılır
  * Tanımlı değilse geliştirmede "Reklam alanı" kutusu görünür, yayında hiçbir şey görünmez.
  */
 export const ADSENSE_ISTEMCI = process.env.NEXT_PUBLIC_ADSENSE_ISTEMCI ?? '';
 export const REKLAM_SLOT = {
   icerik: process.env.NEXT_PUBLIC_ADSENSE_SLOT_ICERIK ?? '',
   yan: process.env.NEXT_PUBLIC_ADSENSE_SLOT_YAN ?? '',
+  sol: process.env.NEXT_PUBLIC_ADSENSE_SLOT_SOL || process.env.NEXT_PUBLIC_ADSENSE_SLOT_YAN || '',
 } as const;
 export type ReklamYeri = keyof typeof REKLAM_SLOT;
 

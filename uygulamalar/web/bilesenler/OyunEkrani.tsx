@@ -436,6 +436,10 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
       </div>
 
       <main className="sayfa iki-sutun oyun-sayfa">
+        {/* Geniş ekranda sol reklam sütunu; oyun iki yan sütunun ortasında kalır (Mini seviyelerde reklam yok) */}
+        <aside className="yan-sol" aria-label="Reklam">
+          {seviye !== 'mini4' && seviye !== 'mini6' && <Reklam yer="sol" uzun />}
+        </aside>
         <section className="oyun-sol" aria-label="Sudoku">
           {hataMesaji && (
             <div className="uyari genislik" role="alert">
@@ -660,6 +664,8 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac }: { seviye: Sevi
           )}
 
           {!sonuc && !oyun && !hataMesaji && <p className="bilgi genislik" role="status">Bulmaca hazırlanıyor…</p>}
+          {/* Tahtanın altında yatay reklam: düğmelerden yeterince uzakta, yanlışlıkla tıklanmasın (Mini seviyelerde yok) */}
+          {seviye !== 'mini4' && seviye !== 'mini6' && <div className="oyun-alt-reklam genislik oyun-genis"><Reklam yer="icerik" /></div>}
         </section>
 
         <aside className="yan-sutun">

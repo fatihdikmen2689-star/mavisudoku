@@ -217,3 +217,25 @@ html.koyu .kontrol .ip-kart { background: radial-gradient(90% 60% at 10% 0%, rgb
   html.oyun-modu .oyun-duzen { grid-template-columns: var(--tb) clamp(350px, calc(var(--tb) * .62), 440px); }
   html.oyun-modu .oyun-genis { max-width: calc(var(--tb) + 472px); }
 }
+
+/* Reklam yerleşimi (sudoku.com düzeni): solda dar dikey reklam (160), ortada oyun, sağda 300'lük sütun
+   (istatistik + dikey reklam), oyunun altında yatay reklam. Tahta küçülmesin diye sol sütun yalnız ≥1360 ekranda. */
+.yan-sol { display: none; }
+@media (min-width: 1080px) {
+  .sayfa.oyun-sayfa { display: grid; grid-template-columns: minmax(0, 960px) 300px; justify-content: center; align-items: start; gap: 24px; }
+  .oyun-sayfa > .oyun-sol { grid-column: 1; grid-row: 1; min-width: 0; }
+  .oyun-sayfa > .yan-sutun { grid-column: 2; grid-row: 1; min-width: 0; position: sticky; top: 150px; }
+  .oyun-sayfa .oyun-genis { max-width: none; width: 100%; }
+}
+@media (min-width: 1360px) {
+  .sayfa.oyun-sayfa { max-width: 1560px; grid-template-columns: 160px minmax(0, 960px) 300px; }
+  .oyun-cubuk-ic { max-width: 1560px; }
+  body:has(.oyun-sayfa) .ust-ic { max-width: 1600px; }
+  .oyun-sayfa > .yan-sol { display: flex; flex-direction: column; gap: 20px; grid-column: 1; grid-row: 1; position: sticky; top: 150px; }
+  .oyun-sayfa > .oyun-sol { grid-column: 2; }
+  .oyun-sayfa > .yan-sutun { grid-column: 3; }
+}
+html.oyun-modu .yan-sol { display: none !important; }
+html.oyun-modu .sayfa.oyun-sayfa { display: flex; }
+.oyun-alt-reklam { margin-top: 28px; width: 100%; }
+html.oyun-modu .oyun-alt-reklam { display: none; }
