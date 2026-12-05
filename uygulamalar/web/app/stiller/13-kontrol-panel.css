@@ -271,3 +271,23 @@ html.oyun-modu .skor { background: #10203A; }
 html.koyu .kontrol .ip-ileri { background: #fff; color: var(--lacivert); box-shadow: 0 3px 0 #07101E; }
 /* Oyun çubuğu üst menüyle aynı hizada (her sayfada aynı) */
 .oyun-cubuk-ic { max-width: 1240px; }
+
+/* Telefon/tablet: rakam paneli ekranın altına yapışır, tahtanın her yerine bakarken tuşlar elinin altında */
+@media (max-width: 1079px) {
+  .oyun-duzen > .kontrol { display: contents; }
+  .oyun-duzen > .kontrol > .kontrol-panel { position: sticky; bottom: calc(6px + env(safe-area-inset-bottom)); z-index: 9;
+    box-shadow: 0 -8px 24px -10px rgba(11, 37, 69, .45), 0 10px 24px -14px rgba(11, 37, 69, .55); }
+  .oyun-duzen > .kontrol > .ip-kart { position: sticky; bottom: calc(6px + env(safe-area-inset-bottom)); z-index: 9; }
+}
+html.oyun-modu .oyun-duzen > .kontrol > .kontrol-panel { box-shadow: 0 -8px 24px -10px rgba(0, 0, 0, .6); }
+
+/* Telefonda "Giriş" kısa düğmesi (alt menüdeki "Daha" kalktığı için girişe üstten ulaşılır) */
+.ust .giris-btn .kisa-yazi { display: none; }
+@media (max-width: 700px) {
+  .ust .btn-cizgi.giris-btn { display: inline-flex; min-height: 38px; padding: 6px 12px; font-size: 14px; white-space: nowrap; }
+  .ust .giris-btn .uzun-yazi { display: none; }
+  .ust .giris-btn .kisa-yazi { display: inline; }
+}
+@media (max-width: 380px) { .ust .btn-cizgi.giris-btn { padding: 6px 10px; } }
+@media (max-width: 480px) { .ust .cip.misafir { display: none; } }
+@media (max-width: 340px) { .ust .logo { font-size: 18px; gap: 6px; } .ust .logo svg { width: 28px; height: 28px; } .ust .kayit-btn { padding: 6px 10px; } }

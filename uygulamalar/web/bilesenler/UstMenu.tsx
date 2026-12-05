@@ -5,7 +5,6 @@ import { DavetBildirimi } from './DavetBildirimi.tsx';
 import { AcilirKapat } from './AcilirKapat.tsx';
 import { Nabiz } from './Nabiz.tsx';
 import { SabitUst } from './SabitUst.tsx';
-import { INSTAGRAM, instagramAdresi } from './Instagram.tsx';
 import { veritabani } from '../sunucu/db.ts';
 import { bekleyenDavetSayisi } from '../sunucu/mac.ts';
 
@@ -20,17 +19,13 @@ const MENU: MenuOgesi[] = [
   { id: 'yazdirilabilir', ad: 'Yazdır', href: '/yazdirilabilir' },
 ];
 /** Telefonun "Daha" menüsünde: üst menüde olup alt çubukta olmayanlar */
-const TEL_DAHA: MenuOgesi[] = [
-  { id: 'yazdirilabilir', ad: 'Yazdırılabilir sudoku', href: '/yazdirilabilir' },
-  { id: 'taktikler', ad: 'Taktikler', href: '/taktikler' },
-];
-
 const SIMGE: Record<string, React.ReactNode> = {
   ana: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
   gunluk: <><rect x="3" y="4.5" width="18" height="16.5" rx="3" /><path d="M3 9.5h18M8 2.5v4M16 2.5v4" /><path d="m9 15 2 2 4-4" /></>,
   siralama: <><path d="M8 21V11h8v10M3 21v-6h5M16 21v-8h5" /><path d="M2 21h20" /></>,
   arkadas: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" /><circle cx="17" cy="9" r="2.6" /><path d="M16.5 14.6c2.6.2 4.4 1.9 5 4.6" /></>,
   daha: <><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></>,
+  yazdir: <><path d="M7 8V3h10v5" /><rect x="3" y="8" width="18" height="9" rx="2" /><path d="M7 14h10v7H7z" /><path d="M17.5 11.5h.01" /></>,
 };
 const Simge = ({ ad }: { ad: string }) => <svg viewBox="0 0 24 24" aria-hidden="true">{SIMGE[ad]}</svg>;
 
@@ -76,7 +71,7 @@ export async function UstMenu({ oyuncu, aktif = null, seri = 0 }: { oyuncu: Oyun
                   <span className="cip-etiket" aria-hidden="true">Misafir</span>
                 </span>
               )}
-              <Link className="btn-cizgi" href="/giris">Giriş yap</Link>
+              <Link className="btn-cizgi giris-btn" href="/giris"><span className="uzun-yazi">Giriş yap</span><span className="kisa-yazi">Giriş</span></Link>
               <Link className="btn-mavi kayit-btn" href="/kayit"><span className="uzun-yazi">Ücretsiz kayıt ol</span><span className="kisa-yazi">Kayıt ol</span></Link>
             </>
           )}
@@ -97,16 +92,7 @@ export async function UstMenu({ oyuncu, aktif = null, seri = 0 }: { oyuncu: Oyun
             {m.id === 'arkadas' && davet > 0 && <span className="rozet-sayi" aria-label={`${davet} yeni davet`}>{davet}</span>}
           </Link>
         ))}
-        <details className="alt-daha">
-          <summary aria-current={TEL_DAHA.some((m) => m.id === aktif) || aktif === 'profil' ? 'page' : undefined}><Simge ad="daha" />Daha</summary>
-          <div className="alt-daha-liste">
-            {oyuncu?.tip === 'uye' ? <Link href="/profil">Profilim</Link> : <Link href="/giris">Giriş yap</Link>}
-            {TEL_DAHA.map((m) => <Link key={m.id} href={m.href}>{m.ad}</Link>)}
-            <Link href="/sudoku-kurallari">Sudoku kuralları</Link>
-            <Link href="/hakkimizda">Hakkımızda</Link>
-            {INSTAGRAM && <a href={instagramAdresi()} target="_blank" rel="noopener noreferrer">Instagram'da takip et</a>}
-          </div>
-        </details>
+        <Link href="/yazdirilabilir" aria-current={aktif === 'yazdirilabilir' ? 'page' : undefined}><Simge ad="yazdir" />Yazdır</Link>
       </nav>
       {oyuncu?.tip === 'uye' && <DavetBildirimi />}
     </header>
