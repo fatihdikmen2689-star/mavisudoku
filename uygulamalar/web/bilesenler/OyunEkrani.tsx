@@ -562,7 +562,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
                     </div>
                   </div>
                 )}
-                <div className={`tahta n${d.n}${bitti ? ' cozuldu' : ''}${ipucuAkis ? ' ip-modu' : ''}${dokum ? ' puan-dokum' : ''}`} role="grid" aria-label="Sudoku tahtası" style={{ gridTemplateColumns: `repeat(${d.n}, minmax(0, 1fr))` }}>
+                <div className={`tahta n${d.n}${bitti ? ' cozuldu' : ''}${ipucuAkis ? ' ip-modu' : ''}${dokum ? ' puan-dokum' : ''}`} role="grid" aria-label="Sudoku tahtası" style={{ gridTemplateColumns: `repeat(${d.n}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${d.n}, minmax(0, 1fr))` }}>
                   {bulmaca.map((_, i) => {
                     const v = deger(p, i);
                     const ipucuHucresi = !bulmaca[i] && !!v && v === cozum[i] && !!p.ipuclari?.includes(i);
