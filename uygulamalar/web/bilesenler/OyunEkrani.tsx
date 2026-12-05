@@ -607,7 +607,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
                   <div className="hak-perde" role="dialog" aria-labelledby="devam-b">
                     <div className="hak-kutu">
                       <Maskot hal="selam" boyut={64} />
-                      <h2 id="devam-b">Yarım kalan bir bulmacan var</h2>
+                      <h2 id="devam-b">{devamSor.dolu > 0 ? 'Yarım kalan bir bulmacan var' : 'Bu bulmacaya devam mı, yenisi mi?'}</h2>
                       <p>{ui.ad} #{devamSor.bulmacaId}{devamSor.dolu > 0 ? ` · ${devamSor.dolu} hücre doldurdun` : ''} · {sureMetni(devamSor.sure)}</p>
                       {canli && canli.ham > 0 && <p className="devam-not">Bu bulmacada <b>{canli.ham.toLocaleString('tr-TR')} puanın</b> var. Puan yalnızca bulmacayı bitirince yazılır; yeni bulmacaya geçersen bu puan sayılmaz.</p>}
                       <button type="button" className="ana-btn" onClick={() => { setDevamSor(null); setDuraklat(false); }}>Kaldığım yerden devam et</button>
@@ -691,9 +691,9 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, yeniBaslat = fal
                 </div>
                 </div>
                 {!mac && <YeniOyunMenusu seviye={seviye} onAyniSeviye={() => {
-                  // Bu bulmacada ilerleme varsa sor: devam mı, yeni mi (yarıda bırakılan bulmacanın puanı yazılmaz)
+                  // Aynı seviyede Yeni oyun: her zaman sor, devam mı yeni mi (yarıda bırakılan bulmacanın puanı yazılmaz)
                   const dolu = p.girilen.filter((x, i) => x > 0 && !bulmaca[i]).length;
-                  if (!bitti && (dolu > 0 || p.gecen >= 20)) { setDevamSor({ bulmacaId: oyun.bulmacaId, dolu, sure: p.gecen }); setDuraklat(true); }
+                  if (!bitti) { setDevamSor({ bulmacaId: oyun.bulmacaId, dolu, sure: p.gecen }); setDuraklat(true); }
                   else void yukle(true);
                 }} onBastan={bastan} />}
                 {!mac && <KareTezahurat oyunId={oyun.oyunId} dogru={dogruSayisi} toplam={bulmaca.filter((v) => !v).length} durdu={duraklat || bitti} />}
