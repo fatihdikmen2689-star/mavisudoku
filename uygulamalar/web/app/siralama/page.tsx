@@ -47,14 +47,14 @@ export default async function Siralama({ searchParams }: { searchParams: Promise
           <section className="kart" aria-label={`${SEKME[donem]} sıralaması`}>
             {ust.length === 0 ? <p className="bos-durum"><Maskot hal="dusunuyor" boyut={56} />Bu dönemde henüz kimse puan almadı. <Link href="/gunluk" style={{ fontWeight: 600 }}>İlk sen ol!</Link></p> : (
               <div className="tablo-kutu">
-                <table className="tablo">
-                  <thead><tr><th scope="col">Sıra</th><th scope="col">Oyuncu</th><th scope="col">Yaş</th><th scope="col">Çözülen</th><th scope="col">Puan</th></tr></thead>
+                <table className="tablo uyumlu">
+                  <thead><tr><th scope="col">Sıra</th><th scope="col">Oyuncu</th><th scope="col" className="tel-gizle">Yaş</th><th scope="col">Çözülen</th><th scope="col">Puan</th></tr></thead>
                   <tbody>
                     {[...ust, ...(ben ? [ben] : [])].map((s) => (
                       <tr key={s.sira} className={s.benim ? 'ben' : undefined}>
                         <td style={{ fontWeight: 700, color: s.sira <= 3 ? '#8A4300' : undefined }}>{s.sira}</td>
                         <td style={{ fontWeight: 600 }}>{s.ad}{s.misafir && <> <span className="etiket">Misafir</span></>}{s.benim && <> <span className="etiket" style={{ background: 'var(--acik)', color: 'var(--mavi)' }}>Sen</span></>}</td>
-                        <td style={{ color: 'var(--soluk)' }}>{s.yas ?? '—'}</td>
+                        <td className="tel-gizle" style={{ color: 'var(--soluk)' }}>{s.yas ?? '—'}</td>
                         <td>{sayi(s.cozulen)}</td>
                         <td style={{ fontWeight: 700, color: 'var(--mavi)' }}>{sayi(s.puan)}</td>
                       </tr>
@@ -107,7 +107,7 @@ async function MucadeleSayfasi({ ay }: { ay?: string }) {
           <section className="kart" aria-label={`Mücadele sıralaması, ${MSEKME[donem]}`}>
             {liste.length === 0 ? <p className="bos-durum"><Maskot hal="dusunuyor" boyut={56} />Bu dönemde henüz mücadele kazanan yok. <Link href="/arkadas" style={{ fontWeight: 600 }}>İlk sen kazan!</Link></p> : (
               <div className="tablo-kutu">
-                <table className="tablo">
+                <table className="tablo uyumlu">
                   <thead><tr><th scope="col">Sıra</th><th scope="col">Oyuncu</th><th scope="col">Galibiyet</th><th scope="col">Maç</th></tr></thead>
                   <tbody>
                     {liste.map((s) => (

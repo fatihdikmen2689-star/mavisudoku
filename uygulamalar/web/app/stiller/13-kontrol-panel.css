@@ -319,3 +319,22 @@ html.oyun-modu .oyun-duzen > .kontrol > .kontrol-panel { box-shadow: 0 -8px 24px
 }
 @media (max-width: 340px) { .zorluk a { font-size: 12.5px; } }
 @media (max-width: 700px) { body:has(.oyun-sayfa) .ust .giris-btn { display: none; } }
+
+/* Telefonda sıralama tabloları ekrana sığar: yan kaydırma yok, ikincil sütunlar gizlenir */
+@media (max-width: 600px) {
+  table.tablo.uyumlu { min-width: 0; font-size: 14px; }
+  .tablo.uyumlu th, .tablo.uyumlu td { padding: 10px 8px; }
+  .tablo.uyumlu th:first-child, .tablo.uyumlu td:first-child { padding-left: 12px; width: 2.2em; }
+  .tablo.uyumlu th:last-child, .tablo.uyumlu td:last-child { padding-right: 12px; text-align: right; }
+  .tablo.uyumlu .tel-gizle { display: none; }
+  .tablo.uyumlu td { white-space: nowrap; }
+  .tablo.uyumlu td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; width: 100%; }
+  .tablo.uyumlu .etiket { font-size: 11px; padding: 2px 7px; white-space: nowrap; }
+}
+@media (max-width: 360px) {
+  table.tablo.uyumlu { font-size: 13px; }
+  .tablo.uyumlu th, .tablo.uyumlu td { padding: 9px 5px; }
+  .tablo.uyumlu th:first-child, .tablo.uyumlu td:first-child { padding-left: 10px; }
+  .tablo.uyumlu th:last-child, .tablo.uyumlu td:last-child { padding-right: 10px; }
+  .tablo.uyumlu td:nth-child(2) { overflow-wrap: break-word; }
+}

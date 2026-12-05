@@ -105,16 +105,16 @@ export default async function BulmacaSayfasi({ params }: { params: Promise<{ id:
             <h2 id="siralama-b">Bu bulmacanın sıralaması</h2>
             {siralama.length ? (
               <div className="tablo-kutu">
-                <table className="tablo">
-                  <thead><tr><th scope="col">Sıra</th><th scope="col">Oyuncu</th><th scope="col">Yaş</th><th scope="col">Süre</th><th scope="col">Hata</th><th scope="col">Puan</th></tr></thead>
+                <table className="tablo uyumlu">
+                  <thead><tr><th scope="col">Sıra</th><th scope="col">Oyuncu</th><th scope="col" className="tel-gizle">Yaş</th><th scope="col">Süre</th><th scope="col" className="tel-gizle">Hata</th><th scope="col">Puan</th></tr></thead>
                   <tbody>
                     {siralama.map((s) => (
                       <tr key={s.sira} className={s.benim ? 'ben' : undefined}>
                         <td style={{ fontWeight: 700, color: s.sira === 1 ? '#8A4300' : undefined }}>{s.sira}</td>
                         <td style={{ fontWeight: 600 }}>{s.ad}{s.misafir && <> <span className="etiket">Misafir</span></>}{s.benim && <> <span className="etiket" style={{ background: 'var(--acik)', color: 'var(--mavi)' }}>Sen</span></>}</td>
-                        <td style={{ color: 'var(--soluk)' }}>{s.yas ?? '—'}</td>
+                        <td className="tel-gizle" style={{ color: 'var(--soluk)' }}>{s.yas ?? '—'}</td>
                         <td className="sure-yazi">{sureMetni(s.sure)}</td>
-                        <td>{s.hata}</td>
+                        <td className="tel-gizle">{s.hata}</td>
                         <td style={{ fontWeight: 700, color: 'var(--mavi)' }}>{sayi(s.puan)}</td>
                       </tr>
                     ))}

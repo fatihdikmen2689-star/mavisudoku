@@ -67,7 +67,7 @@ export default async function Profil() {
               <div><dt>Maçlar</dt><dd>{p.maclar.kazanilan}G · {p.maclar.kaybedilen}M</dd></div>
             </dl>
             <div className="tablo-kutu" style={{ marginTop: 16 }}>
-              <table className="tablo">
+              <table className="tablo uyumlu">
                 <thead><tr><th scope="col">Seviye</th><th scope="col">Çözülen</th><th scope="col">En iyi</th><th scope="col">Ortalama</th></tr></thead>
                 <tbody>
                   {seviyeler.map(({ s, v }) => (
