@@ -200,8 +200,7 @@ html.koyu .kontrol .ip-kart { background: radial-gradient(90% 60% at 10% 0%, rgb
 
 /* Oyun sayfası geniş ekranda daha geniş: tahta büyür, panelle oranı korunur (tahta ≈ 2 × panel) */
 @media (min-width: 1080px) {
-  .sayfa.oyun-sayfa, .oyun-cubuk-ic { max-width: 1380px; }
-  body:has(.oyun-sayfa) .ust-ic { max-width: 1420px; }
+  .sayfa.oyun-sayfa { max-width: 1380px; }
   .oyun-genis { max-width: 960px; }
   .oyun-duzen { grid-template-columns: minmax(0, 1fr) clamp(280px, 33%, 320px); gap: 22px; }
 }
@@ -229,8 +228,6 @@ html.koyu .kontrol .ip-kart { background: radial-gradient(90% 60% at 10% 0%, rgb
 }
 @media (min-width: 1360px) {
   .sayfa.oyun-sayfa { max-width: 1560px; grid-template-columns: 160px minmax(0, 960px) 300px; }
-  .oyun-cubuk-ic { max-width: 1560px; }
-  body:has(.oyun-sayfa) .ust-ic { max-width: 1600px; }
   .oyun-sayfa > .yan-sol { display: flex; flex-direction: column; gap: 20px; grid-column: 1; grid-row: 1; position: sticky; top: 150px; }
   .oyun-sayfa > .oyun-sol { grid-column: 2; }
   .oyun-sayfa > .yan-sutun { grid-column: 3; }
@@ -263,3 +260,14 @@ html.oyun-modu .oyun-alt-reklam { display: none; }
 html.oyun-modu .skor { background: #10203A; }
 .hak-kutu .devam-not { margin: -2px 0 4px; padding: 10px 12px; border-radius: 12px; background: #FFF6E8; color: #6B3A06; font-size: 14px; line-height: 1.45; }
 .hak-kutu .devam-not b { color: #9A4A05; }
+
+/* 1080–1279: sağ sütun oyunun altına iner, tahta küçülmez */
+@media (min-width: 1080px) and (max-width: 1279px) {
+  .sayfa.oyun-sayfa { grid-template-columns: minmax(0, 960px); }
+  .oyun-sayfa > .yan-sutun { grid-column: 1; grid-row: 2; position: static; display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: start; }
+}
+/* İpucu kartı sütunla tam hizalı; karanlıkta Devam düğmesi belirgin */
+@media (min-width: 1080px) { .kontrol .ip-kart { inset: 0; } }
+html.koyu .kontrol .ip-ileri { background: #fff; color: var(--lacivert); box-shadow: 0 3px 0 #07101E; }
+/* Oyun çubuğu üst menüyle aynı hizada (her sayfada aynı) */
+.oyun-cubuk-ic { max-width: 1240px; }
