@@ -197,3 +197,11 @@ html.koyu .tahta.ip-modu .ip-onizleme { color: #FFB46B; }
 }
 html.koyu .kontrol-panel { background: radial-gradient(90% 70% at 10% 0%, rgba(47, 123, 245, .28) 0%, rgba(47, 123, 245, 0) 65%), linear-gradient(160deg, #122B50 0%, #0C182C 80%); }
 html.koyu .kontrol .ip-kart { background: radial-gradient(90% 60% at 10% 0%, rgba(47, 123, 245, .28) 0%, rgba(47, 123, 245, 0) 65%), linear-gradient(160deg, #122B50 0%, #0C182C 80%); }
+
+/* Oyun sayfası geniş ekranda daha geniş: tahta büyür, panelle oranı korunur (tahta ≈ 2 × panel) */
+@media (min-width: 1080px) {
+  .sayfa.oyun-sayfa, .oyun-cubuk-ic { max-width: 1380px; }
+  body:has(.oyun-sayfa) .ust-ic { max-width: 1420px; }
+  .oyun-genis { max-width: 960px; }
+  .oyun-duzen { grid-template-columns: minmax(0, 1fr) clamp(280px, 33%, 320px); gap: 22px; }
+}
