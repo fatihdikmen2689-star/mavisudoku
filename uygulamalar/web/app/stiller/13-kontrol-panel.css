@@ -205,3 +205,15 @@ html.koyu .kontrol .ip-kart { background: radial-gradient(90% 60% at 10% 0%, rgb
   .oyun-genis { max-width: 960px; }
   .oyun-duzen { grid-template-columns: minmax(0, 1fr) clamp(280px, 33%, 320px); gap: 22px; }
 }
+
+/* Oran: tahta ≈ 1,7 × sağ sütun; sağ sütun tahtayla aynı boyda (üst üste hizalı, Yeni oyun tahtanın altında biter);
+   rakam tuşları boşluğu doldurur, hafif uzun dikdörtgen olur */
+@media (min-width: 1080px) {
+  .oyun-duzen { grid-template-columns: minmax(0, 1fr) clamp(290px, 36.5%, 350px); gap: 22px; align-items: stretch; }
+  .oyun-duzen > .kontrol { display: flex; flex-direction: column; }
+  .oyun-duzen > .kontrol > .kontrol-panel { flex: 1; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .kontrol-panel .rakamlar { grid-auto-rows: minmax(0, 1fr); }
+  .kontrol-panel .rakam { aspect-ratio: auto; min-height: 64px; }
+  html.oyun-modu .oyun-duzen { grid-template-columns: var(--tb) clamp(350px, calc(var(--tb) * .62), 440px); }
+  html.oyun-modu .oyun-genis { max-width: calc(var(--tb) + 472px); }
+}
