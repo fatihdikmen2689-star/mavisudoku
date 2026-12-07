@@ -11,6 +11,7 @@ import { sureMetni, sayi, SEVIYE_UI, TARIH_BICIMI } from '../lib/bicim.ts';
 import { R, Y } from '../lib/tema.ts';
 import type { Ozet } from '../lib/tipler.ts';
 import { Baslik, Dugme, Kart, Uyari, Yazi, Yukleniyor } from '../bilesenler/ortak.tsx';
+import { LaciZemin } from '../bilesenler/LaciZemin.tsx';
 import { MiniIzgara } from '../bilesenler/MiniIzgara.tsx';
 import { Banner } from '../reklam/Banner';
 
@@ -67,6 +68,16 @@ export default function AnaEkran() {
               {oyuncu?.tip !== 'uye' && <Yazi style={{ color: R.soluk, fontSize: 13 }}>Üye olmadan da oynayabilirsin: {oyuncu?.ad} adıyla sıralamaya girersin.</Yazi>}
             </Kart>
 
+            {/* Arkadaşlarınla oyna: 2–6 kişilik oda */}
+            <Pressable accessibilityRole="button" accessibilityLabel="Arkadaşlarınla oyna, 2 ile 6 kişi" onPress={() => router.push('/arkadas')} style={({ pressed }) => [s.arkadas, pressed && { opacity: 0.9 }]}>
+              <LaciZemin yaricap={18} />
+              <Maskot hal="selam" boyut={52} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ fontFamily: Y.kalin, fontSize: 17, color: '#fff' }}>Arkadaşlarınla oyna</Text>
+                <Text style={{ fontFamily: Y.normal, fontSize: 13, color: '#C9DBF5' }}>2–6 kişilik oda kur, aynı bulmacayı birlikte çözün</Text>
+              </View>
+              <Text style={{ color: '#fff', fontSize: 22 }}>›</Text>
+            </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel={`Günün sudokusu, ${SEVIYE_UI[ozet.gunluk.seviye].ad}`}
               onPress={() => router.push(`/oyna/${ozet.gunluk.seviye}?bulmaca=${ozet.gunluk.id}`)} style={s.gunluk}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -125,6 +136,7 @@ export default function AnaEkran() {
 }
 
 const s = StyleSheet.create({
+  arkadas: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, overflow: 'hidden' },
   ust: { backgroundColor: R.lacivert, paddingHorizontal: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   logo: { color: '#fff', fontFamily: Y.kalin, fontSize: 22 },
   cip: { backgroundColor: R.lacivert2, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },

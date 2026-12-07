@@ -25,3 +25,9 @@ export interface Profil {
   sonOyunlar: { bulmacaId: number; seviye: SeviyeId; sure: number; puan: number; tarih: string }[];
   maclar: { kazanilan: number; kaybedilen: number };
 }
+export interface OdaOyuncusu { ad: string; ben: boolean; kurucu: boolean; misafir: boolean; dogru: number; hata: number; canliPuan: number; bitti: boolean; puan: number | null; sure: number | null; sira: number | null }
+export interface OdaDurumu {
+  kod: string; seviye: SeviyeId; kapasite: number; durum: 'bekliyor' | 'basladi' | 'iptal';
+  bulmacaId: number | null; baslamayaKalanMs: number | null; bosHucre: number;
+  benimOdam: boolean; kurucuyum: boolean; oyuncular: OdaOyuncusu[]; bitti: boolean;
+}

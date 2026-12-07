@@ -16,8 +16,8 @@ function Simge({ d }: { d: string }) {
 
 export interface RakamDurumu { v: number; yerlesen: number }
 
-export function KontrolPaneli({ genislik, n, rakamlar, etkin, notModu, ipucuKalan, ipucuVar, onRakam, onGeriAl, onSil, onNot, onIpucu }: {
-  genislik: number; n: number; rakamlar: RakamDurumu[]; etkin: number; notModu: boolean; ipucuKalan: number; ipucuVar: boolean;
+export function KontrolPaneli({ genislik, n, rakamlar, etkin, notModu, ipucuKalan, ipucuVar, ipucuYok, onRakam, onGeriAl, onSil, onNot, onIpucu }: {
+  genislik: number; n: number; rakamlar: RakamDurumu[]; etkin: number; notModu: boolean; ipucuKalan: number; ipucuVar: boolean; ipucuYok?: boolean;
   onRakam: (v: number) => void; onGeriAl: () => void; onSil: () => void; onNot: () => void; onIpucu: () => void;
 }) {
   const ic = genislik - 16, bosluk = n === 9 ? 5 : 8;
@@ -36,12 +36,12 @@ export function KontrolPaneli({ genislik, n, rakamlar, etkin, notModu, ipucuKala
             <View style={[s.anahtar, notModu && { backgroundColor: '#7FB2FF' }]}><View style={[s.anahtarTop, notModu && { transform: [{ translateX: 8 }] }]} /></View>
           </View>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={`İpucu, ${ipucuKalan} hakkın kaldı`} disabled={!ipucuVar} onPress={onIpucu}
+        {!ipucuYok && <Pressable accessibilityRole="button" accessibilityLabel={`İpucu, ${ipucuKalan} hakkın kaldı`} disabled={!ipucuVar} onPress={onIpucu}
           style={({ pressed }) => [s.arac, s.ipucu, !ipucuVar && { opacity: 0.55 }, pressed && { transform: [{ translateY: 2 }] }]}>
           <View style={s.ipucuMaskot}><Maskot hal={ipucuVar ? 'mutlu' : 'dusunuyor'} boyut={26} /></View>
           <Text style={[s.aracYazi, { color: R.lacivert }]}>İpucu</Text>
           <View style={s.sayac}><Text style={s.sayacYazi}>{ipucuKalan}</Text></View>
-        </Pressable>
+        </Pressable>}
       </View>
       <View style={[s.rakamlar, { gap: bosluk }]}>
         {rakamlar.map(({ v, yerlesen }) => {

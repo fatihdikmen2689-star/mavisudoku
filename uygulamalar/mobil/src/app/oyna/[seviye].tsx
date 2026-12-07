@@ -12,9 +12,10 @@ import { oku, yaz, sil } from '../../lib/depo.ts';
 import { useOturum } from '../../lib/oturum.tsx';
 import { sureMetni, sayi, SEVIYE_UI } from '../../lib/bicim.ts';
 import { R, Y } from '../../lib/tema.ts';
-import type { BittiSonucu, VerilenOyun } from '../../lib/tipler.ts';
+import type { BittiSonucu, VerilenOyun, OdaDurumu } from '../../lib/tipler.ts';
 import { Tahta } from '../../bilesenler/Tahta.tsx';
 import { KontrolPaneli, IpucuKarti } from '../../bilesenler/KontrolPaneli.tsx';
+import { useOda } from '../../lib/oda.ts';
 import { Dugme, Uyari, Yazi, Yukleniyor } from '../../bilesenler/ortak.tsx';
 import { Banner } from '../../reklam/Banner';
 import { Maskot } from '../../bilesenler/Maskot.tsx';
@@ -31,7 +32,10 @@ const anahtar = (oyunId: number) => `ms.oyun.${oyunId}`;
 const cozumAc = (k: string, a: number) => [...k].map((c, i) => Number(String.fromCharCode(c.charCodeAt(0) ^ (((a * 31 + i * 17) % 23) + 1))));
 
 export default function OyunEkrani() {
-  const p = useLocalSearchParams<{ seviye: string; bulmaca?: string; sor?: string }>();
+  const p = useLocalSearchParams<{ seviye: string; bulmaca?: string; sor?: string; oda?: string }>();
+  /** Çok oyunculu oda: ortak başlangıç, ipucu ve duraklatma yok */
+  const odaKod = p.oda && /^[A-Z2-9]{6}$/.test(String(p.oda).toUpperCase()) ? String(p.oda).toUpperCase() : undefined;
+  const yaris = !!odaKod;
   const seviye = (SEVIYE_SIRASI as string[]).includes(p.seviye) ? (p.seviye as SeviyeId) : 'kolay';
   const istenen = Number(p.bulmaca) > 0 ? Number(p.bulmaca) : undefined;
   const { oyuncu } = useOturum();
@@ -67,11 +71,11 @@ export default function OyunEkrani() {
       const dolu = kayitli?.girilen.filter((v) => v > 0).length ?? 0;
       const sure = kayitli?.gecen ?? o.gecenSaniye;
       if (sorulsun && !yeni && o.devam && (dolu > 0 || sure >= 20)) { setDevamSor({ bulmacaId: o.bulmacaId, dolu, sure }); setDuraklat(true); }
-      if (!cocuk) gecisHazirla();
+      if (!cocuk && !yaris) gecisHazirla();
     } catch (e) {
       setHata(e instanceof ApiHatasi ? e.message : 'Bulmaca yüklenemedi.');
     }
-  }, [seviye, istenen, cocuk]);
+  }, [seviye, istenen, cocuk, yaris]);
 
   const ilkSor = p.sor === '1';
   useEffect(() => { if (oyuncu) void yukle(false, ilkSor); }, [oyuncu, yukle, ilkSor]);
@@ -87,9 +91,9 @@ export default function OyunEkrani() {
   // Süre: duraklatınca ya da uygulama arka plandayken durur
   const [onPlanda, setOnPlanda] = useState(AppState.currentState === 'active');
   useEffect(() => {
-    const a = AppState.addEventListener('change', (s) => { setOnPlanda(s === 'active'); if (s !== 'active') setDuraklat(true); });
+    const a = AppState.addEventListener('change', (s) => { setOnPlanda(s === 'active'); if (s !== 'active' && !yaris) setDuraklat(true); });
     return () => a.remove();
-  }, []);
+  }, [yaris]);
   // Hız puanı duraklatılan / arka plandaki süreyi saymasın: oyuna dönüşte "saat sıfırla" işareti
   const oncekiDurdu = useRef(false);
   useEffect(() => {
@@ -98,7 +102,7 @@ export default function OyunEkrani() {
     oncekiDurdu.current = durdu;
   }, [duraklat, onPlanda]);
   useEffect(() => {
-    if (!oyun || bitti || duraklat || !onPlanda) return;
+    if (!oyun || bitti || duraklat || !onPlanda || yaris) return;
     const t = setInterval(() => setIlerleme((x) => (x ? { ...x, gecen: x.gecen + 1 } : x)), 1000);
     return () => clearInterval(t);
   }, [oyun, bitti, duraklat, onPlanda]);
@@ -111,7 +115,7 @@ export default function OyunEkrani() {
       const v = await api<{ sonuc: BittiSonucu }>(`/api/oyun/${oyun.oyunId}/bitir`, { govde: { cevap, sure: x.gecen, hata: x.hata, ipucu: x.ipucu, hamleler: x.hamleler ?? [], ipuclari: x.ipuclari ?? [], bastan: x.bastan === true } });
       setSonuc(v.sonuc);
       void sil(anahtar(oyun.oyunId));
-      bulmacaBitti(cocuk);
+      if (!yaris) bulmacaBitti(cocuk);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
     } catch (e) {
       setHata(e instanceof ApiHatasi ? e.message : 'Sonuç gönderilemedi.');
@@ -119,7 +123,7 @@ export default function OyunEkrani() {
     } finally {
       setGonderiliyor(false);
     }
-  }, [oyun, bulmaca, cocuk]);
+  }, [oyun, bulmaca, cocuk, yaris]);
 
   // Tahta doğru dolunca bir kez gönder
   useEffect(() => {
@@ -172,7 +176,7 @@ export default function OyunEkrani() {
   };
   const ipucuSiniri = IPUCU_HAKKI[seviye];
   const ipucuBaslat = () => {
-    if (!oyun || bitti || duraklat || !ilerleme || ilerleme.ipucu >= ipucuSiniri) return;
+    if (!oyun || bitti || duraklat || yaris || !ilerleme || ilerleme.ipucu >= ipucuSiniri) return;
     const plan = ipucuPlani(bulmaca, ilerleme.girilen, cozum, d, secili);
     if (plan) setIpucuAkis({ plan, adim: 0 });
   };
@@ -218,6 +222,15 @@ export default function OyunEkrani() {
   const x = ilerleme;
   const kalan = x ? bulmaca.filter((v, i) => !v && !x.girilen[i]).length : 0;
   const dogruSayisi = x ? bulmaca.filter((v, i) => !v && x.girilen[i] === cozum[i]).length : 0;
+  const oda = useOda(odaKod, dogruSayisi, x?.hata ?? 0, canli?.ham ?? 0);
+  const bekliyor = yaris && !oda.basladi;
+  // Odada süre ortak başlangıç anından sayılır; duraklatılamaz
+  const odaBaslangic = oda.baslangic;
+  useEffect(() => {
+    if (!yaris || !oyun || bitti || odaBaslangic === null) return;
+    const t = setInterval(() => setIlerleme((v) => (v ? { ...v, gecen: Math.max(0, Math.floor((Date.now() - odaBaslangic) / 1000)) } : v)), 500);
+    return () => clearInterval(t);
+  }, [yaris, oyun, bitti, odaBaslangic]);
 
   const ipA = ipucuAkis ? ipucuAkis.plan.adimlar[ipucuAkis.adim] : null;
   const ipBoya = ipucuAkis && ipA ? { hedef: ipucuAkis.plan.hucre, rakam: ipucuAkis.plan.rakam, hedefGoster: !!ipA.hedefGoster, vurgu: ipA.vurgu, engel: ipA.engel ?? [] } : null;
@@ -243,7 +256,7 @@ export default function OyunEkrani() {
               <Text accessibilityRole="timer" style={s.sure}>{sureMetni(x?.gecen ?? 0)}</Text>
               <Text style={s.skorPuan} accessibilityLabel={`Puan ${canli?.ham ?? 0}`}><Text style={s.skorEtiket}>PUAN </Text>{sayi(canli?.ham ?? 0)}</Text>
             </View>
-            {!bitti && oyun && (
+            {!bitti && oyun && !yaris && (
               <Pressable accessibilityRole="button" accessibilityLabel={duraklat ? 'Devam et' : 'Duraklat'} onPress={() => { if (!devamSor) setDuraklat((v) => !v); }} hitSlop={10} style={s.kareDugme}>
                 <Text style={{ color: '#fff', fontFamily: Y.kalin, fontSize: 14 }}>{duraklat ? '▶' : 'II'}</Text>
               </Pressable>
@@ -260,7 +273,8 @@ export default function OyunEkrani() {
               : <Dugme tur="ikincil" metin="Yeni bulmaca" onPress={() => void yukle(true)} />}
           </View>
         )}
-        {sonuc && <SonucPaneli sonuc={sonuc} uye={oyuncu?.tip === 'uye'} ad={oyuncu?.ad ?? ''} genislik={boyut} izgara={cozum.join('')}
+        {sonuc && odaKod && <OdaBitti kod={odaKod} puan={sonuc.puan} sure={sonuc.sure} genislik={boyut} durum={oda.durum} />}
+        {sonuc && !odaKod && <SonucPaneli sonuc={sonuc} uye={oyuncu?.tip === 'uye'} ad={oyuncu?.ad ?? ''} genislik={boyut} izgara={cozum.join('')}
           onSiradaki={() => { siradakiyeGecerken(); void yukle(true); }} />}
         {!sonuc && oyun && x && (
           <>
@@ -268,7 +282,7 @@ export default function OyunEkrani() {
               <KareTezahurat oyunId={oyun.oyunId} dogru={dogruSayisi} toplam={bulmaca.filter((v) => !v).length} durdu={duraklat || bitti} />
               <View style={{ flexDirection: 'row', gap: 14 }}>
                 <Yazi style={s.durumYazi}>Hata <Text style={{ color: '#E07A10', fontFamily: Y.kalin }}>{x.hata}</Text></Yazi>
-                <Yazi style={s.durumYazi}>İpucu <Text style={{ fontFamily: Y.kalin }}>{x.ipucu}/{ipucuSiniri}</Text></Yazi>
+                {!yaris && <Yazi style={s.durumYazi}>İpucu <Text style={{ fontFamily: Y.kalin }}>{x.ipucu}/{ipucuSiniri}</Text></Yazi>}
               </View>
               {delta !== 0 && (
                 <Animated.Text pointerEvents="none" style={[s.ucan, { color: delta > 0 ? (sonAdim?.tur === 'birim' || sonAdim?.tur === 'bitis' ? '#B07A00' : '#14804A') : '#C2661A',
@@ -280,7 +294,14 @@ export default function OyunEkrani() {
             </View>
             <View>
               <Tahta d={d} boyut={boyut} bulmaca={bulmaca} girilen={x.girilen} notlar={x.notlar} cozum={cozum} secili={ipucuAkis ? -1 : secili}
-                hataGoster ayniVurgula kapali={duraklat && !devamSor} onSec={setSecili} cakisma={ipucuAkis ? undefined : cakismalar} ipuclari={x.ipuclari} ipucu={ipBoya} />
+                hataGoster ayniVurgula kapali={(duraklat && !devamSor) || bekliyor} onSec={setSecili} cakisma={ipucuAkis ? undefined : cakismalar} ipuclari={x.ipuclari} ipucu={ipBoya} />
+              {bekliyor && (
+                <View style={[StyleSheet.absoluteFill, s.perde]}>
+                  <Yazi style={{ fontFamily: Y.kalin, fontSize: 18, color: R.lacivert }}>{oda.durum?.oyuncular.length ?? ''} kişilik oda</Yazi>
+                  <Text style={{ fontFamily: Y.kalin, fontSize: 72, color: R.mavi }}>{oda.durum ? oda.kalanSaniye : '…'}</Text>
+                  <Yazi style={{ fontFamily: Y.yari, color: R.soluk }}>{oda.durum ? 'saniye sonra başlıyor' : 'Oda bilgisi alınıyor'}</Yazi>
+                </View>
+              )}
               {duraklat && !devamSor && (
                 <View style={[StyleSheet.absoluteFill, s.perde]}>
                   <Yazi style={{ fontFamily: Y.kalin, fontSize: 20, color: R.lacivert }}>Oyun duraklatıldı</Yazi>
@@ -308,16 +329,56 @@ export default function OyunEkrani() {
                 onKapat={() => setIpucuAkis(null)} />
             ) : (
               <KontrolPaneli genislik={boyut} n={d.n} rakamlar={rakamlar} etkin={secili >= 0 ? bulmaca[secili] || x.girilen[secili] : 0} notModu={notModu}
-                ipucuKalan={Math.max(0, ipucuSiniri - x.ipucu)} ipucuVar={x.ipucu < ipucuSiniri && !duraklat}
+                ipucuKalan={Math.max(0, ipucuSiniri - x.ipucu)} ipucuVar={x.ipucu < ipucuSiniri && !duraklat} ipucuYok={yaris}
                 onRakam={rakamGir} onGeriAl={geriAl} onSil={temizle} onNot={() => setNotModu((v) => !v)} onIpucu={ipucuBaslat} />
             )}
-            <View style={{ width: boyut }}><YeniOyunSecici seviye={seviye} onAyniSeviye={yeniOyunIste} onBastan={bastan} /></View>
+            {odaKod ? <OdaSiralama genislik={boyut} durum={oda.durum} benimDogru={dogruSayisi} benimPuan={canli?.ham ?? 0} />
+              : <View style={{ width: boyut }}><YeniOyunSecici seviye={seviye} onAyniSeviye={yeniOyunIste} onBastan={bastan} /></View>}
+            {oda.hata && <View style={{ width: boyut }}><Uyari metin={oda.hata} /></View>}
             {gonderiliyor && <Yazi style={{ color: R.soluk }}>Çözümün kontrol ediliyor…</Yazi>}
           </>
         )}
         {!oyun && !hata && !sonuc && <Yukleniyor metin="Bulmaca hazırlanıyor…" />}
       </ScrollView>
-      {!cocuk && <Banner />}
+      {!cocuk && !yaris && <Banner />}
+    </View>
+  );
+}
+
+/** Odada canlı sıralama: ilerleme ve puan (bitirenler kesin puanla) */
+function OdaSiralama({ genislik, durum, benimDogru, benimPuan }: { genislik: number; durum: OdaDurumu | null; benimDogru: number; benimPuan: number }) {
+  const toplam = durum?.bosHucre ?? 0;
+  const liste = (durum?.oyuncular ?? []).map((o) => (o.ben && !o.bitti ? { ...o, dogru: benimDogru, canliPuan: benimPuan } : o));
+  const sirali = [...liste].sort((a, b) => Number(b.bitti) - Number(a.bitti) || (b.bitti && a.bitti ? (b.puan ?? 0) - (a.puan ?? 0) : b.canliPuan - a.canliPuan));
+  return (
+    <View style={[s.odaKart, { width: genislik }]}>
+      <Text accessibilityRole="header" style={{ fontFamily: Y.kalin, fontSize: 16, color: R.lacivert }}>Oda sıralaması</Text>
+      {sirali.map((o, i) => (
+        <View key={o.ad} style={[s.odaSatir, o.ben && { backgroundColor: R.acik, borderWidth: 2, borderColor: R.maviAcik }]}>
+          <View style={[s.odaSira, i === 0 && { backgroundColor: '#F5B82E' }, i === 1 && { backgroundColor: '#C9D3E0' }, i === 2 && { backgroundColor: '#E3A877' }]}><Text style={{ fontFamily: Y.kalin, fontSize: 12, color: R.lacivert }}>{i + 1}</Text></View>
+          <View style={{ flex: 1, gap: 4 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text numberOfLines={1} style={{ fontFamily: Y.kalin, fontSize: 13.5, color: R.lacivert, flexShrink: 1 }}>{o.ben ? 'Sen' : o.ad}</Text>
+              <Text style={{ fontFamily: Y.normal, fontSize: 12.5, color: R.soluk }}>{o.bitti ? 'Bitirdi' : `${o.dogru}/${toplam}`}</Text>
+            </View>
+            <View style={s.odaCubuk}><View style={{ height: '100%', borderRadius: 3, backgroundColor: o.ben ? R.maviAcik : '#8FB8FF', width: `${toplam ? ((o.bitti ? toplam : o.dogru) / toplam) * 100 : 0}%` }} /></View>
+          </View>
+          <Text style={{ fontFamily: Y.kalin, fontSize: 16, color: R.mavi, minWidth: 44, textAlign: 'right', fontVariant: ['tabular-nums'] }}>{sayi(o.bitti && o.puan != null ? o.puan : o.canliPuan)}</Text>
+        </View>
+      ))}
+      <Text style={{ fontFamily: Y.normal, fontSize: 12, color: R.soluk }}>Kazananı puan belirler. Odada ipucu ve duraklatma yoktur.</Text>
+    </View>
+  );
+}
+
+function OdaBitti({ kod, puan, sure, genislik, durum }: { kod: string; puan: number; sure: number; genislik: number; durum: OdaDurumu | null }) {
+  const ben = durum?.oyuncular.find((o) => o.ben);
+  return (
+    <View style={[s.odaKart, { width: genislik, alignItems: 'center', paddingVertical: 20 }]}>
+      <Maskot hal="kutlama" boyut={80} />
+      <Text style={{ fontFamily: Y.kalin, fontSize: 22, color: R.lacivert, textAlign: 'center' }}>{durum?.bitti && ben?.sira ? (ben.sira === 1 ? 'Odada birincisin! 🏆' : `Odada ${ben.sira}. oldun`) : 'Bitirdin! Diğerleri hâlâ çözüyor…'}</Text>
+      <Yazi style={{ color: R.soluk }}>Puanın {sayi(puan)} · {sureMetni(sure)}</Yazi>
+      <Dugme metin="Oda sonuçları" onPress={() => router.replace(`/oda/${kod}`)} style={{ alignSelf: 'stretch' }} />
     </View>
   );
 }
@@ -386,6 +447,10 @@ const s = StyleSheet.create({
   kareDugme: { width: 34, height: 34, borderRadius: 9, backgroundColor: R.lacivert2, alignItems: 'center', justifyContent: 'center' },
   durum: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', zIndex: 5 },
   durumYazi: { color: R.soluk, fontSize: 14 },
+  odaKart: { backgroundColor: '#fff', borderRadius: 18, padding: 14, gap: 8, borderWidth: 1, borderColor: R.cizgi },
+  odaSatir: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8, borderRadius: 12, backgroundColor: '#F7F9FC' },
+  odaSira: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#DCE5F1', alignItems: 'center', justifyContent: 'center' },
+  odaCubuk: { height: 6, borderRadius: 3, backgroundColor: '#E4EBF5', overflow: 'hidden' },
   perde: { backgroundColor: 'rgba(243,247,252,0.94)', borderRadius: 10, alignItems: 'center', justifyContent: 'center', gap: 14 },
   sonuc: { backgroundColor: '#123A75', borderRadius: 22, padding: 18, gap: 12, overflow: 'hidden' },
   isik: { position: 'absolute', top: -120, left: -80, width: 320, height: 320, borderRadius: 160, backgroundColor: '#3E8BFF', opacity: 0.35 },

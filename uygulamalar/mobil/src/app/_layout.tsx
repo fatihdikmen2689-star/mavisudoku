@@ -28,6 +28,8 @@ export default function KokDuzen() {
           <Stack.Screen name="kayit" options={{ title: 'Kayıt ol', presentation: 'modal' }} />
           <Stack.Screen name="profil" options={{ title: 'Profil' }} />
           <Stack.Screen name="ayarlar" options={{ title: 'Ayarlar' }} />
+          <Stack.Screen name="arkadas" options={{ title: 'Arkadaşlarınla oyna' }} />
+          <Stack.Screen name="oda/[kod]" options={{ title: 'Sudoku odası' }} />
         </Stack>
       </OturumSaglayici>
     </SafeAreaProvider>
