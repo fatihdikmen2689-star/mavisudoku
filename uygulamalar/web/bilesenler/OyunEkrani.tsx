@@ -29,7 +29,9 @@ const EK_HAK_SINIRI = EK_HAK;
 interface Adim { i: number; deger: number; not: number }
 /** hamleler: [zaman (ms), hücre, rakam] — sunucu sıralamaya almadan önce zamanlamanın insana uygunluğuna bakar */
 /** ekHata/ekIpucu: ödüllü reklamla kazanılan ek haklar (bulmaca başına en fazla EK_HAK_SINIRI) */
-interface Ilerleme { girilen: number[]; notlar: number[]; hata: number; ipucu: number; gecen: number; hamleler?: [number, number, number][]; ekHata?: number; ekIpucu?: number; bastan?: boolean; ipuclari?: number[] }
+interface Ilerleme { girilen: number[]; notlar: number[]; hata: number; ipucu: number; gecen: number; hamleler?: [number, number, number][]; ekHata?: number; ekIpucu?: number; bastan?: boolean; ipuclari?: number[];
+  /** Açılmış ama henüz yerleştirilmemiş ipucu [hücre, reklamla mı]: yenileme ya da sayfa değişiminde kart yeniden açılır, hak mutlaka harcanır */
+  ipucuBekleyen?: [number, boolean] }
 
 const MOD_ANAHTAR = 'ms:oyun-modu';
 const IPUCU_ANAHTAR = 'ms:ilk-ipucu';
@@ -350,14 +352,26 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
       return { ...p, girilen, notlar };
     });
   };
-  /** Açıklamalı ipucunu başlatır (ipucu hakkı ✓ ile uygulanınca harcanır) */
-  const ipucuBaslat = (ekle = false) => {
+  /** Açıklamalı ipucunu başlatır. Açılan ipucundan çıkış yok: kart ancak rakam yerleşince kapanır (hak o an harcanır) */
+  const ipucuBaslat = (ekle = false, hedef = secili) => {
     if (!oyun || bitti || duraklat || yaris || hakBitti || !ilerleme) return;
     if (!ekle && ilerleme.ipucu >= ipucuSiniri) return;
-    const plan = ipucuPlani(bulmaca, ilerleme.girilen, cozum, d, secili);
+    const plan = ipucuPlani(bulmaca, ilerleme.girilen, cozum, d, hedef);
     if (!plan) return;
     setIpucuAkis({ plan, adim: 0, ekle });
+    guncelle((p) => ({ ...p, ipucuBekleyen: [plan.hucre, ekle] }));
   };
+  // Yarıda bırakılmış ipucu (sayfa yenilendi, başka seviyeye gidip dönüldü, duraklatıldı): kart yeniden açılır
+  const bekleyenIpucu = ilerleme?.ipucuBekleyen;
+  useEffect(() => {
+    if (!bekleyenIpucu || ipucuAkis || !oyun || bitti || duraklat || yaris || hakBitti || !ilerleme) return;
+    const [h, ekle] = bekleyenIpucu;
+    const plan = !bulmaca[h] && ilerleme.girilen[h] !== cozum[h] ? ipucuPlani(bulmaca, ilerleme.girilen, cozum, d, h) : null;
+    if (plan) { setSecili(h); setIpucuAkis({ plan, adim: 0, ekle }); }
+    else guncelle((p) => ({ ...p, ipucuBekleyen: undefined }));
+  }, [bekleyenIpucu, ipucuAkis, oyun, bitti, duraklat, yaris, hakBitti]);
+  /** İpucu kapandıktan hemen sonra aynı yere gelen tıklama (ör. Yeni oyun) yanlışlıkla sayılmasın */
+  const ipucuKapanis = useRef(0);
   const ipucuVer = (ekle = false, hedef?: number) => {
     if (!oyun || bitti || duraklat || yaris || hakBitti || !ilerleme) return;
     if (!ekle && ilerleme.ipucu >= ipucuSiniri) return;
@@ -372,7 +386,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
       for (const j of d.komsular[i]) notlar[j] &= ~(1 << (cozum[i] - 1));
       sonGiris.current = i;
       birimDalgasi(i, girilen);
-      return { ...p, girilen, notlar, ipuclari: [...(p.ipuclari ?? []), i], ipucu: p.ipucu + 1, ekIpucu: (p.ekIpucu ?? 0) + (ekle ? 1 : 0), hamleler: [...(p.hamleler ?? []), [Date.now(), i, cozum[i]]] };
+      return { ...p, girilen, notlar, ipucuBekleyen: undefined, ipuclari: [...(p.ipuclari ?? []), i], ipucu: p.ipucu + 1, ekIpucu: (p.ekIpucu ?? 0) + (ekle ? 1 : 0), hamleler: [...(p.hamleler ?? []), [Date.now(), i, cozum[i]]] };
     });
   };
   /** Ödüllü reklam: izlenirse ödül verilir; reklam hiç gelmezse oyuncu cezalandırılmaz, hak yine verilir */
@@ -394,7 +408,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
     const dinle = (e: KeyboardEvent) => {
       if (!oyun || bitti || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.ctrlKey || e.metaKey) return;
       const n = d.n;
-      if (ipucuAkis) { if (e.key === 'Escape') setIpucuAkis(null); return; }
+      if (ipucuAkis) return; // açılan ipucundan çıkış yok
       if (/^[1-9]$/.test(e.key) && Number(e.key) <= n) { rakamGir(Number(e.key)); e.preventDefault(); return; }
       const yon: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n };
       if (e.key in yon) {
@@ -635,7 +649,8 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
                   <div className="perde"><div><p>Oyun duraklatıldı</p><button type="button" className="ana-btn" onClick={() => setDuraklat(false)}>Devam et</button></div></div>
                 )}
               </div>
-              <div className="kontrol">
+              {/* İpucu kapandıktan hemen sonra aynı yere gelen tıklama (Yeni oyun, rakam tuşu) yok sayılır */}
+              <div className="kontrol" onClickCapture={(e) => { if (!ipucuAkis && Date.now() - ipucuKapanis.current < 900) { e.preventDefault(); e.stopPropagation(); } }}>
                 {ipucuAkis && (() => {
                   const { plan, adim } = ipucuAkis;
                   const a = plan.adimlar[adim], son = adim === plan.adimlar.length - 1;
@@ -643,7 +658,6 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
                     <div className="ip-kart" role="dialog" aria-labelledby="ip-baslik" aria-live="polite">
                       <div className="ip-ust">
                         <span className="ip-etiket">İpucu · Adım {adim + 1}/{plan.adimlar.length}</span>
-                        <button type="button" className="ip-kapat" aria-label="İpucunu kapat" onClick={() => setIpucuAkis(null)}>×</button>
                       </div>
                       <div className="ip-maskot" aria-hidden="true"><Maskot boyut={78} hal={son ? 'mutlu' : 'dusunuyor'} /></div>
                       <div className="ip-balon">
@@ -654,7 +668,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
                       <div className="ip-alt">
                         <button type="button" className="ip-ok ip-geri" aria-label="Önceki adım" disabled={adim === 0} onClick={() => setIpucuAkis({ ...ipucuAkis, adim: adim - 1 })}>←</button>
                         {son
-                          ? <button type="button" className="ip-ok ip-uygula" aria-label="Rakamı yerleştir" onClick={() => { const { plan: pl, ekle } = ipucuAkis; setIpucuAkis(null); setSecili(pl.hucre); ipucuVer(ekle, pl.hucre); }}>Yerleştir <span aria-hidden="true">✓</span></button>
+                          ? <button type="button" className="ip-ok ip-uygula" aria-label="Rakamı yerleştir" onClick={() => { const { plan: pl, ekle } = ipucuAkis; ipucuKapanis.current = Date.now(); setIpucuAkis(null); setSecili(pl.hucre); ipucuVer(ekle, pl.hucre); }}>Yerleştir <span aria-hidden="true">✓</span></button>
                           : <button type="button" className="ip-ok ip-ileri" aria-label="Sonraki adım" onClick={() => setIpucuAkis({ ...ipucuAkis, adim: adim + 1 })}>Devam <span aria-hidden="true">→</span></button>}
                       </div>
                     </div>
@@ -706,12 +720,12 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
                   })}
                 </div>
                 </div>
-                {!yaris && <YeniOyunMenusu seviye={seviye} onAyniSeviye={() => {
+                {!yaris && <div className="yeni-oyun-sarma"><YeniOyunMenusu seviye={seviye} onAyniSeviye={() => {
                   // Aynı seviyede Yeni oyun: her zaman sor, devam mı yeni mi (yarıda bırakılan bulmacanın puanı yazılmaz)
                   const dolu = p.girilen.filter((x, i) => x > 0 && !bulmaca[i]).length;
                   if (!bitti) { setDevamSor({ bulmacaId: oyun.bulmacaId, dolu, sure: p.gecen }); setDuraklat(true); }
                   else yeniBulmaca();
-                }} onBastan={bastan} />}
+                }} onBastan={bastan} /></div>}
                 {!yaris && <KareTezahurat oyunId={oyun.oyunId} dogru={dogruSayisi} toplam={bulmaca.filter((v) => !v).length} durdu={duraklat || bitti} />}
               </div>
               </div>

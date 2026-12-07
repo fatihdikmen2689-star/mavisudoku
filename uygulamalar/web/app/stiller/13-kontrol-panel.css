@@ -93,14 +93,15 @@ html.koyu .kontrol-panel .araclar .ipucu-tus.ekle { background: var(--turuncu); 
 .ip-etiket { padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .1); color: #DCE8FF; font-size: 12.5px; font-weight: 700; letter-spacing: .2px; }
 .kontrol .ip-kapat { position: static; width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, .08); color: #DCE8FF; font-size: 22px; line-height: 1; }
 .kontrol .ip-kapat:hover { background: rgba(255, 255, 255, .16); }
-.ip-maskot { margin-top: auto; line-height: 0; }
+/* Devam düğmesi balonun hemen altında: kartın dibinde değil (kart kapanınca orada Yeni oyun düğmesi belirir) */
+.ip-maskot { margin-top: 14px; line-height: 0; }
 .ip-maskot svg { display: block; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .25)); }
 .ip-balon { position: relative; width: 100%; padding: 14px 16px; border-radius: 18px; background: #fff; text-align: left; }
 .ip-balon::before { content: ''; position: absolute; top: -9px; left: 50%; width: 18px; height: 18px; background: #fff; border-radius: 3px; transform: translateX(-50%) rotate(45deg); }
 .kontrol .ip-kart h3 { position: relative; margin: 0 0 6px; font-size: 18px; color: var(--lacivert); }
 .kontrol .ip-kart p { position: relative; margin: 0; max-width: none; font-size: 15px; line-height: 1.5; color: #3B4B63; }
 .kontrol .ip-kart p b { color: var(--mavi); }
-.kontrol .ip-noktalar { margin-top: auto; gap: 6px; }
+.kontrol .ip-noktalar { margin-top: 2px; gap: 6px; }
 .kontrol .ip-noktalar i { width: 8px; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .22); transition: width .25s ease, background-color .25s ease; }
 .kontrol .ip-noktalar i.gecti { background: #7FB2FF; }
 .kontrol .ip-noktalar i.acik { width: 22px; background: #fff; }

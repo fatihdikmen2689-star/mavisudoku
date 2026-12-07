@@ -25,7 +25,9 @@ import { gecisHazirla, bulmacaBitti, siradakiyeGecerken } from '../../reklam/gec
 
 interface Adim { i: number; deger: number; not: number }
 /** hamleler: [zaman (ms), hücre, rakam] — sunucu sıralamaya almadan önce zamanlamanın insana uygunluğuna bakar */
-interface Ilerleme { girilen: number[]; notlar: number[]; hata: number; ipucu: number; gecen: number; hamleler?: [number, number, number][]; ipuclari?: number[]; bastan?: boolean }
+interface Ilerleme { girilen: number[]; notlar: number[]; hata: number; ipucu: number; gecen: number; hamleler?: [number, number, number][]; ipuclari?: number[]; bastan?: boolean;
+  /** Açılmış ama yerleştirilmemiş ipucu: uygulama kapanıp açılsa da kart yeniden açılır, hak mutlaka harcanır */
+  ipucuBekleyen?: number }
 const anahtar = (oyunId: number) => `ms.oyun.${oyunId}`;
 
 /** Sunucunun karıştırdığı çözümü açar (web ile aynı işlem) */
@@ -178,8 +180,19 @@ export default function OyunEkrani() {
   const ipucuBaslat = () => {
     if (!oyun || bitti || duraklat || yaris || !ilerleme || ilerleme.ipucu >= ipucuSiniri) return;
     const plan = ipucuPlani(bulmaca, ilerleme.girilen, cozum, d, secili);
-    if (plan) setIpucuAkis({ plan, adim: 0 });
+    if (!plan) return;
+    setIpucuAkis({ plan, adim: 0 });
+    guncelle((x) => ({ ...x, ipucuBekleyen: plan.hucre }));
   };
+  // Yarıda kalan ipucu (uygulama kapandı, sayfadan çıkıldı): kart yeniden açılır; açılan ipucundan çıkış yok
+  const bekleyenIpucu = ilerleme?.ipucuBekleyen;
+  useEffect(() => {
+    if (bekleyenIpucu === undefined || ipucuAkis || !oyun || bitti || duraklat || yaris || !ilerleme) return;
+    const h = bekleyenIpucu;
+    const plan = !bulmaca[h] && ilerleme.girilen[h] !== cozum[h] ? ipucuPlani(bulmaca, ilerleme.girilen, cozum, d, h) : null;
+    if (plan) { setSecili(h); setIpucuAkis({ plan, adim: 0 }); }
+    else guncelle((x) => ({ ...x, ipucuBekleyen: undefined }));
+  }, [bekleyenIpucu, ipucuAkis, oyun, bitti, duraklat, yaris]);
   const ipucuVer = (hedef: number) => {
     if (!oyun || bitti || !ilerleme || ilerleme.ipucu >= ipucuSiniri) return;
     let i = hedef;
@@ -191,7 +204,7 @@ export default function OyunEkrani() {
       const girilen = x.girilen.slice(), notlar = x.notlar.slice();
       girilen[i] = cozum[i]; notlar[i] = 0;
       for (const j of d.komsular[i]) notlar[j] &= ~(1 << (cozum[i] - 1));
-      return { ...x, girilen, notlar, ipucu: x.ipucu + 1, ipuclari: [...(x.ipuclari ?? []), i], hamleler: [...(x.hamleler ?? []), [Date.now(), i, cozum[i]] as [number, number, number]] };
+      return { ...x, girilen, notlar, ipucuBekleyen: undefined, ipucu: x.ipucu + 1, ipuclari: [...(x.ipuclari ?? []), i], hamleler: [...(x.hamleler ?? []), [Date.now(), i, cozum[i]] as [number, number, number]] };
     });
   };
 
@@ -325,8 +338,7 @@ export default function OyunEkrani() {
               <IpucuKarti genislik={boyut} plan={ipucuAkis.plan} adim={ipucuAkis.adim}
                 onGeri={() => setIpucuAkis({ ...ipucuAkis, adim: ipucuAkis.adim - 1 })}
                 onIleri={() => setIpucuAkis({ ...ipucuAkis, adim: ipucuAkis.adim + 1 })}
-                onYerlestir={() => { const h = ipucuAkis.plan.hucre; setIpucuAkis(null); ipucuVer(h); }}
-                onKapat={() => setIpucuAkis(null)} />
+                onYerlestir={() => { const h = ipucuAkis.plan.hucre; setIpucuAkis(null); ipucuVer(h); }} />
             ) : (
               <KontrolPaneli genislik={boyut} n={d.n} rakamlar={rakamlar} etkin={secili >= 0 ? bulmaca[secili] || x.girilen[secili] : 0} notModu={notModu}
                 ipucuKalan={Math.max(0, ipucuSiniri - x.ipucu)} ipucuVar={x.ipucu < ipucuSiniri && !duraklat} ipucuYok={yaris}

@@ -1,6 +1,6 @@
 {
   "name": "@mavisudoku/mobil",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",

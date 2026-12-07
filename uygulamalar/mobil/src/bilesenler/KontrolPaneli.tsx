@@ -74,8 +74,9 @@ function Arac({ etiket, onPress, simge }: { etiket: string; onPress: () => void;
 }
 
 /** Açıklamalı ipucu kartı: maskot anlatır, adım adım; son adımda turuncu "Yerleştir" */
-export function IpucuKarti({ genislik, plan, adim, onGeri, onIleri, onYerlestir, onKapat }: {
-  genislik: number; plan: IpucuPlani; adim: number; onGeri: () => void; onIleri: () => void; onYerlestir: () => void; onKapat: () => void;
+/** Açılan ipucundan çıkış yok: kart ancak rakam yerleşince kapanır */
+export function IpucuKarti({ genislik, plan, adim, onGeri, onIleri, onYerlestir }: {
+  genislik: number; plan: IpucuPlani; adim: number; onGeri: () => void; onIleri: () => void; onYerlestir: () => void;
 }) {
   const a = plan.adimlar[adim];
   const son = adim === plan.adimlar.length - 1;
@@ -84,7 +85,6 @@ export function IpucuKarti({ genislik, plan, adim, onGeri, onIleri, onYerlestir,
       <LaciZemin yaricap={18} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <View style={s.etiket}><Text style={s.etiketYazi}>İpucu · Adım {adim + 1}/{plan.adimlar.length}</Text></View>
-        <Pressable accessibilityRole="button" accessibilityLabel="İpucunu kapat" onPress={onKapat} hitSlop={8} style={s.kapat}><Text style={{ color: ACIK, fontSize: 20, lineHeight: 22 }}>×</Text></Pressable>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Maskot hal={son ? 'mutlu' : 'dusunuyor'} boyut={58} />
