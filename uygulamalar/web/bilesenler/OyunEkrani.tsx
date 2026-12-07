@@ -22,7 +22,7 @@ import { HikayePaylas } from './HikayePaylas.tsx';
 import { InstagramBaglanti } from './Instagram.tsx';
 import { sesCal, sesAcikMi, sesAyarla } from '../lib/ses.ts';
 import { odulluAcik, odulluReklamGoster } from '../lib/odullu.ts';
-import { ipucuPlani, kalinParcala, type IpucuPlani } from '../lib/ipucu-aciklama.ts';
+import { ipucuPlani, kalinParcala, type IpucuPlani } from '@mavisudoku/motor';
 import { olayGonder } from './Olcum.tsx';
 const EK_HAK_SINIRI = EK_HAK;
 

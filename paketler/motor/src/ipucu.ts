@@ -3,7 +3,7 @@
  * Sıra: son boş hücre → tek aday → gizli tekli → (hiçbiri yoksa) doğrudan aç.
  * Yanlış girilmiş rakamlar boş sayılır. Yeri oyun belirler: aynı kolaylıktaki adaylardan biri rastgele seçilir.
  */
-import type { Duzen } from '@mavisudoku/motor';
+import type { Duzen } from './izgara.ts';
 
 export interface IpucuAdimi { baslik: string; metin: string; vurgu: number[]; engel?: number[]; hedefGoster?: boolean }
 export interface IpucuPlani { hucre: number; rakam: number; teknik: 'son' | 'tek' | 'gizli' | 'ac'; adimlar: IpucuAdimi[] }

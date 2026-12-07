@@ -13,3 +13,5 @@ export { cozumuDogrula } from './dogrulama.ts';
 export type { DogrulamaSonucu, DogrulamaHatasi } from './dogrulama.ts';
 export { canliPuan, PUAN_OLCEK } from './puan.ts';
 export type { Hamle, PuanAdimi, CanliPuanSonucu } from './puan.ts';
+export { ipucuPlani, kalinParcala } from './ipucu.ts';
+export type { IpucuAdimi, IpucuPlani } from './ipucu.ts';

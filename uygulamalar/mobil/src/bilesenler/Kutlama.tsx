@@ -126,7 +126,7 @@ export function YeniOyunSecici({ seviye, onAyniSeviye, onBastan, koyu }: { seviy
           <Text style={{ fontFamily: Y.normal, color: R.soluk, marginBottom: 6 }}>Yarım kalan bulmacan kaydedilir.</Text>
           {SEVIYE_SIRASI.map((s, i) => (
             <Pressable key={s} accessibilityRole="button" style={({ pressed }) => [st.oge, s === seviye && { backgroundColor: R.acik }, pressed && { backgroundColor: R.acik }]}
-              onPress={() => { setAcik(false); if (s === seviye) onAyniSeviye(); else router.replace(`/oyna/${s}`); }}>
+              onPress={() => { setAcik(false); if (s === seviye) onAyniSeviye(); else router.replace(`/oyna/${s}?sor=1`); }}>
               <View style={[st.ogeRenk, { backgroundColor: SEVIYE_UI[s].renk }]}><Text style={[st.ogeRenkYazi, { color: yaziRengi(SEVIYE_UI[s].renk) }]}>{SEVIYELER[s].boyut}×{SEVIYELER[s].boyut}</Text></View>
               <Text style={st.ogeAd}>{SEVIYE_UI[s].ad}{s === seviye ? '  · şu an' : ''}</Text>
               <View style={{ flexDirection: 'row', gap: 2, alignItems: 'flex-end' }}>{Array.from({ length: 8 }, (_, k) => <View key={k} style={[st.cubuk, k <= i && { backgroundColor: R.maviAcik }]} />)}</View>
