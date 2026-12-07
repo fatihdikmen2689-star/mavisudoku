@@ -14,8 +14,9 @@ async function gonder(url: string, govde: object): Promise<{ ok: boolean; veri: 
   }
 }
 
-export function KayitFormu({ misafirAdi, yil }: { misafirAdi: string | null; yil: number }) {
-  const [f, setF] = useState({ ad: '', soyad: '', rumuz: '', eposta: '', sifre: '', dogumYili: '', gorunen: 'rumuz', yasGoster: false, aktar: true, kvkk: false, pazarlama: false, veliOnay: false });
+/** google verilirse: Google ile gelen kişinin son adımı (e-posta ve şifre yok, ad ve rumuz dolu gelir) */
+export function KayitFormu({ misafirAdi, yil, google }: { misafirAdi: string | null; yil: number; google?: { ad: string; soyad: string; rumuz: string } }) {
+  const [f, setF] = useState({ ad: google?.ad ?? '', soyad: google?.soyad ?? '', rumuz: google?.rumuz ?? '', eposta: '', sifre: '', dogumYili: '', gorunen: 'rumuz', yasGoster: false, aktar: true, kvkk: false, pazarlama: false, veliOnay: false });
   const [hatalar, setHatalar] = useState<Hatalar>({});
   const [genel, setGenel] = useState<string | null>(null);
   const [rumuzDurum, setRumuzDurum] = useState<{ musait: boolean; neden?: string } | null>(null);
@@ -42,8 +43,8 @@ export function KayitFormu({ misafirAdi, yil }: { misafirAdi: string | null; yil
     const h: Hatalar = {};
     if (!f.ad.trim()) h.ad = 'Adını yaz.';
     if (!f.soyad.trim()) h.soyad = 'Soyadını yaz.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.eposta.trim())) h.eposta = 'Geçerli bir e-posta adresi yaz.';
-    if (f.sifre.length < 8) h.sifre = 'Şifre en az 8 karakter olmalı.';
+    if (!google && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.eposta.trim())) h.eposta = 'Geçerli bir e-posta adresi yaz.';
+    if (!google && f.sifre.length < 8) h.sifre = 'Şifre en az 8 karakter olmalı.';
     if (!f.dogumYili) h.dogumYili = 'Doğum yılını seç.';
     if (f.rumuz.trim().length < 3) h.rumuz = 'Rumuz en az 3 karakter olmalı.';
     if (!f.kvkk) h.kvkk = 'Devam etmek için onaylamalısın.';
@@ -52,7 +53,10 @@ export function KayitFormu({ misafirAdi, yil }: { misafirAdi: string | null; yil
     if (Object.keys(h).length) return;
     setBekle(true);
     setGenel(null);
-    const { ok, veri } = await gonder('/api/kayit', { ...f, dogumYili: Number(f.dogumYili), rumuz: f.rumuz.trim().toLowerCase() });
+    const { eposta, sifre, ...ortak } = f;
+    const { ok, veri } = google
+      ? await gonder('/api/google/tamamla', { ...ortak, dogumYili: Number(f.dogumYili), rumuz: f.rumuz.trim().toLowerCase() })
+      : await gonder('/api/kayit', { ...ortak, eposta, sifre, dogumYili: Number(f.dogumYili), rumuz: f.rumuz.trim().toLowerCase() });
     setBekle(false);
     if (ok) { hosGeldinIsaretle('kayit', veri.aktarilan ?? 0); window.location.href = '/'; return; }
     if (veri.alan) setHatalar({ [veri.alan]: veri.hata });
@@ -77,9 +81,9 @@ export function KayitFormu({ misafirAdi, yil }: { misafirAdi: string | null; yil
           : rumuzDurum ? <p className={rumuzDurum.musait ? 'iyi' : 'hata'}>{rumuzDurum.musait ? '✓ Bu rumuz kullanılabilir · Arkadaşların seni bununla bulur' : rumuzDurum.neden}</p>
           : <p className="ipucu">Küçük harf, rakam, nokta ve alt çizgi; 3–20 karakter.</p>}
       </div>
-      {giris('eposta', 'E-posta', 'email', { autoComplete: 'email', inputMode: 'email' })}
+      {!google && giris('eposta', 'E-posta', 'email', { autoComplete: 'email', inputMode: 'email' })}
       <div className="ikili">
-        {giris('sifre', 'Şifre', 'password', { autoComplete: 'new-password', placeholder: 'En az 8 karakter' })}
+        {!google && giris('sifre', 'Şifre', 'password', { autoComplete: 'new-password', placeholder: 'En az 8 karakter' })}
         <div className="alan">
           <label htmlFor="k-yil">Doğum yılı</label>
           <select id="k-yil" value={f.dogumYili} onChange={degis('dogumYili')} aria-invalid={!!hatalar.dogumYili}>
@@ -111,7 +115,7 @@ export function KayitFormu({ misafirAdi, yil }: { misafirAdi: string | null; yil
         <label className="onay"><input type="checkbox" checked={f.pazarlama} onChange={degis('pazarlama')} /><span>MaviSudoku'nun turnuva, yenilik ve kampanya duyurularını içeren ticari elektronik iletileri e-posta adresime göndermesine onay veriyorum. Onayımı dilediğim zaman profilimden ya da e-postalardaki bağlantıdan geri alabilirim. <span style={{ color: 'var(--soluk)' }}>(isteğe bağlı)</span></span></label>
       </div>
       {genel && <p className="uyari" role="alert" style={{ margin: 0 }}>{genel}</p>}
-      <button type="submit" className="tam-btn" disabled={bekle}>{bekle ? 'Hesabın oluşturuluyor…' : 'Hesabımı oluştur'}</button>
+      <button type="submit" className="tam-btn" disabled={bekle}>{bekle ? 'Hesabın oluşturuluyor…' : google ? 'Tamamla ve oyna' : 'Hesabımı oluştur'}</button>
     </form>
   );
 }
@@ -138,5 +142,23 @@ export function GirisFormu({ misafirAdi }: { misafirAdi: string | null }) {
       {misafirAdi && <p style={{ margin: 0, fontSize: 13, color: 'var(--soluk)', textAlign: 'center' }}>Giriş yapınca <strong>{misafirAdi}</strong> olarak çözdüklerin hesabına eklenir.</p>}
       <p style={{ margin: 0, fontSize: 14, textAlign: 'center' }}><Link href="/sifremi-unuttum" style={{ fontWeight: 600 }}>Şifremi unuttum</Link></p>
     </form>
+  );
+}
+
+/** Google ile tek tıkla giriş ya da kayıt. Google ayarlı değilse hiç gösterilmez. */
+export function GoogleDugmesi({ metin = 'Google ile devam et' }: { metin?: string }) {
+  return (
+    <>
+      <a href="/api/google" className="google-btn">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+          <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+        </svg>
+        {metin}
+      </a>
+      <div className="veya" role="separator"><span>veya</span></div>
+    </>
   );
 }

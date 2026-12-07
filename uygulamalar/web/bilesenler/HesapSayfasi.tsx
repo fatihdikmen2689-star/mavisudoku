@@ -2,13 +2,14 @@ import Link from 'next/link';
 import { Maskot } from './Maskot.tsx';
 import { redirect } from 'next/navigation';
 import { UstMenu } from './UstMenu.tsx';
-import { KayitFormu, GirisFormu } from './HesapFormlari.tsx';
+import { KayitFormu, GirisFormu, GoogleDugmesi } from './HesapFormlari.tsx';
+import { googleAyarli, GOOGLE_HATALARI } from '../sunucu/google.ts';
 import { mevcutOyuncu } from '../sunucu/istek.ts';
 import { veritabani } from '../sunucu/db.ts';
 import { oyuncuOzeti } from '../sunucu/oyun.ts';
 import { buYil } from '../sunucu/kimlik.ts';
 
-export async function HesapSayfasi({ sekme }: { sekme: 'kayit' | 'giris' }) {
+export async function HesapSayfasi({ sekme, googleHata }: { sekme: 'kayit' | 'giris'; googleHata?: string }) {
   const oyuncu = await mevcutOyuncu();
   if (oyuncu?.tip === 'uye') redirect('/');
   const ozet = await oyuncuOzeti(await veritabani(), oyuncu);
@@ -33,6 +34,8 @@ export async function HesapSayfasi({ sekme }: { sekme: 'kayit' | 'giris' }) {
             <Link href="/kayit" aria-current={sekme === 'kayit' ? 'page' : undefined}>Kayıt ol</Link>
             <Link href="/giris" aria-current={sekme === 'giris' ? 'page' : undefined}>Giriş yap</Link>
           </nav>
+          {googleHata && Object.hasOwn(GOOGLE_HATALARI, googleHata) && <p className="uyari" role="alert" style={{ margin: '0 0 14px' }}>{GOOGLE_HATALARI[googleHata]}</p>}
+          {googleAyarli() && <GoogleDugmesi metin={sekme === 'kayit' ? 'Google ile kayıt ol' : 'Google ile giriş yap'} />}
           {sekme === 'kayit' ? <KayitFormu misafirAdi={misafirAdi} yil={buYil()} /> : <GirisFormu misafirAdi={misafirAdi} />}
         </section>
       </main>

@@ -113,15 +113,30 @@ export async function rumuzMusait(db: Veritabani, rumuz: string): Promise<{ musa
   return r.length ? { musait: false, neden: 'Bu rumuz alınmış.' } : { musait: true };
 }
 
+/** Google ile açılan, henüz şifresi olmayan hesapların şifre alanı (scrypt değil: hiçbir şifre eşleşmez) */
+export const SIFRESIZ = '!google';
+
+/** Hesabın bir şifresi var mı (Google ile açılıp şifre belirlenmemiş hesaplarda yok) */
+export const sifresiVar = (sifreOzet: string) => sifreOzet.startsWith('scrypt$');
+
 export async function kayitOl(db: Veritabani, g: KayitGirdisi): Promise<Oyuncu> {
   const eposta = String(g.eposta ?? '').trim().toLowerCase();
+  const sifre = String(g.sifre ?? '');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(eposta) || eposta.length > 120) throw new KimlikHatasi('Geçerli bir e-posta adresi yaz.', 'eposta');
+  if (sifre.length < 8 || sifre.length > 200) throw new KimlikHatasi('Şifre en az 8 karakter olmalı.', 'sifre');
+  return uyeEkle(db, { ...g, eposta }, { sifre });
+}
+
+/**
+ * Ortak kayıt: ad, rumuz, yaş, onay kuralları. E-posta önceden doğrulanmış olmalı.
+ * Şifreyle kayıtta sifre, Google ile kayıtta googleId verilir.
+ */
+export async function uyeEkle(db: Veritabani, g: Omit<KayitGirdisi, 'sifre'>, giris: { sifre: string } | { googleId: string }): Promise<Oyuncu> {
+  const eposta = g.eposta;
   const ad = String(g.ad ?? '').trim().replace(/\s+/g, ' ');
   const soyad = String(g.soyad ?? '').trim().replace(/\s+/g, ' ');
   const rumuz = String(g.rumuz ?? '').trim().toLowerCase();
-  const sifre = String(g.sifre ?? '');
   const yil = Number(g.dogumYili);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(eposta) || eposta.length > 120) throw new KimlikHatasi('Geçerli bir e-posta adresi yaz.', 'eposta');
-  if (sifre.length < 8 || sifre.length > 200) throw new KimlikHatasi('Şifre en az 8 karakter olmalı.', 'sifre');
   if (!AD_DESENI.test(ad)) throw new KimlikHatasi('Adını yaz.', 'ad');
   if (!AD_DESENI.test(soyad)) throw new KimlikHatasi('Soyadını yaz.', 'soyad');
   if (filtrele(`${ad} ${soyad}`) === 'agir') throw new KimlikHatasi('Bu ad kullanılamaz.', 'ad');
@@ -136,11 +151,13 @@ export async function kayitOl(db: Veritabani, g: KayitGirdisi): Promise<Oyuncu> 
   const var_ = r1[0] as { eposta: string; rumuz: string } | undefined;
   if (var_?.eposta === eposta) throw new KimlikHatasi('Bu e-posta ile zaten bir hesap var. Giriş yapmayı dene.', 'eposta');
   if (var_) throw new KimlikHatasi('Bu rumuz alınmış.', 'rumuz');
-  const sifreOzet = await sifreOzetle(sifre);
+  const sifreOzet = 'sifre' in giris ? await sifreOzetle(giris.sifre) : SIFRESIZ;
+  const googleId = 'googleId' in giris ? giris.googleId : null;
+  const yetiskin = yil0 - yil >= 18;
   const r = await db.sorgu<{ id: number }>(
-    `INSERT INTO kullanicilar (eposta, sifre_ozet, ad, soyad, rumuz, dogum_yili, gorunen, yas_goster, pazarlama, pazarlama_tarih, kvkk_onay, veli_onay)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, CASE WHEN $9 THEN now() END, now(), $10) RETURNING id`,
-    [eposta, sifreOzet, ad, soyad, rumuz, yil, g.gorunen === 'adsoyad' ? 'adsoyad' : 'rumuz', g.yasGoster === true, g.pazarlama === true, yil0 - yil < 18]);
+    `INSERT INTO kullanicilar (eposta, sifre_ozet, ad, soyad, rumuz, dogum_yili, gorunen, yas_goster, pazarlama, pazarlama_tarih, kvkk_onay, veli_onay, google_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, CASE WHEN $9 THEN now() END, now(), $10, $11) RETURNING id`,
+    [eposta, sifreOzet, ad, soyad, rumuz, yil, yetiskin && g.gorunen === 'adsoyad' ? 'adsoyad' : 'rumuz', yetiskin && g.yasGoster === true, g.pazarlama === true, !yetiskin, googleId]);
   return { tip: 'uye', id: r[0].id, rumuz, ad, soyad };
 }
 

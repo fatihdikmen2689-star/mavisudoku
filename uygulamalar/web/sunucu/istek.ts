@@ -10,7 +10,7 @@ import { OyunHatasi } from './oyun.ts';
 export const OTURUM_CEREZ = 'ms_oturum';
 export const MISAFIR_CEREZ = 'ms_misafir';
 
-const cerezAyari = (gun: number) => ({
+export const cerezAyari = (gun: number) => ({
   httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: '/', maxAge: gun * 86400,
 });
 

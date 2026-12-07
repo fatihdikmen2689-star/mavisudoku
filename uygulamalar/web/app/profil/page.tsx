@@ -103,14 +103,15 @@ export default async function Profil() {
 
           <section className="kart" aria-labelledby="sifre-b">
             <h2 id="sifre-b">Şifre</h2>
-            <SifreFormu />
+            {p.google && <p className="kart-alt">{p.sifreVar ? 'Google hesabınla ya da şifrenle giriş yapabilirsin.' : 'Google hesabınla giriş yapıyorsun. İstersen bir şifre de belirleyebilirsin.'}</p>}
+            <SifreFormu sifreVar={p.sifreVar} />
           </section>
 
           <section className="kart" aria-labelledby="veri-b" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <h2 id="veri-b" style={{ margin: 0 }}>Verilerin</h2>
             <p style={{ margin: 0, fontSize: 14.5, color: '#3B4A60' }}>KVKK kapsamında hakkında tuttuğumuz bilgilerin bir kopyasını indirebilir ya da hesabını tamamen silebilirsin.</p>
             <div><a className="ikincil-btn" href="/api/hesap/veriler" download>Verilerimi indir</a></div>
-            <HesapSilFormu />
+            <HesapSilFormu sifreVar={p.sifreVar} />
           </section>
         </div>
         <aside className="yan-sutun">

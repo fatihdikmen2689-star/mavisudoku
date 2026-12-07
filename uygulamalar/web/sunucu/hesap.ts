@@ -4,7 +4,7 @@
 import type { SeviyeId } from '@mavisudoku/motor';
 import type { Veritabani } from './db.ts';
 import type { Oyuncu } from './kimlik.ts';
-import { KimlikHatasi, AD_DESENI, buYil, ozet, jetonUret, sifreOzetle, sifreDogrula } from './kimlik.ts';
+import { KimlikHatasi, AD_DESENI, buYil, ozet, jetonUret, sifreOzetle, sifreDogrula, sifresiVar } from './kimlik.ts';
 import { OyunHatasi, seriHesapla } from './oyun.ts';
 import { sampiyonluklar } from './mucadele.ts';
 import { filtrele } from './filtre.ts';
@@ -23,6 +23,8 @@ function uyeGerekli(o: Oyuncu | null): Uye {
 export interface Profil {
   rumuz: string; ad: string; soyad: string; eposta: string; dogumYili: number; yas: number; yetiskin: boolean;
   gorunen: 'rumuz' | 'adsoyad'; yasGoster: boolean; pazarlama: boolean; uyelik: string;
+  /** Google ile açılıp şifre belirlenmemiş hesaplarda false */
+  sifreVar: boolean; google: boolean;
   seri: number; toplamPuan: number; cozulen: number;
   seviyeler: { seviye: SeviyeId; cozulen: number; enIyi: number; ortalama: number }[];
   sonOyunlar: { bulmacaId: number; seviye: SeviyeId; sure: number; puan: number; tarih: string }[];
@@ -33,8 +35,8 @@ export interface Profil {
 
 export async function profil(db: Veritabani, o: Oyuncu | null): Promise<Profil> {
   const ben = uyeGerekli(o);
-  const [k] = await db.sorgu<{ rumuz: string; ad: string; soyad: string; eposta: string; dogum_yili: number; gorunen: 'rumuz' | 'adsoyad'; yas_goster: boolean; pazarlama: boolean; olusturma: Date }>(
-    `SELECT rumuz, ad, soyad, eposta, dogum_yili, gorunen, yas_goster, pazarlama, olusturma FROM kullanicilar WHERE id = $1`, [ben.id]);
+  const [k] = await db.sorgu<{ rumuz: string; ad: string; soyad: string; eposta: string; dogum_yili: number; gorunen: 'rumuz' | 'adsoyad'; yas_goster: boolean; pazarlama: boolean; olusturma: Date; sifre_ozet: string; google_id: string | null }>(
+    `SELECT rumuz, ad, soyad, eposta, dogum_yili, gorunen, yas_goster, pazarlama, olusturma, sifre_ozet, google_id FROM kullanicilar WHERE id = $1`, [ben.id]);
   if (!k) throw new OyunHatasi('Hesap bulunamadı.', 404);
   const seviyeler = await db.sorgu<{ seviye: SeviyeId; cozulen: number; en_iyi: number; ortalama: number }>(
     `SELECT b.seviye, count(*)::int AS cozulen, min(o.sure)::int AS en_iyi, round(avg(o.sure))::int AS ortalama
@@ -55,6 +57,7 @@ export async function profil(db: Veritabani, o: Oyuncu | null): Promise<Profil> 
   return {
     rumuz: k.rumuz, ad: k.ad, soyad: k.soyad, eposta: k.eposta, dogumYili: k.dogum_yili, yas, yetiskin: yas >= 18,
     gorunen: k.gorunen, yasGoster: k.yas_goster, pazarlama: k.pazarlama, uyelik: new Date(k.olusturma).toISOString(),
+    sifreVar: sifresiVar(k.sifre_ozet), google: !!k.google_id,
     seri: await seriHesapla(db, ben), toplamPuan: t.puan, cozulen: t.cozulen,
     seviyeler: seviyeler.map((s) => ({ seviye: s.seviye, cozulen: s.cozulen, enIyi: s.en_iyi, ortalama: s.ortalama })),
     sonOyunlar: son.map((s) => ({ bulmacaId: s.bulmaca_id, seviye: s.seviye, sure: s.sure, puan: s.puan, tarih: new Date(s.bitis).toISOString() })),
@@ -81,11 +84,11 @@ export async function ayarGuncelle(db: Veritabani, o: Oyuncu | null, g: AyarGird
     [ben.id, ad, soyad, yetiskin && g.gorunen === 'adsoyad' ? 'adsoyad' : 'rumuz', yetiskin && g.yasGoster === true, g.pazarlama === true]);
 }
 
-/** Şifre değişince bu oturum dışındaki bütün oturumlar kapanır */
+/** Şifre değişince bu oturum dışındaki bütün oturumlar kapanır. Şifresi olmayan (Google) hesap eski şifre olmadan şifre belirler. */
 export async function sifreDegistir(db: Veritabani, o: Oyuncu | null, eski: unknown, yeni: unknown, mevcutJeton: string | undefined): Promise<void> {
   const ben = uyeGerekli(o);
   const [{ sifre_ozet }] = await db.sorgu<{ sifre_ozet: string }>(`SELECT sifre_ozet FROM kullanicilar WHERE id = $1`, [ben.id]);
-  if (!(await sifreDogrula(String(eski ?? ''), sifre_ozet))) throw new KimlikHatasi('Mevcut şifren yanlış.', 'eski');
+  if (sifresiVar(sifre_ozet) && !(await sifreDogrula(String(eski ?? ''), sifre_ozet))) throw new KimlikHatasi('Mevcut şifren yanlış.', 'eski');
   const y = String(yeni ?? '');
   if (y.length < 8 || y.length > 200) throw new KimlikHatasi('Yeni şifre en az 8 karakter olmalı.', 'yeni');
   await db.sorgu(`UPDATE kullanicilar SET sifre_ozet = $2 WHERE id = $1`, [ben.id, await sifreOzetle(y)]);
@@ -97,14 +100,15 @@ export async function hesapSil(db: Veritabani, o: Oyuncu | null, sifre: unknown,
   const ben = uyeGerekli(o);
   if (String(onay ?? '').trim().toLocaleUpperCase('tr') !== 'SİL') throw new KimlikHatasi('Onaylamak için kutuya SİL yaz.', 'onay');
   const [{ sifre_ozet }] = await db.sorgu<{ sifre_ozet: string }>(`SELECT sifre_ozet FROM kullanicilar WHERE id = $1`, [ben.id]);
-  if (!(await sifreDogrula(String(sifre ?? ''), sifre_ozet))) throw new KimlikHatasi('Şifren yanlış.', 'sifre');
+  // Şifresi olmayan (Google) hesapta oturum ve SİL onayı yeterli
+  if (sifresiVar(sifre_ozet) && !(await sifreDogrula(String(sifre ?? ''), sifre_ozet))) throw new KimlikHatasi('Şifren yanlış.', 'sifre');
   await db.sorgu(`DELETE FROM kullanicilar WHERE id = $1`, [ben.id]);
 }
 
 /** KVKK: kişinin hakkında tuttuğumuz verilerin kopyası */
 export async function verilerim(db: Veritabani, o: Oyuncu | null): Promise<Record<string, unknown>> {
   const ben = uyeGerekli(o);
-  const [hesap] = await db.sorgu(`SELECT eposta, ad, soyad, rumuz, dogum_yili, gorunen, yas_goster, pazarlama, pazarlama_tarih, kvkk_onay, veli_onay, olusturma FROM kullanicilar WHERE id = $1`, [ben.id]);
+  const [hesap] = await db.sorgu(`SELECT eposta, ad, soyad, rumuz, dogum_yili, gorunen, yas_goster, pazarlama, pazarlama_tarih, kvkk_onay, veli_onay, olusturma, (google_id IS NOT NULL) AS google_bagli FROM kullanicilar WHERE id = $1`, [ben.id]);
   const oyunlar = await db.sorgu(`SELECT bulmaca_id, baslangic, bitis, sure, hata, ipucu, puan, siralamada FROM oyunlar WHERE kullanici_id = $1 ORDER BY baslangic`, [ben.id]);
   const yorumlar = await db.sorgu(`SELECT bulmaca_id, metin, durum, olusturma FROM yorumlar WHERE kullanici_id = $1 ORDER BY olusturma`, [ben.id]);
   const maclar = await db.sorgu(

@@ -47,7 +47,8 @@ export function AyarFormu({ ilk, yetiskin, rumuz }: { ilk: { ad: string; soyad: 
   );
 }
 
-export function SifreFormu() {
+/** sifreVar false: Google ile açılmış, şifresi olmayan hesap; mevcut şifre sorulmadan şifre belirlenir */
+export function SifreFormu({ sifreVar = true }: { sifreVar?: boolean }) {
   const [eski, setEski] = useState('');
   const [yeni, setYeni] = useState('');
   const [d, setD] = useState<Durum>(null);
@@ -57,20 +58,20 @@ export function SifreFormu() {
       e.preventDefault(); setBekle(true);
       const r = await gonder('/api/hesap/sifre', { eski, yeni });
       setBekle(false);
-      if (r.ok) { setEski(''); setYeni(''); setD({ tur: 'iyi', metin: 'Şifren değişti. Diğer cihazlardaki oturumların kapatıldı.' }); }
+      if (r.ok) { setEski(''); setYeni(''); setD({ tur: 'iyi', metin: sifreVar ? 'Şifren değişti. Diğer cihazlardaki oturumların kapatıldı.' : 'Şifren belirlendi. Artık e-posta ya da rumuz ve şifreyle de giriş yapabilirsin.' }); if (!sifreVar) window.location.reload(); }
       else setD({ tur: 'hata', metin: r.hata ?? 'Değiştirilemedi.' });
     }}>
       <div className="ikili">
-        <div className="alan"><label htmlFor="p-eski">Mevcut şifre</label><input id="p-eski" type="password" autoComplete="current-password" value={eski} onChange={(e) => { setEski(e.target.value); setD(null); }} /></div>
-        <div className="alan"><label htmlFor="p-yeni">Yeni şifre</label><input id="p-yeni" type="password" autoComplete="new-password" placeholder="En az 8 karakter" value={yeni} onChange={(e) => { setYeni(e.target.value); setD(null); }} /></div>
+        {sifreVar && <div className="alan"><label htmlFor="p-eski">Mevcut şifre</label><input id="p-eski" type="password" autoComplete="current-password" value={eski} onChange={(e) => { setEski(e.target.value); setD(null); }} /></div>}
+        <div className="alan"><label htmlFor="p-yeni">{sifreVar ? 'Yeni şifre' : 'Şifre'}</label><input id="p-yeni" type="password" autoComplete="new-password" placeholder="En az 8 karakter" value={yeni} onChange={(e) => { setYeni(e.target.value); setD(null); }} /></div>
       </div>
       <Mesaj d={d} />
-      <div><button type="submit" className="btn-mavi" style={{ minHeight: 44, padding: '0 20px' }} disabled={bekle || !eski || !yeni}>Şifreyi değiştir</button></div>
+      <div><button type="submit" className="btn-mavi" style={{ minHeight: 44, padding: '0 20px' }} disabled={bekle || (sifreVar && !eski) || !yeni}>{sifreVar ? 'Şifreyi değiştir' : 'Şifre belirle'}</button></div>
     </form>
   );
 }
 
-export function HesapSilFormu() {
+export function HesapSilFormu({ sifreVar = true }: { sifreVar?: boolean }) {
   const [acik, setAcik] = useState(false);
   const [sifre, setSifre] = useState('');
   const [onay, setOnay] = useState('');
@@ -87,12 +88,12 @@ export function HesapSilFormu() {
     }}>
       <p className="uyari" style={{ margin: 0 }}>Hesabın, çözdüğün bulmacalar, sıralamadaki yerlerin, yorumların ve maçların kalıcı olarak silinir. Bu işlem geri alınamaz.</p>
       <div className="ikili">
-        <div className="alan"><label htmlFor="p-sil-sifre">Şifren</label><input id="p-sil-sifre" type="password" autoComplete="current-password" value={sifre} onChange={(e) => { setSifre(e.target.value); setD(null); }} /></div>
+        {sifreVar && <div className="alan"><label htmlFor="p-sil-sifre">Şifren</label><input id="p-sil-sifre" type="password" autoComplete="current-password" value={sifre} onChange={(e) => { setSifre(e.target.value); setD(null); }} /></div>}
         <div className="alan"><label htmlFor="p-sil-onay">Onaylamak için SİL yaz</label><input id="p-sil-onay" value={onay} onChange={(e) => { setOnay(e.target.value); setD(null); }} autoComplete="off" /></div>
       </div>
       <Mesaj d={d} />
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        <button type="submit" className="btn-mavi" style={{ minHeight: 44, padding: '0 20px', background: 'var(--kirmizi)' }} disabled={bekle || !sifre || !onay}>Hesabımı kalıcı olarak sil</button>
+        <button type="submit" className="btn-mavi" style={{ minHeight: 44, padding: '0 20px', background: 'var(--kirmizi)' }} disabled={bekle || (sifreVar && !sifre) || !onay}>Hesabımı kalıcı olarak sil</button>
         <button type="button" className="ikincil-btn" onClick={() => { setAcik(false); setSifre(''); setOnay(''); }}>Vazgeç</button>
       </div>
     </form>

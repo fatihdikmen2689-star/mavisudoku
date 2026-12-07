@@ -248,3 +248,15 @@ CREATE TABLE IF NOT EXISTS oda_oyunculari (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS oda_oyuncu_uye ON oda_oyunculari (oda_id, kullanici_id) WHERE kullanici_id IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS oda_oyuncu_misafir ON oda_oyunculari (oda_id, misafir_id) WHERE misafir_id IS NOT NULL;
+
+-- Google ile giriş: hesabın Google kimliği (sub) ve Google'dan gelip kaydı tamamlanmamış kişiler
+ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS google_id TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS kullanicilar_google ON kullanicilar (google_id) WHERE google_id IS NOT NULL;
+CREATE TABLE IF NOT EXISTS google_bekleyen (
+  token_ozet    TEXT PRIMARY KEY,
+  google_id     TEXT NOT NULL,
+  eposta        TEXT NOT NULL,
+  ad            TEXT NOT NULL DEFAULT '',
+  soyad         TEXT NOT NULL DEFAULT '',
+  bitis         TIMESTAMPTZ NOT NULL
+);

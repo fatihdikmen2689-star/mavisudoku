@@ -248,3 +248,10 @@ fieldset.kutu legend { font-size: 14px; font-weight: 600; padding: 0 6px; }
 .yasal th { background: var(--zemin); color: var(--lacivert); font-weight: 600; }
 .yasal .tablo-sar { overflow-x: auto; }
 @media (max-width: 600px) { .yasal table { font-size: 13.5px; } .yasal th, .yasal td { padding: 8px; } }
+
+/* Google ile giriş düğmesi (Google'ın marka kurallarına uygun: beyaz zemin, renkli G, net yazı) */
+.google-btn { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 54px; border: 1.5px solid #D5DDE8; border-radius: 14px; background: #fff; color: #1F1F1F; font-size: 16px; font-weight: 600; text-decoration: none; transition: background .15s, border-color .15s; }
+.google-btn:hover { background: #F6F9FC; border-color: #B9C6D8; text-decoration: none; }
+.google-btn:focus-visible { outline: 3px solid var(--mavi); outline-offset: 2px; }
+.veya { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--soluk); font-size: 13px; }
+.veya::before, .veya::after { content: ''; flex: 1; height: 1px; background: #E4EBF5; }
