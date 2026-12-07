@@ -49,7 +49,7 @@ export default async function MacSayfasi({ params }: { params: Promise<{ id: str
           <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, color: 'var(--lacivert)' }}>{k ? `${d.rakip.rumuz} ile maçı kazandın! 🏆` : d.sonuc === 'kaybettin' ? `${d.rakip.rumuz} önce bitirdi` : 'Maç sona erdi'}</h1>
           <p style={{ margin: 0, color: 'var(--soluk)' }}>{SEVIYE_UI[d.seviye].ad} · Sen: {d.ben.bitti ? sureMetni(d.ben.sure) : 'bitirmedin'} · {d.rakip.rumuz}: {d.rakip.bitti ? sureMetni(d.rakip.sure) : 'bitirmedi'}</p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
-            {k && <HikayePaylas macId={d.id} />}
+            {(k || d.sonuc === 'kaybettin') && <HikayePaylas macId={d.id} />}
             <Link className="ana-btn" href={`/arkadas?rakip=${encodeURIComponent(d.rakip.rumuz)}&seviye=${d.seviye}&gonder=1`}>Rövanş</Link>
             <Link className="ikincil-btn" href="/arkadas" style={{ minHeight: 56 }}>Arkadaşla oyna</Link>
           </div>

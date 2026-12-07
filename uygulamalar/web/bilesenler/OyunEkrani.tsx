@@ -908,7 +908,7 @@ function MacSonucu({ durum, rakip }: { durum: MacDurumu | null; rakip: string })
         {alt && <span style={{ fontSize: 14, color: 'var(--soluk)' }}>{alt}</span>}
       </div>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        {s === 'kazandin' && <HikayePaylas macId={durum!.id} />}
+        {(s === 'kazandin' || s === 'kaybettin') && <HikayePaylas macId={durum!.id} />}
         <Link className="btn-mavi" style={{ minHeight: 46, padding: '0 20px' }} href={`/arkadas?rakip=${encodeURIComponent(rakip)}&seviye=${durum?.seviye ?? ''}&gonder=1`}>Rövanş</Link>
       </div>
     </section>
@@ -968,7 +968,10 @@ function OdaSonucKarti({ durum }: { durum: OdaDurumu | null }) {
         <strong style={{ display: 'block', fontSize: 24, fontWeight: 700, color: 'var(--lacivert)' }}>{baslik}</strong>
         {ben?.puan != null && <span style={{ fontSize: 14, color: 'var(--soluk)' }}>Puanın: {ben.puan.toLocaleString('tr-TR')}{herkes ? '' : ' · sıralama herkes bitince kesinleşir'}</span>}
       </div>
-      {durum && <Link className="ana-btn" href={`/oda/${durum.kod}`}>Oda sonuçları</Link>}
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        {durum && herkes && ben && <HikayePaylas odaKod={durum.kod} />}
+        {durum && <Link className="ana-btn" href={`/oda/${durum.kod}`}>Oda sonuçları</Link>}
+      </div>
     </section>
   );
 }

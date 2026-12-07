@@ -38,15 +38,16 @@ export async function hikayeVerisi(db: Veritabani, o: Oyuncu | null, bulmacaId: 
   };
 }
 
-export interface MacHikayesi { macId: number; ben: string; rakip: string; seviye: SeviyeId; sure: number; rakipSure: number | null; skorBen: number; skorRakip: number }
+export interface MacHikayesi { macId: number; ben: string; rakip: string; seviye: SeviyeId; kazandi: boolean; sure: number | null; rakipSure: number | null; skorBen: number; skorRakip: number }
 
-/** Maç hikâyesi: yalnızca maçı kazanan oyuncu, veritabanındaki gerçek sonuçla üretebilir */
+/** Maç hikâyesi: maç sonuçlanınca iki oyuncu da (kazanan da kaybeden de) veritabanındaki gerçek sonuçla üretebilir */
 export async function macHikayesiVerisi(db: Veritabani, o: Oyuncu | null, macId: number): Promise<MacHikayesi> {
   const d = await macDurumu(db, o, macId);
-  if (d.sonuc !== 'kazandin' || d.ben.sure == null) throw new OyunHatasi('Bu görsel yalnızca maçı kazanan için hazırlanır.', 403);
+  const kazandi = d.sonuc === 'kazandin' && d.ben.sure != null;
+  if (!kazandi && d.sonuc !== 'kaybettin') throw new OyunHatasi('Bu görsel maç sonuçlanınca hazırlanır.', 403);
   const skor = (await rakiplerim(db, o, 200)).find((r) => r.rumuz === d.rakip.rumuz);
   return {
-    macId, ben: d.ben.rumuz, rakip: d.rakip.rumuz, seviye: d.seviye, sure: d.ben.sure, rakipSure: d.rakip.sure,
-    skorBen: skor?.ben ?? 1, skorRakip: skor?.o ?? 0,
+    macId, ben: d.ben.rumuz, rakip: d.rakip.rumuz, seviye: d.seviye, kazandi, sure: d.ben.bitti ? d.ben.sure : null, rakipSure: d.rakip.bitti ? d.rakip.sure : null,
+    skorBen: skor?.ben ?? (kazandi ? 1 : 0), skorRakip: skor?.o ?? (kazandi ? 0 : 1),
   };
 }

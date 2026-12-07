@@ -6,6 +6,8 @@ import { AcilirKapat } from './AcilirKapat.tsx';
 import { Nabiz } from './Nabiz.tsx';
 import { SabitUst } from './SabitUst.tsx';
 import { veritabani } from '../sunucu/db.ts';
+import { googleAyarli } from '../sunucu/google.ts';
+import { GoogleTekDokunus } from './GoogleTekDokunus.tsx';
 import { bekleyenDavetSayisi } from '../sunucu/mac.ts';
 
 export type MenuAktif = 'ana' | 'gunluk' | 'seviyeler' | 'arkadas' | 'siralama' | 'taktikler' | 'yazdirilabilir' | 'profil' | null;
@@ -47,8 +49,10 @@ export function Logo() {
 export async function UstMenu({ oyuncu, aktif = null, seri = 0 }: { oyuncu: Oyuncu | null; aktif?: MenuAktif; seri?: number; serit?: boolean }) {
   const db = await veritabani();
   const davet = oyuncu?.tip === 'uye' ? await bekleyenDavetSayisi(db, oyuncu) : 0;
+  const tekDokunus = oyuncu?.tip !== 'uye' && googleAyarli() ? process.env.GOOGLE_CLIENT_ID! : null;
   return (
     <header className="ust">
+      {tekDokunus && <GoogleTekDokunus istemciId={tekDokunus} />}
       <div className="ust-ic">
         <Logo />
         <nav className="menu" aria-label="Ana menü">

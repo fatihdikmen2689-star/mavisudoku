@@ -5,7 +5,7 @@
  * - Google kimliği (sub) kayıtlı bir hesaba bağlıysa ya da Google'ın doğruladığı e-posta bir hesapta varsa
  *   doğrudan o hesaba girilir. Yoksa kişi tek sayfalık "son adım"a yönlenir (doğum yılı ve onaylar yasal olarak gerekli).
  */
-import { randomInt } from 'node:crypto';
+import { randomInt, createPublicKey, verify, type JsonWebKey as AnahtarJwk } from 'node:crypto';
 import type { Veritabani } from './db.ts';
 import type { Oyuncu, KayitGirdisi } from './kimlik.ts';
 import { ozet, jetonUret, rumuzSorunu, uyeEkle, KimlikHatasi, AD_DESENI } from './kimlik.ts';
@@ -15,6 +15,7 @@ const JETON_UCU = 'https://oauth2.googleapis.com/token';
 export const BEKLEYEN_DAKIKA = 30;
 export const GOOGLE_DURUM_CEREZ = 'ms_google_durum';
 export const GOOGLE_KAYIT_CEREZ = 'ms_google_kayit';
+export const GOOGLE_NONCE_CEREZ = 'ms_google_nonce';
 
 /** Giriş sayfasında gösterilen hata kodları (adres çubuğundan serbest metin gösterilmez) */
 export const GOOGLE_HATALARI: Record<string, string> = {
@@ -83,6 +84,38 @@ export async function kodDegistir(kod: string, kok: string): Promise<GoogleKimli
   const v = (await r.json().catch(() => ({}))) as { id_token?: string; error?: string };
   if (!r.ok || !v.id_token) throw new KimlikHatasi('Google ile giriş tamamlanamadı. Tekrar dene.');
   return kimlikOku(v.id_token, istemciId);
+}
+
+/** Google'ın imza anahtarları (önbellekli; süre Google'ın Cache-Control başlığından) */
+let anahtarlar: { bitis: number; jwk: Record<string, AnahtarJwk> } | null = null;
+async function googleAnahtari(kid: string): Promise<AnahtarJwk | null> {
+  if (!anahtarlar || anahtarlar.bitis < Date.now() || !anahtarlar.jwk[kid]) {
+    const r = await fetch('https://www.googleapis.com/oauth2/v3/certs');
+    if (!r.ok) throw new KimlikHatasi(GOOGLE_HATALARI.genel);
+    const v = (await r.json()) as { keys: (AnahtarJwk & { kid: string })[] };
+    const yas = Number(/max-age=(\d+)/.exec(r.headers.get('cache-control') ?? '')?.[1] ?? 3600);
+    anahtarlar = { bitis: Date.now() + Math.min(yas, 86400) * 1000, jwk: Object.fromEntries(v.keys.map((k) => [k.kid, k])) };
+  }
+  return anahtarlar.jwk[kid] ?? null;
+}
+
+/**
+ * Tek dokunuşla giriş (One Tap): id_token tarayıcıdan geldiği için imzası Google'ın anahtarıyla doğrulanır,
+ * nonce sunucunun verdiği tek kullanımlık değerle eşleşmeli (başka yerden çalınan jeton kullanılamaz).
+ */
+export async function tekDokunusDogrula(idToken: string, beklenenNonce: string, simdi = Date.now(), anahtarBul = googleAnahtari): Promise<GoogleKimligi> {
+  const [b64Ust, b64Govde, b64Imza] = String(idToken).split('.');
+  if (!b64Ust || !b64Govde || !b64Imza) throw new KimlikHatasi(GOOGLE_HATALARI.genel);
+  let ust: { alg?: string; kid?: string };
+  try { ust = JSON.parse(Buffer.from(b64Ust, 'base64url').toString('utf8')); } catch { throw new KimlikHatasi(GOOGLE_HATALARI.genel); }
+  if (ust.alg !== 'RS256' || !ust.kid) throw new KimlikHatasi(GOOGLE_HATALARI.genel);
+  const jwk = await anahtarBul(ust.kid);
+  if (!jwk) throw new KimlikHatasi(GOOGLE_HATALARI.genel);
+  const dogru = verify('RSA-SHA256', Buffer.from(`${b64Ust}.${b64Govde}`), createPublicKey({ key: jwk, format: 'jwk' }), Buffer.from(b64Imza, 'base64url'));
+  if (!dogru) throw new KimlikHatasi(GOOGLE_HATALARI.genel);
+  const govde = JSON.parse(Buffer.from(b64Govde, 'base64url').toString('utf8')) as { nonce?: string };
+  if (!beklenenNonce || govde.nonce !== beklenenNonce) throw new KimlikHatasi(GOOGLE_HATALARI.sure);
+  return kimlikOku(idToken, process.env.GOOGLE_CLIENT_ID ?? '', simdi);
 }
 
 export type GoogleSonucu = { tip: 'uye'; oyuncu: Oyuncu } | { tip: 'yeni'; jeton: string };

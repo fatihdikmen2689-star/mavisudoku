@@ -7,11 +7,11 @@ import { useEffect, useRef, useState } from 'react';
 import { videoDestekleniyor, videoUret } from '../lib/video-hikaye.ts';
 import { olayGonder } from './Olcum.tsx';
 
-/** bulmacaId: çözüm hikâyesi; macId: maç kazanma hikâyesi */
-export function HikayePaylas({ bulmacaId, macId, sampiyon = false }: { bulmacaId?: number; macId?: number; sampiyon?: boolean }) {
-  const api = sampiyon ? '/api/hikaye/sampiyon' : macId ? `/api/hikaye/mac/${macId}` : `/api/hikaye/${bulmacaId}`;
-  const dosyaAdi = sampiyon ? 'mavisudoku-sampiyon.png' : macId ? `mavisudoku-mac-${macId}.png` : `mavisudoku-${bulmacaId}.png`;
-  const davet = sampiyon || macId ? `Bana meydan okur musun? ${typeof location !== 'undefined' ? location.origin : ''}/arkadas` : `Sen geçebilir misin? ${typeof location !== 'undefined' ? location.origin : ''}/bulmaca/${bulmacaId}`;
+/** bulmacaId: çözüm hikâyesi; macId: maç hikâyesi; odaKod: oda (2–6 kişi) sonuç hikâyesi */
+export function HikayePaylas({ bulmacaId, macId, odaKod, sampiyon = false }: { bulmacaId?: number; macId?: number; odaKod?: string; sampiyon?: boolean }) {
+  const api = sampiyon ? '/api/hikaye/sampiyon' : macId ? `/api/hikaye/mac/${macId}` : odaKod ? `/api/hikaye/oda/${odaKod}` : `/api/hikaye/${bulmacaId}`;
+  const dosyaAdi = sampiyon ? 'mavisudoku-sampiyon.png' : macId ? `mavisudoku-mac-${macId}.png` : odaKod ? `mavisudoku-oda-${odaKod}.png` : `mavisudoku-${bulmacaId}.png`;
+  const davet = sampiyon || macId || odaKod ? `Bana meydan okur musun? ${typeof location !== 'undefined' ? location.origin : ''}/arkadas` : `Sen geçebilir misin? ${typeof location !== 'undefined' ? location.origin : ''}/bulmaca/${bulmacaId}`;
   const [acik, setAcik] = useState(false);
   const [dosya, setDosya] = useState<File | null>(null);
   const [adres, setAdres] = useState<string | null>(null);

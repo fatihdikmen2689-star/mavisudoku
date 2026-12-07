@@ -2,6 +2,7 @@
 /** Oda bekleme salonu ve sonuç ekranı: oyuncular, paylaş, katıl, başlat; oyun bitince puana göre podyum */
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { HikayePaylas } from './HikayePaylas.tsx';
 import { useRouter } from 'next/navigation';
 import type { OdaDurumu } from '../sunucu/oda.ts';
 import { Maskot } from './Maskot.tsx';
@@ -85,6 +86,7 @@ export function OdaSalonu({ ilk }: { ilk: OdaDurumu }) {
           ))}
         </ol>
         <div className="oda-dugmeler">
+          {bitti && ben && <HikayePaylas odaKod={d.kod} />}
           <Link className="ana-btn" href="/arkadas">Yeni oda kur</Link>
           <Link className="ikincil-btn" href="/">Ana sayfa</Link>
         </div>

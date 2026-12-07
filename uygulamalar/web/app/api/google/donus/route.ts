@@ -2,9 +2,9 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { timingSafeEqual } from 'node:crypto';
 import { veritabani } from '../../../../sunucu/db.ts';
-import { oturumAc, misafirAktar, KimlikHatasi, OTURUM_GUN } from '../../../../sunucu/kimlik.ts';
-import { siteKoku, kodDegistir, googleIleGiris, googleAyarli, BEKLEYEN_DAKIKA, GOOGLE_HATALARI, GOOGLE_DURUM_CEREZ, GOOGLE_KAYIT_CEREZ } from '../../../../sunucu/google.ts';
-import { mevcutOyuncu, cerezAyari, OTURUM_CEREZ, MISAFIR_CEREZ } from '../../../../sunucu/istek.ts';
+import { KimlikHatasi } from '../../../../sunucu/kimlik.ts';
+import { googleSonucunuUygula } from '../../../../sunucu/google-oturum.ts';
+import { siteKoku, kodDegistir, googleIleGiris, googleAyarli, GOOGLE_HATALARI, GOOGLE_DURUM_CEREZ } from '../../../../sunucu/google.ts';
 
 const ayni = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -23,18 +23,7 @@ export async function GET(istek: Request) {
     if (!beklenen || !ayni(durum, beklenen) || !kod) throw new KimlikHatasi(GOOGLE_HATALARI.sure);
     const db = await veritabani();
     const sonuc = await googleIleGiris(db, await kodDegistir(kod, siteKoku(istek)));
-    if (sonuc.tip === 'yeni') {
-      c.set(GOOGLE_KAYIT_CEREZ, sonuc.jeton, { ...cerezAyari(1), maxAge: BEKLEYEN_DAKIKA * 60 });
-      hedef = '/kayit/google';
-    } else {
-      const onceki = await mevcutOyuncu();
-      if (onceki?.tip === 'misafir') {
-        await misafirAktar(db, onceki.id, sonuc.oyuncu.id);
-        c.delete(MISAFIR_CEREZ);
-      }
-      c.set(OTURUM_CEREZ, await oturumAc(db, sonuc.oyuncu.id), cerezAyari(OTURUM_GUN));
-      hedef = '/';
-    }
+    hedef = (await googleSonucunuUygula(db, sonuc)) === 'yeni' ? '/kayit/google' : '/';
   } catch (e) {
     if (!(e instanceof KimlikHatasi)) console.error('[google]', e);
     const kod = (e instanceof KimlikHatasi && Object.keys(GOOGLE_HATALARI).find((k) => GOOGLE_HATALARI[k] === e.message)) || 'genel';
