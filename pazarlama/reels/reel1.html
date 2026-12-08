@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="ortak.css">
+<style>
+#kanca { left: 60px; right: 60px; top: 360px; font-size: 128px; }
+#m1 { left: 340px; top: 1080px; }
+#etiket { left: 0; right: 0; top: 250px; display: flex; justify-content: center; gap: 20px; }
+#etiket .pill { font-size: 40px; padding: 16px 34px; }
+#tahtaK { left: 90px; top: 400px; }
+#durum { left: 90px; right: 90px; top: 1340px; display: flex; justify-content: space-between; }
+#durum .kart { padding: 26px 40px; min-width: 420px; }
+#durum small { display: block; font-size: 30px; color: #B9CCEA; font-weight: 500; }
+#durum b { font-size: 76px; font-family: 'Inter'; font-weight: 700; }
+#b2 { left: 60px; right: 60px; top: 300px; font-size: 96px; }
+#liste { left: 90px; right: 90px; top: 660px; height: 640px; }
+.satir { position: absolute; left: 0; right: 0; height: 112px; display: flex; align-items: center; gap: 28px; padding: 0 36px; border-radius: 28px; background: rgba(255,255,255,.09); font-size: 46px; font-weight: 700; }
+.satir .s { width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.16); font-size: 38px; }
+.satir .ad { flex: 1; } .satir .sure { color: #FFC58F; }
+.satir.ben { background: #2F7BF5; box-shadow: 0 0 0 5px #FFC24B, 0 20px 50px rgba(0,0,0,.3); }
+#b3 { left: 60px; right: 60px; top: 330px; font-size: 104px; }
+#seviyeler { left: 90px; right: 90px; top: 640px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+.sv { height: 150px; border-radius: 34px; display: flex; align-items: center; justify-content: center; font-family: 'Nunito'; font-weight: 900; font-size: 56px; color: #fff; box-shadow: 0 12px 0 rgba(0,0,0,.18); }
+#son { left: 0; right: 0; top: 520px; display: flex; flex-direction: column; align-items: center; gap: 40px; }
+#m2 { left: 380px; top: 760px; }
+#url { left: 0; right: 0; top: 1160px; display: flex; justify-content: center; }
+#url .pill { background: #F28C28; color: #2B1400; font-size: 64px; padding: 30px 64px; box-shadow: 0 10px 0 #B85F0E; }
+#alt { left: 0; right: 0; top: 1330px; text-align: center; font-size: 44px; color: #CFE0FA; font-weight: 500; }
+#anlat { left: 36px; top: 1470px; }
+</style></head>
+<body>
+<div id="izgara"></div>
+<div class="k baslik" id="kanca">Beynine günde<br><span class="vurgu">5 dakika</span> ayır 🧠</div>
+<div class="k" id="m1"></div>
+<div class="k" id="etiket"><span class="pill" style="background:#F28C28;color:#2B1400">☀️ Günün Sudokusu</span><span class="pill" style="background:rgba(255,255,255,.14)">Kolay</span></div>
+<div class="k tahta" id="tahtaK"></div>
+<div class="k" id="durum"><div class="kart"><small>Süre</small><b id="sure">00:00</b></div><div class="kart" style="text-align:right"><small>Puan</small><b id="puan" style="color:#FFC24B">0</b></div></div>
+<div class="k baslik" id="b2">Herkes <span class="vurgu">aynı bulmacayı</span> çözer</div>
+<div class="k" id="liste"></div>
+<div class="k baslik" id="b3"><span class="vurgu">8 seviye</span><br>Mini'den Ekstreme</div>
+<div class="k" id="seviyeler"></div>
+<div class="k" id="son"><div class="logo"><img src="logo.png"><span>Mavi<b>Sudoku</b></span></div></div>
+<div class="k" id="m2"></div>
+<div class="k" id="url"><span class="pill">mavisudoku.com</span></div>
+<div class="k" id="alt">Ücretsiz · Üyelik gerekmez · Her gün yeni bulmaca</div>
+<div class="k" id="anlat"></div>
+<script src="veri.js"></script><script src="reel1-agiz.js"></script><script src="ortak.js"></script>
+<script>
+const SURE = 20;
+const nok = SAHNE.noktalar(18, 11);
+SAHNE.maskotKoy($('#m1'), 'selam', 400);
+SAHNE.maskotKoy($('#m2'), 'kutlama', 320);
+const kancaK = SAHNE.kelimeler($('#kanca'));
+const hucre = SAHNE.tahtaKur($('#tahtaK'), 900, BULMACA.bulmaca);
+// Doldurulacak 34 boş hücre (çözüm sırası: satır satır)
+const bos = [...BULMACA.bulmaca].map((v, i) => v === '0' ? i : -1).filter((i) => i >= 0).slice(0, 34);
+const DOLDUR_BAS = 3.7, DOLDUR_BIT = 9.3, ara = (DOLDUR_BIT - DOLDUR_BAS) / bos.length;
+const isimler = [['ayse_k', '04:12'], ['mehmet42', '04:40'], ['zeynep.d', '05:05'], ['Sen', '03:58'], ['can_ozt', '05:30']];
+const satirlar = isimler.map(([ad, s], i) => { const d = document.createElement('div'); d.className = 'satir' + (ad === 'Sen' ? ' ben' : ''); d.innerHTML = `<span class="s">${i + 1}</span><span class="ad">${ad === 'Sen' ? 'Sen 👑' : ad}</span><span class="sure">${s}</span>`; $('#liste').appendChild(d); return d; });
+const sv = [['Mini 4×4', '#5BC48A'], ['Mini 6×6', '#3FB5A8'], ['Kolay', '#2F7BF5'], ['Orta', '#7A5CF0'], ['Zor', '#F28C28'], ['Uzman', '#E0565B'], ['Usta', '#C2367E'], ['Ekstrem', '#1B1F3B']];
+const svEl = sv.map(([ad, renk]) => { const d = document.createElement('div'); d.className = 'sv'; d.textContent = ad; d.style.background = renk; $('#seviyeler').appendChild(d); return d; });
+window.OLAYLAR = [[0.15, 'whoosh'], [2.9, 'whoosh'], ...bos.map((_, k) => [DOLDUR_BAS + k * ara, 'pop']), [9.9, 'whoosh'], [11.6, 'yukari'], [12.1, 'ding'], [13.4, 'whoosh'], ...sv.map((_, k) => [13.9 + k * 0.17, 'tik']), [16.7, 'whoosh'], [17.2, 'final']];
+window.SURE = SURE;
+window.render = (t) => {
+  nok(t);
+  // 1) Kanca
+  const g1 = goster($('#kanca'), t, 0.05, 3.0, { dy: 0, olcek: 1 }); SAHNE.kelimeOynat(kancaK, t, 0.1, 0.12);
+  goster($('#m1'), t, 0.4, 3.0, { dy: 300, olcek: 0.6 }); SAHNE.maskotOynat($('#m1'), t);
+  // 2) Tahta dolar
+  goster($('#etiket'), t, 2.9, 10.0, { dy: -60 });
+  goster($('#tahtaK'), t, 3.0, 10.0, { dy: 200, olcek: 0.85 });
+  goster($('#durum'), t, 3.3, 10.0, { dy: 120 });
+  bos.forEach((i, k) => {
+    const bas = DOLDUR_BAS + k * ara, a = ilerle(t, bas, 0.28);
+    const c = hucre[i];
+    if (a <= 0) { c.textContent = ''; c.className = c.className.replace(' gir', ''); c.style.background = ''; return; }
+    c.textContent = BULMACA.cozum[i]; if (!c.classList.contains('gir')) c.classList.add('gir');
+    c.style.transform = `scale(${0.4 + 0.6 * E.geri(a)})`;
+    c.style.background = a < 1 ? `rgba(47,123,245,${0.25 * (1 - a)})` : '';
+  });
+  const sn = Math.floor(kis((t - 3.3) / 6) * 238); $('#sure').textContent = `0${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
+  const dolu = bos.filter((_, k) => t >= DOLDUR_BAS + k * ara).length; $('#puan').textContent = (dolu * 85).toLocaleString('tr-TR');
+  // 3) Sıralama
+  goster($('#b2'), t, 9.9, 13.5);
+  goster($('#liste'), t, 10.1, 13.5, { dy: 160 });
+  const yuksel = E.ortala(ilerle(t, 11.2, 0.8));
+  satirlar.forEach((d, i) => {
+    let sira = i;
+    if (i === 3) sira = 3 - 3 * yuksel; else if (i < 3) sira = i + yuksel;
+    d.style.top = (sira * 128) + 'px';
+    d.style.zIndex = i === 3 ? 2 : 1;
+    const giris = E.geri(ilerle(t, 10.2 + i * 0.1, 0.4));
+    d.style.opacity = kis(ilerle(t, 10.2 + i * 0.1, 0.25));
+    d.style.transform = `translateX(${(1 - giris) * 200}px) scale(${i === 3 ? 1 + 0.06 * Math.sin(Math.PI * yuksel) : 1})`;
+    d.querySelector('.s').textContent = i === 3 ? Math.round(4 - 3 * yuksel) : (i < 3 ? Math.round(i + 1 + yuksel) : i + 1);
+  });
+  // 4) Seviyeler
+  goster($('#b3'), t, 13.4, 16.8);
+  svEl.forEach((d, k) => goster(d, t, 13.9 + k * 0.17, 16.8, { dy: 120, olcek: 0.5, cik: 0.3 }));
+  // 5) Kapanış
+  goster($('#son'), t, 16.8, 99, { dy: 60 });
+  goster($('#m2'), t, 17.0, 99, { dy: 200, olcek: 0.5 }); SAHNE.maskotOynat($('#m2'), t, 1);
+  goster($('#url'), t, 17.3, 99, { dy: 100, olcek: 0.7, ekS: 1 + 0.04 * Math.sin(Math.max(0, t - 18) * 5) });
+  goster($('#alt'), t, 17.7, 99, { dy: 60 });
+};
+SAHNE.maskotKoy($('#anlat'), 'mutlu', 210);
+const ilkRender = window.render;
+window.render = (t) => { ilkRender(t); goster($('#anlat'), t, 3.4, 16.75, { dy: 260, olcek: 0.5 }); SAHNE.maskotOynat($('#anlat'), t, 3); SAHNE.konus(t); };
+render(0);
+</script></body></html>

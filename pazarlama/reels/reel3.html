@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="ortak.css">
+<style>
+#kanca { left: 50px; right: 50px; top: 380px; font-size: 128px; }
+#m1 { left: 330px; top: 1060px; }
+#tahtaK { left: 90px; top: 300px; }
+.tahta div.satir-v { background: #DCEAFF; }
+.tahta div.engel { background: #FFE1E1; }
+.tahta div.sekiz { background: #2F7BF5 !important; color: #fff !important; border-radius: 50%; transform: scale(.86); }
+.tahta div.hedef { background: #FFF3D6; box-shadow: inset 0 0 0 6px #F28C28; }
+#ipk { left: 70px; right: 70px; top: 1250px; height: 300px; border-radius: 40px; background: linear-gradient(160deg, #1A3D6B 0%, #0B2545 70%); box-shadow: 0 30px 70px rgba(0,0,0,.4); border: 2px solid rgba(255,255,255,.1); display: flex; align-items: center; gap: 26px; padding: 0 34px; }
+#ipk .mk { flex: none; width: 170px; }
+#balon { position: relative; flex: 1; background: #fff; border-radius: 30px; padding: 28px 34px; color: #0B2545; }
+#balon::before { content: ''; position: absolute; left: -14px; top: 50%; width: 30px; height: 30px; background: #fff; border-radius: 5px; transform: translateY(-50%) rotate(45deg); }
+#balon h3 { position: relative; font-family: 'Nunito'; font-weight: 900; font-size: 46px; margin-bottom: 8px; }
+#balon p { position: relative; font-size: 38px; line-height: 1.35; color: #3B4B63; }
+#balon p b { color: #2F7BF5; }
+#adim { position: absolute; top: -26px; left: 40px; background: #F28C28; color: #2B1400; font-weight: 700; font-size: 32px; padding: 10px 24px; border-radius: 999px; }
+#arti { left: 690px; top: 470px; font-family: 'Nunito'; font-weight: 900; font-size: 96px; color: #FFC24B; text-shadow: 0 6px 20px rgba(0,0,0,.4); }
+#b2 { left: 60px; right: 60px; top: 300px; font-size: 104px; }
+#liste { left: 110px; right: 110px; top: 600px; display: flex; flex-direction: column; gap: 34px; }
+.oz { display: flex; align-items: center; gap: 30px; padding: 34px 40px; border-radius: 34px; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.14); font-size: 50px; font-weight: 700; }
+.oz .i { width: 90px; height: 90px; border-radius: 26px; display: flex; align-items: center; justify-content: center; font-size: 52px; flex: none; }
+#seri { left: 0; right: 0; top: 380px; display: flex; flex-direction: column; align-items: center; }
+#seri .alev { font-size: 260px; line-height: 1.15; margin-bottom: 20px; }
+#seri .no { font-family: 'Nunito'; font-weight: 900; font-size: 230px; line-height: 1; color: #FFC24B; }
+#seri .y { font-family: 'Nunito'; font-weight: 900; font-size: 80px; }
+#seri .a { margin-top: 24px; font-size: 46px; color: #CFE0FA; text-align: center; }
+#son { left: 0; right: 0; top: 460px; display: flex; flex-direction: column; align-items: center; }
+#m2 { left: 380px; top: 640px; }
+#url { left: 0; right: 0; top: 1080px; display: flex; justify-content: center; }
+#url .pill { background: #F28C28; color: #2B1400; font-size: 64px; padding: 30px 64px; box-shadow: 0 10px 0 #B85F0E; }
+#alt { left: 60px; right: 60px; top: 1250px; text-align: center; font-size: 44px; color: #CFE0FA; font-weight: 500; }
+#anlat { left: 36px; top: 1470px; }
+</style></head>
+<body>
+<div id="izgara"></div>
+<div class="k baslik" id="kanca">Sudokuda <span class="vurgu">takıldın</span> mı? 🤔</div>
+<div class="k" id="m1"></div>
+<div class="k tahta" id="tahtaK"></div>
+<div class="k" id="arti">+120</div>
+<div class="k" id="ipk"><div class="mk" id="mk"></div><div id="balon"><span id="adim">İpucu · 1/3</span><h3 id="bb"></h3><p id="bp"></p></div></div>
+<div class="k baslik" id="b2"><span class="vurgu">Kare</span> yanında</div>
+<div class="k" id="liste"></div>
+<div class="k" id="seri"><span class="alev">🔥</span><span class="no" id="serino">1</span><span class="y">gün seri</span><span class="a">Her gün çöz, serini büyüt,<br>sıralamada yüksel</span></div>
+<div class="k" id="son"><div class="logo"><img src="logo.png"><span>Mavi<b>Sudoku</b></span></div></div>
+<div class="k" id="m2"></div>
+<div class="k" id="url"><span class="pill">mavisudoku.com</span></div>
+<div class="k" id="alt">Ücretsiz · Telefonda da bilgisayarda da</div>
+<div class="k" id="anlat"></div>
+<script src="veri.js"></script><script src="reel3-agiz.js"></script><script src="ortak.js"></script>
+<script>
+const nok = SAHNE.noktalar(18, 37);
+SAHNE.maskotKoy($('#m1'), 'dusunuyor', 420);
+SAHNE.maskotKoy($('#mk'), 'dusunuyor', 170);
+SAHNE.maskotKoy($('#m2'), 'kutlama', 320);
+const kancaK = SAHNE.kelimeler($('#kanca'));
+const hucre = SAHNE.tahtaKur($('#tahtaK'), 900, BULMACA.bulmaca);
+const SATIR = 3, HEDEF = 3 * 9 + 7;
+const satirH = [...Array(9)].map((_, k) => SATIR * 9 + k);
+const bosSatir = satirH.filter((i) => BULMACA.bulmaca[i] === '0' && i !== HEDEF);
+const sekizler = [...BULMACA.bulmaca].map((v, i) => v === '8' ? i : -1).filter((i) => i >= 0);
+const ADIM = [
+  [3.4, 'Gizli Tekli', 'Bu satıra bakalım: <b>8</b> nereye gelebilir?'],
+  [6.0, 'Engeller', 'Diğer boş hücreleri <b>8</b>\'ler engelliyor.'],
+  [8.4, 'Buldun!', '<b>8</b> sadece buraya gelebilir. ✓'],
+];
+const OZ = [['💡', 'Adım adım ipucu', '#2F7BF5'], ['✏️', 'Not alma', '#7A5CF0'], ['❤️', 'Hata yapınca ikinci şans', '#E0565B'], ['📸', 'Sonucunu Instagram\'da paylaş', '#F28C28']];
+const ozEl = OZ.map(([i, m, r]) => { const d = document.createElement('div'); d.className = 'oz'; d.innerHTML = `<span class="i" style="background:${r}">${i}</span>${m}`; $('#liste').appendChild(d); return d; });
+window.OLAYLAR = [[0.15, 'whoosh'], [2.9, 'whoosh'], [3.4, 'pop'], [6.0, 'pop'], ...sekizler.map((_, k) => [6.1 + k * 0.08, 'tik']), [8.4, 'pop'], [9.6, 'yukari'], [9.75, 'ding'], [11.0, 'whoosh'], ...OZ.map((_, k) => [11.5 + k * 0.45, 'pop']), [14.4, 'whoosh'], [14.7, 'yukari'], [15.6, 'ding'], [17.0, 'whoosh'], [17.4, 'final']];
+window.SURE = 20;
+window.render = (t) => {
+  nok(t);
+  goster($('#kanca'), t, 0.05, 3.0, { dy: 0, olcek: 1 }); SAHNE.kelimeOynat(kancaK, t, 0.1, 0.13);
+  goster($('#m1'), t, 0.4, 3.0, { dy: 300, olcek: 0.6 }); SAHNE.maskotOynat($('#m1'), t);
+  // İpucu sahnesi
+  goster($('#tahtaK'), t, 2.9, 11.0, { dy: 200, olcek: 0.85 });
+  goster($('#ipk'), t, 3.2, 11.0, { dy: 260 }); SAHNE.maskotOynat($('#mk'), t, 1);
+  const a = t < 6.0 ? 0 : t < 8.4 ? 1 : 2;
+  $('#adim').textContent = `İpucu · ${a + 1}/3`; $('#bb').textContent = ADIM[a][1]; $('#bp').innerHTML = ADIM[a][2];
+  const gec = ilerle(t, ADIM[a][0], 0.35); $('#balon').style.transform = `scale(${0.9 + 0.1 * E.geri(gec)})`; $('#balon').style.opacity = 0.4 + 0.6 * gec;
+  const yerlesti = t >= 9.6;
+  hucre.forEach((c, i) => {
+    c.classList.toggle('satir-v', t >= 3.4 && satirH.includes(i) && !yerlesti);
+    c.classList.toggle('engel', a >= 1 && bosSatir.includes(i) && !yerlesti);
+    c.classList.toggle('sekiz', a >= 1 && a < 2 && sekizler.includes(i) && !yerlesti);
+    c.classList.toggle('hedef', a >= 2 && i === HEDEF);
+  });
+  const h = hucre[HEDEF];
+  if (yerlesti) { h.textContent = '8'; h.classList.add('gir'); const p = E.geri(ilerle(t, 9.6, 0.35)); h.style.transform = `scale(${0.3 + 0.7 * p})`; }
+  else if (a >= 2) { h.textContent = '8'; h.style.opacity = 0.35 + 0.25 * Math.sin(t * 8); h.classList.remove('gir'); h.style.transform = ''; }
+  else { h.textContent = ''; h.style.opacity = 1; }
+  if (yerlesti) h.style.opacity = 1;
+  const ar = ilerle(t, 9.75, 1.0); $('#arti').style.opacity = t < 9.75 || t > 11 ? 0 : 1 - Math.max(0, ar - 0.6) / 0.4; $('#arti').style.transform = `translateY(${-ar * 120}px) scale(${0.6 + 0.4 * E.geri(Math.min(1, ar * 3))})`;
+  // Özellikler
+  goster($('#b2'), t, 11.0, 14.4);
+  ozEl.forEach((d, k) => goster(d, t, 11.5 + k * 0.45, 14.4, { dy: 0, ekX: 0, olcek: 0.7 }));
+  // Seri
+  goster($('#seri'), t, 14.4, 17.0, { dy: 120, olcek: 0.6 });
+  $('#serino').textContent = Math.max(1, Math.round(1 + 6 * E.cik(ilerle(t, 14.7, 0.9))));
+  $('#seri .alev').style.transform = `scale(${1 + 0.06 * Math.sin(t * 9)}) rotate(${Math.sin(t * 5) * 4}deg)`;
+  // Kapanış
+  goster($('#son'), t, 17.0, 99, { dy: 60 });
+  goster($('#m2'), t, 17.2, 99, { dy: 200, olcek: 0.5 }); SAHNE.maskotOynat($('#m2'), t, 1);
+  goster($('#url'), t, 17.5, 99, { dy: 100, olcek: 0.7, ekS: 1 + 0.04 * Math.sin(Math.max(0, t - 18.2) * 5) });
+  goster($('#alt'), t, 17.8, 99, { dy: 60 });
+};
+SAHNE.maskotKoy($('#anlat'), 'mutlu', 210);
+const ilkRender = window.render;
+window.render = (t) => { ilkRender(t); goster($('#anlat'), t, 10.9, 16.95, { dy: 260, olcek: 0.5 }); SAHNE.maskotOynat($('#anlat'), t, 3); SAHNE.konus(t); };
+render(0);
+</script></body></html>

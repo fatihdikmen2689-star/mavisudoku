@@ -1,0 +1,24 @@
+@font-face { font-family: 'Inter'; src: url(Inter-Medium.ttf); font-weight: 500; }
+@font-face { font-family: 'Inter'; src: url(Inter-Bold.ttf); font-weight: 700; }
+@font-face { font-family: 'Nunito'; src: url(Nunito-900.ttf); font-weight: 900; }
+@font-face { font-family: 'Nunito'; src: url(Nunito-600.ttf); font-weight: 600; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; }
+body { position: relative; font-family: 'Inter', 'Noto Color Emoji', sans-serif; color: #fff;
+  background: radial-gradient(120% 70% at 30% 10%, #2A5EA8 0%, #14386B 38%, #0B2545 75%); }
+#izgara { position: absolute; inset: -200px; background-image: linear-gradient(rgba(255,255,255,.045) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.045) 2px, transparent 2px); background-size: 120px 120px; transform: rotate(-8deg); }
+.k { position: absolute; will-change: transform, opacity; }
+.baslik { font-family: 'Nunito', 'Noto Color Emoji'; font-weight: 900; letter-spacing: -1px; line-height: 1.05; text-align: center; text-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.vurgu { color: #FFC24B; }
+.turuncu { color: #F7A24B; }
+.pill { display: inline-flex; align-items: center; gap: 14px; padding: 22px 44px; border-radius: 999px; font-weight: 700; font-size: 46px; }
+.kart { background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.14); border-radius: 36px; backdrop-filter: blur(6px); }
+.logo { display: flex; align-items: center; gap: 22px; font-family: 'Nunito'; font-weight: 900; font-size: 84px; letter-spacing: -1px; }
+.logo img { width: 110px; height: 110px; }
+.logo b { color: #8DBBFF; font-weight: 900; }
+.tahta { display: grid; grid-template-columns: repeat(9, 1fr); background: #fff; border-radius: 28px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.35); border: 6px solid #0B2545; }
+.tahta div { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-family: 'Inter'; font-weight: 500; color: #0B2545; border-right: 1px solid #C9D6EA; border-bottom: 1px solid #C9D6EA; position: relative; }
+.tahta div.ver { font-weight: 700; color: #0B2545; }
+.tahta div.gir { color: #2F7BF5; font-weight: 700; }
+.tahta div.sb { border-right: 5px solid #0B2545; } .tahta div.ab { border-bottom: 5px solid #0B2545; }
+.nokta { position: absolute; border-radius: 50%; }

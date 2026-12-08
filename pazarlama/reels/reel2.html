@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="ortak.css">
+<style>
+#kanca { left: 50px; right: 50px; top: 360px; font-size: 118px; }
+#m1 { left: 340px; top: 1080px; }
+#etiket { left: 0; right: 0; top: 250px; display: flex; justify-content: center; }
+#etiket .pill { background: #F28C28; color: #2B1400; font-size: 44px; }
+#oda { left: 90px; right: 90px; top: 380px; padding: 50px 50px 56px; }
+#oda small { display: block; text-align: center; font-size: 34px; color: #B9CCEA; letter-spacing: 4px; font-weight: 700; }
+#kod { display: flex; justify-content: center; gap: 16px; margin: 20px 0 44px; }
+#kod span { width: 118px; height: 140px; border-radius: 24px; background: #fff; color: #0B2545; display: flex; align-items: center; justify-content: center; font-family: 'Nunito'; font-weight: 900; font-size: 92px; }
+#koltuk { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.kol { height: 190px; border-radius: 30px; border: 4px dashed rgba(255,255,255,.25); display: flex; align-items: center; gap: 24px; padding: 0 30px; font-size: 46px; font-weight: 700; position: relative; }
+.kol .av { width: 110px; height: 110px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Nunito'; font-weight: 900; font-size: 54px; color: #fff; }
+.kol .dolu { position: absolute; inset: -4px; border-radius: 30px; background: rgba(255,255,255,.12); border: 4px solid rgba(255,255,255,.3); display: flex; align-items: center; gap: 24px; padding: 0 30px; }
+#paylas { left: 0; right: 0; top: 1230px; display: flex; justify-content: center; }
+#paylas .pill { background: #fff; color: #0B2545; font-size: 50px; }
+#sayac { left: 0; right: 0; top: 560px; text-align: center; font-family: 'Nunito'; font-weight: 900; font-size: 520px; line-height: 1; }
+#b2 { left: 60px; right: 60px; top: 300px; font-size: 104px; }
+#yaris { left: 90px; right: 90px; top: 560px; display: flex; flex-direction: column; gap: 46px; }
+.yr .ust { display: flex; justify-content: space-between; font-size: 46px; font-weight: 700; margin-bottom: 16px; }
+.yr .ust i { font-style: normal; color: #FFC58F; }
+.yr .cub { height: 56px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
+.yr .cub b { display: block; height: 100%; border-radius: 999px; }
+#b3 { left: 60px; right: 60px; top: 300px; font-size: 104px; }
+#podyum { left: 90px; right: 90px; top: 1500px; height: 0; }
+.bs { position: absolute; bottom: 0; width: 280px; border-radius: 30px 30px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 30px; font-family: 'Nunito'; font-weight: 900; color: #0B2545; }
+.bs .no { font-size: 120px; line-height: 1; } .bs .ad { font-size: 44px; margin-top: 10px; } .bs .p { font-size: 36px; opacity: .75; font-family: 'Inter'; font-weight: 700; }
+#mtac { left: 395px; top: 690px; }
+#son { left: 0; right: 0; top: 460px; display: flex; flex-direction: column; align-items: center; gap: 40px; }
+#b4 { left: 50px; right: 50px; top: 640px; font-size: 92px; }
+#url { left: 0; right: 0; top: 1060px; display: flex; justify-content: center; }
+#url .pill { background: #F28C28; color: #2B1400; font-size: 64px; padding: 30px 64px; box-shadow: 0 10px 0 #B85F0E; }
+#alt { left: 60px; right: 60px; top: 1230px; text-align: center; font-size: 44px; color: #CFE0FA; font-weight: 500; line-height: 1.4; }
+#anlat { left: 36px; top: 1470px; }
+</style></head>
+<body>
+<div id="izgara"></div>
+<div class="k baslik" id="kanca">Arkadaşlarını sudokuda <span class="vurgu">yenebilir</span> misin? 🏁</div>
+<div class="k" id="m1"></div>
+<div class="k" id="etiket"><span class="pill">👥 2–6 kişilik oda</span></div>
+<div class="k kart" id="oda"><small>ODA KODU</small><div id="kod"></div><div id="koltuk"></div></div>
+<div class="k" id="paylas"><span class="pill">🔗 Bağlantıyı paylaş</span></div>
+<div class="k" id="sayac"></div>
+<div class="k baslik" id="b2">Yarış <span class="vurgu">başladı!</span></div>
+<div class="k" id="yaris"></div>
+<div class="k baslik" id="b3">Kazanan <span class="vurgu">sensin!</span> 🏆</div>
+<div class="k" id="mtac"></div>
+<div class="k" id="podyum"></div>
+<div class="k" id="son"><div class="logo"><img src="logo.png"><span>Mavi<b>Sudoku</b></span></div></div>
+<div class="k baslik" id="b4">Odanı kur,<br><span class="vurgu">linki paylaş</span></div>
+<div class="k" id="url"><span class="pill">mavisudoku.com</span></div>
+<div class="k" id="alt">Ücretsiz · Üye olmayan arkadaşların da katılabilir</div>
+<div class="k" id="anlat"></div>
+<script src="veri.js"></script><script src="reel2-agiz.js"></script><script src="ortak.js"></script>
+<script>
+const nok = SAHNE.noktalar(18, 23);
+SAHNE.maskotKoy($('#m1'), 'mutlu', 400);
+SAHNE.maskotKoy($('#mtac'), 'tac', 290);
+const kancaK = SAHNE.kelimeler($('#kanca'));
+const kodHarf = 'K7M2QX'.split('').map((h) => { const s = document.createElement('span'); s.textContent = h; $('#kod').appendChild(s); return s; });
+const oyuncu = [['Sen', '#2F7BF5'], ['Ayşe', '#F28C28'], ['Mehmet', '#5BC48A'], ['Zeynep', '#C2367E']];
+const KATIL = [3.6, 4.4, 5.2, 6.0];
+const koltuk = oyuncu.map(([ad, renk]) => { const d = document.createElement('div'); d.className = 'kol'; d.innerHTML = `<span class="bek" style="opacity:.45">Bekleniyor…</span><div class="dolu"><span class="av" style="background:${renk}">${ad[0]}</span>${ad}</div>`; $('#koltuk').appendChild(d); return d; });
+const hedef = [1, 0.72, 0.81, 0.58], hiz = [[0.12, 0.5, 0.82, 1], [0.2, 0.42, 0.6, 0.72], [0.1, 0.55, 0.7, 0.81], [0.15, 0.3, 0.45, 0.58]];
+const bar = oyuncu.map(([ad, renk]) => { const d = document.createElement('div'); d.className = 'yr'; d.innerHTML = `<div class="ust"><span>${ad}</span><i>0</i></div><div class="cub"><b style="background:${renk};width:0"></b></div>`; $('#yaris').appendChild(d); return d; });
+const POD = [['Ayşe', '#D7E2F0', 2, 360, 2140], ['Sen', '#FFC24B', 1, 470, 2930], ['Mehmet', '#E8A56B', 3, 280, 1880]];
+const pod = POD.map(([ad, renk, no, h, p], i) => { const d = document.createElement('div'); d.className = 'bs'; d.style.left = (i * 310) + 'px'; d.style.background = renk; d.dataset.h = h; d.innerHTML = `<span class="no">${no}</span><span class="ad">${ad}</span><span class="p">${p.toLocaleString('tr-TR')}</span>`; $('#podyum').appendChild(d); return d; });
+window.OLAYLAR = [[0.15, 'whoosh'], [2.9, 'whoosh'], ...kodHarf.map((_, i) => [3.0 + i * 0.07, 'tik']), ...KATIL.map((k) => [k, 'pop']), [8.0, 'bip'], [8.5, 'bip'], [9.0, 'bip'], [9.5, 'bipUzun'], [10.0, 'whoosh'], [13.9, 'ding'], [14.5, 'whoosh'], [15.0, 'yukari'], [15.6, 'final'], [17.0, 'whoosh'], [17.4, 'pop']];
+window.SURE = 20;
+window.render = (t) => {
+  nok(t);
+  goster($('#kanca'), t, 0.05, 3.0, { dy: 0, olcek: 1 }); SAHNE.kelimeOynat(kancaK, t, 0.1, 0.11);
+  goster($('#m1'), t, 0.4, 3.0, { dy: 300, olcek: 0.6 }); SAHNE.maskotOynat($('#m1'), t);
+  // Oda
+  goster($('#etiket'), t, 2.9, 7.9, { dy: -60 });
+  goster($('#oda'), t, 3.0, 7.9, { dy: 200, olcek: 0.85 });
+  kodHarf.forEach((s, i) => { const a = E.geri(ilerle(t, 3.0 + i * 0.07, 0.35)); s.style.transform = `translateY(${(1 - a) * 40}px) rotate(${(1 - a) * -12}deg)`; s.style.opacity = kis(ilerle(t, 3.0 + i * 0.07, 0.2)); });
+  koltuk.forEach((k, i) => { const d = k.querySelector('.dolu'); const a = E.geri(ilerle(t, KATIL[i], 0.4)); const o = kis(ilerle(t, KATIL[i], 0.15)); d.style.opacity = o; d.style.transform = `scale(${0.6 + 0.4 * a})`; k.querySelector('.bek').style.opacity = 0.45 * (1 - o); });
+  goster($('#paylas'), t, 4.0, 7.9, { dy: 100, ekS: 1 + 0.05 * Math.sin(t * 6) });
+  // Geri sayım
+  const s = t < 8 || t >= 10 ? '' : t < 8.5 ? '3' : t < 9 ? '2' : t < 9.5 ? '1' : 'Başla!';
+  const sEl = $('#sayac'); sEl.textContent = s; sEl.style.fontSize = s === 'Başla!' ? '200px' : '520px'; sEl.style.top = s === 'Başla!' ? '820px' : '560px';
+  const f = ((t - 8) % 0.5) / 0.5; sEl.style.opacity = s ? 1 - Math.max(0, f - 0.7) / 0.3 : 0; sEl.style.transform = `scale(${0.6 + 0.4 * E.geri(Math.min(1, f * 3))})`; sEl.style.color = s === 'Başla!' ? '#FFC24B' : '#fff';
+  // Yarış
+  goster($('#b2'), t, 10.0, 14.5);
+  goster($('#yaris'), t, 10.1, 14.5, { dy: 160 });
+  bar.forEach((d, i) => {
+    const u = kis((t - 10.3) / 3.6), seg = Math.min(2.999, u * 3), k = Math.floor(seg), r = seg - k;
+    const tablo = [0, ...hiz[i]]; const v = u >= 1 ? hedef[i] : tablo[k] + (tablo[k + 1] - tablo[k]) * E.ortala(r);
+    d.querySelector('b').style.width = (v * 100) + '%';
+    d.querySelector('i').textContent = v >= 1 ? 'Bitirdi! ✓' : Math.round(v * 2930).toLocaleString('tr-TR');
+  });
+  // Podyum
+  goster($('#b3'), t, 14.5, 17.0);
+  pod.forEach((d, i) => { const a = E.geri(ilerle(t, 14.7 + [0.25, 0.4, 0.1][i], 0.6)); d.style.height = (d.dataset.h * a) + 'px'; d.style.opacity = t < 14.6 || t > 17 ? 0 : 1; });
+  goster($('#mtac'), t, 15.4, 17.0, { dy: -200, olcek: 0.4 }); SAHNE.maskotOynat($('#mtac'), t, 2);
+  $('#podyum').style.opacity = t < 16.7 ? 1 : 1 - kis((t - 16.7) / 0.3);
+  // Kapanış
+  goster($('#son'), t, 17.0, 99, { dy: 60 });
+  goster($('#b4'), t, 17.2, 99);
+  goster($('#url'), t, 17.5, 99, { dy: 100, olcek: 0.7, ekS: 1 + 0.04 * Math.sin(Math.max(0, t - 18.2) * 5) });
+  goster($('#alt'), t, 17.8, 99, { dy: 60 });
+};
+SAHNE.maskotKoy($('#anlat'), 'mutlu', 210);
+const ilkRender = window.render;
+window.render = (t) => { ilkRender(t); goster($('#anlat'), t, 3.1, 14.45, { dy: 260, olcek: 0.5 }); SAHNE.maskotOynat($('#anlat'), t, 3); SAHNE.konus(t); };
+render(0);
+</script></body></html>
