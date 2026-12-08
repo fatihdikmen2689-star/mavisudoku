@@ -257,4 +257,4 @@ fieldset.kutu legend { font-size: 14px; font-weight: 600; padding: 0 6px; }
 .veya::before, .veya::after { content: ''; flex: 1; height: 1px; background: #E4EBF5; }
 
 /* Metin içindeki bağlantılar renk dışında da ayırt edilsin (erişilebilirlik) */
-main p a:not([class]), main nav a:not([class]) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+main p a:not([class]), main nav[aria-label="Konum"] a:not([class]) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }

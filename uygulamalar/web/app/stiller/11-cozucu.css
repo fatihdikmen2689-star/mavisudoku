@@ -27,3 +27,26 @@ html.koyu .cozucu-boyut button, html.koyu .cozucu-tus button { background: #1020
 html.koyu .cozucu-adim { background: #172C4D; }
 html.koyu .cozucu .hucre.hedef { background: #5A3A12; color: #FFD29A; }
 @media (max-width: 760px) { .cozucu-govde { grid-template-columns: 1fr; } }
+
+/* Yönetim paneli grafikleri */
+.yg-grafik { margin: 0; }
+.yg-grafik svg { width: 100%; height: auto; display: block; }
+.yg-lejant { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--soluk); margin-top: 6px; }
+.yg-lejant i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.yg-dagilim { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.yg-dagilim li { display: grid; grid-template-columns: minmax(110px, 38%) 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+.yg-ad { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yg-cubuk { height: 10px; background: var(--acik); border-radius: 5px; overflow: hidden; }
+.yg-cubuk i { display: block; height: 100%; background: var(--mavi-acik); border-radius: 5px; }
+.yg-sayi { font-weight: 700; font-variant-numeric: tabular-nums; }
+.yg-sayi small { font-weight: 500; color: var(--soluk); margin-left: 4px; }
+.yg-degisim { display: block; font-size: 12px; font-weight: 600; color: var(--soluk); }
+.yg-degisim.art { color: var(--yesil); } .yg-degisim.azal { color: var(--kirmizi); }
+.yg-iki { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+.yg-huni { display: flex; flex-direction: column; gap: 10px; }
+.yg-huni-adim { display: grid; grid-template-columns: 170px 1fr 120px; gap: 12px; align-items: center; font-size: 15px; }
+.yg-huni-adim .yg-cubuk { height: 22px; border-radius: 6px; }
+.yg-donem { display: inline-flex; gap: 6px; }
+.yg-donem a { padding: 6px 12px; border-radius: 10px; border: 1px solid var(--cizgi2); font-size: 14px; font-weight: 600; color: var(--lacivert); text-decoration: none; }
+.yg-donem a[aria-current] { background: var(--mavi); color: #fff; border-color: var(--mavi); }
+@media (max-width: 600px) { .yg-huni-adim { grid-template-columns: 1fr; gap: 4px; } }

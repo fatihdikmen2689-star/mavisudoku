@@ -9,6 +9,57 @@ import type { Veritabani } from './db.ts';
 
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview|headless|lighthouse|monitor|curl|wget|python|axios|node-fetch/i;
 export const OLAY_TURLERI = ['sayfa', 'pdf', 'hikaye', 'video', 'paylas-wa', 'odullu', 'bildirim-ac'] as const;
+/** Ziyaretin ilk sayfasında (giriş) ayrıca tutulan sayaçlar: yalnızca günlük toplamlar, kişiye bağlanmaz */
+export type GirisTuru = 'giris' | 'kaynak' | 'kaynak-giris' | 'cihaz';
+
+const ARAMA = /(^|\.)(google|bing|yandex|duckduckgo|yahoo|ecosia|brave|qwant)\./;
+const KAYNAK_ADI: [RegExp, string][] = [
+  [/(^|\.)google\./, 'google'], [/(^|\.)bing\.com$/, 'bing'], [/(^|\.)yandex\./, 'yandex'], [/(^|\.)duckduckgo\.com$/, 'duckduckgo'],
+  [/(^|\.)instagram\.com$/, 'instagram'], [/(^|\.)facebook\.com$|(^|\.)fb\.me$/, 'facebook'], [/(^|\.)(t\.co|twitter\.com|x\.com)$/, 'x'],
+  [/(^|\.)whatsapp\.(com|net)$|^wa\.me$/, 'whatsapp'], [/(^|\.)reddit\.com$/, 'reddit'], [/(^|\.)donanimhaber\.com$/, 'donanimhaber'],
+  [/(^|\.)eksisozluk\.com$/, 'eksisozluk'], [/(^|\.)youtube\.com$|^youtu\.be$/, 'youtube'], [/(^|\.)tiktok\.com$/, 'tiktok'],
+  [/(^|\.)(chatgpt\.com|openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com)$/, 'yapay-zeka'],
+  [/(^|\.)producthunt\.com$/, 'producthunt'],
+];
+
+/**
+ * Ziyaretin kaynağı: önce bağlantıdaki etiket (?k=instagram, utm_source), yoksa yönlendiren sitenin adı.
+ * Kendi sitemizden gelen ya da yönlendireni olmayan ziyaret "dogrudan" sayılır.
+ */
+export function kaynakBelirle(yonlendiren: unknown, etiket: unknown): string {
+  const e = String(etiket ?? '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24);
+  if (e) return e;
+  let host = '';
+  try { host = new URL(String(yonlendiren ?? '')).hostname.toLowerCase(); } catch { /* boş */ }
+  if (!host) return 'dogrudan';
+  if (host === 'mavisudoku.com' || host.endsWith('.mavisudoku.com') || host.endsWith('.up.railway.app') || host === 'localhost') return 'dogrudan';
+  if (host.startsWith('android-app')) return 'uygulama';
+  for (const [d, ad] of KAYNAK_ADI) if (d.test(host)) return ad;
+  if (ARAMA.test(host)) return 'arama-diger';
+  return 'site:' + host.replace(/^www\./, '').slice(0, 40);
+}
+
+/** Tarayıcı kimliğinden kaba cihaz özeti: "telefon android", "masaüstü windows" … */
+export function cihazOzeti(ua: string): string {
+  const u = ua.toLowerCase();
+  const tur = /ipad|tablet|(android(?!.*mobile))/.test(u) ? 'tablet' : /mobi|iphone|ipod|android/.test(u) ? 'telefon' : 'masaüstü';
+  const is = /iphone|ipad|ipod/.test(u) ? 'ios' : /android/.test(u) ? 'android' : /windows/.test(u) ? 'windows' : /mac os|macintosh/.test(u) ? 'mac' : /cros/.test(u) ? 'chromeos' : /linux/.test(u) ? 'linux' : 'diğer';
+  return `${tur} ${is}`;
+}
+
+/** Bir ziyaretin giriş sayfasını, kaynağını ve cihazını günlük sayaçlara ekler */
+export async function girisKaydet(db: Veritabani, yol: string, kaynak: string, ua: string): Promise<void> {
+  try {
+    if (BOT.test(ua)) return;
+    const gun = bugunIst(), y = yolSadelestir(yol);
+    const ekle = (tur: GirisTuru, deger: string) => db.sorgu(`INSERT INTO olaylar (gun, tur, yol, sayi) VALUES ($1, $2, $3, 1)
+      ON CONFLICT (gun, tur, yol) DO UPDATE SET sayi = olaylar.sayi + 1`, [gun, tur, deger]);
+    await ekle('giris', y);
+    await ekle('kaynak', kaynak);
+    await ekle('kaynak-giris', `${kaynak} ${y}`);
+    await ekle('cihaz', cihazOzeti(ua));
+  } catch { /* ölçüm sayfayı bozmaz */ }
+}
 export type OlayTuru = (typeof OLAY_TURLERI)[number];
 
 const bugunIst = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());

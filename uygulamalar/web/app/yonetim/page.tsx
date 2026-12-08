@@ -4,6 +4,8 @@ import { UstMenu } from '../../bilesenler/UstMenu.tsx';
 import { mevcutOyuncu } from '../../sunucu/istek.ts';
 import { veritabani } from '../../sunucu/db.ts';
 import { ozetGetir, yoneticiMi } from '../../sunucu/olcum.ts';
+import { trafik, haftalik, huni, seviyeAnalizi, baglilik, anlik } from '../../sunucu/analiz.ts';
+import { CizgiGrafik, Dagilim, Degisim } from '../../bilesenler/YonetimGrafik.tsx';
 import { uyeAra, sonYorumlar, sonCozumler, sonHatalar, islemGunlugu } from '../../sunucu/yonetim.ts';
 import { YonetimDugmesi } from '../../bilesenler/YonetimDugmesi.tsx';
 import Link from 'next/link';
@@ -14,17 +16,18 @@ import type { SeviyeId } from '@mavisudoku/motor';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Yönetim', robots: { index: false, follow: false } };
 
-const BOLUMLER = { ozet: 'Özet', uyeler: 'Üyeler', yorumlar: 'Yorumlar', cozumler: 'Çözümler', hatalar: 'Hatalar', gunluk: 'İşlem günlüğü' } as const;
+const BOLUMLER = { ozet: 'Özet', trafik: 'Trafik', analiz: 'Oyun analizi', uyeler: 'Üyeler', yorumlar: 'Yorumlar', cozumler: 'Çözümler', hatalar: 'Hatalar', gunluk: 'İşlem günlüğü' } as const;
 type Bolum = keyof typeof BOLUMLER;
 const tarih = (iso: string | null) => (iso ? new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)) : '—');
 
 /** Yalnızca YONETICILER ortam değişkenindeki rumuzlar görür; diğerlerine sayfa yokmuş gibi davranır */
-export default async function Yonetim({ searchParams }: { searchParams: Promise<{ bolum?: string; q?: string }> }) {
+export default async function Yonetim({ searchParams }: { searchParams: Promise<{ bolum?: string; q?: string; gun?: string }> }) {
   const o = await mevcutOyuncu();
   if (o?.tip !== 'uye' || !yoneticiMi(o.rumuz)) notFound();
   const sp = await searchParams;
   const bolum: Bolum = (sp.bolum && sp.bolum in BOLUMLER ? sp.bolum : 'ozet') as Bolum;
   const db = await veritabani();
+  const gun = [7, 30, 90].includes(Number(sp.gun)) ? Number(sp.gun) : 30;
   return (
     <>
       <UstMenu oyuncu={o} />
@@ -37,6 +40,8 @@ export default async function Yonetim({ searchParams }: { searchParams: Promise<
           {(Object.keys(BOLUMLER) as Bolum[]).map((b) => <Link key={b} href={`/yonetim?bolum=${b}`} aria-current={b === bolum ? 'page' : undefined}>{BOLUMLER[b]}</Link>)}
         </nav>
         {bolum === 'ozet' && <Ozet db={db} />}
+        {bolum === 'trafik' && <Trafik db={db} gun={gun} />}
+        {bolum === 'analiz' && <Analiz db={db} gun={gun} />}
         {bolum === 'uyeler' && <Uyeler db={db} q={sp.q ?? ''} benId={o.id} />}
         {bolum === 'yorumlar' && <Yorumlar db={db} />}
         {bolum === 'cozumler' && <Cozumler db={db} />}
@@ -54,8 +59,40 @@ async function Ozet({ db }: { db: Veritabani }) {
             (SELECT count(*) FROM oyunlar WHERE bitis IS NOT NULL)::int AS cozulen, (SELECT count(*) FROM maclar WHERE durum = 'basladi')::int AS mac`);
   const top = gunler.reduce((a, g) => ({ ziyaretci: a.ziyaretci + g.ziyaretci, basla: a.basla + g.oyunBasla, bitir: a.bitir + g.oyunBitir, kayit: a.kayit + g.kayit }), { ziyaretci: 0, basla: 0, bitir: 0, kayit: 0 });
   const oran = (a: number, b: number) => (b ? `%${Math.round((a / b) * 100)}` : '—');
+  const [otuz, an] = await Promise.all([ozetGetir(db, 30), anlik(db)]);
+  const g30 = [...otuz.gunler].reverse();
+  const hf = haftalik(gunler);
   return (
     <>
+        <section className="kart">
+          <h2>Şu an</h2>
+          <dl className="ist" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+            <div><dt>Çevrimiçi üye</dt><dd>{sayi(an.cevrimiciUye)}</dd></div>
+            <div><dt>Son 15 dk oyun açan</dt><dd>{sayi(an.sonOnBesDk)}</dd></div>
+            <div><dt>Süren maç</dt><dd>{sayi(an.aktifMac)}</dd></div>
+            <div><dt>Süren oda</dt><dd>{sayi(an.aktifOda)}</dd></div>
+            <div><dt>Bekleyen oda</dt><dd>{sayi(an.bekleyenOda)}</dd></div>
+          </dl>
+        </section>
+        <section className="kart">
+          <h2>Bu hafta (geçen haftaya göre)</h2>
+          <dl className="ist" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+            <div><dt>Ziyaretçi</dt><dd>{sayi(hf.bu.ziyaretci)}</dd><Degisim bu={hf.bu.ziyaretci} gecen={hf.gecen.ziyaretci} /></div>
+            <div><dt>Sayfa görüntüleme</dt><dd>{sayi(hf.bu.sayfa)}</dd><Degisim bu={hf.bu.sayfa} gecen={hf.gecen.sayfa} /></div>
+            <div><dt>Açılan oyun</dt><dd>{sayi(hf.bu.oyun)}</dd><Degisim bu={hf.bu.oyun} gecen={hf.gecen.oyun} /></div>
+            <div><dt>Çözülen</dt><dd>{sayi(hf.bu.cozulen)}</dd><Degisim bu={hf.bu.cozulen} gecen={hf.gecen.cozulen} /></div>
+            <div><dt>Yeni üye</dt><dd>{sayi(hf.bu.kayit)}</dd><Degisim bu={hf.bu.kayit} gecen={hf.gecen.kayit} /></div>
+          </dl>
+        </section>
+        <section className="kart">
+          <h2>Son 30 gün</h2>
+          <CizgiGrafik etiketler={g30.map((g) => g.gun)} seriler={[
+            { ad: 'Ziyaretçi', renk: '#2F7BF5', degerler: g30.map((g) => g.ziyaretci) },
+            { ad: 'Açılan oyun', renk: '#F28C28', degerler: g30.map((g) => g.oyunBasla) },
+            { ad: 'Çözülen', renk: '#146C43', degerler: g30.map((g) => g.oyunBitir) },
+            { ad: 'Yeni üye', renk: '#8A4FD1', degerler: g30.map((g) => g.kayit) },
+          ]} />
+        </section>
         <section className="kart">
           <h2>Genel</h2>
           <dl className="ist" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
@@ -193,5 +230,103 @@ async function Gunluk({ db }: { db: Veritabani }) {
         </table></div>
       )}
     </section>
+  );
+}
+
+const KAYNAK_AD: Record<string, string> = {
+  dogrudan: 'Doğrudan (adres, yer imi, WhatsApp vb.)', google: 'Google', bing: 'Bing', yandex: 'Yandex', duckduckgo: 'DuckDuckGo', 'arama-diger': 'Diğer arama motorları',
+  instagram: 'Instagram', facebook: 'Facebook', x: 'X (Twitter)', whatsapp: 'WhatsApp', reddit: 'Reddit', donanimhaber: 'DonanımHaber', eksisozluk: 'Ekşi Sözlük',
+  youtube: 'YouTube', tiktok: 'TikTok', 'yapay-zeka': 'Yapay zekâ (ChatGPT, Claude …)', producthunt: 'Product Hunt', uygulama: 'Android uygulaması',
+};
+const kaynakAdi = (k: string) => KAYNAK_AD[k] ?? (k.startsWith('site:') ? k.slice(5) : `Etiket: ${k}`);
+
+function Donem({ bolum, gun }: { bolum: string; gun: number }) {
+  return (
+    <nav className="yg-donem" aria-label="Dönem">
+      {[7, 30, 90].map((g) => <Link key={g} href={`/yonetim?bolum=${bolum}&gun=${g}`} aria-current={g === gun ? 'true' : undefined}>Son {g} gün</Link>)}
+    </nav>
+  );
+}
+
+async function Trafik({ db, gun }: { db: Veritabani; gun: number }) {
+  const t = await trafik(db, gun);
+  const arama = t.kaynaklar.filter((k) => ['google', 'bing', 'yandex', 'duckduckgo', 'arama-diger'].includes(k.ad)).reduce((a, k) => a + k.sayi, 0);
+  const tel = t.cihazlar.filter((c) => c.ad.startsWith('telefon')).reduce((a, c) => a + c.sayi, 0);
+  const yuzde = (a: number) => (t.ziyaret ? `%${Math.round((a / t.ziyaret) * 100)}` : '—');
+  return (
+    <>
+      <Donem bolum="trafik" gun={gun} />
+      <section className="kart">
+        <h2>Ziyaretler</h2>
+        <dl className="ist" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
+          <div><dt>Ziyaret (giriş)</dt><dd>{sayi(t.ziyaret)}</dd></div>
+          <div><dt>Arama motorlarından</dt><dd>{yuzde(arama)}</dd></div>
+          <div><dt>Telefondan</dt><dd>{yuzde(tel)}</dd></div>
+          <div><dt>Ziyaret başına sayfa</dt><dd>{t.ziyaret ? (t.gunler.reduce((a, g) => a + g.sayfa, 0) / t.ziyaret).toFixed(1) : '—'}</dd></div>
+        </dl>
+        <p className="kart-alt" style={{ marginTop: 10 }}>Kaynak, cihaz ve giriş sayfası 8 Aralık 2026&apos;dan itibaren ölçülüyor. Paylaştığın bağlantılara <code>?k=instagram</code>, <code>?k=whatsapp</code> gibi bir etiket eklersen o paylaşımdan gelenler ayrı görünür.</p>
+      </section>
+      <div className="yg-iki">
+        <section className="kart"><h2>Kaynaklar</h2><Dagilim satirlar={t.kaynaklar} ad={kaynakAdi} /></section>
+        <section className="kart"><h2>Cihazlar</h2><Dagilim satirlar={t.cihazlar} ad={(c) => c.replace('telefon', 'Telefon ·').replace('masaüstü', 'Bilgisayar ·').replace('tablet', 'Tablet ·').replace('ios', 'iPhone/iPad').replace('android', 'Android').replace('windows', 'Windows').replace('mac', 'Mac').replace('linux', 'Linux')} /></section>
+      </div>
+      <section className="kart"><h2>Giriş sayfaları</h2><p className="kart-alt">Ziyaretin başladığı sayfa: SEO için yapılan sayfaların ziyaretçi getirip getirmediği buradan görülür.</p><Dagilim satirlar={t.girisler} /></section>
+      <section className="kart">
+        <h2>Hangi kaynaktan hangi sayfaya</h2>
+        {t.kaynakGiris.length === 0 ? <p className="kart-alt">Henüz veri yok.</p> : (
+          <div className="tablo-kutu"><table className="tablo"><thead><tr><th scope="col">Kaynak</th><th scope="col">Giriş sayfası</th><th scope="col">Ziyaret</th></tr></thead>
+            <tbody>{t.kaynakGiris.map((k) => <tr key={k.kaynak + k.sayfa}><td>{kaynakAdi(k.kaynak)}</td><td>{k.sayfa}</td><td>{sayi(k.sayi)}</td></tr>)}</tbody></table></div>
+        )}
+      </section>
+    </>
+  );
+}
+
+async function Analiz({ db, gun }: { db: Veritabani; gun: number }) {
+  const [h, sv, b] = await Promise.all([huni(db, gun), seviyeAnalizi(db, gun), baglilik(db)]);
+  const yuzde = (a: number, t: number) => (t ? `%${Math.round((a / t) * 100)}` : '—');
+  const adimlar: [string, number][] = [['Ziyaretçi', h.ziyaretci], ['Oyun açan', h.oyunAcan], ['Bulmaca bitiren', h.bitiren], ['Yeni üye', h.yeniUye]];
+  const sira = Object.keys(SEVIYE_UI) as SeviyeId[];
+  return (
+    <>
+      <Donem bolum="analiz" gun={gun} />
+      <section className="kart">
+        <h2>Dönüşüm hunisi</h2>
+        <p className="kart-alt">Kişi-gün bazında: aynı kişi iki farklı gün geldiyse iki kez sayılır.</p>
+        <div className="yg-huni">
+          {adimlar.map(([ad, n], i) => (
+            <div key={ad} className="yg-huni-adim">
+              <strong>{ad}</strong>
+              <span className="yg-cubuk"><i style={{ width: `${h.ziyaretci ? Math.min(100, (n / h.ziyaretci) * 100) : 0}%` }} /></span>
+              <span>{sayi(n)} {i > 0 && <small style={{ color: 'var(--soluk)' }}>({yuzde(n, adimlar[i - 1][1])} önceki adımdan)</small>}</span>
+            </div>
+          ))}
+        </div>
+        <p className="kart-alt" style={{ marginTop: 10 }}>Misafirken oynayıp sonra üye olan: <strong>{sayi(h.misafirdenUye)}</strong></p>
+      </section>
+      <section className="kart">
+        <h2>Seviyelere göre</h2>
+        <div className="tablo-kutu"><table className="tablo">
+          <thead><tr><th scope="col">Seviye</th><th scope="col">Açılan</th><th scope="col">Bitirilen</th><th scope="col">Bitirme</th><th scope="col">Yarıda bırakılan</th><th scope="col">Medyan süre</th><th scope="col">Ort. hata</th><th scope="col">Ort. ipucu</th></tr></thead>
+          <tbody>{sira.map((id) => { const r = sv.find((x) => x.seviye === id); return (
+            <tr key={id}><td style={{ fontWeight: 600 }}>{SEVIYE_UI[id].ad}</td><td>{sayi(r?.basla ?? 0)}</td><td>{sayi(r?.bitir ?? 0)}</td><td>{yuzde(r?.bitir ?? 0, r?.basla ?? 0)}</td>
+              <td>{r ? `${sayi(r.terk)} (${yuzde(r.terk, r.basla)})` : '—'}</td><td>{r?.medyanSure != null ? sureMetni(r.medyanSure) : '—'}</td><td>{r?.ortHata ?? '—'}</td><td>{r?.ortIpucu ?? '—'}</td></tr>); })}</tbody>
+        </table></div>
+        <p className="kart-alt" style={{ marginTop: 10 }}>Yarıda bırakılan: 1 günden uzun süredir açık kalan ve bitmeyen oyunlar. Bitirme oranı düşük, hata ve ipucu ortalaması yüksek bir seviye fazla zor olabilir.</p>
+      </section>
+      <section className="kart">
+        <h2>Bağlılık</h2>
+        <dl className="ist" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
+          <div><dt>Son 24 saatte oynayan</dt><dd>{sayi(b.gunluk)}</dd></div>
+          <div><dt>Son 7 günde oynayan</dt><dd>{sayi(b.haftalik)}</dd></div>
+          <div><dt>Son 30 günde oynayan</dt><dd>{sayi(b.aylik)}</dd></div>
+          <div><dt>Günlük / aylık (yapışkanlık)</dt><dd>{yuzde(b.gunluk, b.aylik)}</dd></div>
+          <div><dt>Son 7 günde oynayan üye</dt><dd>{sayi(b.haftalikUye)}</dd></div>
+          <div><dt>Kayıttan ertesi gün dönen</dt><dd>{yuzde(b.ertesiGun.donen, b.ertesiGun.taban)}</dd><small className="yg-degisim">{b.ertesiGun.donen} / {b.ertesiGun.taban} üye</small></div>
+          <div><dt>1 hafta sonra hâlâ oynayan</dt><dd>{yuzde(b.birHafta.donen, b.birHafta.taban)}</dd><small className="yg-degisim">{b.birHafta.donen} / {b.birHafta.taban} üye</small></div>
+          <div><dt>Son 3 günün hepsinde çözen üye</dt><dd>{sayi(b.seriUc)}</dd></div>
+        </dl>
+      </section>
+    </>
   );
 }
