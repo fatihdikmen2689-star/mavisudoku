@@ -64,18 +64,20 @@ export async function yorumDurumu(db: Veritabani, yoneticiId: number, yorumId: n
 
 export interface CozumSatiri { id: number; oyuncu: string; misafir: boolean; seviye: string; bulmacaId: number; sure: number; puan: number; hata: number; ipucu: number; siralamada: boolean; cikarildi: boolean; tarih: string }
 /** Son çözümler; yalnizSuheli: sıralama denetiminden geçmeyenler */
-export async function sonCozumler(db: Veritabani, limit = 40): Promise<CozumSatiri[]> {
+/** disarida: yalnızca sıralama dışındaki çözümler, en yeniden eskiye */
+export async function sonCozumler(db: Veritabani, limit = 40, disarida = false): Promise<CozumSatiri[]> {
   const r = await db.sorgu<{ id: number; oyuncu: string; misafir: boolean; seviye: string; bulmaca_id: number; sure: number; puan: number; hata: number; ipucu: number; siralamada: boolean; yonetici_cikardi: boolean; bitis: Date }>(
     `SELECT o.id, coalesce(k.rumuz, m.ad) AS oyuncu, o.kullanici_id IS NULL AS misafir, b.seviye, o.bulmaca_id, o.sure, o.puan, o.hata, o.ipucu, o.siralamada, o.yonetici_cikardi, o.bitis
      FROM oyunlar o JOIN bulmacalar b ON b.id = o.bulmaca_id LEFT JOIN kullanicilar k ON k.id = o.kullanici_id LEFT JOIN misafirler m ON m.id = o.misafir_id
-     WHERE o.bitis IS NOT NULL ORDER BY o.puan DESC NULLS LAST, o.bitis DESC LIMIT $1`, [limit]);
+     WHERE o.bitis IS NOT NULL ${disarida ? 'AND NOT o.siralamada ORDER BY o.bitis DESC' : 'ORDER BY o.puan DESC NULLS LAST, o.bitis DESC'} LIMIT $1`, [limit]);
   return r.map((x) => ({ id: x.id, oyuncu: x.oyuncu, misafir: x.misafir, seviye: x.seviye, bulmacaId: x.bulmaca_id, sure: x.sure, puan: x.puan, hata: x.hata, ipucu: x.ipucu, siralamada: x.siralamada, cikarildi: x.yonetici_cikardi, tarih: new Date(x.bitis).toISOString() }));
 }
 /** Çözümü sıralamadan çıkar / geri al (askıdaki üyenin yedeği de güncellenir) */
 export async function cozumSiralamasi(db: Veritabani, yoneticiId: number, oyunId: number, cikar: boolean): Promise<void> {
   const r = await db.sorgu<{ id: number }>(cikar
     ? `UPDATE oyunlar SET yonetici_cikardi = TRUE, siralamada = FALSE WHERE id = $1 AND bitis IS NOT NULL RETURNING id`
-    : `UPDATE oyunlar SET yonetici_cikardi = FALSE, siralamada = (siralama_yedek IS NULL) WHERE id = $1 AND yonetici_cikardi RETURNING id`, [oyunId]);
+    // Geri al: yöneticinin çıkardığı ya da denetimin dışarıda bıraktığı bitmiş çözüm sıralamaya alınır (askıdaki üyenin çözümü askı bitince döner)
+    : `UPDATE oyunlar SET yonetici_cikardi = FALSE, siralamada = (siralama_yedek IS NULL) WHERE id = $1 AND bitis IS NOT NULL AND NOT siralamada RETURNING id`, [oyunId]);
   if (!r.length) throw new OyunHatasi('Çözüm bulunamadı.', 404);
   await kaydet(db, yoneticiId, cikar ? 'cozum-cikar' : 'cozum-geri-al', `oyun #${oyunId}`);
 }

@@ -180,11 +180,21 @@ async function Yorumlar({ db }: { db: Veritabani }) {
 }
 
 async function Cozumler({ db }: { db: Veritabani }) {
-  const liste = await sonCozumler(db);
+  const [liste, disarida] = await Promise.all([sonCozumler(db), sonCozumler(db, 20, true)]);
+  return (
+    <>
+    <CozumTablosu baslik="Sıralama dışında kalan son çözümler" aciklama="Hamle denetimi ya da baştan başlama yüzünden sıralamaya girmeyen çözümler. Haksız yere dışarıda kaldığını düşündüğünü sıralamaya alabilirsin." liste={disarida} />
+    <CozumTablosu baslik="En yüksek puanlı çözümler" aciklama="Hileden şüphelendiğin çözümü sıralamadan çıkarabilirsin; puanı ve sırası bütün sıralamalardan düşer. Soluk satırlar sıralama dışındadır." liste={liste} />
+    </>
+  );
+}
+
+function CozumTablosu({ baslik, aciklama, liste }: { baslik: string; aciklama: string; liste: Awaited<ReturnType<typeof sonCozumler>> }) {
   return (
     <section className="kart">
-      <h2>En yüksek puanlı çözümler</h2>
-      <p className="kart-alt">Hileden şüphelendiğin çözümü sıralamadan çıkarabilirsin; puanı ve sırası bütün sıralamalardan düşer.</p>
+      <h2>{baslik}</h2>
+      <p className="kart-alt">{aciklama}</p>
+      {liste.length === 0 ? <p className="kart-alt">Kayıt yok.</p> : (
       <div className="tablo-kutu"><table className="tablo">
         <thead><tr><th scope="col">Tarih</th><th scope="col">Oyuncu</th><th scope="col">Seviye</th><th scope="col">Süre</th><th scope="col">Hata</th><th scope="col">İpucu</th><th scope="col">Puan</th><th scope="col">Sıralama</th></tr></thead>
         <tbody>{liste.map((c) => (
@@ -194,10 +204,11 @@ async function Cozumler({ db }: { db: Veritabani }) {
             <td>{c.cikarildi
               ? <YonetimDugmesi islem="cozum-geri-al" id={c.id} etiket="Geri al" onay="Çözüm sıralamaya geri alınsın mı?" />
               : c.siralamada ? <YonetimDugmesi islem="cozum-cikar" id={c.id} etiket="Çıkar" tehlikeli onay="Bu çözüm sıralamadan çıkarılsın mı? (geri alınabilir)" />
-              : <span className="kart-alt" title="Hamle denetimi ya da baştan başlama nedeniyle">Dışarıda</span>}</td>
+              : <YonetimDugmesi islem="cozum-geri-al" id={c.id} etiket="Sıralamaya al" onay="Bu çözüm hamle denetimi ya da baştan başlama yüzünden sıralama dışında. Sıralamaya alınsın mı?" />}</td>
           </tr>
         ))}</tbody>
       </table></div>
+      )}
     </section>
   );
 }

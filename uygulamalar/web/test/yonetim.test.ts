@@ -46,3 +46,11 @@ test('çözümü sıralamadan çıkar ve geri al; işlemler günlüğe yazılır
   const g = await islemGunlugu(db);
   assert.deepEqual(g.map((x) => x.islem).slice(0, 4), ['cozum-geri-al', 'cozum-cikar', 'askiyi-kaldir', 'askiya-al']);
 });
+
+test('denetimin dışarıda bıraktığı çözüm yönetici tarafından sıralamaya alınır', async () => {
+  const [{ id }] = await db.sorgu<{ id: number }>(`SELECT id FROM oyunlar WHERE kullanici_id = $1 AND bitis IS NOT NULL`, [ali.id]);
+  await db.sorgu(`UPDATE oyunlar SET siralamada = FALSE WHERE id = $1`, [id]); // denetim dışarıda bırakmış gibi
+  assert.ok(!(await siradaMi()));
+  await cozumSiralamasi(db, yon.id, id, false);
+  assert.ok(await siradaMi());
+});

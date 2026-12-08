@@ -129,10 +129,15 @@ export function hamlelerMakulMu(hamleler: unknown, bulmaca: string, baslangicMs:
   // Her boş hücreye en az bir giriş yapılmış olmalı
   const dolan = new Set(h.filter(([, i]) => i >= 0 && i < bulmaca.length && bulmaca[i] === '0').map(([, i]) => i));
   if (dolan.size < bos) return false;
-  // Zamanlar oyun penceresi içinde ve sıralı olmalı (5 sn saat payı)
+  // Zamanlar sıralı olmalı ve kayıt, sunucunun ölçtüğü oyun süresine sığmalı (5 sn pay).
+  // Zamanlar oyuncunun cihaz saatiyle yazılır; cihaz saati sunucudan ileri/geri olabildiği için
+  // mutlak zamanlara değil, son hamleye göre göreli zamanlara bakılır (eskiden saati birkaç saniye
+  // ileri olan cihazlarda haklı çözümler sıralama dışı kalıyordu).
+  const son = h[h.length - 1][0];
+  const pencere = simdiMs - baslangicMs + 5000;
   for (let k = 0; k < h.length; k++) {
     const t = h[k][0];
-    if (t < baslangicMs - 5000 || t > simdiMs + 5000) return false;
+    if (son - t > pencere) return false;
     if (k && t < h[k - 1][0]) return false;
   }
   // İnsan eli: girişlerin hepsi birkaç saniyeye sığamaz, çoğu ardışık giriş 80 ms'den hızlı olamaz
