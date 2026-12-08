@@ -19,10 +19,10 @@ export type Taktik = {
 export const TAKTIKLER: Taktik[] = [
   {
     slug: 'sudoku-nasil-oynanir',
-    baslik: 'Sudoku nasıl oynanır? Başlangıç rehberi',
+    baslik: 'Sudoku nasıl oynanır? Kurallar ve adım adım örnek çözüm',
     kisaAd: 'Başlangıç rehberi',
     seviye: 'kolay',
-    ozet: 'Kurallar, ilk hamleler ve takılmadan ilerlemenin üç alışkanlığı.',
+    ozet: 'Sudoku kuralları, adım adım örnek çözüm, ilk hamleler ve takılmadan ilerlemenin üç alışkanlığı.',
     giris: 'Sudoku için matematik bilmen gerekmez. Rakamlar burada yalnızca dokuz farklı sembol; toplama çıkarma yok, sadece mantık var.',
     bolumler: [
       {
@@ -39,6 +39,31 @@ export const TAKTIKLER: Taktik[] = [
           'Bu yönteme tarama denir ve Kolay seviyedeki bulmacaların büyük kısmı yalnızca bununla çözülür. Rakamları 1\'den 9\'a sırayla taramak iyi bir alışkanlıktır.',
         ],
         sekil: 'gizliTekli',
+      },
+      {
+        baslik: 'Adım adım örnek: bir hücreyi birlikte çözelim',
+        paragraflar: [
+          'Aşağıdaki ızgarada ortadaki boş hücreye odaklan. Önce satırına bak: 1, 3 ve 9 var. Sonra sütununa: 2 ve 6 var. En son kutusuna: 4, 5 ve 8 var. Bu hücreye gelemeyecek sekiz rakamı eledin.',
+          '1\'den 9\'a kadar sayınca geriye tek rakam kalır: 7. Bir hücreye yalnızca bir rakam gelebiliyorsa onu gönül rahatlığıyla yazarsın. Sudoku çözmek, bu küçük elemeleri sabırla tekrar etmektir.',
+        ],
+        sekil: 'tekAday',
+      },
+      {
+        baslik: 'Sudoku nasıl çözülür? Dört adımlık özet',
+        numarali: true,
+        liste: [
+          'Bir rakam seç ve ızgarayı tara: her kutuda o rakamın gidebileceği tek yer var mı?',
+          'En dolu satır, sütun ve kutulardaki boş hücrelere bak; elemeyle tek kalan rakamı bul.',
+          'Emin olamadığın hücrelere aday rakamları not al.',
+          'Her yeni rakamdan sonra baştan tara; çözüm genelde zincirleme ilerler.',
+        ],
+      },
+      {
+        baslik: 'Çocuklar ve yeni başlayanlar için: önce 4×4',
+        paragraflar: [
+          '9×9 ızgara gözünü korkutuyorsa 4×4 sudoku ile başla. Kural aynı, yalnızca 1\'den 4\'e kadar rakamlar kullanılır ve birkaç dakikada biter. İlkokul öğrencileri için en uygun başlangıç budur; ardından 6×6\'ya ve oradan Kolay seviyeye geçilir.',
+        ],
+        not: 'MaviSudoku\'da Mini 4×4 ve Mini 6×6 seviyelerini ücretsiz oynayabilir, çocuklar için yazdırılabilir sayfaları PDF olarak indirebilirsin.',
       },
       {
         baslik: 'Takılmamak için üç alışkanlık',

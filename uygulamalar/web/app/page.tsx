@@ -16,8 +16,8 @@ import type { Metadata } from 'next';
 import { ANA_SAYFA_SSS, anaSayfaVerisi, ldMetni } from '../lib/seo.ts';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Sudoku oyna: ücretsiz online sudoku · MaviSudoku' },
-  description: 'Ücretsiz online sudoku oyna. Kolay, orta, zor ve uzman seviyede her gün yeni sudoku; çocuklar için 4×4 ve 6×6 mini sudoku, arkadaşlarınla canlı sudoku yarışı. Üyelik gerekmez.',
+  title: { absolute: 'Sudoku oyna ve çöz: ücretsiz online sudoku · MaviSudoku' },
+  description: 'Ücretsiz online sudoku oyna ve çöz. Kolay, orta, zor ve uzman seviyede her gün yeni sudoku; çocuklar için 4×4 ve 6×6 mini sudoku, arkadaşlarınla canlı sudoku yarışı. Üyelik gerekmez.',
   alternates: { canonical: '/' },
 };
 
@@ -142,11 +142,16 @@ export default async function AnaSayfa() {
             <h2>Sudoku öğren</h2>
             <p className="kart-alt">Takıldığın yerde işine yarayacak taktikler</p>
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {[['Sudoku nasıl oynanır? Başlangıç rehberi', 'Kolay', 'sudoku-nasil-oynanir'], ['Gizli tekli yöntemi adım adım', 'Orta', 'gizli-tekli'], ['X-Wing tekniği ile zor bulmacaları aç', 'Usta', 'x-wing']].map(([b, s, slug]) => (
+              {[['Sudoku nasıl oynanır? Kurallar ve örnek çözüm', 'Kolay', 'sudoku-nasil-oynanir'], ['Gizli tekli yöntemi adım adım', 'Orta', 'gizli-tekli'], ['X-Wing tekniği ile zor bulmacaları aç', 'Usta', 'x-wing']].map(([b, s, slug]) => (
                 <li key={b}><Link href={`/taktikler/${slug}`} style={{ display: 'block', padding: '12px 14px', borderRadius: 12, background: 'var(--zemin)', color: 'var(--lacivert)' }}><strong style={{ display: 'block' }}>{b}</strong><span style={{ fontSize: 13, color: 'var(--soluk)' }}>{s}</span></Link></li>
               ))}
             </ul>
           </div>
+        </section>
+        <section className="kart" aria-labelledby="tanitim-baslik">
+          <h2 id="tanitim-baslik">Ücretsiz online sudoku oyna ve çöz</h2>
+          <p>MaviSudoku'da üye olmadan, tarayıcından hemen sudoku oynayabilirsin; bilgisayarda da telefonda da çalışır. <Link href="/oyna/kolay">Kolay sudoku</Link> ile başla, <Link href="/oyna/orta">orta</Link> ve <Link href="/oyna/zor">zor sudoku</Link> ile devam et; kendine güveniyorsan <Link href="/oyna/uzman">uzman</Link>, <Link href="/oyna/usta">usta</Link> ve <Link href="/oyna/ekstrem">ekstrem sudoku</Link> seni bekliyor. Her bulmacanın tek bir çözümü var, yani tahmin etmeden yalnızca mantıkla çözülür.</p>
+          <p>Çocuklar için <Link href="/oyna/mini4">4×4 sudoku</Link> ve <Link href="/oyna/mini6">6×6 sudoku</Link> var; sınıfta ya da evde kullanmak için <Link href="/yazdirilabilir">yazdırılabilir sudoku PDF</Link> sayfalarını cevap anahtarıyla indirebilirsin. Yeni başlıyorsan <Link href="/taktikler/sudoku-nasil-oynanir">sudoku nasıl oynanır</Link> rehberine, takıldığın yerde <Link href="/taktikler/sudoku-cozme-yontemleri">sudoku çözme yöntemlerine</Link> göz at.</p>
         </section>
         <section className="kart sss" aria-labelledby="sss-baslik">
           <h2 id="sss-baslik">Sık sorulan sorular</h2>

@@ -63,12 +63,12 @@ export const ANA_SAYFA_SSS: { s: string; c: string }[] = [
 
 /** Seviye sayfalarının arama sonuçlarında görünen başlık ve açıklaması */
 export const SEVIYE_SEO: Record<SeviyeId, { baslik: string; aciklama: string }> = {
-  mini4: { baslik: '4×4 mini sudoku oyna (çocuklar için)', aciklama: 'Çocuklar ve ilk kez deneyenler için 4×4 mini sudoku. Yalnızca 1-4 rakamları, kısa sürede biter. Ücretsiz, üyelik gerekmez.' },
-  mini6: { baslik: '6×6 sudoku oyna (çocuklar için)', aciklama: '1-6 rakamlarıyla 6×6 sudoku. Çocuklar için 4×4\'ten sonraki adım. Ücretsiz online oyna, üyelik gerekmez.' },
-  kolay: { baslik: 'Kolay sudoku oyna', aciklama: 'Yeni başlayanlar için kolay sudoku. Her gün yeni bulmaca, ipucu ve not modu. Ücretsiz online sudoku, üyelik gerekmez.' },
-  orta: { baslik: 'Orta seviye sudoku oyna', aciklama: 'Orta zorlukta sudoku: gizli tekliler ve biraz not gerektirir. Ücretsiz online oyna, süreni sıralamada karşılaştır.' },
-  zor: { baslik: 'Zor sudoku oyna', aciklama: 'Zor sudoku bulmacaları: işaretleme ve aday çiftleri gerektirir. Ücretsiz online oyna, en hızlılar arasına gir.' },
-  uzman: { baslik: 'Uzman sudoku oyna', aciklama: 'Uzman seviye sudoku: gizli çiftler ve üçlüler. Deneyimli oyuncular için ücretsiz online bulmacalar.' },
-  usta: { baslik: 'Usta seviye sudoku oyna', aciklama: 'X-Wing, XY-Wing ve Swordfish gerektiren usta seviye sudoku. Ücretsiz online, her bulmacanın tek çözümü var.' },
-  ekstrem: { baslik: 'Ekstrem sudoku: en zor sudokular', aciklama: 'Bilinen tekniklerin yetmediği en zor sudoku bulmacaları. Kendini dene, rekorunu sıralamada gör. Ücretsiz online.' },
+  mini4: { baslik: '4×4 sudoku oyna: 4\'lü mini sudoku (çocuklar için)', aciklama: 'Çocuklar ve ilk kez deneyenler için 4×4 mini sudoku. Yalnızca 1-4 rakamları, kısa sürede biter. Ücretsiz, üyelik gerekmez.' },
+  mini6: { baslik: '6×6 sudoku oyna: 6\'lı sudoku (çocuklar için)', aciklama: '1-6 rakamlarıyla 6×6 sudoku. Çocuklar için 4×4\'ten sonraki adım. Ücretsiz online oyna, üyelik gerekmez.' },
+  kolay: { baslik: 'Kolay sudoku oyna: ücretsiz online, yeni başlayanlar için', aciklama: 'Yeni başlayanlar için kolay sudoku. Her gün yeni bulmaca, ipucu ve not modu. Ücretsiz online sudoku, üyelik gerekmez.' },
+  orta: { baslik: 'Orta seviye sudoku oyna: ücretsiz online', aciklama: 'Orta zorlukta sudoku: gizli tekliler ve biraz not gerektirir. Ücretsiz online oyna, süreni sıralamada karşılaştır.' },
+  zor: { baslik: 'Zor sudoku oyna: ücretsiz online', aciklama: 'Zor sudoku bulmacaları: işaretleme ve aday çiftleri gerektirir. Ücretsiz online oyna, en hızlılar arasına gir.' },
+  uzman: { baslik: 'Uzman sudoku oyna: ücretsiz online', aciklama: 'Uzman seviye sudoku: gizli çiftler ve üçlüler. Deneyimli oyuncular için ücretsiz online bulmacalar.' },
+  usta: { baslik: 'Usta seviye sudoku oyna: çok zor sudoku', aciklama: 'X-Wing, XY-Wing ve Swordfish gerektiren usta seviye sudoku. Ücretsiz online, her bulmacanın tek çözümü var.' },
+  ekstrem: { baslik: 'Ekstrem sudoku oyna: en zor sudokular', aciklama: 'Bilinen tekniklerin yetmediği en zor sudoku bulmacaları. Kendini dene, rekorunu sıralamada gör. Ücretsiz online.' },
 };
