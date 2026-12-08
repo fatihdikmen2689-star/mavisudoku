@@ -91,6 +91,14 @@ Yeni sohbette bu dosyayı ekle ve "buradan devam edelim" de. Depo: github.com/fa
 - Seviye başlıkları ("Kolay sudoku oyna" vb.).
 - 8 yeni rehber yazısı (`lib/rehberler.ts`; toplam 14 yazı).
 
+## SEO 2. tur (8 Aralık 2026, abf7729 → e1fc210)
+- **Google durumu:** ana sayfa dizinde ("mavisudoku" aramasında çıkıyor). Site haritası 48 adres. Favicon eklendi (`public/favicon.ico`, 96 px PNG), birkaç günde sonuçlarda görünür.
+- `/gunluk` artık yönlendirme değil, kendi sayfası (kanonik /gunluk). Bulmaca görünümü `bilesenler/BulmacaGorunumu.tsx`.
+- **Anahtar kelime araştırması (OpenSEO, proje "MaviSudoku", Türkiye/tr):** sudoku oyna 135 bin/ay (KD 22), sudoku çöz 22 bin, sudoku nasıl oynanır 12 bin (KD 9), sudoku pdf 4.400 (KD 0), sudoku kitabı 3.600, kazık sudoku 1.600, 1. sınıf sudoku 1.300, sudoku çözücü 880 (KD 0). Rakipler: sudoku.com, sudokus.biz, mynet, yazarokur.
+- **Yapılanlar:** başlıklara "sudoku çöz"; ana sayfa tanıtım metni; seviye başlıkları; "nasıl oynanır" yazısına örnek çözüm; tüm seviyeler için PDF (`/api/yazdir?seviye=kolay|orta|zor|uzman|usta`); `/1-sinif-sudoku`, `/2-sinif-sudoku`, `/3-sinif-sudoku` (`lib/siniflar.ts`); açıklamalı `/sudoku-cozucu`.
+- **Search Console dizin isteği:** /, /gunluk, /sudoku-cozucu, /2-sinif-sudoku, /3-sinif-sudoku gönderildi; günlük kota doldu, /1-sinif-sudoku ve /yazdirilabilir ertesi gün tekrar istenecek.
+- **Sırada:** kazık sudoku (yeni oyun türü), dış bağlantılar (DonanımHaber, Reddit, öğretmen grupları).
+
 ## Instagram (@mavisudoku, işletme hesabı)
 - **Yayında:** Reels 1 "Günün sudokusu" (Kare'nin seslendirmesiyle) ve "Kaydırmayı bırak, çözmeye başla" slogan gönderisi.
 - **Bana kalan:** slogan gönderisini telefondan profile sabitlemek. Web'den sabitlenemiyor.
