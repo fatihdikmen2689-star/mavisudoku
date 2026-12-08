@@ -54,6 +54,7 @@ export default async function Yazdirilabilir() {
               <li>Kurşun kalem ve silgi kullanmak hatadan korkmayı azaltır.</li>
               <li>Çözülen her bulmacanın yanındaki büyük yıldızı boyamak küçük bir ödül olur.</li>
               <li>4×4 kolay gelmeye başlayınca 6×6&apos;ya, o da kolaylaşınca büyük kutulu 9×9 Kolay&apos;a geçin. Sitede <Link href="/oyna/mini4">Mini 4×4</Link> ve <Link href="/oyna/mini6">Mini 6×6</Link> seviyelerini ekranda da oynayabilirsiniz.</li>
+              <li>Sınıfa göre hazırlanmış sayfalar: <Link href="/1-sinif-sudoku">1. sınıf</Link>, <Link href="/2-sinif-sudoku">2. sınıf</Link> ve <Link href="/3-sinif-sudoku">3. sınıf sudoku</Link>.</li>
             </ul>
           </section>
         </div>

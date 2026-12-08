@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { SINIFLAR } from '../../../lib/siniflar.ts';
 import { Reklam } from '../../../bilesenler/Reklam.tsx';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -46,6 +47,12 @@ export default async function TaktikSayfasi({ params }: { params: Promise<{ slug
               {i === 1 && <Reklam yer="icerik" style={{ margin: '24px 0' }} />}
             </section>
           ))}
+          {t.slug === 'cocuklar-icin-sudoku' && (
+            <section>
+              <h2>Sınıfa göre sudoku</h2>
+              <ul>{SINIFLAR.map((x) => <li key={x.no}><Link href={`/${x.slug}`}>{x.no}. sınıf sudoku</Link>: {x.aciklama.split(':')[0]}</li>)}</ul>
+            </section>
+          )}
           <div className="kart" style={{ marginTop: 28, display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
               <strong style={{ display: 'block', fontSize: 18, color: 'var(--lacivert)' }}>Şimdi dene</strong>
