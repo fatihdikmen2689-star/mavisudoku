@@ -11,6 +11,7 @@ import './stiller/07-menu.css';
 import './stiller/08-telefon.css';
 import './stiller/09-ana-sayfa-2.css';
 import './stiller/10-sabit.css';
+import './stiller/11-cozucu.css';
 import './stiller/11-kare-seviye.css';
 import './stiller/12-hafif.css';
 import './stiller/13-kontrol-panel.css';

@@ -1,0 +1,29 @@
+/* Sudoku çözücü (/sudoku-cozucu) */
+.cozucu { display: flex; flex-direction: column; gap: 16px; }
+.cozucu-ust { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.cozucu-boyut { display: inline-flex; border: 2px solid var(--cizgi2); border-radius: 12px; overflow: hidden; }
+.cozucu-boyut button { border: 0; background: #fff; padding: 8px 14px; font-weight: 600; color: var(--lacivert); cursor: pointer; }
+.cozucu-boyut button.secik { background: var(--mavi); color: #fff; }
+.ikincil-btn.kucuk { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.cozucu-govde { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.cozucu .tahta { max-width: 460px; }
+.cozucu .hucre { cursor: pointer; }
+.cozucu .hucre.hedef { background: #FFE8CC; color: var(--turuncu-golge); font-weight: 800; }
+.cozucu .hucre.engel { background: #FDE7E5; }
+.cozucu-tus { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.cozucu-tus button { min-height: 44px; border-radius: 10px; border: 2px solid var(--cizgi2); background: #fff; font-size: 18px; font-weight: 700; color: var(--lacivert); cursor: pointer; }
+.cozucu-tus button:hover { border-color: var(--mavi); }
+.cozucu-dugmeler { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.cozucu-dugmeler button:disabled { opacity: .5; cursor: not-allowed; }
+.cozucu-bilgi { margin-top: 14px; font-size: 15px; line-height: 1.55; }
+.cozucu-bilgi p { margin: 0 0 8px; }
+.cozucu-bilgi .hata { color: var(--kirmizi); }
+.cozucu-bilgi .uyari { color: var(--turuncu-golge); }
+.cozucu-bilgi .basari { color: var(--yesil); font-weight: 600; }
+.cozucu-bilgi .kucuk-yazi { font-size: 13px; color: var(--soluk); }
+.cozucu-adim { background: var(--acik); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+.cozucu-adim strong { display: block; color: var(--lacivert); margin-bottom: 4px; }
+html.koyu .cozucu-boyut button, html.koyu .cozucu-tus button { background: #10203A; color: #E8F0FF; border-color: #2B4570; }
+html.koyu .cozucu-adim { background: #172C4D; }
+html.koyu .cozucu .hucre.hedef { background: #5A3A12; color: #FFD29A; }
+@media (max-width: 760px) { .cozucu-govde { grid-template-columns: 1fr; } }

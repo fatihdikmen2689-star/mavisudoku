@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function siteHaritasi(): Promise<MetadataRoute.Sitemap> {
   const site = process.env.SITE_URL ?? 'https://mavisudoku.com';
-  const sabit = ['', '/gunluk', '/seviyeler', '/taktikler', '/yazdirilabilir', '/sudoku-kurallari', '/arkadas', '/siralama', '/hakkimizda', '/iletisim', '/gizlilik', '/cerezler', '/kullanim-kosullari'];
+  const sabit = ['', '/gunluk', '/seviyeler', '/taktikler', '/yazdirilabilir', '/sudoku-cozucu', '/sudoku-kurallari', '/arkadas', '/siralama', '/hakkimizda', '/iletisim', '/gizlilik', '/cerezler', '/kullanim-kosullari'];
   const db = await veritabani();
   // En çok çözülen bulmacalar: sıralaması ve yorumları olan sayfalar
   const rows = await db.sorgu<{ id: number }>('SELECT id FROM bulmacalar WHERE cozulme > 0 ORDER BY cozulme DESC LIMIT 1000');
