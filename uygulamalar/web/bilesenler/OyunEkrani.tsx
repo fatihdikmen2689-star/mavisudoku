@@ -118,9 +118,10 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
       const v: VerilenOyun = veri.oyun;
       const n = v.bulmaca.length;
       const kayitli = oku<Ilerleme>(ilerlemeAnahtar(v.oyunId));
-      // Kayıtlı oyuna dönüşte hız saati sıfırlanır (aradaki süre puanı düşürmesin)
+      // Kayıtlı oyuna dönüşte hız saati sıfırlanır (aradaki süre puanı düşürmesin).
+      // Cihazda kayıt yoksa sayaç 0'dan başlar: sunucudaki açılış zamanı oynanan süreyi göstermez (eskiden 60:00'a dayanıyordu)
       setIlerleme(kayitli && kayitli.girilen.length === n ? (kayitli.hamleler?.length ? { ...kayitli, hamleler: [...kayitli.hamleler, [Date.now(), -2, 0]] } : kayitli)
-        : { girilen: new Array(n).fill(0), notlar: new Array(n).fill(0), hata: 0, ipucu: 0, gecen: v.devam ? Math.max(0, Math.min(v.gecenSaniye, 3600)) : 0 });
+        : { girilen: new Array(n).fill(0), notlar: new Array(n).fill(0), hata: 0, ipucu: 0, gecen: 0 });
       setOyun(v);
       setOyuncuAdi(veri.oyuncu?.ad ?? '');
       const b = metindenIzgara(v.bulmaca);
@@ -130,7 +131,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
       if (yeni) window.history.replaceState(null, '', `/oyna/${seviye}`);
       // Yarım kalan oyun: oyuncuya sor (süre o sırada durur)
       const dolu = kayitli?.girilen.filter((x) => x > 0).length ?? 0;
-      const sure = kayitli?.gecen ?? v.gecenSaniye;
+      const sure = kayitli?.gecen ?? 0;
       // Yalnızca "Yeni oyun" menüsünden gelindiyse sorulur; seviye sekmeleri yarım oyunu doğrudan açar
       if (sorulsun && !yeni && !yaris && v.devam && (dolu > 0 || sure >= 20)) { setDevamSor({ bulmacaId: v.bulmacaId, dolu, sure }); setDuraklat(true); }
       if (sorulsun) window.history.replaceState(null, '', `/oyna/${seviye}`);

@@ -65,13 +65,13 @@ export default function OyunEkrani() {
       const kayitli = await oku<Ilerleme>(anahtar(o.oyunId));
       // Kayıtlı oyuna dönüşte hız saati sıfırlanır (-2 işareti; aradaki süre hız puanını düşürmez)
       setIlerleme(kayitli && kayitli.girilen.length === n ? (kayitli.hamleler?.length ? { ...kayitli, hamleler: [...kayitli.hamleler, [Date.now(), -2, 0]] } : kayitli)
-        : { girilen: Array(n).fill(0), notlar: Array(n).fill(0), hata: 0, ipucu: 0, gecen: o.devam ? Math.max(0, Math.min(o.gecenSaniye, 3600)) : 0 });
+        : { girilen: Array(n).fill(0), notlar: Array(n).fill(0), hata: 0, ipucu: 0, gecen: 0 });
       setOyun(o);
       setSecili(metindenIzgara(o.bulmaca).findIndex((x) => !x));
       setDuraklat(false); setNotModu(false);
       // Başka seviyeden "Yeni oyun" ile gelindiyse ve yarım bulmaca varsa sor
       const dolu = kayitli?.girilen.filter((v) => v > 0).length ?? 0;
-      const sure = kayitli?.gecen ?? o.gecenSaniye;
+      const sure = kayitli?.gecen ?? 0;
       if (sorulsun && !yeni && o.devam && (dolu > 0 || sure >= 20)) { setDevamSor({ bulmacaId: o.bulmacaId, dolu, sure }); setDuraklat(true); }
       if (!cocuk && !yaris) gecisHazirla();
     } catch (e) {
