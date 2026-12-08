@@ -15,3 +15,4 @@ export { canliPuan, PUAN_OLCEK } from './puan.ts';
 export type { Hamle, PuanAdimi, CanliPuanSonucu } from './puan.ts';
 export { ipucuPlani, kalinParcala } from './ipucu.ts';
 export type { IpucuAdimi, IpucuPlani } from './ipucu.ts';
+export { kayitliSureyiOnar, SURE_SURUMU } from './sure.ts';

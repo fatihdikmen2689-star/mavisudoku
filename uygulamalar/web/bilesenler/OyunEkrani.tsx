@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Reklam } from './Reklam.tsx';
 import Link from 'next/link';
-import { duzen, metindenIzgara, bulmacaUret, SEVIYELER, IPUCU_HAKKI, HATA_HAKKI, EK_HAK, canliPuan, type Hamle } from '@mavisudoku/motor';
+import { duzen, metindenIzgara, bulmacaUret, SEVIYELER, IPUCU_HAKKI, HATA_HAKKI, EK_HAK, canliPuan, type Hamle, kayitliSureyiOnar, SURE_SURUMU } from '@mavisudoku/motor';
 import type { SeviyeId } from '@mavisudoku/motor';
 import { sureMetni, sayi, SEVIYE_UI } from '../lib/bicim.ts';
 import type { VerilenOyun, BittiSonucu } from '../sunucu/oyun.ts';
@@ -29,7 +29,7 @@ const EK_HAK_SINIRI = EK_HAK;
 interface Adim { i: number; deger: number; not: number }
 /** hamleler: [zaman (ms), hücre, rakam] — sunucu sıralamaya almadan önce zamanlamanın insana uygunluğuna bakar */
 /** ekHata/ekIpucu: ödüllü reklamla kazanılan ek haklar (bulmaca başına en fazla EK_HAK_SINIRI) */
-interface Ilerleme { girilen: number[]; notlar: number[]; hata: number; ipucu: number; gecen: number; hamleler?: [number, number, number][]; ekHata?: number; ekIpucu?: number; bastan?: boolean; ipuclari?: number[];
+interface Ilerleme { girilen: number[]; notlar: number[]; hata: number; ipucu: number; gecen: number; sv?: number; hamleler?: [number, number, number][]; ekHata?: number; ekIpucu?: number; bastan?: boolean; ipuclari?: number[];
   /** Açılmış ama henüz yerleştirilmemiş ipucu [hücre, reklamla mı]: yenileme ya da sayfa değişiminde kart yeniden açılır, hak mutlaka harcanır */
   ipucuBekleyen?: [number, boolean] }
 
@@ -102,7 +102,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
       const v = yerelOyun(seviye);
       if (!v) { setHataMesaji('İnternet bağlantısı yok ve bulmaca üretilemedi. Bağlanınca tekrar dene.'); return; }
       const n = v.bulmaca.length;
-      setIlerleme({ girilen: new Array(n).fill(0), notlar: new Array(n).fill(0), hata: 0, ipucu: 0, gecen: 0 });
+      setIlerleme({ girilen: new Array(n).fill(0), notlar: new Array(n).fill(0), hata: 0, ipucu: 0, gecen: 0, sv: SURE_SURUMU });
       setOyun(v);
       setSecili(metindenIzgara(v.bulmaca).findIndex((x) => !x));
       setDuraklat(false); setNotModu(false);
@@ -117,11 +117,13 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
       if (!r.ok) { setHataMesaji(veri.hata ?? 'Bulmaca yüklenemedi.'); return; }
       const v: VerilenOyun = veri.oyun;
       const n = v.bulmaca.length;
-      const kayitli = oku<Ilerleme>(ilerlemeAnahtar(v.oyunId));
+      const kayitliHam = oku<Ilerleme>(ilerlemeAnahtar(v.oyunId));
+      // Eski sayaç hatasıyla 60:00'a dayanmış kayıtlı süre hamlelerden yeniden hesaplanır
+      const kayitli = kayitliHam ? { ...kayitliHam, gecen: kayitliSureyiOnar(kayitliHam.gecen, kayitliHam.hamleler, kayitliHam.sv), sv: SURE_SURUMU } : kayitliHam;
       // Kayıtlı oyuna dönüşte hız saati sıfırlanır (aradaki süre puanı düşürmesin).
       // Cihazda kayıt yoksa sayaç 0'dan başlar: sunucudaki açılış zamanı oynanan süreyi göstermez (eskiden 60:00'a dayanıyordu)
       setIlerleme(kayitli && kayitli.girilen.length === n ? (kayitli.hamleler?.length ? { ...kayitli, hamleler: [...kayitli.hamleler, [Date.now(), -2, 0]] } : kayitli)
-        : { girilen: new Array(n).fill(0), notlar: new Array(n).fill(0), hata: 0, ipucu: 0, gecen: 0 });
+        : { girilen: new Array(n).fill(0), notlar: new Array(n).fill(0), hata: 0, ipucu: 0, gecen: 0, sv: SURE_SURUMU });
       setOyun(v);
       setOyuncuAdi(veri.oyuncu?.ad ?? '');
       const b = metindenIzgara(v.bulmaca);

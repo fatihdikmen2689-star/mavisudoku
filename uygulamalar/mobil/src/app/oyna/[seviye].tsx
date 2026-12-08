@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, AppState, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { duzen, metindenIzgara, SEVIYE_SIRASI, IPUCU_HAKKI, canliPuan, ipucuPlani, type SeviyeId, type Hamle, type IpucuPlani } from '@mavisudoku/motor';
+import { duzen, metindenIzgara, SEVIYE_SIRASI, IPUCU_HAKKI, canliPuan, ipucuPlani, type SeviyeId, type Hamle, type IpucuPlani, kayitliSureyiOnar, SURE_SURUMU } from '@mavisudoku/motor';
 import { api, ApiHatasi } from '../../lib/api.ts';
 import { oku, yaz, sil } from '../../lib/depo.ts';
 import { useOturum } from '../../lib/oturum.tsx';
@@ -25,7 +25,7 @@ import { gecisHazirla, bulmacaBitti, siradakiyeGecerken } from '../../reklam/gec
 
 interface Adim { i: number; deger: number; not: number }
 /** hamleler: [zaman (ms), hücre, rakam] — sunucu sıralamaya almadan önce zamanlamanın insana uygunluğuna bakar */
-interface Ilerleme { girilen: number[]; notlar: number[]; hata: number; ipucu: number; gecen: number; hamleler?: [number, number, number][]; ipuclari?: number[]; bastan?: boolean;
+interface Ilerleme { girilen: number[]; notlar: number[]; hata: number; ipucu: number; gecen: number; sv?: number; hamleler?: [number, number, number][]; ipuclari?: number[]; bastan?: boolean;
   /** Açılmış ama yerleştirilmemiş ipucu: uygulama kapanıp açılsa da kart yeniden açılır, hak mutlaka harcanır */
   ipucuBekleyen?: number }
 const anahtar = (oyunId: number) => `ms.oyun.${oyunId}`;
@@ -62,10 +62,12 @@ export default function OyunEkrani() {
     try {
       const v = await api<{ oyun: VerilenOyun }>('/api/oyna', { govde: { seviye, bulmacaId: yeni ? undefined : istenen, yeni } });
       const o = v.oyun, n = o.bulmaca.length;
-      const kayitli = await oku<Ilerleme>(anahtar(o.oyunId));
+      const kayitliHam = await oku<Ilerleme>(anahtar(o.oyunId));
+      // Eski sayaç hatasıyla 60:00'a dayanmış kayıtlı süre hamlelerden yeniden hesaplanır
+      const kayitli = kayitliHam ? { ...kayitliHam, gecen: kayitliSureyiOnar(kayitliHam.gecen, kayitliHam.hamleler, kayitliHam.sv), sv: SURE_SURUMU } : kayitliHam;
       // Kayıtlı oyuna dönüşte hız saati sıfırlanır (-2 işareti; aradaki süre hız puanını düşürmez)
       setIlerleme(kayitli && kayitli.girilen.length === n ? (kayitli.hamleler?.length ? { ...kayitli, hamleler: [...kayitli.hamleler, [Date.now(), -2, 0]] } : kayitli)
-        : { girilen: Array(n).fill(0), notlar: Array(n).fill(0), hata: 0, ipucu: 0, gecen: 0 });
+        : { girilen: Array(n).fill(0), notlar: Array(n).fill(0), hata: 0, ipucu: 0, gecen: 0, sv: SURE_SURUMU });
       setOyun(o);
       setSecili(metindenIzgara(o.bulmaca).findIndex((x) => !x));
       setDuraklat(false); setNotModu(false);
