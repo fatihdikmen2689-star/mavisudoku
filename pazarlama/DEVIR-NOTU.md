@@ -97,6 +97,9 @@ Yeni sohbette bu dosyayı ekle ve "buradan devam edelim" de. Depo: github.com/fa
 - **Anahtar kelime araştırması (OpenSEO, proje "MaviSudoku", Türkiye/tr):** sudoku oyna 135 bin/ay (KD 22), sudoku çöz 22 bin, sudoku nasıl oynanır 12 bin (KD 9), sudoku pdf 4.400 (KD 0), sudoku kitabı 3.600, kazık sudoku 1.600, 1. sınıf sudoku 1.300, sudoku çözücü 880 (KD 0). Rakipler: sudoku.com, sudokus.biz, mynet, yazarokur.
 - **Yapılanlar:** başlıklara "sudoku çöz"; ana sayfa tanıtım metni; seviye başlıkları; "nasıl oynanır" yazısına örnek çözüm; tüm seviyeler için PDF (`/api/yazdir?seviye=kolay|orta|zor|uzman|usta`); `/1-sinif-sudoku`, `/2-sinif-sudoku`, `/3-sinif-sudoku` (`lib/siniflar.ts`); açıklamalı `/sudoku-cozucu`.
 - **Search Console dizin isteği:** /, /gunluk, /sudoku-cozucu, /2-sinif-sudoku, /3-sinif-sudoku gönderildi; günlük kota doldu, /1-sinif-sudoku ve /yazdirilabilir ertesi gün tekrar istenecek.
+- **3. tur (9707021):** seviye sayfalarında H1 seviye adı + açıklama metni (`SEVIYE_ICERIK`, lib/seo.ts); bulmaca yüklenirken yer tutucu (CLS 0,73 → 0); tahta ARIA rolleri, metin içi bağlantılar altı çizili, rozet kontrastı. Lighthouse: erişilebilirlik/iyi uygulamalar/SEO 100.
+- **Sayaç hatası (3be147b, e4240f9):** yarım bulmacada sayaç 60:00'dan başlıyordu; düzeltildi ve cihazdaki bozuk kayıtlar `kayitliSureyiOnar` ile onarılıyor (web + mobil).
+- **Hatırlatma:** 9 Aralık 10:00'da Search Console dizin istekleri tekrarlanacak (bu sohbete gelir).
 - **Sırada:** kazık sudoku (yeni oyun türü), dış bağlantılar (DonanımHaber, Reddit, öğretmen grupları).
 
 ## Instagram (@mavisudoku, işletme hesabı)
