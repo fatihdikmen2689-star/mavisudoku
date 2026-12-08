@@ -1,4 +1,4 @@
-import { cocukPdf, EN_FAZLA_ADET, SAYFA_BASI } from '../../../sunucu/yazdir.ts';
+import { cocukPdf, EN_FAZLA_ADET, SAYFA_BASI, seviyePdf, pdfSeviyeMi, SEVIYE_PDF_EN_FAZLA } from '../../../sunucu/yazdir.ts';
 import { veritabani } from '../../../sunucu/db.ts';
 import { olayKaydet } from '../../../sunucu/olcum.ts';
 
@@ -6,6 +6,21 @@ export const runtime = 'nodejs';
 
 export async function GET(istek: Request) {
   const p = new URL(istek.url).searchParams;
+  const seviye = p.get('seviye');
+  if (pdfSeviyeMi(seviye)) {
+    const verilenT = Number.parseInt(p.get('tohum') ?? '', 10);
+    const tohumS = Number.isFinite(verilenT) && verilenT >= 0 ? verilenT % 2 ** 31 : Math.floor(Math.random() * 2 ** 31);
+    const adetS = Math.min(SEVIYE_PDF_EN_FAZLA, Math.max(1, Number.parseInt(p.get('adet') ?? '', 10) || 8));
+    const pdfS = await seviyePdf({ seviye, adet: adetS, tohum: tohumS });
+    if (!/bot|crawl|spider/i.test(istek.headers.get('user-agent') ?? '')) await olayKaydet(await veritabani(), 'pdf');
+    return new Response(pdfS as unknown as BodyInit, {
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `attachment; filename="mavisudoku-${seviye}-sudoku-${tohumS}.pdf"`,
+        'Cache-Control': Number.isFinite(verilenT) ? 'public, max-age=86400, immutable' : 'no-store',
+      },
+    });
+  }
   const boyut = p.get('boyut') === '6' ? 6 : p.get('boyut') === '9' ? 9 : 4;
   // adet: toplam bulmaca (en fazla 12); eski bağlantılardaki "sayfa" da kabul edilir
   const eskiSayfa = Number.parseInt(p.get('sayfa') ?? '', 10);

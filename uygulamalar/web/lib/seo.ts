@@ -58,7 +58,7 @@ export const ANA_SAYFA_SSS: { s: string; c: string }[] = [
   { s: 'Hangi seviyeler var?', c: 'Çocuklar ve yeni başlayanlar için Mini 4×4 ve Mini 6×6; ardından Kolay, Orta, Zor, Uzman, Usta ve Ekstrem olmak üzere toplam sekiz seviye vardır. Her bulmacanın tek bir çözümü vardır.' },
   { s: 'Günün sudokusu nedir?', c: 'Her gün herkes aynı bulmacayı çözer. Süren günlük sıralamaya yazılır, böylece kendini diğer oyuncularla karşılaştırabilirsin. Her gün üst üste çözdükçe serin büyür.' },
   { s: 'Arkadaşımla aynı anda sudoku oynayabilir miyim?', c: 'Evet. Arkadaşına bir davet bağlantısı gönderirsin, aynı bulmacayı aynı anda çözersiniz; ilk bitiren kazanır. İstersen bir oda kurup kalabalık bir grupla da yarışabilirsin.' },
-  { s: 'Sudokuyu yazdırabilir miyim?', c: 'Evet. Çocuklar için 4×4, 6×6 ve büyük kutulu 9×9 yazdırılabilir sudoku sayfalarını cevap anahtarıyla birlikte ücretsiz PDF olarak indirebilirsin.' },
+  { s: 'Sudokuyu yazdırabilir miyim?', c: 'Evet. Kolay, orta, zor, uzman ve usta seviyede 9×9 sudokuları; çocuklar için de 4×4, 6×6 ve büyük kutulu 9×9 sudokuları cevap anahtarıyla birlikte ücretsiz PDF olarak indirip yazdırabilirsin.' },
 ];
 
 /** Seviye sayfalarının arama sonuçlarında görünen başlık ve açıklaması */
