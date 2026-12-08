@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   // Test sunucusu dizine eklenmesin
   ...(testSunucusu() ? { robots: { index: false, follow: false } } : {}),
   appleWebApp: { capable: true, title: 'MaviSudoku', statusBarStyle: 'black-translucent' },
-  icons: { icon: [{ url: '/simge/simge-192.png', sizes: '192x192', type: 'image/png' }], apple: '/simge/apple.png' },
+  icons: { icon: [{ url: '/favicon.ico', sizes: '48x48' }, { url: '/simge/simge-96.png', sizes: '96x96', type: 'image/png' }, { url: '/simge/simge-192.png', sizes: '192x192', type: 'image/png' }], apple: '/simge/apple.png' },
 };
 
 export const viewport: Viewport = { themeColor: '#0B2545', width: 'device-width', initialScale: 1 };
