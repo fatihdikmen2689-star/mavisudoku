@@ -99,6 +99,7 @@ Yeni sohbette bu dosyayı ekle ve "buradan devam edelim" de. Depo: github.com/fa
 - **Search Console dizin isteği:** /, /gunluk, /sudoku-cozucu, /2-sinif-sudoku, /3-sinif-sudoku gönderildi; günlük kota doldu, /1-sinif-sudoku ve /yazdirilabilir ertesi gün tekrar istenecek.
 - **3. tur (9707021):** seviye sayfalarında H1 seviye adı + açıklama metni (`SEVIYE_ICERIK`, lib/seo.ts); bulmaca yüklenirken yer tutucu (CLS 0,73 → 0); tahta ARIA rolleri, metin içi bağlantılar altı çizili, rozet kontrastı. Lighthouse: erişilebilirlik/iyi uygulamalar/SEO 100.
 - **Sayaç hatası (3be147b, e4240f9):** yarım bulmacada sayaç 60:00'dan başlıyordu; düzeltildi ve cihazdaki bozuk kayıtlar `kayitliSureyiOnar` ile onarılıyor (web + mobil).
+- **Yönetim paneli (23871d9):** Özet'e anlık durum, haftalık karşılaştırma ve 30 günlük grafik; yeni sekmeler Trafik (kaynak, cihaz, giriş sayfası; 7/30/90 gün) ve Oyun analizi (huni, seviye analizi, bağlılık). Çerezsiz; kaynak/cihaz/giriş 8 Aralık'tan itibaren ölçülüyor (`sunucu/analiz.ts`, `olcum.ts`). Paylaşılan linklere `?k=instagram`, `?k=whatsapp` eklenirse ayrı görünür. Google Analytics şimdilik kurulmadı (KVKK, hesap taşıma sonrası AdSense ile birlikte).
 - **Hatırlatma:** 9 Aralık 10:00'da Search Console dizin istekleri tekrarlanacak (bu sohbete gelir).
 - **Sırada:** kazık sudoku (yeni oyun türü), dış bağlantılar (DonanımHaber, Reddit, öğretmen grupları).
 
