@@ -100,3 +100,9 @@ html.koyu .alt a { color: #9FC0F0; }
 html.koyu .alt-logo { color: #fff; }
 .ses-btn { margin-left: auto; }
 .ses-btn + .mod-btn { margin-left: 0; }
+
+/* Bulmaca yüklenirken yer tutucu: telefonda tahta + kontroller kadar yer ayrılır (sayfa kayması olmasın) */
+.oyun-iskelet { display: flex; flex-direction: column; align-items: center; }
+.oyun-iskelet-tahta { width: 100%; max-width: 560px; aspect-ratio: 1 / 1; margin-bottom: 355px; border: 3px solid var(--cizgi2); border-radius: 10px; display: grid; place-items: center; }
+html.koyu .oyun-iskelet-tahta { border-color: #2B4570; }
+@media (min-width: 1080px) { .oyun-iskelet-tahta { aspect-ratio: auto; margin-bottom: 0; border: 0; } }

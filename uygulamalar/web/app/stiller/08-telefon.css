@@ -57,7 +57,7 @@
 /* Telefonda oyun çubuğu tek satır: #121 · seviye · ses · oyun modu · süre · duraklat */
 @media (max-width: 700px) {
   .oyun-cubuk-ic { flex-wrap: nowrap; gap: 6px; padding-top: 8px; padding-bottom: 8px; }
-  .oyun-cubuk h1 { font-size: 17px; white-space: nowrap; }
+  .oyun-cubuk h1, .oyun-cubuk .oyun-baslik { font-size: 17px; white-space: nowrap; }
   .oyun-cubuk h1 .uzun-yazi { display: none; }
   .oyun-cubuk .rozet { font-size: 12px; padding: 3px 9px; white-space: nowrap; }
   .oyun-cubuk .rozet.tek:not(.mac) { display: none; }

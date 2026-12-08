@@ -92,7 +92,7 @@ button { cursor: pointer; }
 /* Oyun ekranı */
 .oyun-cubuk { background: var(--lacivert2); color: #fff; }
 .oyun-cubuk-ic { max-width: 1200px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.oyun-cubuk h1 { margin: 0; font-size: 20px; font-weight: 700; }
+.oyun-cubuk h1, .oyun-cubuk .oyun-baslik { margin: 0; font-size: 20px; font-weight: 700; }
 .rozet { font-weight: 600; font-size: 13px; padding: 4px 12px; border-radius: 999px; background: var(--lacivert); }
 .rozet.tek { background: var(--mavi-acik); }
 .sure-kutu { display: flex; align-items: center; gap: 8px; }
@@ -175,7 +175,7 @@ fieldset.kutu legend { font-size: 14px; font-weight: 600; padding: 0 6px; }
   .menu { margin: 0 -14px; padding: 0 8px; scrollbar-width: none; }
   .ust-ic { padding-top: 8px; padding-bottom: 4px; gap: 8px 12px; }
   .ust-ic .btn-mavi, .ust-ic .btn-cizgi { min-height: 38px; padding: 6px 12px; font-size: 14px; }
-  .oyun-cubuk h1 { font-size: 17px; }
+  .oyun-cubuk h1, .oyun-cubuk .oyun-baslik { font-size: 17px; }
   .sure { font-size: 20px; min-width: 84px; }
   .sayfa { padding-top: 16px; }
   .hero-sol { padding: 24px; }
@@ -255,3 +255,6 @@ fieldset.kutu legend { font-size: 14px; font-weight: 600; padding: 0 6px; }
 .google-btn:focus-visible { outline: 3px solid var(--mavi); outline-offset: 2px; }
 .veya { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--soluk); font-size: 13px; }
 .veya::before, .veya::after { content: ''; flex: 1; height: 1px; background: #E4EBF5; }
+
+/* Metin içindeki bağlantılar renk dışında da ayırt edilsin (erişilebilirlik) */
+main p a:not([class]), main nav a:not([class]) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }

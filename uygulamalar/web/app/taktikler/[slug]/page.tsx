@@ -18,6 +18,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return t ? { title: t.baslik, description: t.ozet, alternates: { canonical: `/taktikler/${t.slug}` }, openGraph: { type: 'article', title: t.baslik, description: t.ozet } } : {};
 }
 
+/** Açık arka planda beyaz yazı okunmaz: parlaklığa göre yazı rengi */
+const acikRenk = (hex: string) => {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex); if (!m) return false;
+  const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  return 0.299 * r + 0.587 * g + 0.114 * b > 130;
+};
+
 export default async function TaktikSayfasi({ params }: { params: Promise<{ slug: string }> }) {
   const t = taktikBul((await params).slug);
   if (!t) notFound();
@@ -32,7 +39,7 @@ export default async function TaktikSayfasi({ params }: { params: Promise<{ slug
         <article className="ana-sutun makale">
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(ld) }} />
           <nav aria-label="Konum" style={{ fontSize: 14, color: 'var(--soluk)' }}><Link href="/taktikler">Taktikler</Link> › {t.kisaAd}</nav>
-          <span className="rozet" style={{ background: rehber ? 'var(--turuncu)' : SEVIYE_UI[t.seviye].renk, color: rehber ? 'var(--turuncu-yazi)' : '#fff', alignSelf: 'flex-start' }}>{rehber ? 'Rehber' : `${SEVIYE_UI[t.seviye].ad} seviye`}</span>
+          <span className="rozet" style={{ background: rehber ? 'var(--turuncu)' : SEVIYE_UI[t.seviye].renk, color: rehber ? 'var(--turuncu-yazi)' : acikRenk(SEVIYE_UI[t.seviye].renk) ? 'var(--lacivert)' : '#fff', alignSelf: 'flex-start' }}>{rehber ? 'Rehber' : `${SEVIYE_UI[t.seviye].ad} seviye`}</span>
           <h1>{t.baslik}</h1>
           <p className="giris-metni">{t.giris}</p>
           {t.bolumler.map((b, i) => (

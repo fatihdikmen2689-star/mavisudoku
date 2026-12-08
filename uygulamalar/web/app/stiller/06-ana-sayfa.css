@@ -46,5 +46,5 @@
 .sss details[open] summary::after { transform: rotate(45deg); }
 .sss details p { margin: 0 0 14px; color: var(--yazi); line-height: 1.6; }
 .seviye-bilgi { max-width: 760px; margin: 28px auto 40px; padding: 0 16px; }
-.seviye-bilgi h2 { font-size: 20px; color: var(--lacivert); margin: 0 0 8px; }
+.seviye-bilgi h1, .seviye-bilgi h2 { font-size: 22px; color: var(--lacivert); margin: 0 0 8px; }
 .seviye-bilgi p { margin: 0 0 10px; color: var(--soluk); line-height: 1.6; }

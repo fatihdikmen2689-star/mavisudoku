@@ -6,7 +6,8 @@ import { mevcutOyuncu } from '../../../sunucu/istek.ts';
 import { veritabani } from '../../../sunucu/db.ts';
 import { oyuncuOzeti, seviyeMi } from '../../../sunucu/oyun.ts';
 import { SEVIYE_UI } from '../../../lib/bicim.ts';
-import { SEVIYE_SEO, yolVerisi, ldMetni } from '../../../lib/seo.ts';
+import { SEVIYE_SEO, SEVIYE_ICERIK, yolVerisi, ldMetni } from '../../../lib/seo.ts';
+import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,11 +27,12 @@ export default async function OynaSayfasi({ params, searchParams }: { params: Pr
   return (
     <>
       <UstMenu oyuncu={oyuncu} aktif="seviyeler" seri={ozet.seri} serit={false} />
-      <OyunEkrani seviye={seviye} bulmacaId={Number.isInteger(b) && b > 0 ? b : undefined} ozet={{ cozulen: s?.cozulen ?? 0, enIyi: s?.enIyi ?? null }} uye={oyuncu?.tip === 'uye'} yeniBaslat={sp.yeni === '1'} devamSorulsun={sp.sor === '1'} />
+      <OyunEkrani seviye={seviye} bulmacaId={Number.isInteger(b) && b > 0 ? b : undefined} ozet={{ cozulen: s?.cozulen ?? 0, enIyi: s?.enIyi ?? null }} uye={oyuncu?.tip === 'uye'} yeniBaslat={sp.yeni === '1'} devamSorulsun={sp.sor === '1'} baslikH1={false} />
       <section className="seviye-bilgi" aria-label="Seviye hakkında">
-        <h2>{SEVIYE_SEO[seviye].baslik}</h2>
+        <h1>{SEVIYE_ICERIK[seviye].h1}</h1>
         <p>{SEVIYE_SEO[seviye].aciklama}</p>
-        <p>Her satır, sütun ve kutuda rakamlar birer kez yer alır; her bulmacanın tek çözümü vardır. Takılırsan <a href="/taktikler">sudoku taktiklerine</a> göz at ya da <a href="/seviyeler">diğer seviyeleri</a> dene.</p>
+        {SEVIYE_ICERIK[seviye].paragraflar.map((x) => <p key={x}>{x}</p>)}
+        <p>İlgili: {SEVIYE_ICERIK[seviye].baglantilar.map(([ad, yol], k) => <span key={yol + ad}>{k ? ' · ' : ''}<Link href={yol}>{ad}</Link></span>)} · <Link href="/seviyeler">Tüm seviyeler</Link></p>
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(yolVerisi([['MaviSudoku', '/'], ['Seviyeler', '/seviyeler'], [SEVIYE_UI[seviye].ad, `/oyna/${seviye}`]])) }} />
     </>

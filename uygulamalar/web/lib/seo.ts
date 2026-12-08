@@ -72,3 +72,71 @@ export const SEVIYE_SEO: Record<SeviyeId, { baslik: string; aciklama: string }> 
   usta: { baslik: 'Usta seviye sudoku oyna: çok zor sudoku', aciklama: 'X-Wing, XY-Wing ve Swordfish gerektiren usta seviye sudoku. Ücretsiz online, her bulmacanın tek çözümü var.' },
   ekstrem: { baslik: 'Ekstrem sudoku oyna: en zor sudokular', aciklama: 'Bilinen tekniklerin yetmediği en zor sudoku bulmacaları. Kendini dene, rekorunu sıralamada gör. Ücretsiz online.' },
 };
+
+/** Seviye sayfasının altındaki açıklayıcı metin: aramada "kolay sudoku", "uzman sudoku" vb. için sayfanın konusu */
+export const SEVIYE_ICERIK: Record<SeviyeId, { h1: string; paragraflar: string[]; baglantilar: [string, string][] }> = {
+  mini4: {
+    h1: '4×4 sudoku (4\'lü mini sudoku)',
+    paragraflar: [
+      '4×4 sudoku, sudokuyu ilk kez deneyen çocuklar için en uygun başlangıçtır. Izgarada yalnızca 1, 2, 3 ve 4 rakamları vardır; her satır, her sütun ve her 2×2 kutuda her rakam bir kez yer alır. Bir bulmaca genelde birkaç dakikada biter.',
+      'Okul öncesi ve 1. sınıf çocukları kuralı ilk bulmacada öğrenir. 4×4 kolay gelmeye başlayınca 6×6 sudokuya geçebilirsiniz. Mini seviyelerde süre ya da hata cezası yoktur; çocuk acele etmeden düşünebilir.',
+    ],
+    baglantilar: [['1. sınıf sudoku', '/1-sinif-sudoku'], ['Çocuklar için sudoku rehberi', '/taktikler/cocuklar-icin-sudoku'], ['Yazdırılabilir 4×4 sudoku', '/yazdirilabilir']],
+  },
+  mini6: {
+    h1: '6×6 sudoku (6\'lı sudoku)',
+    paragraflar: [
+      '6×6 sudokuda 1\'den 6\'ya kadar rakamlar kullanılır ve kutular 2×3 boyutundadır. 4×4\'ü rahatça çözen çocuklar için bir sonraki adımdır; 2. ve 3. sınıf öğrencileri için idealdir.',
+      'Kurallar 9×9 sudoku ile aynıdır, bu yüzden 6×6 büyük ızgaraya geçmeden önce tarama ve tek aday yöntemlerini öğrenmenin en kolay yoludur.',
+    ],
+    baglantilar: [['2. sınıf sudoku', '/2-sinif-sudoku'], ['3. sınıf sudoku', '/3-sinif-sudoku'], ['Yazdırılabilir 6×6 sudoku', '/yazdirilabilir']],
+  },
+  kolay: {
+    h1: 'Kolay sudoku',
+    paragraflar: [
+      'Kolay sudoku bulmacaları yeni başlayanlar için hazırlanır: verilen rakam sayısı fazladır ve her adım tarama ya da tek aday yöntemiyle bulunur. Not almadan, birkaç dakikada çözebilirsin.',
+      'Sudokuyu yeni öğreniyorsan önce kuralları ve ilk hamleleri anlatan rehbere göz at. Kolay seviye rahat gelmeye başlayınca Orta seviyeye geç; orada gizli tekli yöntemi devreye girer.',
+    ],
+    baglantilar: [['Sudoku nasıl oynanır?', '/taktikler/sudoku-nasil-oynanir'], ['Tek aday yöntemi', '/taktikler/tek-aday'], ['Kolay sudoku PDF', '/yazdirilabilir']],
+  },
+  orta: {
+    h1: 'Orta seviye sudoku',
+    paragraflar: [
+      'Orta seviye sudokuda verilen rakamlar azalır ve tarama tek başına yetmez. Gizli tekli yöntemini kullanman gerekir: bir satırda, sütunda ya da kutuda bir rakamın gidebileceği tek yeri bulmak.',
+      'Birkaç hücreye not almak işini kolaylaştırır. Ortalama çözüm süresi Kolay seviyenin iki katı civarındadır; süren ve puanın bulmacanın sıralamasına yazılır.',
+    ],
+    baglantilar: [['Gizli tekli yöntemi', '/taktikler/gizli-tekli'], ['Sudokuda not alma', '/taktikler/sudokuda-not-alma'], ['Sudoku ipuçları ve püf noktaları', '/taktikler/sudoku-ipuclari']],
+  },
+  zor: {
+    h1: 'Zor sudoku',
+    paragraflar: [
+      'Zor sudoku bulmacalarında aday işaretleme şarttır. İşaretleme (kilitli aday) ve aday çiftleri gibi teknikler olmadan ilerlemek mümkün değildir; ama hiçbir bulmaca tahmin gerektirmez.',
+      'Takıldığında notlarını tamamla, kutulardaki şeritleri oku ve çiftleri ara. Açıklamalı ipucu yalnızca cevabı değil, hangi yöntemin işe yaradığını da gösterir.',
+    ],
+    baglantilar: [['Zor sudoku nasıl çözülür?', '/taktikler/zor-sudoku-nasil-cozulur'], ['İşaretleme tekniği', '/taktikler/isaretleme'], ['Aday çifti', '/taktikler/ciplak-cift']],
+  },
+  uzman: {
+    h1: 'Uzman sudoku',
+    paragraflar: [
+      'Uzman seviye sudoku deneyimli oyuncular içindir: gizli çiftler, aday üçlüleri ve sabırlı not takibi gerekir. Verilen rakam sayısı azdır ve ilk hamleyi bulmak bile düşünmeyi gerektirir.',
+      'Uzman bulmacaları düzenli çözmek sudoku tekniklerini kalıcı hâle getirmenin en iyi yoludur. Süreni sıralamada diğer oyuncularla karşılaştırabilirsin.',
+    ],
+    baglantilar: [['Sudoku çözme yöntemleri ve teknikleri', '/taktikler/sudoku-cozme-yontemleri'], ['Aday çifti', '/taktikler/ciplak-cift'], ['Uzman sudoku PDF', '/yazdirilabilir']],
+  },
+  usta: {
+    h1: 'Usta seviye sudoku',
+    paragraflar: [
+      'Usta seviye, X-Wing, XY-Wing ve Swordfish gibi ileri teknikleri gerektiren çok zor sudoku bulmacalarından oluşur. Her bulmacanın tek çözümü vardır ve hepsi mantıkla çözülür.',
+      'Bu seviyede düzenli ve eksiksiz not almak başarının anahtarıdır. X-Wing tekniğini öğrenmek usta bulmacaların kilidini açar.',
+    ],
+    baglantilar: [['X-Wing tekniği', '/taktikler/x-wing'], ['Sudoku terimleri sözlüğü', '/taktikler/sudoku-terimleri'], ['Sudoku çözücü', '/sudoku-cozucu']],
+  },
+  ekstrem: {
+    h1: 'Ekstrem sudoku: en zor sudokular',
+    paragraflar: [
+      'Ekstrem seviye, bilinen standart tekniklerin yetmediği en zor sudoku bulmacalarıdır. Zincirler ve uzun mantık dizileri gerekir; en deneyimli oyuncular için bile gerçek bir sınavdır.',
+      'Ekstrem bir bulmacayı bitirmek sıralamada en çok puanı getirir. Takıldığında sudoku çözücüyle bir adım ilerleyip kalanını kendin çözebilirsin.',
+    ],
+    baglantilar: [['Sudoku çözücü', '/sudoku-cozucu'], ['X-Wing tekniği', '/taktikler/x-wing'], ['Sudoku çözme yöntemleri', '/taktikler/sudoku-cozme-yontemleri']],
+  },
+};

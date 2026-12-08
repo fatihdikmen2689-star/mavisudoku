@@ -4,7 +4,7 @@ import type { Taktik } from './taktikler.ts';
 export const REHBERLER: Taktik[] = [
   {
     slug: 'sudoku-ipuclari',
-    baslik: 'Sudoku ipuçları: daha hızlı çözmek için 10 öneri',
+    baslik: 'Sudoku ipuçları ve püf noktaları: daha hızlı çözmek için 10 öneri',
     kisaAd: 'Sudoku ipuçları',
     seviye: 'orta',
     ozet: 'Taramadan not almaya, süreni kısaltan ve hatalarını azaltan on alışkanlık.',
@@ -93,7 +93,7 @@ export const REHBERLER: Taktik[] = [
   },
   {
     slug: 'sudoku-cozme-yontemleri',
-    baslik: 'Sudoku çözme yöntemleri: kolaydan zora tüm teknikler',
+    baslik: 'Sudoku çözme yöntemleri ve teknikleri: kolaydan zora',
     kisaAd: 'Çözme yöntemleri',
     seviye: 'orta',
     ozet: 'Hangi seviyede hangi teknik gerekir? Taramadan X-Wing\'e kadar yöntemlerin kısa haritası.',
@@ -217,11 +217,11 @@ export const REHBERLER: Taktik[] = [
   },
   {
     slug: 'sudoku-tarihi',
-    baslik: 'Sudoku nereden çıktı? Kısa bir tarihçe',
+    baslik: 'Sudoku nedir, ne demek? Nereden çıktı, kısa tarihçe',
     kisaAd: 'Sudokunun tarihi',
     seviye: 'kolay',
-    ozet: 'Amerika\'da doğan, Japonya\'da adını alan ve 2000\'lerde tüm dünyaya yayılan bulmacanın hikâyesi.',
-    giris: 'Adı Japonca olsa da sudokunun bugünkü hâli Amerika\'da ortaya çıktı. Bulmacanın dünyaya yayılması ise bir gazete sayfası sayesinde oldu.',
+    ozet: 'Sudoku ne demek, nereden çıktı? Amerika\'da doğan, Japonya\'da adını alan ve 2000\'lerde tüm dünyaya yayılan bulmacanın hikâyesi.',
+    giris: 'Sudoku, 9×9 bir ızgarada her satır, sütun ve 3×3 kutuya 1\'den 9\'a kadar rakamları birer kez yerleştirmeye dayanan bir mantık bulmacasıdır. Kelime Japoncadır ve kabaca "tek rakam" anlamına gelir. Adı Japonca olsa da bulmacanın bugünkü hâli Amerika\'da ortaya çıktı; dünyaya yayılması ise bir gazete sayfası sayesinde oldu.',
     bolumler: [
       {
         baslik: 'Latin kareleri',

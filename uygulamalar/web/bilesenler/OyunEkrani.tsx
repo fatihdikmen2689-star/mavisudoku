@@ -70,7 +70,7 @@ function yerelOyun(seviye: SeviyeId): VerilenOyun | null {
 
 export interface OyuncuOzetiIstemci { cozulen: number; enIyi: number | null }
 
-export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat = false, devamSorulsun = false }: { seviye: SeviyeId; bulmacaId?: number; ozet: OyuncuOzetiIstemci; uye: boolean; mac?: { id: number; rakip: string }; oda?: { kod: string; kapasite: number }; yeniBaslat?: boolean; devamSorulsun?: boolean }) {
+export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat = false, devamSorulsun = false, baslikH1 = true }: { seviye: SeviyeId; bulmacaId?: number; ozet: OyuncuOzetiIstemci; uye: boolean; mac?: { id: number; rakip: string }; oda?: { kod: string; kapasite: number }; yeniBaslat?: boolean; devamSorulsun?: boolean; /** Seviye sayfasında asıl başlık (H1) seviye metnindedir */ baslikH1?: boolean }) {
   /** Yarış: arkadaşla maç ya da çok oyunculu oda (ortak başlangıç, ipucu ve duraklatma yok) */
   const yaris = !!mac || !!oda;
   const [oyun, setOyun] = useState<VerilenOyun | null>(null);
@@ -469,7 +469,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
     <>
       <div className="oyun-cubuk">
         <div className="oyun-cubuk-ic">
-          <h1>{oyun ? <><span className="uzun-yazi">Bulmaca </span>#{oyun.bulmacaId || '—'}</> : <span className="uzun-yazi">Bulmaca yükleniyor…</span>}</h1>
+          {(() => { const B = baslikH1 ? 'h1' : 'p'; return <B className="oyun-baslik">{oyun ? <><span className="uzun-yazi">Bulmaca </span>#{oyun.bulmacaId || '—'}</> : <span className="uzun-yazi">Bulmaca yükleniyor…</span>}</B>; })()}
           <span className={`rozet tek${yaris ? ' mac' : ''}`}>{mac ? <><span className="uzun-yazi">MAÇ · {mac.rakip}</span><span className="kisa-yazi">MAÇ</span></> : oda ? <><span className="uzun-yazi">ODA · {oda.kapasite} KİŞİ</span><span className="kisa-yazi">ODA</span></> : 'TEK BAŞINA'}</span>
           <span className="rozet">{ui.ad}</span>
           <SesDugmesi />
@@ -595,7 +595,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
                     </div>
                   </div>
                 )}
-                <div className={`tahta n${d.n}${bitti ? ' cozuldu' : ''}${ipucuAkis ? ' ip-modu' : ''}${dokum ? ' puan-dokum' : ''}`} role="grid" aria-label="Sudoku tahtası" style={{ gridTemplateColumns: `repeat(${d.n}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${d.n}, minmax(0, 1fr))` }}>
+                <div className={`tahta n${d.n}${bitti ? ' cozuldu' : ''}${ipucuAkis ? ' ip-modu' : ''}${dokum ? ' puan-dokum' : ''}`} role="group" aria-label="Sudoku tahtası" style={{ gridTemplateColumns: `repeat(${d.n}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${d.n}, minmax(0, 1fr))` }}>
                   {bulmaca.map((_, i) => {
                     const v = deger(p, i);
                     const ipucuHucresi = !bulmaca[i] && !!v && v === cozum[i] && !!p.ipuclari?.includes(i);
@@ -616,7 +616,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
                     const s0 = sonGiris.current >= 0 ? sonGiris.current : 0;
                     const g = bitti ? (Math.abs(r - d.satirOf[s0]) + Math.abs(c - d.sutunOf[s0])) * 40 : dalga?.gecikme.get(i);
                     return (
-                      <button key={i} type="button" role="gridcell" className={sinif} onClick={() => setSecili(i)} style={g !== undefined ? { ['--g' as string]: `${g}ms` } as React.CSSProperties : undefined}
+                      <button key={i} type="button" className={sinif} onClick={() => setSecili(i)} style={g !== undefined ? { ['--g' as string]: `${g}ms` } as React.CSSProperties : undefined}
                         aria-label={`Satır ${r + 1}, sütun ${c + 1}, ${v || (p.notlar[i] ? 'notlu' : 'boş')}${verilen ? ', verilen' : ''}${yanlis ? ', hatalı' : ''}`}>
                         {dokum && hucrePuanlari.has(i) ? <span className="dokum-cip" style={{ ['--s' as string]: `${(d.satirOf[i] + d.sutunOf[i]) * 55}ms` } as React.CSSProperties}>+{hucrePuanlari.get(i)}</span> : ipHedef && ipA?.hedefGoster ? <span className="d ip-onizleme">{ipucuAkis!.plan.rakam}</span> : v ? <span key={`${i}-${v}`} className={`d ${bulmaca[i] ? 'ilk' : yanlis ? 'salla' : 'pop'}`} style={bulmaca[i] ? { ['--i' as string]: i } as React.CSSProperties : undefined}>{v}</span> : p.notlar[i] ? (
                           <span className="notlar" style={{ gridTemplateColumns: `repeat(${d.kutuSutun}, 1fr)` }}>
@@ -736,7 +736,8 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
             </div>
           )}
 
-          {!sonuc && !oyun && !hataMesaji && <p className="bilgi genislik" role="status">Bulmaca hazırlanıyor…</p>}
+          {/* Yüklenirken tahtanın yeri ayrılır: alttaki içerik kaymasın (CLS) */}
+          {!sonuc && !oyun && !hataMesaji && <div className="genislik oyun-genis oyun-iskelet"><div className="oyun-iskelet-tahta"><p className="bilgi" role="status">Bulmaca hazırlanıyor…</p></div></div>}
           {/* Tahtanın altında yatay reklam: düğmelerden yeterince uzakta, yanlışlıkla tıklanmasın (Mini seviyelerde yok) */}
           {seviye !== 'mini4' && seviye !== 'mini6' && <div className="oyun-alt-reklam genislik oyun-genis"><Reklam yer="icerik" /></div>}
         </section>
