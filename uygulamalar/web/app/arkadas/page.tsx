@@ -14,7 +14,7 @@ import { seriHesapla } from '../../sunucu/oyun.ts';
 import { SEVIYE_SIRASI, type SeviyeId } from '@mavisudoku/motor';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Arkadaşınla oyna', description: 'Rastgele bir rakiple eşleş ya da arkadaşını davet et; aynı sudokuyu aynı anda çözün. İlk bitiren kazanır.' };
+export const metadata: Metadata = { title: 'Arkadaşınla online sudoku oyna', description: 'Rastgele bir rakiple eşleş ya da arkadaşını davet et; aynı sudokuyu aynı anda çözün. İlk bitiren kazanır.', alternates: { canonical: '/arkadas' } };
 
 export default async function Arkadas({ searchParams }: { searchParams: Promise<{ rakip?: string; seviye?: string; gonder?: string }> }) {
   const oyuncu = await mevcutOyuncu();

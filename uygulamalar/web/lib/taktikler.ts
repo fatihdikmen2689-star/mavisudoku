@@ -1,5 +1,8 @@
 import type { SeviyeId } from '@mavisudoku/motor';
 import type { SekilId } from './sekiller.ts';
+import { REHBERLER } from './rehberler.ts';
+
+export { REHBERLER };
 
 export type Bolum = { baslik?: string; paragraflar?: string[]; liste?: string[]; numarali?: boolean; sekil?: SekilId; not?: string };
 
@@ -206,4 +209,6 @@ export const TAKTIKLER: Taktik[] = [
   },
 ];
 
-export const taktikBul = (slug: string) => TAKTIKLER.find((t) => t.slug === slug) ?? null;
+export const taktikBul = (slug: string) => TAKTIKLER.find((t) => t.slug === slug) ?? REHBERLER.find((t) => t.slug === slug) ?? null;
+/** Yazının ait olduğu dizi (taktikler sırayla okunur, rehberler kendi içinde) */
+export const yaziDizisi = (t: Taktik) => (TAKTIKLER.includes(t) ? TAKTIKLER : REHBERLER);

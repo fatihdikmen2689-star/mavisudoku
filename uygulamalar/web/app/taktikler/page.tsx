@@ -4,12 +4,12 @@ import { Reklam } from '../../bilesenler/Reklam.tsx';
 import type { Metadata } from 'next';
 import { UstMenu } from '../../bilesenler/UstMenu.tsx';
 import { mevcutOyuncu } from '../../sunucu/istek.ts';
-import { TAKTIKLER } from '../../lib/taktikler.ts';
+import { TAKTIKLER, REHBERLER } from '../../lib/taktikler.ts';
 import { SEVIYE_UI } from '../../lib/bicim.ts';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
-  title: 'Sudoku taktikleri',
+  title: 'Sudoku taktikleri ve rehberleri',
   description: 'Sudoku nasıl oynanır, tek aday, gizli tekli, işaretleme, çıplak çift ve X-Wing. Örnek ızgaralarla adım adım Türkçe sudoku teknikleri.',
   alternates: { canonical: '/taktikler' },
 };
@@ -31,6 +31,16 @@ export default async function Taktikler() {
                 <span className="rozet" style={{ background: SEVIYE_UI[t.seviye].renk, color: '#fff' }}>{SEVIYE_UI[t.seviye].ad}</span>
                 <span>{i + 1}. adım</span>
               </span>
+              <b>{t.baslik}</b>
+              <span>{t.ozet}</span>
+            </Link>
+          ))}
+        </div>
+        <h2 style={{ margin: '10px 0 0', fontSize: 26, color: 'var(--lacivert)' }}>Sudoku rehberleri</h2>
+        <div className="taktik-liste">
+          {REHBERLER.map((t, i) => (
+            <Link key={t.slug} className="taktik-kart" href={`/taktikler/${t.slug}`} style={{ ['--sira' as string]: i } as React.CSSProperties}>
+              <span className="rozet" style={{ background: 'var(--turuncu)', color: 'var(--turuncu-yazi)', alignSelf: 'flex-start' }}>Rehber</span>
               <b>{t.baslik}</b>
               <span>{t.ozet}</span>
             </Link>

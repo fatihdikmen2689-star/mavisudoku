@@ -34,3 +34,17 @@
 @media (max-width: 420px) { .seviye-kart small { display: none; } .sk-simge span { display: none; } }
 
 .liste-hizli li { border-radius: 14px; }
+
+/* Sık sorulan sorular (ana sayfa ve seviye sayfaları) */
+.sss { display: flex; flex-direction: column; gap: 4px; }
+.sss h2 { margin-bottom: 6px; }
+.sss details { border-top: 1px solid var(--cizgi); }
+.sss details:first-of-type { border-top: 0; }
+.sss summary { cursor: pointer; list-style: none; padding: 14px 28px 14px 0; font-weight: 600; color: var(--lacivert); position: relative; }
+.sss summary::-webkit-details-marker { display: none; }
+.sss summary::after { content: '+'; position: absolute; right: 4px; top: 10px; font-size: 22px; font-weight: 500; color: var(--soluk); transition: transform .2s ease; }
+.sss details[open] summary::after { transform: rotate(45deg); }
+.sss details p { margin: 0 0 14px; color: var(--yazi); line-height: 1.6; }
+.seviye-bilgi { max-width: 760px; margin: 28px auto 40px; padding: 0 16px; }
+.seviye-bilgi h2 { font-size: 20px; color: var(--lacivert); margin: 0 0 8px; }
+.seviye-bilgi p { margin: 0 0 10px; color: var(--soluk); line-height: 1.6; }

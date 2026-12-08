@@ -13,6 +13,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Sudoku seviyeleri: kolaydan ekstreme',
   description: 'Mini 4×4 ve 6×6\'dan Ekstrem\'e sekiz sudoku seviyesi. Her seviyenin zorluğu, tahmini süresi ve hangi taktikleri gerektirdiği.',
+  alternates: { canonical: '/seviyeler' },
 };
 
 /** Sekiz seviyenin ayrıntılı tanıtımı; oyuncunun kendi istatistikleriyle */

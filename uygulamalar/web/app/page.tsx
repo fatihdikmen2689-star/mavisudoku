@@ -12,6 +12,14 @@ import { oyuncuOzeti, gununBulmacasi, bulmacaBilgisi, bulmacaSiralamasi } from '
 import { aylikSampiyon } from '../sunucu/mucadele.ts';
 import { HikayePaylas } from '../bilesenler/HikayePaylas.tsx';
 import { sureMetni, sayi, SEVIYE_UI, TARIH_BICIMI } from '../lib/bicim.ts';
+import type { Metadata } from 'next';
+import { ANA_SAYFA_SSS, anaSayfaVerisi, ldMetni } from '../lib/seo.ts';
+
+export const metadata: Metadata = {
+  title: { absolute: 'Sudoku oyna: ücretsiz online sudoku · MaviSudoku' },
+  description: 'Ücretsiz online sudoku oyna. Kolay, orta, zor ve uzman seviyede her gün yeni sudoku; çocuklar için 4×4 ve 6×6 mini sudoku, arkadaşlarınla canlı sudoku yarışı. Üyelik gerekmez.',
+  alternates: { canonical: '/' },
+};
 
 export const dynamic = 'force-dynamic';
 
@@ -140,6 +148,16 @@ export default async function AnaSayfa() {
             </ul>
           </div>
         </section>
+        <section className="kart sss" aria-labelledby="sss-baslik">
+          <h2 id="sss-baslik">Sık sorulan sorular</h2>
+          {ANA_SAYFA_SSS.map((x) => (
+            <details key={x.s}>
+              <summary>{x.s}</summary>
+              <p>{x.c}</p>
+            </details>
+          ))}
+        </section>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(anaSayfaVerisi(ANA_SAYFA_SSS)) }} />
       </main>
     </>
   );

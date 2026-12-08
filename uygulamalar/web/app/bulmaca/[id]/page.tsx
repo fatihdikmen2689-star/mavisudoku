@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const id = await kimlikNo(params);
   if (!id) return {};
   const b = await bulmacaBilgisi(await veritabani(), id);
-  return b ? { title: `Bulmaca #${b.id} · ${SEVIYE_UI[b.seviye].ad} sudoku`, description: `${SEVIYE_UI[b.seviye].ad} seviyede sudoku. ${b.cozulme} kişi çözdü. Sıralamada yerini gör, taktiğini yorumlarda paylaş.` } : {};
+  return b ? { title: `Bulmaca #${b.id} · ${SEVIYE_UI[b.seviye].ad} sudoku`, description: `${SEVIYE_UI[b.seviye].ad} seviyede sudoku. ${b.cozulme} kişi çözdü. Sıralamada yerini gör, taktiğini yorumlarda paylaş.`, alternates: { canonical: `/bulmaca/${b.id}` } } : {};
 }
 
 const tarihMetni = (iso: string) => new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));

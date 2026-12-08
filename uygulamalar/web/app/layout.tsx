@@ -32,6 +32,8 @@ export const metadata: Metadata = {
   title: { default: 'MaviSudoku · Ücretsiz online sudoku', template: '%s · MaviSudoku' },
   description: 'Her gün yeni bir sudoku. Mini, Kolay, Orta, Zor, Uzman, Usta ve Ekstrem seviyelerde çöz; her bulmacanın kendi sıralamasında yerini gör.',
   openGraph: { siteName: 'MaviSudoku', locale: 'tr_TR', type: 'website' },
+  twitter: { card: 'summary_large_image' },
+  formatDetection: { telephone: false },
   applicationName: 'MaviSudoku',
   // Test sunucusu dizine eklenmesin
   ...(testSunucusu() ? { robots: { index: false, follow: false } } : {}),
