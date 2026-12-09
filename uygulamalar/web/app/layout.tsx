@@ -25,6 +25,8 @@ import { CerezBandi } from '../bilesenler/CerezBandi.tsx';
 import { ADSENSE_ISTEMCI, ONAY_BETIGI } from '../lib/reklam.ts';
 import { Olcum } from '../bilesenler/Olcum.tsx';
 import { eksikBilgiVar } from '../lib/yasal.ts';
+import { istekDili } from '../sunucu/dil.ts';
+import { DilSaglayici } from '../bilesenler/DilSaglayici.tsx';
 
 if (process.env.NODE_ENV === 'production' && eksikBilgiVar()) console.warn('[yasal] lib/yasal.ts içinde veri sorumlusunun adı ve adresi eksik: yayından önce doldurun.');
 
@@ -46,9 +48,10 @@ export const viewport: Viewport = { themeColor: '#0B2545', width: 'device-width'
 
 const HAFIF_BETIK = `try{var n=navigator,c=n.connection;if((n.hardwareConcurrency&&n.hardwareConcurrency<=4&&(n.deviceMemory||4)<=4)||(c&&c.saveData))document.documentElement.classList.add('hafif')}catch(e){}`;
 
-export default function KokDuzen({ children }: { children: React.ReactNode }) {
+export default async function KokDuzen({ children }: { children: React.ReactNode }) {
+  const dil = await istekDili();
   return (
-    <html lang="tr" suppressHydrationWarning>
+    <html lang={dil} suppressHydrationWarning>
       <head>
         {/* Zayıf cihaz ya da veri tasarrufu: süs animasyonları kapanır (html.hafif) */}
         <script dangerouslySetInnerHTML={{ __html: HAFIF_BETIK }} />
@@ -56,6 +59,7 @@ export default function KokDuzen({ children }: { children: React.ReactNode }) {
         {ADSENSE_ISTEMCI && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_ISTEMCI}`} crossOrigin="anonymous" />}
       </head>
       <body>
+        <DilSaglayici dil={dil}>
         <Olcum />
         {children}
         <AltBilgi />
@@ -63,6 +67,7 @@ export default function KokDuzen({ children }: { children: React.ReactNode }) {
         <Suspense fallback={null}><YuklemeCubugu /></Suspense>
         <SwKayit />
         <HataDinleyici />
+        </DilSaglayici>
       </body>
     </html>
   );

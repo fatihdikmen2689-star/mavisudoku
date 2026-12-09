@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { reklamOnayiniUygula } from '../lib/reklam.ts';
+import { useCeviri } from './DilSaglayici.tsx';
 
 /**
  * Çerez onay bandı. Seçim tarayıcıda saklanır ve "ms_cerez" çerezine de yazılır
@@ -10,6 +11,7 @@ import { reklamOnayiniUygula } from '../lib/reklam.ts';
  */
 export function CerezBandi() {
   const [goster, setGoster] = useState(false);
+  const { t: { cerez: t }, yol } = useCeviri();
   useEffect(() => {
     setGoster(!document.cookie.split('; ').some((c) => c.startsWith('ms_cerez=')));
     const ac = () => setGoster(true);
@@ -25,10 +27,10 @@ export function CerezBandi() {
   return (
     <div className="cerez" role="dialog" aria-labelledby="cerez-baslik">
       <div className="cerez-ic">
-        <p><strong id="cerez-baslik">Çerezleri nasıl kullanalım?</strong><span className="cerez-uzun">Oyununu kaydetmek için gerekli çerezleri her zaman kullanırız. Reklamları kişiselleştirmek ve siteyi ölçmek için iznini isteriz. </span><span className="cerez-kisa">Gerekli çerezler hep açık; reklam ve ölçüm için iznini isteriz. </span><Link href="/cerezler" style={{ color: '#9CC1F5', fontWeight: 600 }}>Çerez politikası</Link></p>
+        <p><strong id="cerez-baslik">{t.baslik}</strong><span className="cerez-uzun">{t.uzun}</span><span className="cerez-kisa">{t.kisa}</span><Link href={yol('/cerezler')} style={{ color: '#9CC1F5', fontWeight: 600 }}>{t.politika}</Link></p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          <button type="button" onClick={() => sec('gerekli')}>Yalnızca gerekli</button>
-          <button type="button" onClick={() => sec('tumu')}>Tümünü kabul et</button>
+          <button type="button" onClick={() => sec('gerekli')}>{t.gerekli}</button>
+          <button type="button" onClick={() => sec('tumu')}>{t.tumu}</button>
         </div>
       </div>
     </div>
