@@ -81,9 +81,34 @@ export async function kodDegistir(kod: string, kok: string): Promise<GoogleKimli
       redirect_uri: donusAdresi(kok), grant_type: 'authorization_code',
     }),
   });
-  const v = (await r.json().catch(() => ({}))) as { id_token?: string; error?: string };
-  if (!r.ok || !v.id_token) throw new KimlikHatasi('Google ile giriş tamamlanamadı. Tekrar dene.');
+  const v = (await r.json().catch(() => ({}))) as { id_token?: string; error?: string; error_description?: string };
+  if (!r.ok || !v.id_token) {
+    // Google'ın hata kodu (ör. invalid_grant: kod zaten kullanılmış ya da süresi dolmuş) kayda düşer; kişisel veri yok
+    sonJetonHatasi = `${r.status} ${v.error ?? '?'}${v.error_description ? `: ${v.error_description}` : ''}`.slice(0, 200);
+    console.warn('[google] jeton alınamadı', sonJetonHatasi);
+    throw new KimlikHatasi('Google ile giriş tamamlanamadı. Tekrar dene.');
+  }
   return kimlikOku(v.id_token, istemciId);
+}
+/** Son jeton hatası (dönüş ucu bunu hata kaydına yazar) */
+export let sonJetonHatasi = '';
+
+/**
+ * Aynı dönüş adresinin iki kez yüklenmesine dayanıklılık: bazı tarayıcılar (ön yükleme, uygulama içi tarayıcılar,
+ * GBox gibi kapsayıcılar) Google'dan dönüş adresini iki kez ister. İlk istek kodu kullanır; yanıtı tarayıcıya
+ * ulaşmazsa ikinci istekte Google "invalid_grant" der. Başarılı sonucu durum jetonuna bağlı olarak 2 dakika tutarız;
+ * ikinci istek aynı durum çerezini taşıdığı için (aynı tarayıcı) aynı kimlikle devam eder.
+ */
+const yakinSonuclar = new Map<string, { kimlik: GoogleKimligi; bitis: number }>();
+export async function kodDegistirTekrarli(kod: string, kok: string, durum: string): Promise<GoogleKimligi> {
+  const anahtar = ozet(`${durum}|${kod}`);
+  const simdi = Date.now();
+  for (const [k, v] of yakinSonuclar) if (v.bitis < simdi) yakinSonuclar.delete(k);
+  const onceki = yakinSonuclar.get(anahtar);
+  if (onceki) return onceki.kimlik;
+  const kimlik = await kodDegistir(kod, kok);
+  yakinSonuclar.set(anahtar, { kimlik, bitis: simdi + 120_000 });
+  return kimlik;
 }
 
 /** Google'ın imza anahtarları (önbellekli; süre Google'ın Cache-Control başlığından) */
