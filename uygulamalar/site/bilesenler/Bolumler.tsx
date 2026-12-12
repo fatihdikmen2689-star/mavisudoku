@@ -43,9 +43,13 @@ export function SeviyeKarolari() {
   );
 }
 
-export function Sss({ sorular, baslik = 'Sık sorulanlar.', alt = 'Aradığını bulamazsan bize yaz.' }: { sorular: { s: string; c: string }[]; baslik?: string; alt?: string }) {
+const soru = (x: { s: string; c: string }) => (
+  <details key={x.s}><summary>{x.s}<span className="sss-isaret" aria-hidden="true" /></summary><p>{x.c}</p></details>
+);
+
+export function Sss({ sorular, baslik = 'Sık sorulanlar.', alt = 'Aradığını bulamazsan bize yaz.', ilk = 4 }: { sorular: { s: string; c: string }[]; baslik?: string; alt?: string; ilk?: number }) {
   return (
-    <section className="bolum" aria-labelledby="sss">
+    <section className="bolum" aria-labelledby="sss" style={{ paddingTop: 72, paddingBottom: 72 }}>
       <div className="kap sss-duzen">
         <div className="sss-sol">
           <h2 id="sss" className="h2">{baslik}</h2>
@@ -56,9 +60,13 @@ export function Sss({ sorular, baslik = 'Sık sorulanlar.', alt = 'Aradığını
           </div>
         </div>
         <div className="sss">
-          {sorular.map((x) => (
-            <details key={x.s}><summary>{x.s}<span className="sss-isaret" aria-hidden="true" /></summary><p>{x.c}</p></details>
-          ))}
+          {sorular.slice(0, ilk).map(soru)}
+          {sorular.length > ilk && (
+            <details className="sss-daha">
+              <summary><span className="kapali">Diğer sorular ({sorular.length - ilk})</span><span className="acik">Daha az göster</span></summary>
+              {sorular.slice(ilk).map(soru)}
+            </details>
+          )}
         </div>
       </div>
     </section>
