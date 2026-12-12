@@ -52,7 +52,7 @@ export default function AnaSayfa() {
         <header className="ana-bas">
           <div>
             <h1 id="ana-baslik" className="ana-h1">Sudoku oyna</h1>
-            <p className="ana-alt">Ücretsiz online sudoku (su doku). 8 seviye, her gün yeni bulmaca, üyelik gerekmez.</p>
+            <p className="ana-alt">Ücretsiz online sudoku (su doku). Kolaydan ekstreme, her gün yeni bulmaca, üyelik gerekmez.</p>
           </div>
           <Link href="/gunluk" className="ana-gunluk"><span className="nabiz" />Günün sudokusu #{gun.no} · {SEVIYE[gun.seviye].ad}<b>›</b></Link>
         </header>

@@ -581,3 +581,8 @@ p { margin: 0; }
 .kap-genis.oyun-sayfa { max-width: calc(866px + 56px); }
 @media (max-width: 900px) { .kap-genis.oyun-sayfa { max-width: 616px; } }
 @media (max-width: 560px) { .kap-genis.oyun-sayfa { max-width: none; } }
+/* Telefonda seviyeler: 4 + 4 iki sıra, kaydırma yok */
+@media (max-width: 560px) {
+  .seviye-sekme.seviyeler { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; overflow: visible; margin: 0 0 12px; padding: 0; }
+  .seviye-sekme.seviyeler a { padding: 9px 4px; text-align: center; font-size: 14px; white-space: nowrap; }
+}
