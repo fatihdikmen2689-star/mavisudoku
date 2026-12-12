@@ -1,33 +1,59 @@
 import type { Metadata } from 'next';
-import { OdaGiris } from '../../bilesenler/OdaGiris.tsx';
-import { SayfaBasi } from '../../bilesenler/Bolumler.tsx';
+import Link from 'next/link';
+import { OdaGiris, AcikOdalar } from '../../bilesenler/OdaGiris.tsx';
+import { Sss } from '../../bilesenler/Bolumler.tsx';
 import { ReklamBolumu } from '../../bilesenler/Reklam.tsx';
+import { ldMetni, yolVerisi } from '../../lib/icerik/seo.ts';
 
 export const metadata: Metadata = {
   title: 'Arkadaşınla sudoku oyna: aynı bulmaca, aynı anda',
-  description: 'Arkadaşlarınla birlikte su doku oyna: bir oda kur, bağlantıyı paylaş, aynı sudokuyu aynı anda çözün. İlk bitiren kazanır. Ücretsiz, üyelik gerekmez.',
+  description: 'Arkadaşlarınla birlikte su doku oyna: oda kur, kaç kişilik olacağını seç, WhatsApp’tan paylaş. Aynı sudokuyu aynı anda çözün, ilk bitiren kazanır. Ücretsiz, üyelik gerekmez.',
   alternates: { canonical: '/arkadas' },
 };
+
+const ADIMLAR = [
+  ['Oda kur', 'Seviyeyi ve odanın kaç kişilik olacağını seç. 2’den 8 kişiye kadar.'],
+  ['Davet et', 'Kodu ya da bağlantıyı WhatsApp’tan gönder. Gelenler listede belirir.'],
+  ['Yarış', 'Başlat’a basınca herkese aynı bulmaca açılır. İlerlemeyi canlı görürsün; ilk bitiren kazanır.'],
+];
+
+const SSS = [
+  { s: 'Arkadaşımla sudoku oynamak için üye olmam gerekir mi?', c: 'Hayır. Odaya girdiğinde sana otomatik bir rumuz verilir. İstersen profil sayfasından değiştirebilirsin.' },
+  { s: 'Odaya kaç kişi girebilir?', c: 'Odayı kuran kişi 2 ile 8 arasında bir sayı seçer. Oda dolunca yeni katılım kapanır.' },
+  { s: 'Kazananı nasıl belirliyorsunuz?', c: 'Bulmacayı ilk doğru bitiren kazanır. Süre, kurucu Başlat’a bastıktan 3 saniye sonra herkes için aynı anda başlar. Ayrıca herkesin puanı seviye, süre, hata ve ipucuna göre hesaplanır.' },
+  { s: 'Oyun başladıktan sonra biri katılabilir mi?', c: 'Hayır. Herkes eşit şartlarda başlasın diye oyun başlayınca oda kapanır. Yeni bir oda kurabilirsin.' },
+];
 
 export default function Arkadas() {
   return (
     <main>
-      <div className="kap">
-        <SayfaBasi yol={[['MaviSudoku', '/'], ['Arkadaşınla oyna', '/arkadas']]} baslik="Arkadaşınla."
-          aciklama="Aynı bulmaca. Aynı anda. İlk bitiren kazanır. Odanın kaç kişilik olacağını sen seç: 2’den 8 kişiye kadar." />
-        <OdaGiris />
-      </div>
-      <div style={{ marginTop: 72 }}><ReklamBolumu /></div>
-      <section className="kap-dar makale" style={{ paddingBottom: 96 }}>
-        <h2>Nasıl oynanır?</h2>
-        <ol>
-          <li>Seviyeyi ve odanın kaç kişilik olacağını seç, oda kur. Sana 5 karakterlik bir oda kodu ve bağlantı verilir.</li>
-          <li>Bağlantıyı arkadaşlarına gönder. Odaya girenler listede görünür.</li>
-          <li>Herkes hazır olunca odayı kuran kişi “Başlat”a basar. 3 saniye sonra herkese aynı bulmaca açılır.</li>
-          <li>Kimin ne kadar doldurduğunu canlı görürsün. Bulmacayı ilk doğru bitiren kazanır.</li>
-        </ol>
-        <p>Üye olman gerekmez; sana otomatik bir rumuz verilir. Rumuzunu <a href="/profil">profil</a> sayfasından değiştirebilirsin.</p>
+      <section className="vitrin" style={{ paddingBottom: 48 }}>
+        <p className="ust-baslik yukari">Arkadaşınla sudoku oyna</p>
+        <h1 className="dev yukari g1">Aynı bulmaca. Aynı anda.</h1>
+        <p className="alt-metin yukari g2">Bir oda kur, arkadaşlarını çağır. İlk bitiren kazanır.</p>
+        <div className="yukari g3" style={{ marginTop: 22 }}><AcikOdalar /></div>
       </section>
+      <div className="kap" style={{ paddingBottom: 24 }}><OdaGiris /></div>
+
+      <section className="bolum" aria-labelledby="nasil">
+        <div className="kap">
+          <h2 id="nasil" className="h2 gorun" style={{ marginBottom: 32 }}>Nasıl çalışır?</h2>
+          <ol className="oda-adimlar">
+            {ADIMLAR.map(([b, m], k) => (
+              <li key={b} className="kart gorun"><span>{k + 1}</span><b>{b}</b><p>{m}</p></li>
+            ))}
+          </ol>
+        </div>
+      </section>
+      <ReklamBolumu />
+      <Sss sorular={SSS} />
+      <section className="bolum ortali" style={{ paddingTop: 0 }}>
+        <div className="kap">
+          <p className="orta-metin">Tek başına mı oynamak istersin?</p>
+          <div className="dugmeler" style={{ marginTop: 16 }}><Link href="/gunluk" className="dugme dugme-gri">Günün sudokusu</Link><Link href="/siralama" className="bag">Sıralama</Link></div>
+        </div>
+      </section>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni([yolVerisi([['MaviSudoku', '/'], ['Arkadaşınla oyna', '/arkadas']]), { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: SSS.map((x) => ({ '@type': 'Question', name: x.s, acceptedAnswer: { '@type': 'Answer', text: x.c } })) }]) }} />
     </main>
   );
 }

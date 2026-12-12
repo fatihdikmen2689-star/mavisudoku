@@ -3,14 +3,8 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { SEVIYE, SEVIYE_SIRASI, type SeviyeId } from '../lib/seviye.ts';
 
-/** Oda kur ya da kodla katıl */
-export function OdaGiris() {
-  const router = useRouter();
-  const [seviye, setSeviye] = useState<SeviyeId>('kolay');
-  const [kod, setKod] = useState('');
-  const [kapasite, setKapasite] = useState(2);
-  const [bekle, setBekle] = useState(false);
-  const [hata, setHata] = useState('');
+/** Canlı açık oda sayacı */
+export function AcikOdalar() {
   const [acik, setAcik] = useState<{ oda: number; oyuncu: number } | null>(null);
   useEffect(() => {
     const al = () => fetch('/api/oda', { cache: 'no-store' }).then((x) => x.json()).then(setAcik).catch(() => {});
@@ -18,6 +12,21 @@ export function OdaGiris() {
     const t = setInterval(al, 15000);
     return () => clearInterval(t);
   }, []);
+  return (
+    <span className="canli-cip">
+      <i className="nabiz" />Şu an <b>{acik ? acik.oda : '…'}</b> açık oda · <b>{acik ? acik.oyuncu : '…'}</b> oyuncu
+    </span>
+  );
+}
+
+/** Oda kur (seviye + kişi sayısı) ve kodla katıl */
+export function OdaGiris() {
+  const router = useRouter();
+  const [seviye, setSeviye] = useState<SeviyeId>('kolay');
+  const [kapasite, setKapasite] = useState(2);
+  const [kod, setKod] = useState('');
+  const [bekle, setBekle] = useState(false);
+  const [hata, setHata] = useState('');
   const kur = async () => {
     setBekle(true); setHata('');
     const r = await fetch('/api/oda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seviye, kapasite }) }).then((x) => x.json()).catch(() => null);
@@ -31,37 +40,33 @@ export function OdaGiris() {
     router.push(`/arkadas/${k}`);
   };
   return (
-    <>
-    <p style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '-12px 0 22px', fontSize: 15, color: 'var(--ikincil)' }}>
-      <i className="nabiz" style={{ width: 8, height: 8, borderRadius: '50%', background: '#25D366', display: 'inline-block' }} />
-      Şu an <b style={{ color: 'var(--metin)' }}>{acik ? acik.oda : '…'}</b> açık oda · <b style={{ color: 'var(--metin)' }}>{acik ? acik.oyuncu : '…'}</b> oyuncu
-    </p>
-    <div className="izgara-2" style={{ gap: 16 }}>
-      <div className="kart" style={{ padding: 32, display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <h2 className="h3">Oda kur</h2>
-        <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-          <legend className="kucuk" style={{ marginBottom: 8 }}>Seviye</legend>
-          <div className="secenek-grup">
+    <div className="oda-giris">
+      <section className="kart oda-kur" aria-labelledby="kur-b">
+        <h2 id="kur-b" className="h3">Oda kur</h2>
+        <div className="oda-alan">
+          <span className="oda-etiket"><i>1</i>Seviye</span>
+          <div className="secenek-grup" role="radiogroup" aria-label="Seviye">
             {SEVIYE_SIRASI.map((s) => <label key={s}><input type="radio" name="oda-seviye" checked={seviye === s} onChange={() => setSeviye(s)} /><span>{SEVIYE[s].ad}</span></label>)}
           </div>
-        </fieldset>
-        <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-          <legend className="kucuk" style={{ marginBottom: 8 }}>Kaç kişilik?</legend>
-          <div className="secenek-grup">
-            {[2, 3, 4, 5, 6, 7, 8].map((k) => <label key={k}><input type="radio" name="oda-kapasite" checked={kapasite === k} onChange={() => setKapasite(k)} /><span>{k} kişi</span></label>)}
+        </div>
+        <div className="oda-alan">
+          <span className="oda-etiket"><i>2</i>Kaç kişilik?</span>
+          <div className="sayac-secici" role="group" aria-label="Kişi sayısı">
+            <button type="button" onClick={() => setKapasite((k) => Math.max(2, k - 1))} disabled={kapasite <= 2} aria-label="Bir kişi azalt">−</button>
+            <output aria-live="polite"><b>{kapasite}</b> kişi</output>
+            <button type="button" onClick={() => setKapasite((k) => Math.min(8, k + 1))} disabled={kapasite >= 8} aria-label="Bir kişi artır">+</button>
           </div>
-        </fieldset>
-        <button type="button" className="dugme" onClick={kur} disabled={bekle} style={{ alignSelf: 'flex-start' }}>{bekle ? 'Kuruluyor…' : 'Oda kur'}</button>
-      </div>
-      <form id="katil" className="kart" style={{ padding: 32, display: 'flex', flexDirection: 'column', gap: 18 }} onSubmit={katil}>
-        <h2 className="h3">Odaya katıl</h2>
-        <label className="alan">Oda kodu
-          <input value={kod} onChange={(e) => setKod(e.target.value.toUpperCase())} maxLength={5} placeholder="K7M2P" autoComplete="off" style={{ fontSize: 24, letterSpacing: '.2em', textTransform: 'uppercase' }} />
-        </label>
-        <button type="submit" className="dugme dugme-koyu" style={{ alignSelf: 'flex-start' }}>Katıl</button>
+        </div>
+        <button type="button" className="dugme oda-dugme" onClick={kur} disabled={bekle}>{bekle ? 'Kuruluyor…' : `${kapasite} kişilik ${SEVIYE[seviye].ad.toLocaleLowerCase('tr')} oda kur`}</button>
+      </section>
+
+      <form id="katil" className="oda-katil" onSubmit={katil} aria-labelledby="katil-b">
+        <h2 id="katil-b" className="h3">Davet mi aldın?</h2>
+        <p>Arkadaşının gönderdiği 5 karakterlik kodu yaz.</p>
+        <input value={kod} onChange={(e) => setKod(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} maxLength={5} placeholder="•••••" autoComplete="off" aria-label="Oda kodu" inputMode="text" />
+        <button type="submit" className="dugme dugme-beyaz oda-dugme" disabled={kod.length !== 5}>Odaya katıl</button>
       </form>
-      {hata && <p role="alert" style={{ color: 'var(--kirmizi)' }}>{hata}</p>}
+      {hata && <p role="alert" style={{ color: 'var(--kirmizi)', gridColumn: '1 / -1' }}>{hata}</p>}
     </div>
-    </>
   );
 }
