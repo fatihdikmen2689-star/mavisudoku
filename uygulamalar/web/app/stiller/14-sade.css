@@ -272,14 +272,14 @@ html.kaydirildi .oyun-cubuk { box-shadow: 0 1px 0 var(--cizgi); }
 
 /* Masaüstü: tahta ekran yüksekliğine sığar (aşağı kaydırmadan bütün tahta görünür) */
 @media (min-width: 1080px) {
-  .oyun-sayfa { --tb: clamp(420px, calc(100dvh - var(--ust-h, 64px) - 250px), 620px); }
-  .oyun-duzen { grid-template-columns: var(--tb) clamp(280px, 30%, 340px); justify-content: center; align-items: start; }
+  html:not(.oyun-modu) .oyun-sayfa { --tb: clamp(420px, calc(100dvh - var(--ust-h, 64px) - 250px), 620px); }
+  html:not(.oyun-modu) .oyun-duzen { grid-template-columns: var(--tb) clamp(280px, 30%, 340px); justify-content: center; align-items: start; }
   .oyun-duzen > .kontrol > .kontrol-panel { flex: none; }
   .kontrol-panel .rakam { min-height: 0; aspect-ratio: 1 / 1; }
-  .tahta .hucre { font-size: calc(var(--tb) / 9 * .5); }
-  .tahta.n6 .hucre { font-size: calc(var(--tb) / 6 * .46); }
-  .tahta.n4 .hucre { font-size: calc(var(--tb) / 4 * .42); }
-  .notlar { font-size: calc(var(--tb) / 27 * .6); }
+  html:not(.oyun-modu) .oyun-sayfa .tahta .hucre { font-size: calc(var(--tb) / 9 * .5); }
+  html:not(.oyun-modu) .oyun-sayfa .tahta.n6 .hucre { font-size: calc(var(--tb) / 6 * .46); }
+  html:not(.oyun-modu) .oyun-sayfa .tahta.n4 .hucre { font-size: calc(var(--tb) / 4 * .42); }
+  html:not(.oyun-modu) .oyun-sayfa .notlar { font-size: calc(var(--tb) / 27 * .6); }
   .oyun-sol { gap: 12px; }
 }
 
@@ -287,7 +287,7 @@ html.kaydirildi .oyun-cubuk { box-shadow: 0 1px 0 var(--cizgi); }
 @media (max-width: 1079px) {
   .oyun-duzen > .kontrol > .kontrol-panel { position: static; box-shadow: none; }
   .oyun-duzen > .kontrol > .ip-kart { position: static; }
-  .oyun-duzen .tahta-alani { width: min(100%, calc(100dvh - var(--ust-h, 56px) - 300px)); min-width: min(100%, 300px); margin: 0 auto; }
+  html:not(.oyun-modu) .oyun-duzen .tahta-alani { width: min(100%, calc(100dvh - var(--ust-h, 56px) - 300px)); min-width: min(100%, 300px); margin: 0 auto; }
   .kontrol-panel { padding: 8px; gap: 6px; border-radius: 14px; }
   .kontrol-panel .rakam { min-height: 52px; }
   .kontrol-panel .araclar button { min-height: 48px; }
