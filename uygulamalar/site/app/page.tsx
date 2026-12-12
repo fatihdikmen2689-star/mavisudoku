@@ -48,7 +48,7 @@ export default function AnaSayfa() {
   return (
     <main>
       {/* 1. Hemen oyna */}
-      <section className="kap-genis oyun-sayfa" aria-labelledby="ana-baslik">
+      <section className="kap-genis oyun-sayfa ana-oyun" aria-labelledby="ana-baslik">
         <header className="ana-bas">
           <div>
             <h1 id="ana-baslik" className="ana-h1">Sudoku oyna</h1>
