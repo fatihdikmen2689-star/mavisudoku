@@ -41,7 +41,7 @@ export default async function AnaSayfa() {
         <section className="gunluk-pano" aria-labelledby="hero-baslik">
           <div className="gp-sol">
             <p className="gp-tarih">{TARIH_BICIMI.format(new Date()).toLocaleUpperCase('tr')}</p>
-            <h1 id="hero-baslik">Günün Sudokusu</h1>
+            <h1 id="hero-baslik"><span className="gp-h1-ust">Ücretsiz online sudoku oyna</span>{' '}Günün Sudokusu</h1>
             <div className="gp-rozetler">
               <span className="rozet">{SEVIYE_UI[gunluk.seviye].ad}</span>
               <span><strong>{sayi(gunluk.cozulme)}</strong> kişi çözdü</span>
@@ -157,7 +157,7 @@ export default async function AnaSayfa() {
           <h2 id="sss-baslik">Sık sorulan sorular</h2>
           {ANA_SAYFA_SSS.map((x) => (
             <details key={x.s}>
-              <summary>{x.s}</summary>
+              <summary><h3>{x.s}</h3></summary>
               <p>{x.c}</p>
             </details>
           ))}

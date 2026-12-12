@@ -53,11 +53,14 @@ export function yolVerisi(adimlar: [string, string][]) {
 }
 
 export const ANA_SAYFA_SSS: { s: string; c: string }[] = [
+  { s: 'Sudoku nedir?', c: 'Sudoku, 9×9 bir ızgarada her satır, her sütun ve her 3×3 kutuya 1\'den 9\'a kadar rakamları birer kez yerleştirmeye dayanan bir mantık bulmacasıdır. Matematik bilgisi gerektirmez; rakamlar yalnızca sembol olarak kullanılır. Adı Japoncadır ve kabaca "tek rakam" anlamına gelir.' },
   { s: 'MaviSudoku ücretsiz mi?', c: 'Evet. Tüm bulmacalar, seviyeler, günün sudokusu ve arkadaşlarla mücadele ücretsizdir. Üye olmadan hemen oynayabilirsin; üye olursan ilerlemen ve sıralamadaki yerin kaybolmaz.' },
   { s: 'Sudoku nasıl oynanır?', c: '9×9 ızgarada her satır, her sütun ve her 3×3 kutu 1\'den 9\'a kadar rakamları birer kez içermelidir. Verilen rakamlardan yola çıkarak boş hücreleri mantıkla doldurursun; tahmin gerekmez.' },
+  { s: 'Sudoku nasıl çözülür?', c: 'Önce satır, sütun ve kutuları tarayıp bir rakamın gidebileceği tek yeri ararsın. Bu yetmediğinde boş hücrelere olası rakamları not alırsın ve notları eleyerek ilerlersin. Zor bulmacalarda işaretleme, aday çiftleri ve X-Wing gibi teknikler devreye girer; hiçbirinde tahmin gerekmez.' },
   { s: 'Hangi seviyeler var?', c: 'Çocuklar ve yeni başlayanlar için Mini 4×4 ve Mini 6×6; ardından Kolay, Orta, Zor, Uzman, Usta ve Ekstrem olmak üzere toplam sekiz seviye vardır. Her bulmacanın tek bir çözümü vardır.' },
   { s: 'Günün sudokusu nedir?', c: 'Her gün herkes aynı bulmacayı çözer. Süren günlük sıralamaya yazılır, böylece kendini diğer oyuncularla karşılaştırabilirsin. Her gün üst üste çözdükçe serin büyür.' },
   { s: 'Arkadaşımla aynı anda sudoku oynayabilir miyim?', c: 'Evet. Arkadaşına bir davet bağlantısı gönderirsin, aynı bulmacayı aynı anda çözersiniz; ilk bitiren kazanır. İstersen bir oda kurup kalabalık bir grupla da yarışabilirsin.' },
+  { s: 'Sudoku beyne iyi gelir mi?', c: 'Sudoku dikkati bir işe toplamayı, mantıkla adım adım ilerlemeyi ve sabırlı olmayı gerektirir; bu yüzden pek çok kişi onu günlük bir zihin egzersizi olarak çözer. Yine de eğlenceli bir oyundur, bir tedavi ya da tıbbi öneri yerine geçmez.' },
   { s: 'Sudokuyu yazdırabilir miyim?', c: 'Evet. Kolay, orta, zor, uzman ve usta seviyede 9×9 sudokuları; çocuklar için de 4×4, 6×6 ve büyük kutulu 9×9 sudokuları cevap anahtarıyla birlikte ücretsiz PDF olarak indirip yazdırabilirsin.' },
 ];
 

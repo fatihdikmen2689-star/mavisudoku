@@ -42,6 +42,7 @@
 .sss details:first-of-type { border-top: 0; }
 .sss summary { cursor: pointer; list-style: none; padding: 14px 28px 14px 0; font-weight: 600; color: var(--lacivert); position: relative; }
 .sss summary::-webkit-details-marker { display: none; }
+.sss summary h3 { display: inline; margin: 0; font: inherit; color: inherit; }
 .sss summary::after { content: '+'; position: absolute; right: 4px; top: 10px; font-size: 22px; font-weight: 500; color: var(--soluk); transition: transform .2s ease; }
 .sss details[open] summary::after { transform: rotate(45deg); }
 .sss details p { margin: 0 0 14px; color: var(--yazi); line-height: 1.6; }
