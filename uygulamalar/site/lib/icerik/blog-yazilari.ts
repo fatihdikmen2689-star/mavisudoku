@@ -134,7 +134,7 @@ export const BLOG_YAZILARI: BlogYazisi[] = [
   },
   {
     slug: 'su-doku-mu-sudoku-mu',
-    foto: { id: '1676653323490-6bf1dcd695f4', yazar: 'Bozhin Karaivanov', sayfa: 'https://unsplash.com/photos/yqcWOAHH1Rs', alt: 'Elle doldurulmuş bir sudoku ızgarasının yakın çekimi' },
+    foto: { id: '1546638008-efbe0b62c730', yazar: 'Marco Zuppone', sayfa: 'https://unsplash.com/photos/zHwWnUDMizo', alt: 'Fırçayla kanji kaligrafisi yazan bir kişi' },
     baslik: 'Su doku mu, sudoku mu? Doğru yazılışı ve anlamı',
     seoBaslik: 'Su doku mu sudoku mu? Doğru yazılışı ve anlamı',
     kisaAd: 'Su doku mu, sudoku mu?',
@@ -176,7 +176,7 @@ export const BLOG_YAZILARI: BlogYazisi[] = [
   },
   {
     slug: 'gunde-10-dakika-sudoku',
-    foto: { id: '1731692243942-26c035b5cf60', yazar: 'Luna Lee', sayfa: 'https://unsplash.com/photos/t_JLz2Nf0ho', alt: 'Kalemle sudoku çözen bir kadının eli' },
+    foto: { id: '1650735311842-699bd178babd', yazar: 'dlxmedia.hu', sayfa: 'https://unsplash.com/photos/Lj6E1pzx3F8', alt: 'Ahşap masada bir fincan kahve, defter ve kalem' },
     baslik: 'Günde 10 dakika sudoku: alışkanlık nasıl kazanılır?',
     seoBaslik: 'Günde 10 dakika sudoku: alışkanlık nasıl kazanılır',
     kisaAd: 'Günde 10 dakika',
