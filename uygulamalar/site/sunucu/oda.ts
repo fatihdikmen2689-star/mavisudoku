@@ -11,12 +11,13 @@ const HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
 export const EN_FAZLA_UYE = 8;
 export const kodMu = (k: string) => /^[A-Z0-9]{5}$/.test(k);
 
-export async function odaKur(sahip: string, seviye: SeviyeId): Promise<string> {
+export async function odaKur(sahip: string, seviye: SeviyeId, kapasite: number): Promise<string> {
+  const kisi = Math.max(2, Math.min(EN_FAZLA_UYE, Math.floor(kapasite) || 2));
   const vt = await veritabani();
   const no = rastgeleNo(seviye, () => randomInt(1_000_000) / 1_000_000);
   for (let k = 0; k < 10; k++) {
     const kod = Array.from({ length: 5 }, () => HARF[randomInt(HARF.length)]).join('');
-    const r = await vt.sorgu('INSERT INTO y_oda (kod, no, seviye, sahip) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING kod', [kod, no, seviye, sahip]);
+    const r = await vt.sorgu('INSERT INTO y_oda (kod, no, seviye, sahip, kapasite) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING kod', [kod, no, seviye, sahip, kisi]);
     if (r.length) { await katil(kod, sahip); return kod; }
   }
   throw new Error('Oda kurulamadı');
@@ -24,13 +25,13 @@ export async function odaKur(sahip: string, seviye: SeviyeId): Promise<string> {
 
 export async function katil(kod: string, oyuncu: string): Promise<string | null> {
   const vt = await veritabani();
-  const [oda] = await vt.sorgu<{ baslangic: Date | null }>('SELECT baslangic FROM y_oda WHERE kod = $1', [kod]);
+  const [oda] = await vt.sorgu<{ baslangic: Date | null; kapasite: number }>('SELECT baslangic, kapasite FROM y_oda WHERE kod = $1', [kod]);
   if (!oda) return 'Oda bulunamadı.';
   const [uye] = await vt.sorgu('SELECT 1 FROM y_oda_uye WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu]);
   if (uye) return null;
   if (oda.baslangic) return 'Bu odada oyun başladı.';
   const [say] = await vt.sorgu<{ n: string }>('SELECT count(*) AS n FROM y_oda_uye WHERE kod = $1', [kod]);
-  if (Number(say.n) >= EN_FAZLA_UYE) return 'Oda dolu.';
+  if (Number(say.n) >= oda.kapasite) return `Oda dolu (${oda.kapasite} kişilik).`;
   await vt.sorgu('INSERT INTO y_oda_uye (kod, oyuncu_id) VALUES ($1,$2) ON CONFLICT DO NOTHING', [kod, oyuncu]);
   return null;
 }
@@ -62,14 +63,14 @@ export async function bitir(kod: string, oyuncu: string, cevap: string, hata: nu
 }
 
 export interface OdaDurumu {
-  kod: string; seviye: SeviyeId; no: number; sahipBen: boolean; uyeyim: boolean;
+  kod: string; seviye: SeviyeId; no: number; kapasite: number; sahipBen: boolean; uyeyim: boolean;
   baslangic: string | null; simdi: string; bosHucre: number;
   uyeler: { rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean }[];
 }
 
 export async function odaDurumu(kod: string, oyuncu: string | null): Promise<OdaDurumu | null> {
   const vt = await veritabani();
-  const [oda] = await vt.sorgu<{ no: number; seviye: string; sahip: string; baslangic: Date | null }>('SELECT no, seviye, sahip, baslangic FROM y_oda WHERE kod = $1', [kod]);
+  const [oda] = await vt.sorgu<{ no: number; seviye: string; sahip: string; baslangic: Date | null; kapasite: number }>('SELECT no, seviye, sahip, baslangic, kapasite FROM y_oda WHERE kod = $1', [kod]);
   if (!oda || !seviyeMi(oda.seviye)) return null;
   if (oyuncu) await vt.sorgu('UPDATE y_oda_uye SET son_gorulme = now() WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu]);
   const uyeler = await vt.sorgu<{ oyuncu_id: string; rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; bitis: Date | null; canli: boolean }>(
@@ -77,7 +78,7 @@ export async function odaDurumu(kod: string, oyuncu: string | null): Promise<Oda
      FROM y_oda_uye u JOIN y_oyuncu o ON o.id = u.oyuncu_id WHERE u.kod = $1 ORDER BY u.bitis ASC NULLS LAST, u.dolu DESC, o.rumuz`, [kod]);
   const b = numaraliBulmaca(oda.no);
   return {
-    kod, seviye: oda.seviye, no: oda.no, sahipBen: oda.sahip === oyuncu, uyeyim: uyeler.some((u) => u.oyuncu_id === oyuncu),
+    kod, seviye: oda.seviye, no: oda.no, kapasite: oda.kapasite, sahipBen: oda.sahip === oyuncu, uyeyim: uyeler.some((u) => u.oyuncu_id === oyuncu),
     baslangic: oda.baslangic ? new Date(oda.baslangic).toISOString() : null, simdi: new Date().toISOString(),
     bosHucre: b ? [...b.bulmaca].filter((c) => c === '0').length : 81,
     uyeler: uyeler.map((u) => ({ rumuz: u.rumuz, dolu: u.dolu, hata: u.hata, sure: u.sure, puan: u.puan, ben: u.oyuncu_id === oyuncu, sahip: u.oyuncu_id === oda.sahip, cevrimici: u.canli })),

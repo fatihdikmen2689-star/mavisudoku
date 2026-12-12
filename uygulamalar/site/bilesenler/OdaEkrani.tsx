@@ -7,7 +7,7 @@ import { sureMetni } from '../lib/tarih.ts';
 
 interface Uye { rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean }
 interface Durum {
-  kod: string; seviye: SeviyeId; no: number; sahipBen: boolean; uyeyim: boolean; baslangic: string | null; simdi: string; bosHucre: number;
+  kod: string; seviye: SeviyeId; no: number; kapasite: number; sahipBen: boolean; uyeyim: boolean; baslangic: string | null; simdi: string; bosHucre: number;
   uyeler: Uye[]; rumuz: string | null; bulmaca: { bulmaca: string; cozum: string } | null; hata?: string;
 }
 
@@ -99,7 +99,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
       <div>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, flexWrap: 'wrap', marginBottom: 12 }}>
           <span className="kucuk">Oda</span><b className="sayi" style={{ fontSize: 24, letterSpacing: '.12em' }}>{kod}</b>
-          <span className="kucuk">{d.uyeler.length} kişi · {SEVIYE[d.seviye].ad}</span>
+          <span className="kucuk">{d.uyeler.length} / {d.kapasite} kişi · {SEVIYE[d.seviye].ad}</span>
         </div>
         <Oyun key={`oda:${kod}`} kimlik={`oda:${kod}`} baslik={`Oda ${kod}`} seviye={d.seviye} bulmaca={d.bulmaca.bulmaca} cozum={d.bulmaca.cozum} oda={oda} />
         <section className="kart" style={{ marginTop: 32, maxWidth: 520 }} aria-label="Canlı sıralama">
@@ -114,7 +114,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
   return (
     <div style={{ display: 'grid', gap: 16, maxWidth: 620 }}>
       <div className="kart" style={{ padding: 32 }}>
-        <p className="ust-baslik" style={{ fontSize: 15 }}>{SEVIYE[d.seviye].ad} · {d.uyeler.length} kişi</p>
+        <p className="ust-baslik" style={{ fontSize: 15 }}>{SEVIYE[d.seviye].ad} · {d.uyeler.length} / {d.kapasite} kişi{d.uyeler.length >= d.kapasite ? ' · oda doldu' : ''}</p>
         <p className="kucuk" style={{ marginTop: 6 }}>Oda kodu</p>
         <p style={{ fontSize: 56, fontWeight: 700, letterSpacing: '.12em', lineHeight: 1.1 }} className="sayi">{kod}</p>
         {kalanSn !== null && kalanSn > 0
@@ -123,12 +123,12 @@ export function OdaEkrani({ kod }: { kod: string }) {
               {!d.uyeyim && <button type="button" className="dugme" onClick={katil}>Odaya katıl</button>}
               {d.sahipBen && <button type="button" className="dugme" onClick={basla} disabled={d.uyeler.length < 1}>Başlat</button>}
             </div>}
-        {!(kalanSn !== null && kalanSn > 0) && <div style={{ marginTop: 18 }}><p className="kucuk" style={{ marginBottom: 8 }}>Arkadaşlarını davet et:</p>{paylasDugmeleri}</div>}
+        {!(kalanSn !== null && kalanSn > 0) && d.uyeler.length < d.kapasite && <div style={{ marginTop: 18 }}><p className="kucuk" style={{ marginBottom: 8 }}>Arkadaşlarını davet et:</p>{paylasDugmeleri}</div>}
         {d.uyeyim && !d.sahipBen && !d.baslangic && <p className="kucuk" style={{ marginTop: 14 }}>Odayı kuran kişinin başlatmasını bekliyorsun.</p>}
-        {d.sahipBen && !d.baslangic && <p className="kucuk" style={{ marginTop: 14 }}>Herkes gelince Başlat’a bas. Tek başına da başlatabilirsin.</p>}
+        {d.sahipBen && !d.baslangic && <p className="kucuk" style={{ marginTop: 14 }}>Herkes gelince Başlat’a bas. Oda dolmadan da başlatabilirsin.</p>}
         {hata && <p role="alert" style={{ marginTop: 12, color: 'var(--kirmizi)' }}>{hata}</p>}
       </div>
-      <div className="kart"><h2 style={{ fontSize: 19, fontWeight: 600 }}>Oyuncular</h2>{tablo}</div>
+      <div className="kart"><h2 style={{ fontSize: 19, fontWeight: 600 }}>Oyuncular · {d.uyeler.length} / {d.kapasite}</h2>{tablo}</div>
       {d.rumuz && <p className="kucuk">Rumuzun: <b>{d.rumuz}</b> · <Link href="/profil">değiştir</Link></p>}
     </div>
   );

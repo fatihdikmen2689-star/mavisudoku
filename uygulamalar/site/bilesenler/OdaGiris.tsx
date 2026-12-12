@@ -8,6 +8,7 @@ export function OdaGiris() {
   const router = useRouter();
   const [seviye, setSeviye] = useState<SeviyeId>('kolay');
   const [kod, setKod] = useState('');
+  const [kapasite, setKapasite] = useState(2);
   const [bekle, setBekle] = useState(false);
   const [hata, setHata] = useState('');
   const [acik, setAcik] = useState<{ oda: number; oyuncu: number } | null>(null);
@@ -19,7 +20,7 @@ export function OdaGiris() {
   }, []);
   const kur = async () => {
     setBekle(true); setHata('');
-    const r = await fetch('/api/oda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seviye }) }).then((x) => x.json()).catch(() => null);
+    const r = await fetch('/api/oda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seviye, kapasite }) }).then((x) => x.json()).catch(() => null);
     setBekle(false);
     if (r?.kod) router.push(`/arkadas/${r.kod}`); else setHata('Oda kurulamadı, tekrar dene.');
   };
@@ -42,6 +43,12 @@ export function OdaGiris() {
           <legend className="kucuk" style={{ marginBottom: 8 }}>Seviye</legend>
           <div className="secenek-grup">
             {SEVIYE_SIRASI.map((s) => <label key={s}><input type="radio" name="oda-seviye" checked={seviye === s} onChange={() => setSeviye(s)} /><span>{SEVIYE[s].ad}</span></label>)}
+          </div>
+        </fieldset>
+        <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+          <legend className="kucuk" style={{ marginBottom: 8 }}>Kaç kişilik?</legend>
+          <div className="secenek-grup">
+            {[2, 3, 4, 5, 6, 7, 8].map((k) => <label key={k}><input type="radio" name="oda-kapasite" checked={kapasite === k} onChange={() => setKapasite(k)} /><span>{k} kişi</span></label>)}
           </div>
         </fieldset>
         <button type="button" className="dugme" onClick={kur} disabled={bekle} style={{ alignSelf: 'flex-start' }}>{bekle ? 'Kuruluyor…' : 'Oda kur'}</button>
