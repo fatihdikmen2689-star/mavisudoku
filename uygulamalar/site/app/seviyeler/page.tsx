@@ -1,8 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { SEVIYELER } from '@mavisudoku/motor';
-import { SEVIYE, SEVIYE_SIRASI } from '../../lib/seviye.ts';
-import { SayfaBasi } from '../../bilesenler/Bolumler.tsx';
+import { SayfaBasi, SeviyeKarolari } from '../../bilesenler/Bolumler.tsx';
 import { ReklamBolumu } from '../../bilesenler/Reklam.tsx';
 
 export const metadata: Metadata = {
@@ -19,28 +17,8 @@ export default function Seviyeler() {
           aciklama="Zorluğu ipucu sayısı değil, bulmacayı çözmek için gereken teknik belirler. Mini seviyeler çocuklar için; Kolay’dan Ekstrem’e her adımda biraz daha ileri bir yöntem gerekir." />
       </div>
       <section className="kap" style={{ paddingBottom: 80 }}>
-        <div className="izgara-2" style={{ gap: 16 }}>
-          {SEVIYE_SIRASI.map((s, k) => {
-            const sv = SEVIYELER[s], b = SEVIYE[s];
-            return (
-              <article key={s} className="kart gorun" style={{ padding: 28, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
-                  <h2 className="h3">{b.ad}</h2>
-                  <span className="kucuk sayi">0{k + 1} / 08</span>
-                </div>
-                <div aria-label={`Zorluk ${k + 1} / 8`} style={{ display: 'flex', gap: 4 }}>
-                  {Array.from({ length: 8 }, (_, i) => <i key={i} style={{ flex: 1, height: 4, borderRadius: 2, background: i <= k ? 'var(--mavi)' : 'var(--cizgi-koyu)' }} />)}
-                </div>
-                <p style={{ fontSize: 17, color: 'var(--koyu-gri)' }}>{b.aciklama}</p>
-                <p className="kucuk">{sv.boyut}×{sv.boyut} · {b.teknik} · {b.cocuk ? 'birkaç dakika' : b.sure}</p>
-                <div className="dugmeler" style={{ marginTop: 'auto', paddingTop: 8, gap: 20 }}>
-                  <Link href={`/oyna/${s}`} className="dugme">{b.ad} oyna</Link>
-                  {(b.cocuk || s === 'kolay') && <Link href="/yazdirilabilir" className="bag">Yazdır</Link>}
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        <SeviyeKarolari />
+        <p className="kucuk" style={{ marginTop: 18 }}>Mini 4×4 ve 6×6 çocuklar içindir. Kolay ve mini seviyeleri <Link href="/yazdirilabilir">yazdırabilirsin</Link>.</p>
       </section>
       <ReklamBolumu />
       <section className="bolum bolum-gri">

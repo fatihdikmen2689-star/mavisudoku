@@ -5,7 +5,7 @@ import { SEVIYE } from '../lib/seviye.ts';
 import { ANA_SAYFA_SSS, anaSayfaVerisi, ldMetni } from '../lib/icerik/seo.ts';
 import { TAM_IZGARA, satirHucreleri, sutunHucreleri, kutuHucreleri } from '../lib/icerik/sekiller.ts';
 import { GeriSayim } from '../bilesenler/Canli.tsx';
-import { SeviyeKarolari, Sss } from '../bilesenler/Bolumler.tsx';
+import { Sss } from '../bilesenler/Bolumler.tsx';
 import { ReklamBolumu } from '../bilesenler/Reklam.tsx';
 import { SeviyeSekmesi } from '../bilesenler/SeviyeSekmesi.tsx';
 import { Oyun } from '../bilesenler/Oyun.tsx';
@@ -93,20 +93,6 @@ export default function AnaSayfa() {
             ))}
           </div>
           <p style={{ marginTop: 28 }}><Link href="/sudoku-kurallari" className="bag">Sudoku kuralları</Link> <Link href="/taktikler/sudoku-nasil-oynanir" className="bag" style={{ marginLeft: 24 }}>Adım adım örnek çözüm</Link></p>
-        </div>
-      </section>
-
-      {/* 4. Seviyeler */}
-      <section className="bolum bolum-gri" aria-labelledby="sv">
-        <div className="kap">
-          <div className="sv-bas gorun">
-            <div>
-              <h2 id="sv" className="h2">Sudoku seviyeleri</h2>
-              <p className="orta-metin" style={{ marginTop: 12 }}>Kolay sudokudan ekstreme sekiz seviye. Zorluğu gereken çözme tekniği belirler.</p>
-            </div>
-            <Link href="/seviyeler" className="bag">Hangisi bana göre</Link>
-          </div>
-          <SeviyeKarolari />
         </div>
       </section>
 
