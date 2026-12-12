@@ -99,12 +99,12 @@ function izgaraCiz(sayfa: PDFPage, x: number, yUst: number, kenar: number, b: Co
 
 function ustBilgi(sayfa: PDFPage, f: { normal: PDFFont; kalin: PDFFont }, boyut: CocukBoyut | string, baslik: string) {
   const y = A4.y - KENAR - 18;
-  // Logo: küçük ızgara simgesi ve yazı
-  const s = 14, lx = KENAR, ly = y - 2;
-  sayfa.drawRectangle({ x: lx, y: ly, width: s, height: s, borderColor: MAVI, borderWidth: 1.4 });
-  for (const k of [1, 2]) {
-    sayfa.drawLine({ start: { x: lx + (k * s) / 3, y: ly }, end: { x: lx + (k * s) / 3, y: ly + s }, thickness: 0.8, color: MAVI });
-    sayfa.drawLine({ start: { x: lx, y: ly + (k * s) / 3 }, end: { x: lx + s, y: ly + (k * s) / 3 }, thickness: 0.8, color: MAVI });
+  // Logo: açıktan koyuya mavi kareler
+  const RENK: [number, number, number][] = [[175, 203, 242], [132, 177, 235], [88, 149, 226], [43, 123, 220], [0, 102, 214]];
+  const u = 16 / 66, lx = KENAR, ly = y - 3;
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    const [R, G, B] = RENK[r + c];
+    sayfa.drawRectangle({ x: lx + c * 23 * u, y: ly + (2 - r) * 23 * u, width: 20 * u, height: 20 * u, color: rgb(R / 255, G / 255, B / 255) });
   }
   sayfa.drawText('MaviSudoku', { x: KENAR + 22, y, size: 15, font: f.kalin, color: LACIVERT });
   const sag = typeof boyut === 'string' ? boyut : boyut === 9 ? 'Büyük çocuklar için 9×9 sudoku' : `Çocuklar için ${boyut}×${boyut} sudoku`;

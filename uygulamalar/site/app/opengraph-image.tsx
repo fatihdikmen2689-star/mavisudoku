@@ -18,7 +18,7 @@ export default async function Gorsel() {
       <div style={{ width: '100%', height: '100%', display: 'flex', background: '#FFFFFF', fontFamily: 'Inter', padding: 72, alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', flexDirection: 'column', maxWidth: 560 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 30, fontWeight: 700, color: '#1D1D1F' }}>
-            <svg width="40" height="40" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="5" fill="none" stroke="#0066D6" strokeWidth="2" /><path d="M7 1v18M13 1v18M1 7h18M1 13h18" stroke="#0066D6" strokeWidth="1.2" /></svg>
+            <svg width="44" height="44" viewBox="0 0 66 66">{[0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => <rect key={`${r}${c}`} x={c * 23} y={r * 23} width="20" height="20" rx="5" fill={['#AFCBF2', '#84B1EB', '#5895E2', '#2B7BDC', '#0066D6'][r + c]} />))}</svg>
             MaviSudoku
           </div>
           <div style={{ marginTop: 40, fontSize: 84, lineHeight: 1.02, fontWeight: 700, letterSpacing: -3, color: '#1D1D1F' }}>Sadece sen ve 81 kare.</div>
