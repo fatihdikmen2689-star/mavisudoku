@@ -541,3 +541,43 @@ p { margin: 0; }
   .oda-kur, .oda-katil { padding: 26px; }
   .oda-dugme { width: 100%; }
 }
+/* Ana sayfa (oyun önde) */
+.ana-bas { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.ana-h1 { font-size: clamp(30px, 4vw, 40px); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+.ana-alt { margin-top: 6px; font-size: 17px; color: var(--ikincil); }
+.ana-gunluk { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; background: var(--mavi-acik); color: var(--mavi); font-size: 15px; font-weight: 500; }
+.ana-gunluk:hover { text-decoration: none; background: #E2ECFB; }
+.ana-gunluk .nabiz { width: 8px; height: 8px; border-radius: 50%; background: var(--mavi); display: inline-block; }
+.ana-gunluk b { font-size: 18px; }
+.kisayollar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.kisayol { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 24px 48px 24px 24px; border-radius: 22px; background: var(--gri); color: var(--metin); transition: transform .3s var(--egri), background .2s; }
+.kisayol:hover { text-decoration: none; transform: translateY(-2px); background: #EBEBF0; }
+.kisayol.koyu { background: #000; color: #F5F5F7; }
+.kisayol.koyu:hover { background: #1C1C1E; }
+.kisayol-ust { font-size: 13px; font-weight: 600; color: var(--mavi); }
+.kisayol.koyu .kisayol-ust { color: #4FA3FF; }
+.kisayol b { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.kisayol-m { font-size: 15px; color: var(--ikincil); }
+.kisayol.koyu .kisayol-m { color: #A1A1A6; }
+.kisayol-ok { position: absolute; right: 22px; top: 50%; margin-top: -14px; font-size: 24px; color: var(--mavi); }
+.kisayol.koyu .kisayol-ok { color: #4FA3FF; }
+.bolum-bas { max-width: 720px; margin-bottom: 36px; }
+.bolum-bas .orta-metin { margin-top: 12px; }
+.kural-karolar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.kural-karolar figure { margin: 0; padding: 20px; }
+.kural-karolar figure > figure { margin: 0 !important; }
+.kural-karolar figure > figure figcaption { display: none; }
+.kural-karolar figcaption b { display: block; margin-top: 14px; font-size: 19px; letter-spacing: -.015em; }
+.kural-karolar figcaption span { display: block; margin-top: 4px; font-size: 15px; color: var(--ikincil); line-height: 1.5; }
+.nedir-duzen { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 56px; align-items: start; }
+.yazi-listesi { display: flex; flex-direction: column; gap: 10px; }
+.ortali-logo { margin: 0 auto; }
+@media (max-width: 820px) {
+  .kisayollar, .kural-karolar, .nedir-duzen { grid-template-columns: 1fr; }
+  .nedir-duzen { gap: 28px; }
+  .ana-gunluk { width: 100%; justify-content: space-between; }
+}
+/* Oyun sayfaları ortada: tahta 520 + boşluk 36 + panel 310 */
+.kap-genis.oyun-sayfa { max-width: calc(866px + 56px); }
+@media (max-width: 900px) { .kap-genis.oyun-sayfa { max-width: 616px; } }
+@media (max-width: 560px) { .kap-genis.oyun-sayfa { max-width: none; } }
