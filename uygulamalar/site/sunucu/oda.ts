@@ -1,0 +1,85 @@
+/** Arkadaş odaları: aynı bulmaca, aynı anda başlar, ilk bitiren kazanır. İstemci 2 sn'de bir durumu sorar. */
+import { randomInt } from 'node:crypto';
+import type { SeviyeId } from '@mavisudoku/motor';
+import { veritabani } from './db.ts';
+import { numaraliBulmaca } from './bulmaca.ts';
+import { rastgeleNo, seviyeMi } from '../lib/seviye.ts';
+import { puanHesapla } from '../lib/puan.ts';
+import { gunAnahtari } from '../lib/tarih.ts';
+
+const HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
+export const EN_FAZLA_UYE = 8;
+export const kodMu = (k: string) => /^[A-Z0-9]{5}$/.test(k);
+
+export async function odaKur(sahip: string, seviye: SeviyeId): Promise<string> {
+  const vt = await veritabani();
+  const no = rastgeleNo(seviye, () => randomInt(1_000_000) / 1_000_000);
+  for (let k = 0; k < 10; k++) {
+    const kod = Array.from({ length: 5 }, () => HARF[randomInt(HARF.length)]).join('');
+    const r = await vt.sorgu('INSERT INTO y_oda (kod, no, seviye, sahip) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING kod', [kod, no, seviye, sahip]);
+    if (r.length) { await katil(kod, sahip); return kod; }
+  }
+  throw new Error('Oda kurulamadı');
+}
+
+export async function katil(kod: string, oyuncu: string): Promise<string | null> {
+  const vt = await veritabani();
+  const [oda] = await vt.sorgu<{ baslangic: Date | null }>('SELECT baslangic FROM y_oda WHERE kod = $1', [kod]);
+  if (!oda) return 'Oda bulunamadı.';
+  const [uye] = await vt.sorgu('SELECT 1 FROM y_oda_uye WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu]);
+  if (uye) return null;
+  if (oda.baslangic) return 'Bu odada oyun başladı.';
+  const [say] = await vt.sorgu<{ n: string }>('SELECT count(*) AS n FROM y_oda_uye WHERE kod = $1', [kod]);
+  if (Number(say.n) >= EN_FAZLA_UYE) return 'Oda dolu.';
+  await vt.sorgu('INSERT INTO y_oda_uye (kod, oyuncu_id) VALUES ($1,$2) ON CONFLICT DO NOTHING', [kod, oyuncu]);
+  return null;
+}
+
+export async function baslat(kod: string, oyuncu: string): Promise<string | null> {
+  const vt = await veritabani();
+  const r = await vt.sorgu("UPDATE y_oda SET baslangic = now() + interval '3 seconds' WHERE kod = $1 AND sahip = $2 AND baslangic IS NULL RETURNING kod", [kod, oyuncu]);
+  return r.length ? null : 'Oyunu yalnızca odayı kuran başlatabilir.';
+}
+
+export async function ilerleme(kod: string, oyuncu: string, dolu: number, hata: number) {
+  const vt = await veritabani();
+  await vt.sorgu('UPDATE y_oda_uye SET dolu = GREATEST(dolu, $3), hata = GREATEST(hata, $4), son_gorulme = now() WHERE kod = $1 AND oyuncu_id = $2 AND bitis IS NULL', [kod, oyuncu, Math.max(0, Math.min(81, dolu | 0)), Math.max(0, Math.min(99, hata | 0))]);
+}
+
+export async function bitir(kod: string, oyuncu: string, cevap: string, hata: number, ipucu: number): Promise<string | null> {
+  const vt = await veritabani();
+  const [oda] = await vt.sorgu<{ no: number; seviye: SeviyeId; baslangic: Date | null }>('SELECT no, seviye, baslangic FROM y_oda WHERE kod = $1', [kod]);
+  if (!oda?.baslangic) return 'Oyun başlamadı.';
+  const b = numaraliBulmaca(oda.no);
+  if (!b || b.cozum !== cevap) return 'Çözüm doğru değil.';
+  const sure = Math.max(1, Math.round((Date.now() - new Date(oda.baslangic).getTime()) / 1000));
+  const puan = puanHesapla(oda.seviye, sure, hata, ipucu);
+  const n = b.bulmaca.split('').filter((c) => c === '0').length;
+  await vt.sorgu('UPDATE y_oda_uye SET bitis = now(), sure = $3, puan = $4, hata = $5, dolu = $6 WHERE kod = $1 AND oyuncu_id = $2 AND bitis IS NULL', [kod, oyuncu, sure, puan, hata, n]);
+  await vt.sorgu('INSERT INTO y_sonuc (oyuncu_id, kimlik, seviye, gunluk, gun, sure, hata, ipucu, puan) VALUES ($1,$2,$3,false,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING',
+    [oyuncu, `no:${oda.no}`, oda.seviye, gunAnahtari(), sure, hata, ipucu, puan]);
+  return null;
+}
+
+export interface OdaDurumu {
+  kod: string; seviye: SeviyeId; no: number; sahipBen: boolean; uyeyim: boolean;
+  baslangic: string | null; simdi: string; bosHucre: number;
+  uyeler: { rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean }[];
+}
+
+export async function odaDurumu(kod: string, oyuncu: string | null): Promise<OdaDurumu | null> {
+  const vt = await veritabani();
+  const [oda] = await vt.sorgu<{ no: number; seviye: string; sahip: string; baslangic: Date | null }>('SELECT no, seviye, sahip, baslangic FROM y_oda WHERE kod = $1', [kod]);
+  if (!oda || !seviyeMi(oda.seviye)) return null;
+  if (oyuncu) await vt.sorgu('UPDATE y_oda_uye SET son_gorulme = now() WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu]);
+  const uyeler = await vt.sorgu<{ oyuncu_id: string; rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; bitis: Date | null; canli: boolean }>(
+    `SELECT u.oyuncu_id, o.rumuz, u.dolu, u.hata, u.sure, u.puan, u.bitis, (u.son_gorulme > now() - interval '15 seconds') AS canli
+     FROM y_oda_uye u JOIN y_oyuncu o ON o.id = u.oyuncu_id WHERE u.kod = $1 ORDER BY u.bitis ASC NULLS LAST, u.dolu DESC, o.rumuz`, [kod]);
+  const b = numaraliBulmaca(oda.no);
+  return {
+    kod, seviye: oda.seviye, no: oda.no, sahipBen: oda.sahip === oyuncu, uyeyim: uyeler.some((u) => u.oyuncu_id === oyuncu),
+    baslangic: oda.baslangic ? new Date(oda.baslangic).toISOString() : null, simdi: new Date().toISOString(),
+    bosHucre: b ? [...b.bulmaca].filter((c) => c === '0').length : 81,
+    uyeler: uyeler.map((u) => ({ rumuz: u.rumuz, dolu: u.dolu, hata: u.hata, sure: u.sure, puan: u.puan, ben: u.oyuncu_id === oyuncu, sahip: u.oyuncu_id === oda.sahip, cevrimici: u.canli })),
+  };
+}

@@ -21,6 +21,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     s('/sudoku-kurallari', 0.7, 'monthly'),
     s('/taktikler', 0.7, 'monthly'),
     s('/blog', 0.6, 'weekly'),
+    s('/arkadas', 0.7, 'monthly'),
+    s('/siralama', 0.6, 'daily'),
     ...[...TAKTIKLER, ...REHBERLER].map((t) => s(`/taktikler/${t.slug}`, 0.6, 'monthly')),
     s('/yazdirilabilir', 0.8, 'daily'),
     ...PDF_SAYFALARI.map((p) => s(`/yazdirilabilir/${p.slug}`, 0.7, 'daily')),

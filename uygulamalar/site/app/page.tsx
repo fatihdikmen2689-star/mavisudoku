@@ -7,6 +7,7 @@ import { GeriSayim, KisiselDegerler, HaftaTakvimi } from '../bilesenler/Canli.ts
 import { SeviyeListesi, Sss } from '../bilesenler/Bolumler.tsx';
 import { ReklamBolumu } from '../bilesenler/Reklam.tsx';
 import { MiniIzgara } from '../bilesenler/MiniIzgara.tsx';
+import { SiralamaTablosu } from '../bilesenler/Siralama.tsx';
 
 export const metadata: Metadata = {
   title: { absolute: 'Sudoku (su doku) oyna: ücretsiz online sudoku · MaviSudoku' },
@@ -66,6 +67,20 @@ export default function AnaSayfa() {
             <Link href="/seviyeler" className="bag" style={{ display: 'inline-block', marginTop: 22 }}>Hangisi bana göre</Link>
           </div>
           <SeviyeListesi />
+        </div>
+      </section>
+
+      <section className="bolum" aria-labelledby="sira">
+        <div className="kap sv-duzen">
+          <div className="sv-sol gorun">
+            <h2 id="sira" className="h2">Bugünün en iyileri.</h2>
+            <p className="orta-metin">Günün sudokusunu en yüksek puanla çözenler. Puan; seviye, süre, hata ve ipucuna göre hesaplanır.</p>
+            <div className="dugmeler" style={{ marginTop: 22, gap: 24 }}>
+              <Link href="/gunluk" className="dugme">Sen de çöz</Link>
+              <Link href="/siralama" className="bag">Tüm sıralama</Link>
+            </div>
+          </div>
+          <div className="kart" style={{ flex: '1 1 480px', minWidth: 0, padding: 16 }}><SiralamaTablosu tur="gun" limit={5} /></div>
         </div>
       </section>
 

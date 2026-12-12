@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { UstBaglantilar, MobilMenu } from './UstBaglantilar.tsx';
+import { UstHesap } from './Siralama.tsx';
 
 export function Logo({ boyut = 18 }: { boyut?: number }) {
   return (
@@ -13,6 +14,7 @@ export function Logo({ boyut = 18 }: { boyut?: number }) {
 export const MENU: [string, string][] = [
   ['Günlük', '/gunluk'],
   ['Seviyeler', '/seviyeler'],
+  ['Sıralama', '/siralama'],
   ['Arkadaşla', '/arkadas'],
   ['Kazık sudoku', '/kazik-sudoku'],
   ['Öğren', '/taktikler'],
@@ -28,6 +30,7 @@ export function Ust() {
         <Link href="/" className="logo" aria-label="MaviSudoku ana sayfa"><Logo />MaviSudoku</Link>
         <UstBaglantilar menu={MENU} />
         <div className="ust-sag">
+          <UstHesap />
           <Link href="/oyna/kolay" className="dugme dugme-kucuk">Oyna</Link>
           <MobilMenu menu={MENU} />
         </div>

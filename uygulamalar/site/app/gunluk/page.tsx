@@ -4,6 +4,7 @@ import { Oyun } from '../../bilesenler/Oyun.tsx';
 import { Reklam } from '../../bilesenler/Reklam.tsx';
 import { GeriSayim, KisiselDegerler, HaftaTakvimi } from '../../bilesenler/Canli.tsx';
 import { gununBulmacasi } from '../../sunucu/bulmaca.ts';
+import { SiralamaTablosu } from '../../bilesenler/Siralama.tsx';
 import { SEVIYE } from '../../lib/seviye.ts';
 import { uzunTarih, gunAnahtari } from '../../lib/tarih.ts';
 import { ldMetni, yolVerisi } from '../../lib/icerik/seo.ts';
@@ -30,6 +31,14 @@ export default function Gunluk() {
         <p className="kucuk" style={{ fontSize: 15 }}>Yeni bulmacaya <GeriSayim /></p>
       </header>
       <Oyun key={b.kimlik} kimlik={b.kimlik} baslik={`#${b.no}`} seviye={b.seviye} bulmaca={b.bulmaca} cozum={b.cozum} gunluk />
+
+      <section className="kart" style={{ marginTop: 56, maxWidth: 866, padding: 24 }} aria-labelledby="gun-sira">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, padding: '0 10px 8px' }}>
+          <h2 id="gun-sira" style={{ fontSize: 21, fontWeight: 700 }}>Bugünün sıralaması</h2>
+          <Link href="/siralama" className="bag" style={{ fontSize: 15 }}>Tümü</Link>
+        </div>
+        <SiralamaTablosu tur="gun" limit={10} />
+      </section>
 
       <div style={{ marginTop: 72 }}><Reklam yer="icerik" bicim="yatay" /></div>
 

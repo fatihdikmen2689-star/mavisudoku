@@ -37,7 +37,7 @@ export function KisiselDegerler() {
   return (
     <dl>
       <div><dt>Seri</dt><dd>{s ? `${seri} gün` : '—'}</dd></div>
-      <div><dt>Çözülen</dt><dd>{s ? s.cozulen : '—'}</dd></div>
+      <div><dt>Puan</dt><dd>{s ? (s.toplamPuan ?? 0).toLocaleString('tr-TR') : '—'}</dd></div>
       <div><dt>En iyi</dt><dd>{enIyi.length ? sureMetni(Math.min(...enIyi)) : '—'}</dd></div>
     </dl>
   );

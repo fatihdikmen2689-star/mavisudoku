@@ -139,10 +139,10 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik }: { kafes
         <div className="tuslar" data-n={9}>
           {Array.from({ length: 9 }, (_, k) => <button key={k} type="button" className="tus" onClick={() => koy(k + 1)} disabled={d.bitti}>{k + 1}</button>)}
         </div>
-        <div className="araclar" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
-          <button type="button" className="arac" onClick={geriAl} disabled={!gecmis.length || d.bitti}>Geri al</button>
-          <button type="button" className="arac" onClick={sil} disabled={d.bitti}>Sil</button>
-          <button type="button" className="arac" aria-pressed={notModu} onClick={() => setNotModu((m) => !m)}>Not {notModu ? 'açık' : ''}</button>
+        <div className="dugmeler" style={{ gap: 8 }}>
+          <button type="button" className="dugme dugme-gri" style={{ padding: '9px 16px', fontSize: 15 }} onClick={geriAl} disabled={!gecmis.length || d.bitti}>Geri al</button>
+          <button type="button" className="dugme dugme-gri" style={{ padding: '9px 16px', fontSize: 15 }} onClick={sil} disabled={d.bitti}>Sil</button>
+          <button type="button" className={`dugme ${notModu ? 'dugme-koyu' : 'dugme-gri'}`} style={{ padding: '9px 16px', fontSize: 15 }} aria-pressed={notModu} onClick={() => setNotModu((m) => !m)}>Not {notModu ? 'açık' : ''}</button>
         </div>
         <dl className="oyun-durum">
           <div><dt>Kalan</dt><dd>{kalan}</dd></div>

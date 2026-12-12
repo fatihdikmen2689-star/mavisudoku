@@ -1,0 +1,78 @@
+/**
+ * Oyuncu kimliği. Üyelik formu yok: ilk sonuçta ya da odaya girişte rastgele bir rumuzla oyuncu açılır,
+ * kimlik "ms_oyuncu" çerezinde (httpOnly) tutulur. Google ile bağlanırsa başka cihazdan da aynı oyuncuya girilir.
+ * Kişisel veri olarak yalnızca rumuz ve (bağlandıysa) Google kimlik numarası saklanır; e-posta saklanmaz.
+ */
+import { cookies } from 'next/headers';
+import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { veritabani } from './db.ts';
+
+export const OYUNCU_CEREZ = 'ms_oyuncu';
+export interface Oyuncu { id: string; rumuz: string; google: boolean }
+
+const ozet = (s: string) => createHash('sha256').update(s).digest('hex');
+const SIFATLAR = ['Mavi', 'Hızlı', 'Sakin', 'Keskin', 'Parlak', 'Usta', 'Sabırlı', 'Çevik', 'Derin', 'Neşeli'];
+const ADLAR = ['Kare', 'Kutu', 'Rakam', 'Kalem', 'Satır', 'Sütun', 'Yıldız', 'Martı', 'Dalga', 'Baykuş'];
+
+export const RUMUZ_DESENI = /^[\p{L}\p{N}_.-]{3,20}$/u;
+const YASAK = /(amk|aq|orospu|sik|yarrak|piç|pic|göt|got|ibne|admin|yonetici|mavisudoku)/i;
+export function rumuzSorunu(r: string): string | null {
+  if (!RUMUZ_DESENI.test(r)) return 'Rumuz 3–20 karakter olmalı; harf, rakam, nokta, tire ve alt çizgi kullanılabilir.';
+  if (YASAK.test(r)) return 'Bu rumuz kullanılamaz.';
+  return null;
+}
+
+const cerezAyari = { httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 400 * 86400 };
+
+/** Çerezdeki oyuncu (yoksa null) */
+export async function mevcutOyuncu(): Promise<Oyuncu | null> {
+  const c = (await cookies()).get(OYUNCU_CEREZ)?.value;
+  if (!c) return null;
+  const [id, jeton] = c.split('.');
+  if (!id || !jeton) return null;
+  const vt = await veritabani();
+  const [o] = await vt.sorgu<{ id: string; rumuz: string; jeton_ozet: string; google_sub: string | null }>('SELECT id, rumuz, jeton_ozet, google_sub FROM y_oyuncu WHERE id = $1', [id]);
+  if (!o) return null;
+  const a = Buffer.from(o.jeton_ozet), b = Buffer.from(ozet(jeton));
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  return { id: o.id, rumuz: o.rumuz, google: !!o.google_sub };
+}
+
+/** Yeni oyuncu açar ve çereze yazar (yalnızca Route Handler / Server Action içinde) */
+export async function oyuncuAc(): Promise<Oyuncu> {
+  const vt = await veritabani();
+  const id = randomBytes(12).toString('base64url');
+  const jeton = randomBytes(24).toString('base64url');
+  for (let k = 0; k < 20; k++) {
+    const rumuz = `${SIFATLAR[randomInt(SIFATLAR.length)]}${ADLAR[randomInt(ADLAR.length)]}${randomInt(10, 1000)}`;
+    const r = await vt.sorgu('INSERT INTO y_oyuncu (id, jeton_ozet, rumuz) VALUES ($1, $2, $3) ON CONFLICT (rumuz) DO NOTHING RETURNING id', [id, ozet(jeton), rumuz]);
+    if (r.length) {
+      (await cookies()).set(OYUNCU_CEREZ, `${id}.${jeton}`, cerezAyari);
+      return { id, rumuz, google: false };
+    }
+  }
+  throw new Error('Rumuz üretilemedi');
+}
+
+export async function oyuncuyuGetirYaDaAc(): Promise<Oyuncu> {
+  return (await mevcutOyuncu()) ?? oyuncuAc();
+}
+
+/** Google kimliğiyle giriş: bağlı oyuncu varsa ona geçilir, yoksa mevcut oyuncuya bağlanır */
+export async function googleIleGir(sub: string): Promise<Oyuncu> {
+  const vt = await veritabani();
+  const [bagli] = await vt.sorgu<{ id: string; rumuz: string }>('SELECT id, rumuz FROM y_oyuncu WHERE google_sub = $1', [sub]);
+  if (bagli) {
+    const jeton = randomBytes(24).toString('base64url');
+    await vt.sorgu('UPDATE y_oyuncu SET jeton_ozet = $2, son_gorulme = now() WHERE id = $1', [bagli.id, ozet(jeton)]);
+    (await cookies()).set(OYUNCU_CEREZ, `${bagli.id}.${jeton}`, cerezAyari);
+    return { id: bagli.id, rumuz: bagli.rumuz, google: true };
+  }
+  const o = await oyuncuyuGetirYaDaAc();
+  await vt.sorgu('UPDATE y_oyuncu SET google_sub = $2 WHERE id = $1', [o.id, sub]);
+  return { ...o, google: true };
+}
+
+export async function cikisYap() {
+  (await cookies()).delete(OYUNCU_CEREZ);
+}

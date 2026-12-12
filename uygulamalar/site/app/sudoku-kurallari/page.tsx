@@ -33,7 +33,8 @@ export default function Kurallar() {
         <div style={{ margin: '36px 0' }}><Reklam yer="icerik" bicim="yatay" /></div>
         <h2>MaviSudoku’da oyun</h2>
         <ul>
-          <li><strong>Hata hakkı:</strong> Kolay seviyede 5, diğer seviyelerde 3 hata hakkın var. Hakkın bitse de istersen devam edebilirsin. Mini seviyelerde hata sınırı yoktur.</li>
+          <li><strong>Hata ve ipucu hakkı:</strong> Her bulmacada 3 hata ve 3 ipucu hakkın var; Mini 4×4 ve 6×6’da 5’er. Hakkın bitince kısa bir reklam izleyerek 1 hak daha kazanabilirsin.</li>
+          <li><strong>Puan:</strong> Seviyeye ve süreye göre kazanılır. Hedef süreden hızlı bitirirsen puanın artar; her hata ve ipucu puanı biraz düşürür. Seviyeler arasındaki fark büyük değildir: zor bir bulmaca kolay bir bulmacadan yaklaşık 1,5 kat fazla puan getirir.</li>
           <li><strong>İpucu:</strong> İpucu cevabı doğrudan vermez; önce hangi satıra, sütuna ya da kutuya bakman gerektiğini, sonra neden o rakamın geldiğini gösterir.</li>
           <li><strong>Not modu:</strong> Bir hücreye birden çok aday yazabilirsin. Doğru rakamı girdiğinde aynı satır, sütun ve kutudaki o rakamın notları kendiliğinden silinir.</li>
           <li><strong>Kayıt:</strong> Yarım bıraktığın bulmaca bu cihazda kaydedilir ve kaldığın yerden devam eder.</li>

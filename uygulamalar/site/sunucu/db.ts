@@ -1,0 +1,81 @@
+/**
+ * Veritabanı. DATABASE_URL varsa PostgreSQL (pg), yoksa geliştirme için bellekte PGlite.
+ * Yeni sitenin tabloları "y_" önekiyle ayrıdır; eski sitenin tablolarına dokunulmaz.
+ */
+export type Deger = string | number | boolean | null | Date;
+
+export interface Veritabani {
+  sorgu<T = Record<string, unknown>>(metin: string, p?: Deger[]): Promise<T[]>;
+}
+
+const SEMA = `
+CREATE TABLE IF NOT EXISTS y_oyuncu (
+  id TEXT PRIMARY KEY,
+  jeton_ozet TEXT NOT NULL,
+  rumuz TEXT NOT NULL UNIQUE,
+  google_sub TEXT UNIQUE,
+  olusturma TIMESTAMPTZ NOT NULL DEFAULT now(),
+  son_gorulme TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS y_sonuc (
+  id BIGSERIAL PRIMARY KEY,
+  oyuncu_id TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  kimlik TEXT NOT NULL,
+  seviye TEXT NOT NULL,
+  gunluk BOOLEAN NOT NULL DEFAULT false,
+  gun TEXT NOT NULL,
+  sure INT NOT NULL,
+  hata INT NOT NULL,
+  ipucu INT NOT NULL,
+  puan INT NOT NULL,
+  olusturma TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (oyuncu_id, kimlik)
+);
+CREATE INDEX IF NOT EXISTS y_sonuc_kimlik ON y_sonuc (kimlik, puan DESC, sure);
+CREATE INDEX IF NOT EXISTS y_sonuc_gun ON y_sonuc (gun);
+CREATE TABLE IF NOT EXISTS y_oda (
+  kod TEXT PRIMARY KEY,
+  no INT NOT NULL,
+  seviye TEXT NOT NULL,
+  sahip TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  baslangic TIMESTAMPTZ,
+  olusturma TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS y_oda_uye (
+  kod TEXT NOT NULL REFERENCES y_oda(kod) ON DELETE CASCADE,
+  oyuncu_id TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  dolu INT NOT NULL DEFAULT 0,
+  hata INT NOT NULL DEFAULT 0,
+  bitis TIMESTAMPTZ,
+  sure INT,
+  puan INT,
+  son_gorulme TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (kod, oyuncu_id)
+);
+`;
+
+let hazir: Promise<Veritabani> | null = null;
+
+async function ac(): Promise<Veritabani> {
+  let vt: Veritabani;
+  if (process.env.DATABASE_URL) {
+    const { default: pg } = await import('pg');
+    const havuz = new pg.Pool({
+      connectionString: process.env.DATABASE_URL,
+      max: 5,
+      ssl: /sslmode=require|supabase|neon/.test(process.env.DATABASE_URL) ? { rejectUnauthorized: false } : undefined,
+    });
+    vt = { async sorgu<T>(m: string, p: Deger[] = []) { return (await havuz.query(m, p)).rows as T[]; } };
+  } else {
+    const { PGlite } = await import('@electric-sql/pglite');
+    const db = new PGlite();
+    vt = { async sorgu<T>(m: string, p: Deger[] = []) { return (await db.query<T>(m, p)).rows; } };
+  }
+  for (const komut of SEMA.split(';').map((x) => x.trim()).filter(Boolean)) await vt.sorgu(komut);
+  return vt;
+}
+
+export function veritabani(): Promise<Veritabani> {
+  if (!hazir) hazir = ac().catch((e) => { hazir = null; throw e; });
+  return hazir;
+}

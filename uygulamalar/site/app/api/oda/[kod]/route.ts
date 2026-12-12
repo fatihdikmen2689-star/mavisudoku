@@ -1,0 +1,30 @@
+import { mevcutOyuncu, oyuncuyuGetirYaDaAc } from '../../../../sunucu/oyuncu.ts';
+import { odaDurumu, katil, baslat, ilerleme, bitir, kodMu } from '../../../../sunucu/oda.ts';
+import { numaraliBulmaca } from '../../../../sunucu/bulmaca.ts';
+
+const bas = { 'Cache-Control': 'no-store' };
+
+export async function GET(_: Request, { params }: { params: Promise<{ kod: string }> }) {
+  const kod = (await params).kod.toUpperCase();
+  if (!kodMu(kod)) return Response.json({ hata: 'Geçersiz kod.' }, { status: 404, headers: bas });
+  const o = await mevcutOyuncu();
+  const d = await odaDurumu(kod, o?.id ?? null);
+  if (!d) return Response.json({ hata: 'Oda bulunamadı.' }, { status: 404, headers: bas });
+  // Bulmaca yalnızca oyun başladıktan sonra ve odadakilere verilir
+  const b = d.baslangic && d.uyeyim && new Date(d.baslangic).getTime() <= Date.now() + 4000 ? numaraliBulmaca(d.no) : null;
+  return Response.json({ ...d, rumuz: o?.rumuz ?? null, bulmaca: b ? { bulmaca: b.bulmaca, cozum: b.cozum } : null }, { headers: bas });
+}
+
+export async function POST(istek: Request, { params }: { params: Promise<{ kod: string }> }) {
+  const kod = (await params).kod.toUpperCase();
+  if (!kodMu(kod)) return Response.json({ hata: 'Geçersiz kod.' }, { status: 404 });
+  const g = await istek.json().catch(() => ({})) as { islem?: string; dolu?: number; hata?: number; ipucu?: number; cevap?: string };
+  const o = await oyuncuyuGetirYaDaAc();
+  let sorun: string | null = null;
+  if (g.islem === 'katil') sorun = await katil(kod, o.id);
+  else if (g.islem === 'basla') sorun = await baslat(kod, o.id);
+  else if (g.islem === 'ilerleme') await ilerleme(kod, o.id, Number(g.dolu) || 0, Number(g.hata) || 0);
+  else if (g.islem === 'bitti') sorun = await bitir(kod, o.id, String(g.cevap ?? ''), Number(g.hata) || 0, Number(g.ipucu) || 0);
+  else sorun = 'Bilinmeyen işlem.';
+  return sorun ? Response.json({ hata: sorun }, { status: 400 }) : Response.json({ tamam: true });
+}

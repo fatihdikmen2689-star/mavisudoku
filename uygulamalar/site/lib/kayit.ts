@@ -12,6 +12,8 @@ export interface OyunKaydi {
   seviye: SeviyeId;
   baslik: string;
   tarih: number;
+  ekHata?: number;
+  ekIpucu?: number;
 }
 
 export interface Istatistik {
@@ -24,10 +26,11 @@ export interface Istatistik {
   /** Çözülen günlerin anahtarları (son 60) */
   gunler: string[];
   cozulenler: string[];
+  toplamPuan: number;
 }
 
 const ON = 'ms:';
-const BOS: Istatistik = { cozulen: 0, enIyi: {}, seri: 0, enUzunSeri: 0, sonGun: null, gunler: [], cozulenler: [] };
+const BOS: Istatistik = { cozulen: 0, enIyi: {}, seri: 0, enUzunSeri: 0, sonGun: null, gunler: [], cozulenler: [], toplamPuan: 0 };
 
 const oku = <T,>(k: string): T | null => {
   try { const v = localStorage.getItem(ON + k); return v ? (JSON.parse(v) as T) : null; } catch { return null; }
@@ -58,11 +61,12 @@ const dun = (anahtar: string) => {
 };
 
 /** Çözülen bulmacayı istatistiklere işler; aynı bulmaca iki kez sayılmaz */
-export function cozulduKaydet({ seviye, sure, gunluk, kimlik }: { seviye: SeviyeId; sure: number; gunluk: boolean; kimlik: string }): Istatistik {
+export function cozulduKaydet({ seviye, sure, gunluk, kimlik, puan }: { seviye: SeviyeId; sure: number; gunluk: boolean; kimlik: string; puan: number }): Istatistik {
   const s = istatistikOku();
   if (s.cozulenler.includes(kimlik)) return s;
   s.cozulenler = [...s.cozulenler, kimlik].slice(-200);
   s.cozulen += 1;
+  s.toplamPuan = (s.toplamPuan ?? 0) + puan;
   const once = s.enIyi[seviye];
   if (once == null || sure < once) s.enIyi = { ...s.enIyi, [seviye]: sure };
   if (gunluk) {

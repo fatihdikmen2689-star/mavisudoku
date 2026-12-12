@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 const burasi = dirname(fileURLToPath(import.meta.url));
 
 const ayar: NextConfig = {
-  serverExternalPackages: ['pdf-lib', '@pdf-lib/fontkit'],
+  serverExternalPackages: ['pg', '@electric-sql/pglite', 'pdf-lib', '@pdf-lib/fontkit'],
   poweredByHeader: false,
   outputFileTracingRoot: join(burasi, '..', '..'),
   outputFileTracingIncludes: { '/**': ['./sunucu/yazitipi/**'] },

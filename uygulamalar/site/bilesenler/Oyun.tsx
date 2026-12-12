@@ -2,7 +2,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { duzen, ipucuPlani, kalinParcala, HATA_HAKKI, IPUCU_HAKKI, type SeviyeId, type IpucuPlani, type Boyut } from '@mavisudoku/motor';
+import { duzen, ipucuPlani, kalinParcala, type SeviyeId, type IpucuPlani, type Boyut } from '@mavisudoku/motor';
+import { HATA_HAKKI, IPUCU_HAKKI, puanHesapla } from '../lib/puan.ts';
+import { odulluReklamGoster } from '../lib/odullu.ts';
 import { SEVIYE, rastgeleNo } from '../lib/seviye.ts';
 import { sureMetni } from '../lib/tarih.ts';
 import { kayitOku, kayitYaz, cozulduKaydet, istatistikOku, type OyunKaydi } from '../lib/kayit.ts';
@@ -15,6 +17,8 @@ export interface OyunProps {
   cozum: string;
   /** Günün sudokusu: seri sayılır */
   gunluk?: boolean;
+  /** Arkadaş odası: sonuç odaya gider, ilerleme bildirilir */
+  oda?: { ilerleme: (d: { dolu: number; hata: number }) => void; bitti: (d: { cevap: string; hata: number; ipucu: number }) => void };
 }
 
 type Hamle = { i: number; deger: number; not: number };
@@ -30,14 +34,17 @@ function Simge({ ad }: { ad: 'geri' | 'sil' | 'not' | 'ipucu' }) {
   return <svg viewBox="0 0 20 20" aria-hidden="true"><path {...ortak} d="M10 2.5a5.5 5.5 0 0 0-3 10.1V15h6v-2.4a5.5 5.5 0 0 0-3-10.1Z" /><path {...ortak} d="M8 17.5h4" /></svg>;
 }
 
-export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false }: OyunProps) {
+export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, oda }: OyunProps) {
   const router = useRouter();
   const n = Math.round(Math.sqrt(bulmaca.length)) as Boyut;
   const d = useMemo(() => duzen(n), [n]);
   const bas = useMemo(() => [...bulmaca].map(Number), [bulmaca]);
   const coz = useMemo(() => [...cozum].map(Number), [cozum]);
-  const hataHakki = HATA_HAKKI[seviye];
-  const ipucuHakki = IPUCU_HAKKI[seviye];
+  const [ekHata, setEkHata] = useState(0);
+  const [ekIpucu, setEkIpucu] = useState(0);
+  const [reklamda, setReklamda] = useState(false);
+  const hataHakki = HATA_HAKKI(seviye) + ekHata;
+  const ipucuHakki = IPUCU_HAKKI(seviye) + ekIpucu;
 
   const [girilen, setGirilen] = useState<number[]>(() => new Array(n * n).fill(0));
   const [notlar, setNotlar] = useState<number[]>(() => new Array(n * n).fill(0));
@@ -57,12 +64,14 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false }:
   const [yuklendi, setYuklendi] = useState(false);
   const [enIyi, setEnIyi] = useState<number | null>(null);
   const diyalog = useRef<HTMLDialogElement>(null);
+  const [sunucu, setSunucu] = useState<{ sira: number | null; toplam: number; rumuz: string; puan: number } | null>(null);
 
   // Kayıtlı oyunu yükle
   useEffect(() => {
     const k = kayitOku(kimlik);
     if (k && k.girilen.length === n * n) {
-      setGirilen(k.girilen); setNotlar(k.notlar); setHata(k.hata); setIpucu(k.ipucu); setSure(k.sure); setBitti(k.bitti);
+      setGirilen(k.girilen); setNotlar(k.notlar); setHata(k.hata); setIpucu(k.ipucu); setSure(k.sure); setBitti(k.bitti); setEkHata(k.ekHata ?? 0); setEkIpucu(k.ekIpucu ?? 0);
+      if (!k.bitti && k.hata >= HATA_HAKKI(seviye) + (k.ekHata ?? 0)) setHakBitti(true);
     }
     setEnIyi(istatistikOku().enIyi[seviye] ?? null);
     setYuklendi(true);
@@ -71,9 +80,9 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false }:
   // Kaydet
   useEffect(() => {
     if (!yuklendi) return;
-    const k: OyunKaydi = { girilen, notlar, hata, ipucu, sure, bitti, seviye, baslik, tarih: Date.now() };
+    const k: OyunKaydi = { girilen, notlar, hata, ipucu, sure, bitti, seviye, baslik, tarih: Date.now(), ekHata, ekIpucu };
     kayitYaz(kimlik, k);
-  }, [yuklendi, kimlik, girilen, notlar, hata, ipucu, sure, bitti, seviye, baslik]);
+  }, [yuklendi, kimlik, girilen, notlar, hata, ipucu, sure, bitti, seviye, baslik, ekHata, ekIpucu]);
 
   // Sayaç: sekme gizliyken, duraklatılınca ya da bitince durur
   useEffect(() => {
@@ -91,13 +100,16 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false }:
     return a;
   }, [bas, girilen, coz, n]);
 
-  const bitir = useCallback((sonSure: number) => {
+  const bitir = useCallback((sonSure: number, cevap: string) => {
     setBitti(true);
     setPlan(null);
-    const st = cozulduKaydet({ seviye, sure: sonSure, gunluk, kimlik });
+    if (oda) oda.bitti({ cevap, hata, ipucu });
+    else fetch('/api/sonuc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kimlik, cevap, sure: sonSure, hata, ipucu }) })
+      .then((x) => (x.ok ? x.json() : null)).then((x) => { if (x) setSunucu(x); }).catch(() => {});
+    const st = cozulduKaydet({ seviye, sure: sonSure, gunluk, kimlik, puan: puanHesapla(seviye, sonSure, hata, ipucu) });
     setEnIyi(st.enIyi[seviye] ?? null);
     setTimeout(() => diyalog.current?.showModal(), 900);
-  }, [seviye, gunluk, kimlik]);
+  }, [seviye, gunluk, kimlik, hata, ipucu, oda]);
 
   /** Birim tamamlanınca kısa bir dalga */
   const dalgaBaslat = (i: number, yeniGirilen: number[]) => {
@@ -131,11 +143,12 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false }:
     if (v !== coz[i] && !ipucuyla) {
       const h = hata + 1;
       setHata(h);
-      if (hataHakki !== null && h >= hataHakki) setHakBitti(true);
+      if (h >= hataHakki) setHakBitti(true);
     } else {
       dalgaBaslat(i, yeniGirilen);
       const kalanYeni = bas.reduce((t, b, k) => t + (b || yeniGirilen[k] === coz[k] ? 0 : 1), 0);
-      if (kalanYeni === 0) bitir(sure);
+      if (kalanYeni === 0) bitir(sure, bas.map((b, k) => b || yeniGirilen[k]).join(''));
+      else oda?.ilerleme({ dolu: bas.length - kalanYeni - bas.filter(Boolean).length, hata });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [secili, bitti, duraklat, hakBitti, bas, girilen, coz, notModu, notlar, d, hata, hataHakki, sure, bitir]);
@@ -161,11 +174,30 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false }:
   const ipucuIste = useCallback(() => {
     if (bitti || duraklat || hakBitti) return;
     if (plan) { setPlan(null); return; }
-    if (ipucu >= ipucuHakki) return;
+    if (ipucu >= ipucuHakki) { void reklamlaIpucu(); return; }
     const p = ipucuPlani(bas, girilen, coz, d, secili);
     if (!p) return;
     setPlan(p); setAdim(0); setSecili(-1);
   }, [bitti, duraklat, hakBitti, plan, ipucu, ipucuHakki, bas, girilen, coz, d, secili]);
+
+  /** Ödüllü reklam: izlenirse (ya da reklam gelmezse) +1 hak */
+  const reklamIzle = async (): Promise<boolean> => {
+    if (reklamda) return false;
+    setReklamda(true);
+    const sonuc = await odulluReklamGoster();
+    setReklamda(false);
+    return sonuc !== 'kapatildi';
+  };
+  const reklamlaIpucu = async () => {
+    if (await reklamIzle()) {
+      setEkIpucu((k) => k + 1);
+      const p = ipucuPlani(bas, girilen, coz, d, secili);
+      if (p) { setPlan(p); setAdim(0); setSecili(-1); }
+    }
+  };
+  const reklamlaHata = async () => {
+    if (await reklamIzle()) { setEkHata((k) => k + 1); setHakBitti(false); }
+  };
 
   const ipucuIlerle = () => {
     if (!plan) return;
@@ -205,7 +237,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false }:
 
   const bastanBasla = () => {
     setGirilen(new Array(n * n).fill(0)); setNotlar(new Array(n * n).fill(0));
-    setHata(0); setIpucu(0); setSure(0); setBitti(false); setHakBitti(false); setGecmis([]); setPlan(null); setSecili(-1);
+    setHata(0); setIpucu(0); setSure(0); setBitti(false); setHakBitti(false); setEkHata(0); setEkIpucu(0); setGecmis([]); setPlan(null); setSecili(-1);
     diyalog.current?.close();
   };
   const yeniBulmaca = () => router.push(`/bulmaca/${rastgeleNo(seviye)}`);
@@ -244,23 +276,32 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false }:
     return `${yerAd}, ${v}${bas[i] ? '' : dogruMu(i) ? '' : ', yanlış'}`;
   };
 
-  const hataMetni = hataHakki === null ? String(hata) : `${hata} / ${hataHakki}`;
+  const hataMetni = `${hata} / ${hataHakki}`;
+  // Canlı puan: doldurulan hücre oranında birikir, bitince tam puan
+  const bosSayisi = bas.filter((v) => !v).length || 1;
+  const puan = bitti ? puanHesapla(seviye, sure, hata, ipucu) : Math.round(puanHesapla(seviye, sure, hata, ipucu) * (bosSayisi - kalan) / bosSayisi);
   const notRakamlari = n === 9 ? rakamlar(9) : rakamlar(n);
 
   const basBilgi = (
-    <div className="oyun-bas">
-      <div>
-        <p className="kucuk">{SEVIYE[seviye].ad} · {baslik}</p>
-        <p className="oyun-sure" aria-live="off">{sureMetni(sure)}</p>
-      </div>
-      {!bitti && <button type="button" className="dugme dugme-gri" onClick={() => setDuraklat((x) => !x)} style={{ padding: '10px 18px', fontSize: 15, fontWeight: 500 }}>{duraklat ? 'Devam' : 'Duraklat'}</button>}
+    <div className="bilgi-satir">
+      <span><em>Hata</em> <b>{hataMetni}</b></span>
+      <span><em>Puan</em> <b>{puan}</b></span>
+      <span className="bilgi-sure"><em>Süre</em> <b aria-live="off">{sureMetni(sure)}</b>
+        {!bitti && (
+          <button type="button" className="durdur" onClick={() => setDuraklat((x) => !x)} aria-label={duraklat ? 'Devam et' : 'Duraklat'}>
+            {duraklat
+              ? <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5l8 5-8 5z" fill="currentColor" /></svg>
+              : <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5v10M13 5v10" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>}
+          </button>
+        )}
+      </span>
     </div>
   );
 
   return (
     <div className="oyun">
       <div className="oyun-tahta">
-        <div className="mobil-bas">{basBilgi}</div>
+        {basBilgi}
         <div className={`tahta${duraklat ? ' bulanik' : ''}`} data-n={n} style={{ ['--n' as string]: n }} role="grid" aria-label={`${baslik}, ${SEVIYE[seviye].ad}`}>
           {Array.from({ length: n * n }, (_, i) => (
             <button key={i} type="button" className={sinif(i)} onClick={() => { setPlan(null); setSecili(i); }} aria-label={etiket(i)} aria-pressed={i === secili} tabIndex={i === Math.max(secili, 0) ? 0 : -1}>
@@ -281,10 +322,10 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false }:
         )}
         {hakBitti && !bitti && (
           <div className="perde" role="alertdialog" aria-labelledby="hak-baslik">
-            <p className="h3" id="hak-baslik">{hataHakki} hata yaptın</p>
-            <p className="orta-metin" style={{ fontSize: 17, maxWidth: 340 }}>Hata hakkın bitti. İstersen kaldığın yerden devam et ya da bulmacaya baştan başla.</p>
+            <p className="h3" id="hak-baslik">Hata hakkın bitti</p>
+            <p className="orta-metin" style={{ fontSize: 17, maxWidth: 340 }}>{hataHakki} hata yaptın. Kısa bir reklam izleyerek 1 hak daha kazanabilir ya da bulmacaya baştan başlayabilirsin.</p>
             <div className="dugmeler" style={{ justifyContent: 'center', gap: 12 }}>
-              <button type="button" className="dugme" onClick={() => setHakBitti(false)}>Devam et</button>
+              <button type="button" className="dugme" onClick={reklamlaHata} disabled={reklamda}>{reklamda ? 'Reklam açılıyor…' : 'Reklam izle, +1 hak'}</button>
               <button type="button" className="dugme dugme-gri" onClick={bastanBasla}>Baştan başla</button>
             </div>
           </div>
@@ -292,7 +333,16 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false }:
       </div>
 
       <div className="oyun-panel">
-        {basBilgi}
+        {oda ? null : gunluk
+          ? <Link href={`/oyna/${seviye}`} className="dugme yeni-oyun">Yeni oyun</Link>
+          : <button type="button" className="dugme yeni-oyun" onClick={yeniBulmaca}>Yeni oyun</button>}
+
+        <div className="araclar">
+          <button type="button" className="arac" onClick={geriAl} disabled={!gecmis.length || bitti}><span className="arac-yuvar"><Simge ad="geri" /></span>Geri al</button>
+          <button type="button" className="arac" onClick={sil} disabled={bitti}><span className="arac-yuvar"><Simge ad="sil" /></span>Sil</button>
+          <button type="button" className="arac" aria-pressed={notModu} onClick={() => setNotModu((m) => !m)} disabled={bitti}><span className="arac-yuvar"><Simge ad="not" /><i className="rozet">{notModu ? 'AÇIK' : 'KAPALI'}</i></span>Not</button>
+          <button type="button" className="arac" onClick={ipucuIste} disabled={bitti || reklamda}><span className="arac-yuvar"><Simge ad="ipucu" /><i className="rozet">{ipucu >= ipucuHakki ? '▶' : ipucuHakki - ipucu}</i></span>İpucu</button>
+        </div>
 
         {plan && plAdim ? (
           <div className="ipucu-kutu" role="status">
@@ -313,25 +363,11 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false }:
           </div>
         )}
 
-        <div className="araclar">
-          <button type="button" className="arac" onClick={geriAl} disabled={!gecmis.length || bitti}><Simge ad="geri" />Geri al</button>
-          <button type="button" className="arac" onClick={sil} disabled={bitti}><Simge ad="sil" />Sil</button>
-          <button type="button" className="arac" aria-pressed={notModu} onClick={() => setNotModu((m) => !m)} disabled={bitti}><Simge ad="not" />Not {notModu ? 'açık' : ''}</button>
-          <button type="button" className="arac" onClick={ipucuIste} disabled={bitti || (ipucu >= ipucuHakki && !plan)}><Simge ad="ipucu" />İpucu <em>{ipucuHakki - ipucu}</em></button>
+        <div className="panel-alt">
+          <span>Kalan <b>{kalan}</b></span>
+          <button type="button" onClick={bastanBasla}>Baştan başla</button>
         </div>
-
-        <dl className="oyun-durum">
-          <div><dt>Kalan</dt><dd>{kalan}</dd></div>
-          <div><dt>Hata</dt><dd>{hataMetni}</dd></div>
-          <div><dt>En iyin</dt><dd>{sureMetni(enIyi)}</dd></div>
-        </dl>
-
-        <div className="dugmeler" style={{ gap: 20 }}>
-          {gunluk ? <Link href={`/oyna/${seviye}`} className="bag" style={{ fontSize: 15 }}>Başka bir {SEVIYE[seviye].ad.toLocaleLowerCase('tr')} bulmaca</Link>
-            : <button type="button" className="bag" onClick={yeniBulmaca} style={{ background: 'none', border: 0, padding: 0, color: 'var(--mavi)', cursor: 'pointer', fontSize: 15 }}>Yeni {SEVIYE[seviye].ad.toLocaleLowerCase('tr')} bulmaca</button>}
-          <button type="button" onClick={bastanBasla} style={{ background: 'none', border: 0, padding: 0, color: 'var(--ikincil)', cursor: 'pointer', fontSize: 15 }}>Baştan başla</button>
-        </div>
-        <p className="kucuk" style={{ fontSize: 12 }}>Klavye: 1–{n} rakam, oklar hareket, N not, H ipucu, ⌫ sil, Ctrl+Z geri al. İlerlemen bu cihazda kaydedilir.</p>
+        <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>Klavye: 1–{n} rakam, oklar hareket, N not, H ipucu, ⌫ sil, Ctrl+Z geri al. İlerlemen bu cihazda kaydedilir.</p>
       </div>
 
       <dialog ref={diyalog} className="diyalog" aria-labelledby="bitti-baslik">
@@ -339,10 +375,11 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false }:
         <h2 id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>Çözdün.</h2>
         <dl>
           <div><dt>Süre</dt><dd>{sureMetni(sure)}</dd></div>
-          <div><dt>Hata</dt><dd>{hata}</dd></div>
-          <div><dt>İpucu</dt><dd>{ipucu}</dd></div>
+          <div><dt>Seviye</dt><dd style={{ fontSize: 18 }}>{SEVIYE[seviye].ad}</dd></div>
+          <div><dt>Puan</dt><dd style={{ color: 'var(--mavi)' }}>{puan}</dd></div>
         </dl>
-        {enIyi === sure && <p className="kucuk" style={{ marginBottom: 18 }}>Bu seviyedeki en iyi süren.</p>}
+        {sunucu?.sira && <p style={{ margin: '-6px 0 10px', fontSize: 17 }}><b>{sunucu.sira}.</b> sıradasın · {sunucu.toplam} kişi · <Link href="/siralama">{sunucu.rumuz}</Link></p>}
+        <p className="kucuk" style={{ marginBottom: 18 }}>{hata} hata · {ipucu} ipucu{enIyi != null ? ` · En iyi süren ${sureMetni(enIyi)}` : ''}</p>
         <div className="dugmeler">
           <button type="button" className="dugme" onClick={() => { diyalog.current?.close(); yeniBulmaca(); }}>Yeni bulmaca</button>
           <button type="button" className="dugme dugme-gri" onClick={() => diyalog.current?.close()}>Kapat</button>
