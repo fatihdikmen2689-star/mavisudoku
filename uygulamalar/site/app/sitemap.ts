@@ -28,6 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...PDF_SAYFALARI.map((p) => s(`/yazdirilabilir/${p.slug}`, 0.7, 'daily')),
     ...SINIFLAR.map((x) => s(`/${x.slug}`, 0.7, 'monthly')),
     s('/hakkimizda', 0.3, 'yearly'),
+    s('/puanlama', 0.4, 'monthly'),
     s('/iletisim', 0.3, 'yearly'),
     s('/gizlilik', 0.2, 'yearly'),
     s('/cerezler', 0.2, 'yearly'),

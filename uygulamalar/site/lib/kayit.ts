@@ -27,6 +27,8 @@ export interface Istatistik {
   gunler: string[];
   cozulenler: string[];
   toplamPuan: number;
+  /** Puan ölçeği sürümü (5 = 12.12.2026 sonrası) */
+  olcek?: number;
 }
 
 const ON = 'ms:';
@@ -53,7 +55,11 @@ export function kayitYaz(kimlik: string, k: OyunKaydi) {
   } catch { /* yok say */ }
 }
 
-export const istatistikOku = (): Istatistik => ({ ...BOS, ...(oku<Istatistik>('istatistik') ?? {}) });
+export const istatistikOku = (): Istatistik => {
+  const s: Istatistik = { ...BOS, ...(oku<Istatistik>('istatistik') ?? {}) };
+  if (s.olcek !== 5) { s.toplamPuan = (s.toplamPuan ?? 0) * 5; s.olcek = 5; yaz('istatistik', s); }
+  return s;
+};
 
 const dun = (anahtar: string) => {
   const [y, a, g] = anahtar.split('-').map(Number);

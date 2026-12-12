@@ -21,7 +21,7 @@ export default function Siralama() {
           <div className="makale" style={{ fontSize: 15 }}>
             <h2 style={{ marginTop: 0, fontSize: 21 }}>Puan nasıl hesaplanır?</h2>
             <p>Puan seviyeye ve süreye göre kazanılır. Hedef süreden hızlı bitirirsen artar; her hata ve ipucu biraz düşürür. Her bulmacada yalnızca ilk çözümün sayılır.</p>
-            <p><Link href="/gunluk">Günün sudokusunu çöz</Link></p>
+            <p><Link href="/puanlama">Puanlama nasıl çalışır?</Link> · <Link href="/gunluk">Günün sudokusunu çöz</Link></p>
           </div>
           <Reklam yer="yan" bicim="kare" />
         </aside>

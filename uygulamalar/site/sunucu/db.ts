@@ -88,6 +88,12 @@ async function ac(): Promise<Veritabani> {
     vt = { async sorgu<T>(m: string, p: Deger[] = []) { return (await db.query<T>(m, p)).rows; } };
   }
   for (const komut of SEMA.split(';').map((x) => x.trim()).filter(Boolean)) await vt.sorgu(komut);
+  // Bir kerelik: puan ölçeği 5 katına çıktı, eski sonuçlar da çarpılır
+  try {
+    await vt.sorgu('CREATE TABLE IF NOT EXISTS y_surum (ad TEXT PRIMARY KEY, zaman TIMESTAMPTZ NOT NULL DEFAULT now())');
+    const yeni = await vt.sorgu<{ ad: string }>("INSERT INTO y_surum (ad) VALUES ('puan_x5') ON CONFLICT DO NOTHING RETURNING ad");
+    if (yeni.length) await vt.sorgu('UPDATE y_sonuc SET puan = puan * 5');
+  } catch (e) { console.error('[puan-olcek]', e); }
   // Saklama süreleri (gizlilik metniyle aynı): 2 yıl kullanılmayan oyuncular, 7 günden eski odalar
   try {
     await vt.sorgu("DELETE FROM y_oyuncu WHERE son_gorulme < now() - interval '2 years'");
