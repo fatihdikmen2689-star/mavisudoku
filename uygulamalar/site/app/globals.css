@@ -724,3 +724,15 @@ p { margin: 0; }
   .profil-sayilar > div { padding: 14px; }
   .profil-google { flex-direction: column; align-items: flex-start; }
 }
+
+/* Giriş: sekmeler ve e-posta formu */
+.giris-sekme { display: grid; grid-template-columns: 1fr 1fr; background: #E8E8ED; border-radius: 12px; padding: 3px; }
+.giris-sekme button { border: 0; background: transparent; border-radius: 9px; padding: 9px 0; font: 500 15px var(--font); color: var(--ikincil); cursor: pointer; }
+.giris-sekme button[aria-selected='true'] { background: #fff; color: var(--metin); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.giris-form { display: grid; gap: 14px; }
+.giris-form .alan { font-size: 14px; color: var(--metin); font-weight: 500; }
+.giris-form .alan small { font-weight: 400; font-size: 13px; }
+.sifre-kutu { position: relative; display: block; }
+.sifre-kutu input { width: 100%; padding-right: 72px !important; }
+.sifre-kutu button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--mavi); font: 500 13px var(--font); cursor: pointer; padding: 6px; }
+.giris-form .alan input { width: 100%; }

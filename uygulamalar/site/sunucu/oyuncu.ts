@@ -1,16 +1,16 @@
 /**
  * Oyuncu kimliği. Üyelik formu yok: ilk sonuçta ya da odaya girişte rastgele bir rumuzla oyuncu açılır,
  * kimlik "ms_oyuncu" çerezinde (httpOnly) tutulur. Google ile bağlanırsa başka cihazdan da aynı oyuncuya girilir.
- * Kişisel veri olarak yalnızca rumuz ve (bağlandıysa) Google kimlik numarası saklanır; e-posta saklanmaz.
+ * Kişisel veri olarak rumuz, (bağlandıysa) Google kimlik numarası ve (e-postayla kaydolduysa) e-posta ile şifre özeti saklanır.
  */
 import { cookies } from 'next/headers';
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { veritabani } from './db.ts';
 
 export const OYUNCU_CEREZ = 'ms_oyuncu';
-export interface Oyuncu { id: string; rumuz: string; google: boolean }
+export interface Oyuncu { id: string; rumuz: string; google: boolean; eposta?: string | null }
 
-const ozet = (s: string) => createHash('sha256').update(s).digest('hex');
+export const ozet = (s: string) => createHash('sha256').update(s).digest('hex');
 const SIFATLAR = ['Mavi', 'Hızlı', 'Sakin', 'Keskin', 'Parlak', 'Usta', 'Sabırlı', 'Çevik', 'Derin', 'Neşeli'];
 const ADLAR = ['Kare', 'Kutu', 'Rakam', 'Kalem', 'Satır', 'Sütun', 'Yıldız', 'Martı', 'Dalga', 'Baykuş'];
 
@@ -22,7 +22,7 @@ export function rumuzSorunu(r: string): string | null {
   return null;
 }
 
-const cerezAyari = { httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 400 * 86400 };
+export const cerezAyari = { httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 400 * 86400 };
 
 /** Çerezdeki oyuncu (yoksa null) */
 export async function mevcutOyuncu(): Promise<Oyuncu | null> {
@@ -31,13 +31,13 @@ export async function mevcutOyuncu(): Promise<Oyuncu | null> {
   const [id, jeton] = c.split('.');
   if (!id || !jeton) return null;
   const vt = await veritabani();
-  const [o] = await vt.sorgu<{ id: string; rumuz: string; jeton_ozet: string; google_sub: string | null }>('SELECT id, rumuz, jeton_ozet, google_sub FROM y_oyuncu WHERE id = $1', [id]);
+  const [o] = await vt.sorgu<{ id: string; rumuz: string; jeton_ozet: string; google_sub: string | null; eposta: string | null }>('SELECT id, rumuz, jeton_ozet, google_sub, eposta FROM y_oyuncu WHERE id = $1', [id]);
   if (!o) return null;
   const a = Buffer.from(o.jeton_ozet), b = Buffer.from(ozet(jeton));
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   // Son görülme günde en fazla bir kez güncellenir (saklama süresi buna göre işler)
   await vt.sorgu("UPDATE y_oyuncu SET son_gorulme = now() WHERE id = $1 AND son_gorulme < now() - interval '1 day'", [o.id]);
-  return { id: o.id, rumuz: o.rumuz, google: !!o.google_sub };
+  return { id: o.id, rumuz: o.rumuz, google: !!o.google_sub, eposta: o.eposta };
 }
 
 /** Yeni oyuncu açar ve çereze yazar (yalnızca Route Handler / Server Action içinde) */
@@ -77,4 +77,12 @@ export async function googleIleGir(sub: string): Promise<Oyuncu> {
 
 export async function cikisYap() {
   (await cookies()).delete(OYUNCU_CEREZ);
+}
+
+/** Var olan bir oyuncuya yeni oturum açar (eski oturumlar düşer) */
+export async function oturumAc(id: string) {
+  const vt = await veritabani();
+  const jeton = randomBytes(24).toString('base64url');
+  await vt.sorgu('UPDATE y_oyuncu SET jeton_ozet = $2, son_gorulme = now() WHERE id = $1', [id, ozet(jeton)]);
+  (await cookies()).set(OYUNCU_CEREZ, `${id}.${jeton}`, cerezAyari);
 }

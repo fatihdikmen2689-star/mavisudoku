@@ -6,7 +6,7 @@ import { sureMetni } from '../lib/tarih.ts';
 import type { SeviyeId } from '@mavisudoku/motor';
 import { istatistikOku } from '../lib/kayit.ts';
 
-interface Ben { oyuncu: { rumuz: string; google: boolean } | null; ozet?: { cozulen: number; puan: number; seviyeler: { seviye: SeviyeId; cozulen: number; enIyi: number }[] }; googleAcik?: boolean }
+interface Ben { oyuncu: { rumuz: string; google: boolean; eposta?: string | null } | null; ozet?: { cozulen: number; puan: number; seviyeler: { seviye: SeviyeId; cozulen: number; enIyi: number }[] }; googleAcik?: boolean }
 
 const GOOGLE_HATA: Record<string, string> = { iptal: 'Google ile giriş iptal edildi.', genel: 'Google ile giriş tamamlanamadı. Tekrar dene.', kapali: 'Google ile giriş şu an kapalı.' };
 
@@ -63,7 +63,7 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
         ) : (
           <div style={{ minWidth: 0 }}>
             <h2 className="h3 profil-ad">{o.rumuz}</h2>
-            <p className="kucuk">{o.google ? 'Google hesabın bağlı' : 'Bu cihazda kayıtlı'} · <button type="button" className="profil-bag" onClick={() => setDuzenle(true)}>Rumuzu değiştir</button></p>
+            <p className="kucuk">{o.eposta ?? (o.google ? 'Google hesabın bağlı' : 'Bu cihazda kayıtlı')} · <button type="button" className="profil-bag" onClick={() => setDuzenle(true)}>Rumuzu değiştir</button></p>
           </div>
         )}
       </section>
@@ -82,10 +82,10 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
         </section>
       )}
 
-      {!o.google && ben.googleAcik !== false && (
+      {!o.google && !o.eposta && (
         <section className="kart profil-google">
-          <div><b>Başka cihazda da oyna</b><p className="kucuk">Google’ı bağlarsan puanın ve serin her cihazda seninle gelir.</p></div>
-          <Link href="/giris" className="dugme dugme-kucuk">Google’ı bağla</Link>
+          <div><b>Hesabını kaydet</b><p className="kucuk">E-postanla ya da Google ile kaydol; puanın ve serin her cihazda seninle gelir.</p></div>
+          <Link href="/giris?kayit=1" className="dugme dugme-kucuk">Ücretsiz kaydol</Link>
         </section>
       )}
 

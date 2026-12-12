@@ -15,26 +15,76 @@ function GoogleG() {
   );
 }
 
-export function GirisKarti({ hataKodu }: { hataKodu?: string }) {
-  const [ben, setBen] = useState<{ rumuz: string; google: boolean } | null | undefined>(undefined);
+type Mod = 'giris' | 'kayit' | 'unuttum';
+
+export function GirisKarti({ hataKodu, ilkMod = 'giris' }: { hataKodu?: string; ilkMod?: Mod }) {
+  const [ben, setBen] = useState<{ rumuz: string; google: boolean; eposta?: string | null } | null | undefined>(undefined);
+  const [mod, setMod] = useState<Mod>(ilkMod);
+  const [eposta, setEposta] = useState('');
+  const [sifre, setSifre] = useState('');
+  const [goster, setGoster] = useState(false);
+  const [bekle, setBekle] = useState(false);
+  const [mesaj, setMesaj] = useState<{ tur: 'hata' | 'bilgi'; metin: string } | null>(hataKodu ? { tur: 'hata', metin: HATA[hataKodu] ?? HATA.genel } : null);
   useEffect(() => { fetch('/api/ben', { cache: 'no-store' }).then((x) => x.json()).then((x) => setBen(x.oyuncu ?? null)).catch(() => setBen(null)); }, []);
+
+  const gonder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBekle(true); setMesaj(null);
+    const r = await fetch('/api/hesap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ islem: mod, eposta, sifre }) }).then((x) => x.json()).catch(() => ({ hata: 'Bağlantı sorunu, tekrar dene.' }));
+    setBekle(false);
+    if (r.hata) { setMesaj({ tur: 'hata', metin: r.hata }); return; }
+    if (mod === 'unuttum') { setMesaj({ tur: 'bilgi', metin: 'Bu e-postayla bir hesap varsa, şifre sıfırlama bağlantısı gönderdik. Gelen kutunu (ve gereksiz klasörünü) kontrol et.' }); return; }
+    location.href = '/profil';
+  };
+  const degistir = (m: Mod) => { setMod(m); setMesaj(null); };
+
+  if (ben && (ben.google || ben.eposta)) {
+    return (
+      <div className="kart giris-kart">
+        <h2 className="h3">Giriş yaptın.</h2>
+        <p className="kucuk" style={{ fontSize: 16 }}><b style={{ color: 'var(--metin)' }}>{ben.rumuz}</b> olarak oynuyorsun.</p>
+        <Link href="/profil" className="dugme giris-dugme">Profilime git</Link>
+      </div>
+    );
+  }
+
   return (
     <div className="kart giris-kart">
-      {ben?.google ? (
+      {mod !== 'unuttum' && (
+        <div className="giris-sekme" role="tablist" aria-label="Giriş ya da kayıt">
+          <button type="button" role="tab" aria-selected={mod === 'giris'} onClick={() => degistir('giris')}>Giriş yap</button>
+          <button type="button" role="tab" aria-selected={mod === 'kayit'} onClick={() => degistir('kayit')}>Kaydol</button>
+        </div>
+      )}
+      {mod === 'unuttum' && <div><h2 className="h3">Şifreni mi unuttun?</h2><p className="kucuk" style={{ fontSize: 15, marginTop: 6 }}>E-postanı yaz, sıfırlama bağlantısı gönderelim.</p></div>}
+
+      <form className="giris-form" onSubmit={gonder}>
+        <label className="alan">E-posta
+          <input type="email" value={eposta} onChange={(e) => setEposta(e.target.value)} required autoComplete="email" inputMode="email" />
+        </label>
+        {mod !== 'unuttum' && (
+          <label className="alan">Şifre
+            <span className="sifre-kutu">
+              <input type={goster ? 'text' : 'password'} value={sifre} onChange={(e) => setSifre(e.target.value)} required minLength={mod === 'kayit' ? 8 : 1} autoComplete={mod === 'kayit' ? 'new-password' : 'current-password'} />
+              <button type="button" onClick={() => setGoster((g) => !g)}>{goster ? 'Gizle' : 'Göster'}</button>
+            </span>
+            {mod === 'kayit' && <small className="kucuk">En az 8 karakter.</small>}
+          </label>
+        )}
+        {mesaj && <p role={mesaj.tur === 'hata' ? 'alert' : 'status'} style={{ fontSize: 14, color: mesaj.tur === 'hata' ? 'var(--kirmizi)' : 'var(--yesil, #1F8A3B)' }}>{mesaj.metin}</p>}
+        <button type="submit" className="dugme giris-dugme" disabled={bekle}>
+          {bekle ? 'Bekle…' : mod === 'giris' ? 'Giriş yap' : mod === 'kayit' ? 'Ücretsiz kaydol' : 'Bağlantı gönder'}
+        </button>
+        {mod === 'giris' && <button type="button" className="profil-bag" style={{ fontSize: 14, justifySelf: 'center' }} onClick={() => degistir('unuttum')}>Şifremi unuttum</button>}
+        {mod === 'unuttum' && <button type="button" className="profil-bag" style={{ fontSize: 14, justifySelf: 'center' }} onClick={() => degistir('giris')}>Girişe dön</button>}
+      </form>
+
+      {mod !== 'unuttum' && (
         <>
-          <h2 className="h3">Giriş yaptın.</h2>
-          <p className="kucuk" style={{ fontSize: 16 }}><b style={{ color: 'var(--metin)' }}>{ben.rumuz}</b> olarak oynuyorsun. Google hesabın bağlı.</p>
-          <Link href="/profil" className="dugme giris-dugme">Profilime git</Link>
-        </>
-      ) : (
-        <>
-          <a href="/api/google" className="giris-google"><GoogleG />Google ile devam et</a>
-          {hataKodu && <p role="alert" style={{ color: 'var(--kirmizi)', fontSize: 15 }}>{HATA[hataKodu] ?? HATA.genel}</p>}
           <div className="giris-ayrac"><span>ya da</span></div>
-          <Link href="/" className="dugme dugme-gri giris-dugme">Üye olmadan oyna</Link>
-          <p className="kucuk" style={{ fontSize: 14, textAlign: 'center' }}>
-            {ben ? <>Şu an <b style={{ color: 'var(--metin)' }}>{ben.rumuz}</b> olarak oynuyorsun. Google ile devam edersen puanların bu hesaba bağlanır.</> : 'Üye olmadan da oynayabilirsin: ilk bulmacada sana bir rumuz verilir, ilerlemen bu cihazda saklanır.'}
-          </p>
+          <a href="/api/google" className="giris-google"><GoogleG />Google ile devam et</a>
+          <Link href="/" className="profil-bag" style={{ fontSize: 14, textAlign: 'center' }}>Üye olmadan oyna</Link>
+          {ben && <p className="kucuk" style={{ fontSize: 13, textAlign: 'center' }}>Şu an <b style={{ color: 'var(--metin)' }}>{ben.rumuz}</b> olarak oynuyorsun. Kaydolursan puanların bu hesaba geçer.</p>}
         </>
       )}
     </div>

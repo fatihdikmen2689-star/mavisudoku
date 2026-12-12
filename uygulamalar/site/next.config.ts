@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 const burasi = dirname(fileURLToPath(import.meta.url));
 
 const ayar: NextConfig = {
-  serverExternalPackages: ['pg', '@electric-sql/pglite', 'pdf-lib', '@pdf-lib/fontkit'],
+  serverExternalPackages: ['pg', '@electric-sql/pglite', 'pdf-lib', '@pdf-lib/fontkit', 'nodemailer'],
   poweredByHeader: false,
   outputFileTracingRoot: join(burasi, '..', '..'),
   outputFileTracingIncludes: { '/**': ['./sunucu/yazitipi/**'] },
@@ -15,10 +15,9 @@ const ayar: NextConfig = {
       { source: '/:yol*', has: [{ type: 'host', value: 'www.mavisudoku.com' }], destination: 'https://mavisudoku.com/:yol*', permanent: true },
       { source: '/oda/:kod', destination: '/arkadas/:kod', permanent: true },
       { source: '/mac/:id', destination: '/arkadas', permanent: true },
-      { source: '/kayit', destination: '/giris', permanent: true },
+      { source: '/kayit', destination: '/giris?kayit=1', permanent: true },
       { source: '/kayit/google', destination: '/giris', permanent: true },
-      { source: '/sifremi-unuttum', destination: '/giris', permanent: true },
-      { source: '/sifre-yenile', destination: '/giris', permanent: true },
+      { source: '/sifremi-unuttum', destination: '/giris?unuttum=1', permanent: false },
       { source: '/cevrimdisi', destination: '/', permanent: true },
     ];
   },

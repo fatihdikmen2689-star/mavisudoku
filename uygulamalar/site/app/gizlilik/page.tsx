@@ -21,7 +21,7 @@ export default function Gizlilik() {
     <YasalSayfa baslik="Gizlilik ve KVKK aydınlatma metni" ozet="6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında, MaviSudoku’yu kullanırken hangi verilerinizin neden ve nasıl işlendiğini açıklıyoruz." bolumler={BOLUMLER}>
       <h2 id="kisaca">Kısaca</h2>
       <ul>
-        <li>Üye olmadan oynarsınız. Ad, soyad, e-posta, telefon ya da doğum tarihi istemeyiz.</li>
+        <li>Üye olmadan oynayabilirsiniz. Ad, soyad, telefon ya da doğum tarihi istemeyiz. E-postayla kaydolursanız yalnızca <strong>e-posta adresinizi</strong> ve şifrenizin geri çevrilemez özetini saklarız; size reklam ya da bülten e-postası göndermeyiz.</li>
         <li>İlk bulmacanızda size rastgele bir <strong>rumuz</strong> ve tarayıcınızda saklanan bir oyuncu kimliği verilir; sıralama ve arkadaş odaları bununla çalışır.</li>
         <li>“Google ile devam et” derseniz Google’dan yalnızca hesabınızın değişmeyen kimlik numarasını alırız. <strong>E-posta adresinizi ve adınızı almayız.</strong></li>
         <li>Sayfa görüntüleme gibi istatistikleri yalnızca günlük toplam olarak tutarız; kim olduğunuzu bilmeyiz.</li>
@@ -36,6 +36,7 @@ export default function Gizlilik() {
         <thead><tr><th>Veri</th><th>Ne zaman</th></tr></thead>
         <tbody>
           <tr><td><strong>Oyuncu bilgisi:</strong> rastgele oyuncu kimliği, rumuz, oturum anahtarının özeti (anahtarın kendisi değil), oluşturulma ve son görülme zamanı</td><td>İlk bulmacayı bitirdiğinizde, arkadaş odasına girdiğinizde ya da rumuz seçtiğinizde</td></tr>
+          <tr><td><strong>E-posta adresi ve şifre özeti</strong> (şifrenin kendisi değil; scrypt ile tuzlanarak özetlenir), şifre sıfırlama isteğinde 1 saat geçerli tek kullanımlık bağlantının özeti</td><td>Yalnızca e-posta ve şifreyle kaydolursanız ya da şifre sıfırlama isterseniz</td></tr>
           <tr><td><strong>Google kimlik numarası</strong> (yalnızca “sub” denen, hesabınıza ait değişmeyen numara)</td><td>Yalnızca “Google ile devam et” seçerseniz</td></tr>
           <tr><td><strong>Oyun sonuçları:</strong> bulmaca numarası, seviye, süre, hata ve ipucu sayısı, puan, tarih</td><td>Bir bulmacayı bitirdiğinizde</td></tr>
           <tr><td><strong>Arkadaş odası bilgileri:</strong> oda kodu, odaya katılım, doldurulan hücre sayısı, bitiş süresi</td><td>Bir odaya girdiğinizde</td></tr>
@@ -48,7 +49,7 @@ export default function Gizlilik() {
       <table>
         <thead><tr><th>Amaç</th><th>Hukuki sebep (KVKK m. 5)</th></tr></thead>
         <tbody>
-          <tr><td>Oyunu sunmak, sonuçları kaydetmek, puan ve sıralama hesaplamak, arkadaş odalarını çalıştırmak, farklı cihazlarda aynı oyuncuyla devam etmek</td><td>Sözleşmenin kurulması ve ifası için gerekli olması (5/2-c)</td></tr>
+          <tr><td>Oyunu sunmak, sonuçları kaydetmek, puan ve sıralama hesaplamak, arkadaş odalarını çalıştırmak, farklı cihazlarda aynı oyuncuyla devam etmek, hesaba giriş ve şifre sıfırlama e-postası göndermek</td><td>Sözleşmenin kurulması ve ifası için gerekli olması (5/2-c)</td></tr>
           <tr><td>Hileyi ve kötüye kullanımı önlemek, uygunsuz rumuzları değiştirmek, sitenin güvenliğini sağlamak</td><td>Meşru menfaat (5/2-f)</td></tr>
           <tr><td>Yasal yükümlülükler (ör. yetkili kurumların talepleri)</td><td>Kanunlarda öngörülmesi ve hukuki yükümlülük (5/2-a, 5/2-ç)</td></tr>
           <tr><td>Kişiselleştirilmiş reklam</td><td>Açık rıza (5/1): yalnızca çerez bandında “Tümünü kabul et” seçerseniz</td></tr>
@@ -61,6 +62,7 @@ export default function Gizlilik() {
       <h2 id="aktarim">Kimlere aktarıyoruz</h2>
       <ul>
         <li><strong>Barındırma ve veritabanı hizmeti sağlayıcıları:</strong> site Railway üzerinde çalışır, veriler Vercel üzerinden sunulan bir PostgreSQL veritabanında tutulur. Bu sağlayıcıların sunucuları yurt dışında olabilir; aktarım, hizmetin sunulması için gerekli ölçüde ve KVKK m. 9’daki usullere uygun olarak yapılır.</li>
+        <li><strong>E-posta hizmeti sağlayıcısı (Hostinger):</strong> yalnızca şifre sıfırlama e-postasını size iletmek için.</li>
         <li><strong>Google:</strong> “Google ile devam et” seçerseniz kimlik doğrulama için; reklamlar gösterilirse Google reklam hizmetleri için (kişiselleştirme yalnızca izninizle).</li>
         <li><strong>Yetkili kamu kurumları:</strong> yalnızca kanunen zorunlu olduğunda.</li>
       </ul>
@@ -70,12 +72,12 @@ export default function Gizlilik() {
       <p>Sıralamalarda ve arkadaş odalarında yalnızca <strong>rumuzunuz</strong>, puanınız ve süreniz görünür. Gerçek adınızı rumuz olarak kullanmamanızı öneririz; rumuzunuzu <Link href="/profil">profil</Link> sayfasından değiştirebilirsiniz.</p>
 
       <h2 id="cocuklar">Çocuklar</h2>
-      <p>Mini 4×4 ve 6×6 seviyeleri, sınıf sayfaları ve yazdırılabilir sudoku sayfaları çocuklar için hazırlanmıştır ve bu sayfalarda reklam gösterilmez. Hiç kimseden yaş, ad ya da iletişim bilgisi istemeyiz. Velilerin, çocuklarının rumuz olarak gerçek adını kullanmamasına dikkat etmesini öneririz.</p>
+      <p>Mini 4×4 ve 6×6 seviyeleri, sınıf sayfaları ve yazdırılabilir sudoku sayfaları çocuklar için hazırlanmıştır ve bu sayfalarda reklam gösterilmez. Oynamak için yaş, ad ya da iletişim bilgisi istemeyiz; e-postayla kayıt isteğe bağlıdır ve 18 yaşından küçüklerin velisinin bilgisiyle kaydolmasını öneririz. Velilerin, çocuklarının rumuz olarak gerçek adını kullanmamasına dikkat etmesini öneririz.</p>
 
       <h2 id="saklama">Saklama ve silme</h2>
       <ul>
         <li>Oyuncu bilgileri ve sonuçlar, hesabınızı silene kadar ya da 2 yıl boyunca hiç kullanılmadığı tespit edilene kadar saklanır.</li>
-        <li>Profil sayfasındaki <strong>“Hesabımı sil”</strong> ile rumuzunuz, Google bağlantınız ve bütün sonuçlarınız kalıcı olarak silinir.</li>
+        <li>Profil sayfasındaki <strong>“Hesabımı sil”</strong> ile rumuzunuz, e-posta adresiniz ve şifre özetiniz, Google bağlantınız ve bütün sonuçlarınız kalıcı olarak silinir.</li>
         <li>Sunucu kayıtları barındırma sağlayıcısının saklama süresince (genellikle birkaç hafta) tutulur.</li>
       </ul>
 
