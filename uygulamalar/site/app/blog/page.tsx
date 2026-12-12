@@ -55,7 +55,7 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ k
           </Link>
         ))}
       </div>
-      <div style={{ marginTop: 72 }}><Reklam yer="icerik" bicim="yatay" /></div>
+      <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 72 }} />
     </main>
   );
 }

@@ -1,4 +1,5 @@
 'use client';
+import type React from 'react';
 import { useEffect, useRef } from 'react';
 import { ADSENSE_ISTEMCI, REKLAM_SLOT, type ReklamYeri } from '../lib/icerik/reklam.ts';
 
@@ -9,7 +10,13 @@ type Bicim = 'yatay' | 'dikey' | 'kare';
  * Oyun düğmelerinin yanına konmaz; çocuk sayfalarında (Mini 4×4/6×6, yazdırılabilir, sınıf sayfaları) kullanılmaz.
  * AdSense kimliği girilmediyse geliştirmede gri bir örnek kutu, yayında hiçbir şey görünmez.
  */
-export function Reklam({ yer = 'icerik', bicim = 'yatay', className = '' }: { yer?: ReklamYeri; bicim?: Bicim; className?: string }) {
+export function Reklam({ yer = 'icerik', bicim = 'yatay', className = '', dis }: { yer?: ReklamYeri; bicim?: Bicim; className?: string; dis?: React.CSSProperties }) {
+  const ic = ReklamIc({ yer, bicim, className });
+  if (!ic) return null;
+  return dis ? <div style={dis}>{ic}</div> : ic;
+}
+
+function ReklamIc({ yer, bicim, className }: { yer: ReklamYeri; bicim: Bicim; className: string }) {
   const slot = REKLAM_SLOT[yer];
   const yuklendi = useRef(false);
   useEffect(() => {
@@ -41,5 +48,7 @@ export function Reklam({ yer = 'icerik', bicim = 'yatay', className = '' }: { ye
 
 /** Bölümler arasına konan geniş reklam bandı */
 export function ReklamBolumu() {
+  // Reklam kimliği yoksa yayında bant da gizlenir; yoksa sayfada boş bir aralık kalıyordu
+  if ((!ADSENSE_ISTEMCI || !REKLAM_SLOT.icerik) && process.env.NODE_ENV === 'production') return null;
   return <div className="reklam-bolum"><Reklam yer="icerik" bicim="yatay" /></div>;
 }

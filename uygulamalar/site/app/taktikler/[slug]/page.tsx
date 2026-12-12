@@ -40,7 +40,7 @@ export default async function TaktikSayfasi({ params }: { params: Promise<{ slug
             {b.liste && (b.numarali ? <ol>{b.liste.map((l) => <li key={l}>{l}</li>)}</ol> : <ul>{b.liste.map((l) => <li key={l}>{l}</li>)}</ul>)}
             {b.sekil && <TaktikSekil sekil={SEKILLER[b.sekil]} />}
             {b.not && <p className="not">{b.not}</p>}
-            {i === ortaReklam && t.slug !== 'cocuklar-icin-sudoku' && <div style={{ margin: '36px 0' }}><Reklam yer="icerik" bicim="yatay" /></div>}
+            {i === ortaReklam && t.slug !== 'cocuklar-icin-sudoku' && <Reklam yer="icerik" bicim="yatay" dis={{ margin: '36px 0' }} />}
           </section>
         ))}
         {t.slug === 'cocuklar-icin-sudoku' && (
@@ -64,7 +64,7 @@ export default async function TaktikSayfasi({ params }: { params: Promise<{ slug
           <Link href={`/taktikler/${sonraki.slug}`} className="bag" style={{ fontSize: 21, fontWeight: 600, whiteSpace: 'normal' }}>{sonraki.baslik}</Link>
         </p>
       )}
-      {t.slug !== 'cocuklar-icin-sudoku' && <div style={{ marginTop: 56 }}><Reklam yer="icerik" bicim="yatay" /></div>}
+      {t.slug !== 'cocuklar-icin-sudoku' && <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 56 }} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(ld) }} />
     </main>
   );

@@ -29,7 +29,7 @@ export default async function OynaSayfasi({ params }: { params: Promise<{ seviye
       <SeviyeSekmesi aktif={seviye} />
       <Oyun key={b.kimlik} kimlik={b.kimlik} baslik={b.baslik} seviye={seviye} bulmaca={b.bulmaca} cozum={b.cozum} />
 
-      {reklamli && <div style={{ marginTop: 72 }}><Reklam yer="icerik" bicim="yatay" /></div>}
+      {reklamli && <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 72 }} />}
 
       <section style={{ marginTop: 72, maxWidth: 760 }} className="makale">
         <h1 className="h1" style={{ color: 'var(--metin)' }}>{icerik.h1}</h1>
@@ -45,7 +45,7 @@ export default async function OynaSayfasi({ params }: { params: Promise<{ seviye
         <p style={{ marginTop: 28 }}><Link href="/seviyeler" className="bag">Tüm seviyeleri karşılaştır</Link></p>
       </section>
 
-      {reklamli && <div style={{ marginTop: 64 }}><Reklam yer="icerik" bicim="yatay" /></div>}
+      {reklamli && <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 64 }} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(yolVerisi([['MaviSudoku', '/'], ['Seviyeler', '/seviyeler'], [bilgi.ad, `/oyna/${seviye}`]])) }} />
     </main>
   );

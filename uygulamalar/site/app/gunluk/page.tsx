@@ -40,7 +40,7 @@ export default function Gunluk() {
         <SiralamaTablosu tur="gun" limit={10} />
       </section>
 
-      <div style={{ marginTop: 72 }}><Reklam yer="icerik" bicim="yatay" /></div>
+      <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 72 }} />
 
       <section className="mavi-bant" style={{ margin: '72px 0 0' }}>
         <div style={{ flex: '1 1 380px', maxWidth: 460, minWidth: 0 }}>
@@ -62,7 +62,7 @@ export default function Gunluk() {
         </table>
         <p>Bugünkü bulmaca sana kolay ya da zor geldiyse <Link href="/seviyeler">seviyeler</Link> sayfasından istediğin zorlukta yeni bir sudoku açabilirsin.</p>
       </section>
-      <div style={{ marginTop: 64 }}><Reklam yer="icerik" bicim="yatay" /></div>
+      <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 64 }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(yolVerisi([['MaviSudoku', '/'], ['Günün sudokusu', '/gunluk']])) }} />
     </main>
   );

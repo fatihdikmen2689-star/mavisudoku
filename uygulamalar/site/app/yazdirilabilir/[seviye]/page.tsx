@@ -36,7 +36,7 @@ export default async function SeviyePdfSayfasi({ params }: { params: Promise<{ s
           {ornekler.map((o, i) => <figure key={i} style={{ margin: 0, width: 220 }}><MiniIzgara bulmaca={o.bulmaca} /><figcaption className="kucuk" style={{ marginTop: 8 }}>Bugünün PDF’inden · {i + 1}</figcaption></figure>)}
         </div>
       </section>
-      <div style={{ margin: '72px 0 24px' }}><Reklam yer="icerik" bicim="yatay" /></div>
+      <Reklam yer="icerik" bicim="yatay" dis={{ margin: '72px 0 24px' }} />
       <section className="kap-dar makale" style={{ paddingBottom: 96 }}>
         <h2>Bu seviyede neler var?</h2>
         {p.paragraflar.map((x) => <p key={x}>{x}</p>)}

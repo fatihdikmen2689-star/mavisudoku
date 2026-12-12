@@ -30,7 +30,7 @@ export default function Kurallar() {
         <p>İyi bir sudokunun tek bir çözümü vardır ve bu çözüme yalnızca mantıkla ulaşılır. MaviSudoku’daki her bulmaca bu şekilde üretilir: tahmin edip geri dönmen gerekmez. Matematik de gerekmez; rakamlar yalnızca dokuz farklı semboldür.</p>
         <h2>Mini sudoku (4×4 ve 6×6)</h2>
         <p>Kural aynıdır, yalnızca rakam sayısı azalır. 4×4 ızgarada 1–4 rakamları ve 2×2 kutular, 6×6 ızgarada 1–6 rakamları ve 2×3 kutular kullanılır. Çocuklar ve sudokuyu yeni öğrenenler için idealdir; <Link href="/yazdirilabilir">yazdırılabilir</Link> olarak da indirebilirsin.</p>
-        <div style={{ margin: '36px 0' }}><Reklam yer="icerik" bicim="yatay" /></div>
+        <Reklam yer="icerik" bicim="yatay" dis={{ margin: '36px 0' }} />
         <h2>MaviSudoku’da oyun</h2>
         <ul>
           <li><strong>Hata ve ipucu hakkı:</strong> Her bulmacada 3 hata ve 3 ipucu hakkın var; Mini 4×4 ve 6×6’da 5’er. Hakkın bitince kısa bir reklam izleyerek 1 hak daha kazanabilirsin.</li>

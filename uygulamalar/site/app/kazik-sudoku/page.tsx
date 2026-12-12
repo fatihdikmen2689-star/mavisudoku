@@ -70,7 +70,7 @@ export default async function KazikSudoku({ searchParams }: { searchParams: Prom
         <table><tbody>{KOMBINASYONLAR.map(([k, v]) => <tr key={k}><td>{k}</td><td><strong>{v}</strong></td></tr>)}</tbody></table>
         <h3>2. 45 kuralı</h3>
         <p>Bir satırın, sütunun ya da 3×3 kutunun rakamları toplamı her zaman 45’tir. Bir kutunun içinde tamamen kalan kafeslerin toplamını 45’ten çıkarırsan, kutudan dışarı taşan ya da kafese girmeyen hücrelerin toplamını bulursun. Bu sayı tek bir hücreye aitse rakam doğrudan çıkar.</p>
-        <div style={{ margin: '32px 0' }}><Reklam yer="icerik" bicim="yatay" /></div>
+        <Reklam yer="icerik" bicim="yatay" dis={{ margin: '32px 0' }} />
         <h3>3. Notları kafeslerle birlikte kullan</h3>
         <p>Bir kafesin olası rakamlarını not al ve satır, sütun, kutu kurallarıyla ele. Örneğin 2 hücrelik 5 kafesi 1+4 ya da 2+3 olabilir; kafesin bulunduğu satırda 1 zaten varsa 1+4 olamaz, demek ki kafeste 2 ve 3 vardır.</p>
         <p>Klasik tekniklerin hepsi kazık sudokuda da işe yarar: <Link href="/taktikler/gizli-tekli">gizli tekli</Link>, <Link href="/taktikler/ciplak-cift">aday çifti</Link> ve <Link href="/taktikler/x-wing">X-Wing</Link>. Daha kolay bir başlangıç için <Link href="/oyna/kolay">kolay sudoku</Link> oyna.</p>

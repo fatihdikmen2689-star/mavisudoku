@@ -32,7 +32,7 @@ export default async function BulmacaSayfasi({ params }: { params: Promise<{ id:
     <main className="kap-genis oyun-sayfa">
       <SeviyeSekmesi aktif={b.seviye} />
       <Oyun key={b.kimlik} kimlik={b.kimlik} baslik={b.baslik} seviye={b.seviye} bulmaca={b.bulmaca} cozum={b.cozum} />
-      {!cocuk && <div style={{ marginTop: 72 }}><Reklam yer="icerik" bicim="yatay" /></div>}
+      {!cocuk && <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 72 }} />}
       <section style={{ marginTop: 64, maxWidth: 760 }}>
         <h1 className="h3">{SEVIYE[b.seviye].ad} sudoku · {b.baslik}</h1>
         <p className="orta-metin" style={{ marginTop: 10, fontSize: 17 }}>Bu bulmacanın bağlantısını paylaşırsan arkadaşın da aynı bulmacayı çözer. Tek bir çözümü vardır ve tahmin gerektirmez.</p>

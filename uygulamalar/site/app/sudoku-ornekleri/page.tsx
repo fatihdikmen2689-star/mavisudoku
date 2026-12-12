@@ -55,7 +55,7 @@ export default function SudokuOrnekleri() {
                 </details>
               </div>
             </section>
-            {k === 2 && <div style={{ margin: '40px 0 24px' }}><Reklam yer="icerik" bicim="yatay" /></div>}
+            {k === 2 && <Reklam yer="icerik" bicim="yatay" dis={{ margin: '40px 0 24px' }} />}
           </div>
         ))}
       </div>
@@ -65,7 +65,7 @@ export default function SudokuOrnekleri() {
         <h2>Daha fazla sudoku örneği</h2>
         <p>Kâğıtta çözmek için her seviyeden cevap anahtarlı <Link href="/yazdirilabilir">sudoku PDF</Link> indirebilirsin: <Link href="/yazdirilabilir/kolay-sudoku-pdf">kolay</Link>, <Link href="/yazdirilabilir/orta-sudoku-pdf">orta</Link>, <Link href="/yazdirilabilir/zor-sudoku-pdf">zor</Link>, <Link href="/yazdirilabilir/uzman-sudoku-pdf">uzman</Link> ve <Link href="/yazdirilabilir/cok-zor-sudoku-pdf">çok zor</Link>. Ekranda oynamak istersen tüm <Link href="/seviyeler">sudoku seviyelerine</Link> göz at ya da <Link href="/gunluk">günün sudokusunu</Link> dene.</p>
       </section>
-      <div style={{ marginTop: 56 }}><Reklam yer="icerik" bicim="yatay" /></div>
+      <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 56 }} />
     </main>
   );
 }
