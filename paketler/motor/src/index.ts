@@ -16,3 +16,5 @@ export type { Hamle, PuanAdimi, CanliPuanSonucu } from './puan.ts';
 export { ipucuPlani, kalinParcala } from './ipucu.ts';
 export type { IpucuAdimi, IpucuPlani } from './ipucu.ts';
 export { kayitliSureyiOnar, SURE_SURUMU } from './sure.ts';
+export { kazikUret, kazikCozumSay } from './kazik.ts';
+export type { Kafes, KazikBulmaca, KazikSeviye } from './kazik.ts';

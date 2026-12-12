@@ -33,6 +33,7 @@ export const tr = {
     iletisim: 'İletişim',
     kurallar: 'Sudoku kuralları',
     cozucu: 'Sudoku çözücü',
+    kazik: 'Kazık sudoku',
     yazdirilabilir: 'Yazdırılabilir sudoku',
     taktikler: 'Taktikler',
     gizlilik: 'Gizlilik politikası',

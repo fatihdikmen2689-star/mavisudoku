@@ -8,6 +8,7 @@ import { SeviyeYazdirFormu } from '../../bilesenler/SeviyeYazdirFormu.tsx';
 import { mevcutOyuncu } from '../../sunucu/istek.ts';
 import { cocukBulmacalari, gununTohumu, seviyeBulmacalari } from '../../sunucu/yazdir.ts';
 import { yolVerisi, ldMetni } from '../../lib/seo.ts';
+import { PDF_SAYFALARI } from '../../lib/pdf-sayfalari.ts';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
@@ -36,6 +37,7 @@ export default async function Yazdirilabilir() {
           <section className="kart" aria-labelledby="pdf-9">
             <h2 id="pdf-9">9×9 sudoku PDF: Kolay&apos;dan Usta&apos;ya</h2>
             <SeviyeYazdirFormu gunluk={tohum} />
+            <p style={{ margin: '14px 0 0', fontSize: 14.5, color: 'var(--soluk)' }}>Seviye sayfaları: {PDF_SAYFALARI.map((x, i) => <span key={x.slug}>{i ? ' · ' : ''}<Link href={`/yazdirilabilir/${x.slug}`}>{x.ad}</Link></span>)}</p>
           </section>
           <section className="kart" aria-labelledby="pdf-cocuk">
             <h2 id="pdf-cocuk">Çocuklar için sudoku PDF: 4×4, 6×6 ve büyük 9×9</h2>

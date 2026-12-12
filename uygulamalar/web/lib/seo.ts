@@ -100,7 +100,7 @@ export const SEVIYE_ICERIK: Record<SeviyeId, { h1: string; paragraflar: string[]
       'Kolay sudoku bulmacaları yeni başlayanlar için hazırlanır: verilen rakam sayısı fazladır ve her adım tarama ya da tek aday yöntemiyle bulunur. Not almadan, birkaç dakikada çözebilirsin.',
       'Sudokuyu yeni öğreniyorsan önce kuralları ve ilk hamleleri anlatan rehbere göz at. Kolay seviye rahat gelmeye başlayınca Orta seviyeye geç; orada gizli tekli yöntemi devreye girer.',
     ],
-    baglantilar: [['Sudoku nasıl oynanır?', '/taktikler/sudoku-nasil-oynanir'], ['Tek aday yöntemi', '/taktikler/tek-aday'], ['Kolay sudoku PDF', '/yazdirilabilir']],
+    baglantilar: [['Sudoku nasıl oynanır?', '/taktikler/sudoku-nasil-oynanir'], ['Tek aday yöntemi', '/taktikler/tek-aday'], ['Kolay sudoku PDF', '/yazdirilabilir/kolay-sudoku-pdf']],
   },
   orta: {
     h1: 'Orta seviye sudoku',
@@ -124,7 +124,7 @@ export const SEVIYE_ICERIK: Record<SeviyeId, { h1: string; paragraflar: string[]
       'Uzman seviye sudoku deneyimli oyuncular içindir: gizli çiftler, aday üçlüleri ve sabırlı not takibi gerekir. Verilen rakam sayısı azdır ve ilk hamleyi bulmak bile düşünmeyi gerektirir.',
       'Uzman bulmacaları düzenli çözmek sudoku tekniklerini kalıcı hâle getirmenin en iyi yoludur. Süreni sıralamada diğer oyuncularla karşılaştırabilirsin.',
     ],
-    baglantilar: [['Sudoku çözme yöntemleri ve teknikleri', '/taktikler/sudoku-cozme-yontemleri'], ['Aday çifti', '/taktikler/ciplak-cift'], ['Uzman sudoku PDF', '/yazdirilabilir']],
+    baglantilar: [['Sudoku çözme yöntemleri ve teknikleri', '/taktikler/sudoku-cozme-yontemleri'], ['Aday çifti', '/taktikler/ciplak-cift'], ['Uzman sudoku PDF', '/yazdirilabilir/uzman-sudoku-pdf']],
   },
   usta: {
     h1: 'Usta seviye sudoku',

@@ -17,6 +17,7 @@ export async function AltBilgi() {
           <Link href={y('/iletisim')}>{t.iletisim}</Link>
           <Link href={y('/sudoku-kurallari')}>{t.kurallar}</Link>
           <Link href={y('/sudoku-cozucu')}>{t.cozucu}</Link>
+          <Link href={y('/kazik-sudoku')}>{t.kazik}</Link>
           <Link href={y('/yazdirilabilir')}>{t.yazdirilabilir}</Link>
           <Link href={y('/taktikler')}>{t.taktikler}</Link>
           <Link href={y('/gizlilik')}>{t.gizlilik}</Link>
