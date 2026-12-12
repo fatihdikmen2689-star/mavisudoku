@@ -8,8 +8,8 @@ import { yolVerisi, ldMetni, siteKokAdresi } from '../../lib/seo.ts';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
-  title: 'Sudoku çözücü: adım adım açıklamalı çözüm',
-  description: 'Ücretsiz online sudoku çözücü. Bulmacayı gir, cevabı tek tıkla gör ya da her adımın nedenini açıklayan adım adım çözümle öğren. 9×9, 6×6 ve 4×4 sudoku.',
+  title: 'Sudoku çözücü: sudoku çöz, çözümü adım adım gör',
+  description: 'Ücretsiz online sudoku çözücü: bulmacanı gir, sudoku çözümünü tek tıkla gör ya da her adımın nedenini açıklayan adım adım çözümle öğren. 9×9, 6×6 ve 4×4 sudoku.',
   alternates: { canonical: '/sudoku-cozucu' },
 };
 
@@ -36,7 +36,7 @@ export default async function CozucuSayfasi() {
         </header>
         <section className="kart"><SudokuCozucu /></section>
         <section className="kart">
-          <h2>Cevap değil, yöntem</h2>
+          <h2>Sudoku çözümü: cevap değil, yöntem</h2>
           <p>Çoğu sudoku çözücü yalnızca sonucu verir. MaviSudoku çözücüsü her adımda en kolay mantıklı hamleyi bulur ve açıklar: bir birimde kalan son boş hücre, tek aday ya da gizli tekli. Takıldığın yerde yalnızca bir adım ilerleyip bulmacanın kalanını kendin çözebilirsin.</p>
           <p>Teknikleri ayrıntılı öğrenmek için <Link href="/taktikler/sudoku-cozme-yontemleri">sudoku çözme yöntemleri</Link> rehberine, en baştan başlamak için <Link href="/taktikler/sudoku-nasil-oynanir">sudoku nasıl oynanır</Link> yazısına göz at. Kendi bulmacanı çözmek yerine yenisini istersen <Link href="/oyna/kolay">kolay</Link>, <Link href="/oyna/zor">zor</Link> ya da <Link href="/oyna/uzman">uzman sudoku</Link> oyna.</p>
         </section>

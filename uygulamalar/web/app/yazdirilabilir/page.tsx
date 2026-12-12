@@ -12,8 +12,8 @@ import { PDF_SAYFALARI } from '../../lib/pdf-sayfalari.ts';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
-  title: 'Yazdırılabilir sudoku PDF indir: ücretsiz, cevap anahtarlı',
-  description: 'Ücretsiz sudoku PDF indir ve yazdır: kolay, orta, zor, uzman ve usta seviyede 9×9 sudoku; çocuklar için 4×4 ve 6×6. Cevap anahtarı dahil, her gün yeni bulmacalar.',
+  title: 'Sudoku PDF indir: ücretsiz yazdırılabilir sudoku',
+  description: 'Ücretsiz sudoku indir ve yazdır: cevaplı sudoku bulmacaları PDF; kolay, orta, zor, uzman ve usta seviyede 9×9 sudoku; çocuklar için 4×4 ve 6×6. Cevap anahtarı dahil, her gün yeni bulmacalar.',
   alternates: { canonical: '/yazdirilabilir' },
 };
 
