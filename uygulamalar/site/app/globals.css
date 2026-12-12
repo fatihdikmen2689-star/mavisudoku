@@ -682,8 +682,15 @@ p { margin: 0; }
 /* Sağ üst: tek, sade hesap düğmesi */
 .ust-hesap { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 10px; border-radius: 999px; background: var(--gri); color: var(--metin); font-size: 13px; font-weight: 500; white-space: nowrap; transition: background .15s; }
 .ust-hesap:hover { text-decoration: none; background: #E8E8ED; }
-.ust-hesap-bos { width: 74px; background: transparent; }
+.ust-hesap-bos { width: 190px; background: transparent; }
 .ust-hesap-uye { padding: 0 12px 0 3px; max-width: 160px; }
 .ust-hesap-uye span { overflow: hidden; text-overflow: ellipsis; }
 .ust-hesap-uye i { font-style: normal; width: 26px; height: 26px; border-radius: 50%; background: var(--mavi); color: #fff; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none; }
-@media (max-width: 560px) { .ust-hesap-uye { padding: 3px; } .ust-hesap-uye span { display: none; } .ust-hesap-bos { width: 70px; } }
+@media (max-width: 560px) { .ust-hesap-uye { padding: 3px; } .ust-hesap-uye span { display: none; } .ust-hesap-bos { width: 130px; } }
+
+.ust-giris { display: inline-flex; align-items: center; gap: 14px; }
+.ust-giris-bag { font-size: 13px; color: var(--metin); white-space: nowrap; }
+.ust-giris .dar { display: none; }
+@media (max-width: 560px) { .ust-giris { gap: 10px; } .ust-giris .genis { display: none; } .ust-giris .dar { display: inline; } .ust-sag { gap: 10px; } }
+.logo { flex: none; }
+.logo svg { flex: none; }

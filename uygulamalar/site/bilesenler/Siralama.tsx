@@ -51,10 +51,10 @@ export function UstHesap() {
   if (rumuz === undefined) return <span className="ust-hesap ust-hesap-bos" aria-hidden="true" />;
   if (!rumuz) {
     return (
-      <Link href="/giris" className="ust-hesap" aria-label="Giriş yap">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8" /><path d="M4.5 20c1.4-3.6 4.2-5.3 7.5-5.3s6.1 1.7 7.5 5.3" /></svg>
-        <span>Giriş</span>
-      </Link>
+      <span className="ust-giris">
+        <Link href="/giris" className="ust-giris-bag">Giriş yap</Link>
+        <Link href="/giris?kayit=1" className="dugme dugme-kucuk"><span className="genis">Ücretsiz kaydol</span><span className="dar">Kaydol</span></Link>
+      </span>
     );
   }
   return (
