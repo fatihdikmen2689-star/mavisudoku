@@ -284,9 +284,9 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
 
   const basBilgi = (
     <div className="bilgi-satir">
-      <span><em>Hata</em> <b>{hataMetni}</b></span>
-      <span><em>Puan</em> <b>{puan}</b></span>
-      <span className="bilgi-sure"><em>Süre</em> <b aria-live="off">{sureMetni(sure)}</b>
+      <span className="bilgi-hata"><svg className="bilgi-simge" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.1 10 17 10 17Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg><em>Hata</em> <b>{hataMetni}</b></span>
+      <span className="bilgi-puan"><em>Puan</em> <b>{puan}</b></span>
+      <span className="bilgi-sure"><em className="bilgi-seviye">{SEVIYE[seviye].ad} ·</em><em className="bilgi-sure-ad">Süre</em> <b aria-live="off">{sureMetni(sure)}</b>
         {!bitti && (
           <button type="button" className="durdur" onClick={() => setDuraklat((x) => !x)} aria-label={duraklat ? 'Devam et' : 'Duraklat'}>
             {duraklat
@@ -357,7 +357,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           <div className="tuslar" data-n={n}>
             {rakamlar(n).map((v) => (
               <button key={v} type="button" className="tus" onClick={() => yaz(v)} disabled={adet[v] >= n || bitti} aria-label={`${v}${notModu ? ' not' : ''}`}>
-                {v}<small aria-hidden="true">{n - adet[v] > 0 ? n - adet[v] : ''}</small>
+                {adet[v] >= n ? <span className="tus-tamam" aria-hidden="true">✓</span> : v}<small aria-hidden="true">{n - adet[v] > 0 ? n - adet[v] : ''}</small>
               </button>
             ))}
           </div>

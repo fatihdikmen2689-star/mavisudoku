@@ -111,25 +111,92 @@ export function OdaEkrani({ kod }: { kod: string }) {
     );
   }
 
+  // Bekleme salonu
+  const sahip = d.uyeler.find((u) => u.sahip)?.rumuz ?? 'Arkadaşın';
+  const geriSayim = kalanSn !== null && kalanSn > 0;
+  const dolu = d.uyeler.length >= d.kapasite;
+  const adim = geriSayim ? 3 : !d.uyeyim ? 0 : d.uyeler.length < 2 ? 1 : 2;
+  const baslik = geriSayim ? 'Başlıyor…' : !d.uyeyim ? `${sahip} seni sudokuya çağırıyor.` : d.sahipBen ? 'Odan hazır.' : 'Odadasın.';
+  const alt = geriSayim ? 'Tahta birazdan açılacak. Hazır ol.'
+    : !d.uyeyim ? `${SEVIYE[d.seviye].ad} seviyede, ${d.kapasite} kişilik bir oda. Katıl, kurucu başlatınca herkese aynı bulmaca açılır.`
+    : d.sahipBen ? 'Kodu ya da bağlantıyı arkadaşlarına gönder. Herkes gelince Başlat’a bas.'
+    : `${sahip} başlatınca bulmaca herkese aynı anda açılacak.`;
+  const bos = Math.max(0, d.kapasite - d.uyeler.length);
+
   return (
-    <div style={{ display: 'grid', gap: 16, maxWidth: 620 }}>
-      <div className="kart" style={{ padding: 32 }}>
-        <p className="ust-baslik" style={{ fontSize: 15 }}>{SEVIYE[d.seviye].ad} · {d.uyeler.length} / {d.kapasite} kişi{d.uyeler.length >= d.kapasite ? ' · oda doldu' : ''}</p>
-        <p className="kucuk" style={{ marginTop: 6 }}>Oda kodu</p>
-        <p style={{ fontSize: 56, fontWeight: 700, letterSpacing: '.12em', lineHeight: 1.1 }} className="sayi">{kod}</p>
-        {kalanSn !== null && kalanSn > 0
-          ? <p className="h2" style={{ marginTop: 12 }}>{kalanSn}…</p>
-          : <div className="dugmeler" style={{ marginTop: 18, gap: 12 }}>
-              {!d.uyeyim && <button type="button" className="dugme" onClick={katil}>Odaya katıl</button>}
-              {d.sahipBen && <button type="button" className="dugme" onClick={basla} disabled={d.uyeler.length < 1}>Başlat</button>}
-            </div>}
-        {!(kalanSn !== null && kalanSn > 0) && d.uyeler.length < d.kapasite && <div style={{ marginTop: 18 }}><p className="kucuk" style={{ marginBottom: 8 }}>Arkadaşlarını davet et:</p>{paylasDugmeleri}</div>}
-        {d.uyeyim && !d.sahipBen && !d.baslangic && <p className="kucuk" style={{ marginTop: 14 }}>Odayı kuran kişinin başlatmasını bekliyorsun.</p>}
-        {d.sahipBen && !d.baslangic && <p className="kucuk" style={{ marginTop: 14 }}>Herkes gelince Başlat’a bas. Oda dolmadan da başlatabilirsin.</p>}
-        {hata && <p role="alert" style={{ marginTop: 12, color: 'var(--kirmizi)' }}>{hata}</p>}
-      </div>
-      <div className="kart"><h2 style={{ fontSize: 19, fontWeight: 600 }}>Oyuncular · {d.uyeler.length} / {d.kapasite}</h2>{tablo}</div>
-      {d.rumuz && <p className="kucuk">Rumuzun: <b>{d.rumuz}</b> · <Link href="/profil">değiştir</Link></p>}
+    <div className="lobi">
+      <header style={{ marginBottom: 28 }}>
+        <p className="ust-baslik" style={{ fontSize: 15 }}>{SEVIYE[d.seviye].ad} · {d.kapasite} kişilik oda</p>
+        <h1 className="h1">{baslik}</h1>
+        <p className="alt-metin" style={{ marginTop: 10, maxWidth: 640, fontSize: 19 }}>{alt}</p>
+      </header>
+
+      {d.uyeyim && !geriSayim && (
+        <ol className="lobi-adimlar" aria-label="Adımlar">
+          {['Arkadaşlarını davet et', 'Gelmelerini bekle', 'Başlat'].map((a, k) => (
+            <li key={a} className={k < adim ? 'tamam' : k === adim ? 'simdi' : ''}><span>{k < adim ? '✓' : k + 1}</span>{a}</li>
+          ))}
+        </ol>
+      )}
+
+      {geriSayim ? (
+        <div className="kart lobi-sayac"><span key={kalanSn} className="sayi">{kalanSn}</span></div>
+      ) : (
+        <div className="lobi-izgara">
+          <section className="kart lobi-kart" aria-label="Davet">
+            <p className="kucuk">Oda kodu</p>
+            <p className="lobi-kod sayi">{kod}</p>
+            {!d.uyeyim ? (
+              <button type="button" className="dugme lobi-ana" onClick={katil}>Odaya katıl</button>
+            ) : dolu ? (
+              <p className="kucuk" style={{ fontSize: 15 }}>Oda doldu, herkes burada.</p>
+            ) : (
+              <>
+                <p className="kucuk" style={{ fontSize: 15, margin: '4px 0 14px' }}>Arkadaşın bu kodu “Odaya katıl” kısmına yazar ya da aşağıdaki bağlantıya dokunur.</p>
+                {paylasDugmeleri}
+              </>
+            )}
+          </section>
+
+          <section className="kart lobi-kart" aria-label="Oyuncular">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+              <h2 style={{ fontSize: 19, fontWeight: 600 }}>Oyuncular</h2>
+              <span className="sayi" style={{ fontSize: 15, color: 'var(--ikincil)' }}>{d.uyeler.length} / {d.kapasite}</span>
+            </div>
+            <ul className="lobi-oyuncular">
+              {d.uyeler.map((u) => (
+                <li key={u.rumuz}>
+                  <span className="lobi-avatar" style={{ background: u.ben ? 'var(--mavi)' : 'var(--metin)' }}>{u.rumuz.slice(0, 1)}</span>
+                  <span style={{ fontWeight: u.ben ? 600 : 400 }}>{u.rumuz}{u.ben ? ' (sen)' : ''}</span>
+                  <span className="kucuk" style={{ marginLeft: 'auto' }}>{u.sahip ? 'Kurucu' : u.cevrimici ? 'Hazır' : 'Ayrıldı'}</span>
+                </li>
+              ))}
+              {Array.from({ length: bos }, (_, k) => (
+                <li key={`bos${k}`} className="bos">
+                  <span className="lobi-avatar">?</span>
+                  <span>Bekleniyor<span className="noktalar" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      )}
+
+      {d.uyeyim && !geriSayim && (
+        <div className="lobi-alt">
+          {d.sahipBen ? (
+            <>
+              <button type="button" className="dugme lobi-ana" onClick={basla}>Başlat · {d.uyeler.length} kişi</button>
+              <p className="kucuk">{d.uyeler.length < 2 ? 'Tek başına da başlatabilirsin, ama arkadaşını beklemek daha eğlenceli.' : dolu ? 'Herkes hazır.' : 'Oda dolmadan da başlatabilirsin.'}</p>
+            </>
+          ) : (
+            <p className="lobi-bekle"><i className="nabiz" />{sahip} başlatmayı bekliyor…</p>
+          )}
+        </div>
+      )}
+
+      {hata && <p role="alert" style={{ marginTop: 14, color: 'var(--kirmizi)' }}>{hata}</p>}
+      {d.rumuz && <p className="kucuk" style={{ marginTop: 24 }}>Rumuzun: <b>{d.rumuz}</b> · <Link href="/profil">değiştir</Link></p>}
     </div>
   );
 }
