@@ -42,19 +42,24 @@ export function OdaGiris() {
   return (
     <div className="oda-giris">
       <section className="kart oda-kur" aria-labelledby="kur-b">
-        <h2 id="kur-b" className="h3">Oda kur</h2>
-        <div className="oda-alan">
-          <span className="oda-etiket"><i>1</i>Seviye</span>
-          <div className="secenek-grup" role="radiogroup" aria-label="Seviye">
-            {SEVIYE_SIRASI.map((s) => <label key={s}><input type="radio" name="oda-seviye" checked={seviye === s} onChange={() => setSeviye(s)} /><span>{SEVIYE[s].ad}</span></label>)}
-          </div>
+        <div>
+          <h2 id="kur-b" className="h3">Oda kur</h2>
+          <p className="oda-alt">Seviyeyi ve kişi sayısını seç, kodu paylaş.</p>
         </div>
-        <div className="oda-alan">
-          <span className="oda-etiket"><i>2</i>Kaç kişilik?</span>
-          <div className="sayac-secici" role="group" aria-label="Kişi sayısı">
-            <button type="button" onClick={() => setKapasite((k) => Math.max(2, k - 1))} disabled={kapasite <= 2} aria-label="Bir kişi azalt">−</button>
-            <output aria-live="polite"><b>{kapasite}</b> kişi</output>
-            <button type="button" onClick={() => setKapasite((k) => Math.min(8, k + 1))} disabled={kapasite >= 8} aria-label="Bir kişi artır">+</button>
+        <div className="oda-panel">
+          <div className="oda-satir oda-satir-dikey">
+            <span className="oda-etiket">Seviye</span>
+            <div className="seviye-izgara" role="radiogroup" aria-label="Seviye">
+              {SEVIYE_SIRASI.map((s) => <label key={s}><input type="radio" name="oda-seviye" checked={seviye === s} onChange={() => setSeviye(s)} /><span>{SEVIYE[s].ad}</span></label>)}
+            </div>
+          </div>
+          <div className="oda-satir">
+            <span className="oda-etiket">Kişi sayısı</span>
+            <div className="sayac-secici" role="group" aria-label="Kişi sayısı">
+              <button type="button" onClick={() => setKapasite((k) => Math.max(2, k - 1))} disabled={kapasite <= 2} aria-label="Bir kişi azalt">−</button>
+              <output aria-live="polite">{kapasite}</output>
+              <button type="button" onClick={() => setKapasite((k) => Math.min(8, k + 1))} disabled={kapasite >= 8} aria-label="Bir kişi artır">+</button>
+            </div>
           </div>
         </div>
         <button type="button" className="dugme oda-dugme" onClick={kur} disabled={bekle}>{bekle ? 'Kuruluyor…' : `${kapasite} kişilik ${SEVIYE[seviye].ad.toLocaleLowerCase('tr')} oda kur`}</button>

@@ -514,15 +514,8 @@ p { margin: 0; }
 .canli-cip i { width: 8px; height: 8px; border-radius: 50%; background: #25D366; display: inline-block; }
 .canli-cip b { color: var(--metin); font-weight: 600; }
 .oda-giris { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: stretch; }
-.oda-kur { padding: 36px; display: flex; flex-direction: column; gap: 26px; }
+.oda-kur { padding: 32px; display: flex; flex-direction: column; gap: 20px; }
 .oda-alan { display: flex; flex-direction: column; gap: 12px; }
-.oda-etiket { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
-.oda-etiket i { font-style: normal; width: 24px; height: 24px; border-radius: 50%; background: var(--metin); color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; }
-.sayac-secici { display: inline-flex; align-items: center; gap: 6px; background: #fff; border-radius: 999px; padding: 6px; align-self: flex-start; }
-.sayac-secici button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--gri); font-size: 24px; line-height: 1; cursor: pointer; color: var(--metin); }
-.sayac-secici button:disabled { opacity: .3; cursor: default; }
-.sayac-secici output { min-width: 104px; text-align: center; font-size: 17px; color: var(--ikincil); }
-.sayac-secici output b { font-size: 30px; font-weight: 700; color: var(--metin); letter-spacing: -.02em; margin-right: 4px; font-variant-numeric: tabular-nums; }
 .oda-dugme { padding: 15px 28px; font-size: 17px; font-weight: 500; align-self: flex-start; }
 .oda-katil { border-radius: 22px; background: var(--mavi); color: #fff; padding: 36px; display: flex; flex-direction: column; gap: 14px; }
 .oda-katil p { color: rgba(255,255,255,.85); font-size: 16px; }
@@ -664,3 +657,24 @@ p { margin: 0; }
   .kural-karolar > figure { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px; }
   .kural-karolar figcaption b { margin-top: 0; font-size: 18px; }
 }
+
+/* Oda kur: sade, gruplu satırlar */
+.oda-alt { margin-top: 6px; font-size: 15px; color: var(--ikincil); }
+.oda-panel { background: #fff; border-radius: 18px; }
+.oda-satir { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; }
+.oda-satir + .oda-satir { border-top: 1px solid var(--cizgi); }
+.oda-satir-dikey { flex-direction: column; align-items: stretch; gap: 12px; }
+.oda-etiket { font-size: 15px; font-weight: 600; }
+.seviye-izgara { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.seviye-izgara label { position: relative; }
+.seviye-izgara input { position: absolute; opacity: 0; pointer-events: none; }
+.seviye-izgara span { display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 10px; background: var(--gri); font-size: 14px; color: var(--metin); cursor: pointer; transition: background .15s, color .15s; white-space: nowrap; }
+.seviye-izgara span:hover { background: #EBEBF0; }
+.seviye-izgara input:checked + span { background: var(--mavi); color: #fff; font-weight: 600; }
+.seviye-izgara input:focus-visible + span { outline: 2px solid var(--mavi); outline-offset: 2px; }
+.sayac-secici { display: inline-flex; align-items: center; background: var(--gri); border-radius: 999px; padding: 3px; }
+.sayac-secici button { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #fff; font-size: 20px; line-height: 1; cursor: pointer; color: var(--metin); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.sayac-secici button:disabled { opacity: .35; cursor: default; box-shadow: none; }
+.sayac-secici output { min-width: 40px; text-align: center; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.oda-kur .oda-dugme, .oda-katil .oda-dugme { align-self: stretch; }
+@media (max-width: 380px) { .seviye-izgara span { font-size: 13px; } }
