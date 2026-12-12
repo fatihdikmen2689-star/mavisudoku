@@ -272,7 +272,7 @@ html.kaydirildi .oyun-cubuk { box-shadow: 0 1px 0 var(--cizgi); }
 
 /* Masaüstü: tahta ekran yüksekliğine sığar (aşağı kaydırmadan bütün tahta görünür) */
 @media (min-width: 1080px) {
-  html:not(.oyun-modu) .oyun-sayfa { --tb: clamp(420px, calc(100dvh - var(--ust-h, 64px) - 250px), 620px); }
+  html:not(.oyun-modu) .oyun-sayfa { --tb: clamp(420px, calc(100dvh - var(--ust-h, 64px) - 250px), 600px); }
   html:not(.oyun-modu) .oyun-duzen { grid-template-columns: var(--tb) clamp(280px, 30%, 340px); justify-content: center; align-items: start; }
   .oyun-duzen > .kontrol > .kontrol-panel { flex: none; }
   .kontrol-panel .rakam { min-height: 0; aspect-ratio: 1 / 1; }
