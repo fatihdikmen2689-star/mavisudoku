@@ -9,6 +9,8 @@ export type Bolum = { baslik?: string; paragraflar?: string[]; liste?: string[];
 export type Taktik = {
   slug: string;
   baslik: string;
+  /** Google'da görünen başlık; baslik 60 karakteri aşınca kısa hâli */
+  seoBaslik?: string;
   kisaAd: string;
   seviye: SeviyeId;
   ozet: string;
@@ -20,6 +22,7 @@ export const TAKTIKLER: Taktik[] = [
   {
     slug: 'sudoku-nasil-oynanir',
     baslik: 'Sudoku nasıl oynanır? Kurallar ve adım adım örnek çözüm',
+    seoBaslik: 'Sudoku nasıl oynanır? Kurallar ve örnek çözüm',
     kisaAd: 'Başlangıç rehberi',
     seviye: 'kolay',
     ozet: 'Sudoku kuralları, adım adım örnek çözüm, ilk hamleler ve takılmadan ilerlemenin üç alışkanlığı.',

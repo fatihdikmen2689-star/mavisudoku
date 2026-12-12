@@ -13,7 +13,7 @@ import { sayi } from '../../lib/bicim.ts';
 import { mucadeleSiralama, GUNLUK_RAKIP_SINIRI, type MucadeleDonemi } from '../../sunucu/mucadele.ts';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Genel sıralama', description: 'MaviSudoku genel sıralaması: en çok puan toplayan oyuncular ve en çok mücadele kazananlar.', alternates: { canonical: '/siralama' } };
+export const metadata: Metadata = { title: 'Sudoku sıralaması: en iyi oyuncular', description: 'MaviSudoku sudoku sıralaması: en çok puan toplayan oyuncular ve en çok mücadele kazananlar.', alternates: { canonical: '/siralama' } };
 
 const SEKME: Record<Donem, string> = { gun: 'Bugün', hafta: 'Bu hafta', tum: 'Tüm zamanlar' };
 const MSEKME: Record<MucadeleDonemi, string> = { ay: 'Bu ay', 'gecen-ay': 'Geçen ay', tum: 'Tüm zamanlar' };

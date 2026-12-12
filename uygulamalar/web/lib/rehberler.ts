@@ -5,6 +5,7 @@ export const REHBERLER: Taktik[] = [
   {
     slug: 'sudoku-ipuclari',
     baslik: 'Sudoku ipuçları ve püf noktaları: daha hızlı çözmek için 10 öneri',
+    seoBaslik: 'Sudoku ipuçları: daha hızlı çözmek için 10 öneri',
     kisaAd: 'Sudoku ipuçları',
     seviye: 'orta',
     ozet: 'Taramadan not almaya, süreni kısaltan ve hatalarını azaltan on alışkanlık.',

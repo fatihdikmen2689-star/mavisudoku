@@ -31,8 +31,10 @@ export default async function OynaSayfasi({ params, searchParams }: { params: Pr
       <section className="seviye-bilgi" aria-label="Seviye hakkında">
         <h1>{SEVIYE_ICERIK[seviye].h1}</h1>
         <p>{SEVIYE_SEO[seviye].aciklama}</p>
+        <h2>{SEVIYE_UI[seviye].ad} sudoku nasıl çözülür?</h2>
         {SEVIYE_ICERIK[seviye].paragraflar.map((x) => <p key={x}>{x}</p>)}
-        <p>İlgili: {SEVIYE_ICERIK[seviye].baglantilar.map(([ad, yol], k) => <span key={yol + ad}>{k ? ' · ' : ''}<Link href={yol}>{ad}</Link></span>)} · <Link href="/seviyeler">Tüm seviyeler</Link></p>
+        <h2>{SEVIYE_UI[seviye].ad} sudoku için rehberler</h2>
+        <p>{SEVIYE_ICERIK[seviye].baglantilar.map(([ad, yol], k) => <span key={yol + ad}>{k ? ' · ' : ''}<Link href={yol}>{ad}</Link></span>)} · <Link href="/seviyeler">Tüm seviyeler</Link></p>
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(yolVerisi([['MaviSudoku', '/'], ['Seviyeler', '/seviyeler'], [SEVIYE_UI[seviye].ad, `/oyna/${seviye}`]])) }} />
     </>

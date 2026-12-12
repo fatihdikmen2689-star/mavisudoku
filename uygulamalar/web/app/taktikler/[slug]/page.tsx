@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const t = taktikBul((await params).slug);
-  return t ? { title: t.baslik, description: t.ozet, alternates: { canonical: `/taktikler/${t.slug}` }, openGraph: { type: 'article', title: t.baslik, description: t.ozet } } : {};
+  return t ? { title: t.seoBaslik ?? t.baslik, description: t.ozet, alternates: { canonical: `/taktikler/${t.slug}` }, openGraph: { type: 'article', title: t.seoBaslik ?? t.baslik, description: t.ozet } } : {};
 }
 
 /** Açık arka planda beyaz yazı okunmaz: parlaklığa göre yazı rengi */

@@ -25,7 +25,7 @@ export function anaSayfaVerisi(sss: { s: string; c: string }[]) {
     '@context': 'https://schema.org',
     '@graph': [
       kurumVerisi(),
-      { '@type': 'WebSite', '@id': `${site}/#site`, name: 'MaviSudoku', alternateName: 'Mavi Sudoku', url: site, inLanguage: 'tr', publisher: { '@id': `${site}/#kurum` } },
+      { '@type': 'WebSite', '@id': `${site}/#site`, name: 'MaviSudoku', alternateName: ['Mavi Sudoku', 'Mavi Su Doku'], url: site, inLanguage: 'tr', publisher: { '@id': `${site}/#kurum` } },
       {
         '@type': 'WebApplication',
         name: 'MaviSudoku',
@@ -54,6 +54,7 @@ export function yolVerisi(adimlar: [string, string][]) {
 
 export const ANA_SAYFA_SSS: { s: string; c: string }[] = [
   { s: 'Sudoku nedir?', c: 'Sudoku, 9×9 bir ızgarada her satır, her sütun ve her 3×3 kutuya 1\'den 9\'a kadar rakamları birer kez yerleştirmeye dayanan bir mantık bulmacasıdır. Matematik bilgisi gerektirmez; rakamlar yalnızca sembol olarak kullanılır. Adı Japoncadır ve kabaca "tek rakam" anlamına gelir.' },
+  { s: 'Sudoku mu, su doku mu?', c: 'Doğru yazımı bitişik "sudoku"dur. "Su doku", "sudoko" ya da "sodoku" diye aratılan da aynı bulmacadır. Kelime, Japonca "rakamlar tek olmalı" anlamına gelen bir ifadenin kısaltmasıdır.' },
   { s: 'MaviSudoku ücretsiz mi?', c: 'Evet. Tüm bulmacalar, seviyeler, günün sudokusu ve arkadaşlarla mücadele ücretsizdir. Üye olmadan hemen oynayabilirsin; üye olursan ilerlemen ve sıralamadaki yerin kaybolmaz.' },
   { s: 'Sudoku nasıl oynanır?', c: '9×9 ızgarada her satır, her sütun ve her 3×3 kutu 1\'den 9\'a kadar rakamları birer kez içermelidir. Verilen rakamlardan yola çıkarak boş hücreleri mantıkla doldurursun; tahmin gerekmez.' },
   { s: 'Sudoku nasıl çözülür?', c: 'Önce satır, sütun ve kutuları tarayıp bir rakamın gidebileceği tek yeri ararsın. Bu yetmediğinde boş hücrelere olası rakamları not alırsın ve notları eleyerek ilerlersin. Zor bulmacalarda işaretleme, aday çiftleri ve X-Wing gibi teknikler devreye girer; hiçbirinde tahmin gerekmez.' },
