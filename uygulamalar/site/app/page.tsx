@@ -32,7 +32,7 @@ const KURALLAR = [
 const KISAYOL = [
   { ust: 'Her gün yeni', b: 'Günün sudokusu', m: 'Herkes aynı bulmacayı çözer, sıralamaya girersin.', href: '/gunluk', koyu: false },
   { ust: '2–8 kişi', b: 'Arkadaşınla oyna', m: 'Oda kur, WhatsApp’tan paylaş. İlk bitiren kazanır.', href: '/arkadas', koyu: true },
-  { ust: 'Killer sudoku', b: 'Kazık sudoku', m: 'Kafes toplamlarıyla çözülen sudoku.', href: '/kazik-sudoku', koyu: false },
+  { ust: 'Puan tablosu', b: 'Sıralama', m: 'Bugünün, haftanın ve tüm zamanların en iyileri.', href: '/siralama', koyu: false },
 ];
 
 const YAZILAR: [string, string, string][] = [

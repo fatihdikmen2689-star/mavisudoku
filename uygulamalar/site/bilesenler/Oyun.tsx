@@ -26,7 +26,7 @@ type Hamle = { i: number; deger: number; not: number };
 const rakamlar = (n: number) => Array.from({ length: n }, (_, k) => k + 1);
 const bitVar = (m: number, v: number) => (m & (1 << v)) !== 0;
 
-function Simge({ ad }: { ad: 'geri' | 'sil' | 'not' | 'ipucu' }) {
+export function Simge({ ad }: { ad: 'geri' | 'sil' | 'not' | 'ipucu' }) {
   const ortak = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   if (ad === 'geri') return <svg viewBox="0 0 20 20" aria-hidden="true"><path {...ortak} d="M7 5 3 9l4 4" /><path {...ortak} d="M3 9h9a5 5 0 0 1 0 10h-2" /></svg>;
   if (ad === 'sil') return <svg viewBox="0 0 20 20" aria-hidden="true"><path {...ortak} d="M7 4h10v12H7l-5-6z" /><path {...ortak} d="m10 8 4 4m0-4-4 4" /></svg>;

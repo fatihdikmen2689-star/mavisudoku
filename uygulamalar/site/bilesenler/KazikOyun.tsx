@@ -1,14 +1,18 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Kafes } from '@mavisudoku/motor';
+import { useRouter } from 'next/navigation';
 import { sureMetni } from '../lib/tarih.ts';
+import { Simge } from './Oyun.tsx';
 
 /** Kazık (killer) sudoku: klasik kurallar + kafes toplamları; kafeste rakam tekrar etmez. İlerleme cihazda saklanır. */
 interface Durum { g: number[]; n: number[]; s: number; bitti: boolean; hata: number }
 
 const bitVar = (m: number, v: number) => (m & (1 << v)) !== 0;
 
-export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik }: { kafesler: Kafes[]; verilen: string; cozum: string; anahtar: string; baslik: string }) {
+export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye }: { kafesler: Kafes[]; verilen: string; cozum: string; anahtar: string; baslik: string; seviye: 'kolay' | 'zor' }) {
+  const router = useRouter();
+  const [duraklat, setDuraklat] = useState(false);
   const ver = useMemo(() => [...verilen].map(Number), [verilen]);
   const coz = useMemo(() => [...cozum].map(Number), [cozum]);
   const kafesOf = useMemo(() => {
@@ -36,10 +40,10 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik }: { kafes
   }, [depo, bos]);
   useEffect(() => { if (yuklendi.current) try { localStorage.setItem(depo, JSON.stringify(d)); } catch { /* kapalı */ } }, [d, depo]);
   useEffect(() => {
-    if (d.bitti) return;
+    if (d.bitti || duraklat) return;
     const t = setInterval(() => { if (document.visibilityState === 'visible') setD((x) => (x.bitti ? x : { ...x, s: x.s + 1 })); }, 1000);
     return () => clearInterval(t);
-  }, [d.bitti]);
+  }, [d.bitti, duraklat]);
 
   const koy = useCallback((v: number) => {
     const i = secili;
@@ -102,10 +106,30 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik }: { kafes
 
   const sd = secili >= 0 ? d.g[secili] : 0;
   const kalan = d.g.filter((x, k) => x !== coz[k]).length;
+  const adet = useMemo(() => {
+    const a = new Array(10).fill(0);
+    d.g.forEach((v, k) => { if (v && v === coz[k]) a[v]++; });
+    return a;
+  }, [d.g, coz]);
+  const yeniOyun = () => {
+    const t = Math.floor(Math.random() * 2 ** 31) + 1;
+    router.push(`/kazik-sudoku?${new URLSearchParams({ ...(seviye === 'kolay' ? { seviye } : {}), b: String(t) })}`);
+  };
 
   return (
     <div className="oyun">
       <div className="oyun-tahta">
+        <div className="bilgi-satir">
+          <span className="bilgi-hata"><em>Hata</em> <b>{d.hata}</b></span>
+          <span className="bilgi-puan"><em>Kafes</em> <b>{kafesler.length}</b></span>
+          <span className="bilgi-sure"><em className="bilgi-seviye">Kazık · {seviye === 'kolay' ? 'Kolay' : 'Zor'} ·</em><em className="bilgi-sure-ad">Süre</em> <b>{sureMetni(d.s)}</b>
+            {!d.bitti && (
+              <button type="button" className="durdur" onClick={() => setDuraklat((x) => !x)} aria-label={duraklat ? 'Devam et' : 'Duraklat'}>
+                {duraklat ? <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5l8 5-8 5z" fill="currentColor" /></svg> : <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5v10M13 5v10" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>}
+              </button>
+            )}
+          </span>
+        </div>
         <div className="tahta kazik" data-n={9} style={{ ['--n' as string]: 9 }} role="grid" aria-label={`Kazık sudoku ${baslik}`}>
           {Array.from({ length: 81 }, (_, i) => {
             const r = Math.floor(i / 9), c = i % 9, k = kafesOf[i];
@@ -119,7 +143,7 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik }: { kafes
                 aria-label={`${r + 1}. satır ${c + 1}. sütun${toplam ? `, kafes toplamı ${toplam}` : ''}${d.g[i] ? `, ${d.g[i]}` : ', boş'}`}>
                 <span className={`kafes ${kenar}`} aria-hidden="true" />
                 {toplam !== undefined && <span className="kafes-toplam" aria-hidden="true">{toplam}</span>}
-                {d.g[i] ? d.g[i] : d.n[i] ? (
+                {duraklat ? '' : d.g[i] ? d.g[i] : d.n[i] ? (
                   <span className="notlar" aria-hidden="true" style={{ inset: '12px 3px 3px' }}>
                     {Array.from({ length: 9 }, (_, x) => <span key={x}>{bitVar(d.n[i], x + 1) ? x + 1 : ''}</span>)}
                   </span>
@@ -128,29 +152,35 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik }: { kafes
             );
           })}
         </div>
-      </div>
-      <div className="oyun-panel">
-        <div className="oyun-bas">
-          <div>
-            <p className="kucuk">Kazık sudoku · {baslik}</p>
-            <p className="oyun-sure">{sureMetni(d.s)}</p>
+        {duraklat && (
+          <div className="perde">
+            <p className="h3">Duraklatıldı</p>
+            <button type="button" className="dugme" onClick={() => setDuraklat(false)}>Devam et</button>
           </div>
+        )}
+      </div>
+
+      <div className="oyun-panel">
+        <div className="araclar" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+          <button type="button" className="arac" onClick={geriAl} disabled={!gecmis.length || d.bitti}><span className="arac-yuvar"><Simge ad="geri" /></span>Geri al</button>
+          <button type="button" className="arac" onClick={sil} disabled={d.bitti}><span className="arac-yuvar"><Simge ad="sil" /></span>Sil</button>
+          <button type="button" className="arac" aria-pressed={notModu} onClick={() => setNotModu((m) => !m)} disabled={d.bitti}><span className="arac-yuvar"><Simge ad="not" /><i className="rozet">{notModu ? 'AÇIK' : 'KAPALI'}</i></span>Not</button>
         </div>
         <div className="tuslar" data-n={9}>
-          {Array.from({ length: 9 }, (_, k) => <button key={k} type="button" className="tus" onClick={() => koy(k + 1)} disabled={d.bitti}>{k + 1}</button>)}
+          {Array.from({ length: 9 }, (_, k) => (
+            <button key={k} type="button" className="tus" onClick={() => koy(k + 1)} disabled={d.bitti || adet[k + 1] >= 9}>
+              {adet[k + 1] >= 9 ? <span className="tus-tamam" aria-hidden="true">✓</span> : k + 1}<small aria-hidden="true">{9 - adet[k + 1] > 0 ? 9 - adet[k + 1] : ''}</small>
+            </button>
+          ))}
         </div>
-        <div className="dugmeler" style={{ gap: 8 }}>
-          <button type="button" className="dugme dugme-gri" style={{ padding: '9px 16px', fontSize: 15 }} onClick={geriAl} disabled={!gecmis.length || d.bitti}>Geri al</button>
-          <button type="button" className="dugme dugme-gri" style={{ padding: '9px 16px', fontSize: 15 }} onClick={sil} disabled={d.bitti}>Sil</button>
-          <button type="button" className={`dugme ${notModu ? 'dugme-koyu' : 'dugme-gri'}`} style={{ padding: '9px 16px', fontSize: 15 }} aria-pressed={notModu} onClick={() => setNotModu((m) => !m)}>Not {notModu ? 'açık' : ''}</button>
+        <button type="button" className="dugme yeni-oyun" onClick={yeniOyun}>Yeni oyun</button>
+        <div className="panel-alt">
+          <span>Kalan <b>{kalan}</b></span>
+          <button type="button" onClick={() => { setD(bos()); setGecmis([]); }}>Baştan başla</button>
         </div>
-        <dl className="oyun-durum">
-          <div><dt>Kalan</dt><dd>{kalan}</dd></div>
-          <div><dt>Hata</dt><dd>{d.hata}</dd></div>
-          <div><dt>Kafes</dt><dd>{kafesler.length}</dd></div>
-        </dl>
-        <button type="button" onClick={() => { setD(bos()); setGecmis([]); }} style={{ alignSelf: 'flex-start', background: 'none', border: 0, padding: 0, color: 'var(--ikincil)', cursor: 'pointer', fontSize: 15 }}>Baştan başla</button>
+        <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>Klavye: 1–9 rakam, oklar hareket, N not, ⌫ sil, Ctrl+Z geri al. İlerlemen bu cihazda kaydedilir.</p>
       </div>
+
       <dialog ref={diyalog} className="diyalog" aria-labelledby="kazik-bitti">
         <p className="ust-baslik" style={{ marginBottom: 4 }}>Kazık sudoku · {baslik}</p>
         <h2 id="kazik-bitti" className="h3" style={{ fontSize: 34 }}>Çözdün.</h2>
@@ -159,7 +189,10 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik }: { kafes
           <div><dt>Hata</dt><dd>{d.hata}</dd></div>
           <div><dt>Kafes</dt><dd>{kafesler.length}</dd></div>
         </dl>
-        <div className="dugmeler"><button type="button" className="dugme" onClick={() => diyalog.current?.close()}>Kapat</button></div>
+        <div className="dugmeler">
+          <button type="button" className="dugme" onClick={() => { diyalog.current?.close(); yeniOyun(); }}>Yeni oyun</button>
+          <button type="button" className="dugme dugme-gri" onClick={() => diyalog.current?.close()}>Kapat</button>
+        </div>
       </dialog>
     </div>
   );

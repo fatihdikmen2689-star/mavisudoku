@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { KazikOyun } from '../../bilesenler/KazikOyun.tsx';
-import { KazikYeni } from '../../bilesenler/KazikYeni.tsx';
-import { SayfaBasi, Sss } from '../../bilesenler/Bolumler.tsx';
+import { Sss } from '../../bilesenler/Bolumler.tsx';
 import { Reklam, ReklamBolumu } from '../../bilesenler/Reklam.tsx';
 import { kazikBulmacasi, gununKazikTohumu } from '../../sunucu/kazik.ts';
 import { ldMetni, siteKokAdresi } from '../../lib/icerik/seo.ts';
@@ -41,18 +40,21 @@ export default async function KazikSudoku({ searchParams }: { searchParams: Prom
   const app = { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'MaviSudoku kazık sudoku', url: `${siteKokAdresi()}/kazik-sudoku`, applicationCategory: 'GameApplication', operatingSystem: 'Web', inLanguage: 'tr', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' } };
   return (
     <main>
-      <div className="kap-genis">
-        <SayfaBasi yol={[['MaviSudoku', '/'], ['Kazık sudoku', '/kazik-sudoku']]} baslik="Kazık sudoku"
-          aciklama="Killer sudoku. Noktalı kafesin köşesindeki sayı, içindeki rakamların toplamı. Sudoku kurallarına uy, toplamları tuttur, kafeste rakam tekrar etme." />
+      <section className="kap-genis oyun-sayfa" aria-labelledby="kz-baslik">
+        <header className="ana-bas">
+          <div>
+            <h1 id="kz-baslik" className="ana-h1">Kazık sudoku</h1>
+            <p className="ana-alt">Killer sudoku: kafesteki rakamların toplamı köşede yazar, kafeste rakam tekrar etmez.</p>
+          </div>
+        </header>
         <nav aria-label="Kazık sudoku seviyesi" className="seviye-sekme" style={{ alignItems: 'center' }}>
           <Link href={adres('kolay', gunluk ? undefined : tohum)} aria-current={seviye === 'kolay' ? 'page' : undefined} rel="nofollow">Kolay</Link>
           <Link href={adres('zor', gunluk ? undefined : tohum)} aria-current={seviye === 'zor' ? 'page' : undefined} rel="nofollow">Zor</Link>
-          <span className="kucuk" style={{ marginLeft: 12 }}>{gunluk ? 'Günün kazık sudokusu' : `Bulmaca #${tohum}`}</span>
+          <span className="kucuk" style={{ marginLeft: 8 }}>{gunluk ? 'Günün kazık sudokusu' : `Bulmaca #${tohum}`}</span>
           {!gunluk && <Link href={adres(seviye)} style={{ background: 'none', color: 'var(--mavi)' }}>Günün bulmacası</Link>}
-          <KazikYeni seviye={seviye} />
         </nav>
-        <KazikOyun key={`${seviye}:${tohum}`} kafesler={b.kafesler} verilen={b.verilen} cozum={b.cozum} anahtar={`${seviye}:${tohum}`} baslik={gunluk ? 'Günün bulmacası' : `#${tohum}`} />
-      </div>
+        <KazikOyun key={`${seviye}:${tohum}`} kafesler={b.kafesler} verilen={b.verilen} cozum={b.cozum} anahtar={`${seviye}:${tohum}`} baslik={gunluk ? 'Günün bulmacası' : `#${tohum}`} seviye={seviye} />
+      </section>
       <div style={{ marginTop: 72 }}><ReklamBolumu /></div>
       <section className="kap-dar makale" style={{ paddingTop: 24 }}>
         <h2 style={{ marginTop: 0 }}>Kazık sudoku kuralları</h2>

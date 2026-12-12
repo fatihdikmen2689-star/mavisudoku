@@ -10,7 +10,6 @@ export const MENU: [string, string][] = [
   ['Seviyeler', '/seviyeler'],
   ['Sıralama', '/siralama'],
   ['Arkadaşla', '/arkadas'],
-  ['Kazık sudoku', '/kazik-sudoku'],
   ['Öğren', '/taktikler'],
   ['Yazdır', '/yazdirilabilir'],
   ['Blog', '/blog'],
