@@ -72,6 +72,8 @@ CREATE TABLE IF NOT EXISTS y_oda_uye (
 // Tek bağlantı: Next.js sunucusunun bütün parçaları aynı havuzu kullanır
 const g = globalThis as unknown as { __msVt?: Promise<Veritabani> | null };
 
+const ESKI_TABLOLAR = ['arkadaslar', 'ayarlar', 'bildirim_abonelikleri', 'bulmacalar', 'cevrimici', 'engeller', 'eslesme_kuyrugu', 'giris_denemeleri', 'google_bekleyen', 'gunluk', 'gunluk_ziyaretci', 'hata_kayitlari', 'kullanicilar', 'mac_ilerleme', 'maclar', 'misafirler', 'oda_oyunculari', 'odalar', 'olaylar', 'oturumlar', 'oyunlar', 'sema_surumu', 'sifre_sifirlama', 'yonetim_kayitlari', 'yorumlar'];
+
 async function ac(): Promise<Veritabani> {
   let vt: Veritabani;
   if (process.env.DATABASE_URL) {
@@ -93,6 +95,14 @@ async function ac(): Promise<Veritabani> {
     await vt.sorgu("DELETE FROM y_oyuncu WHERE son_gorulme < now() - interval '2 years'");
     await vt.sorgu("DELETE FROM y_oda WHERE olusturma < now() - interval '7 days'");
   } catch { /* temizlik başarısızsa açılışı engellemesin */ }
+  // Bir kerelik: eski sitenin tablolarını sil (sahibi onayladı, 12.12.2026). Yalnızca ortam değişkeniyle çalışır.
+  if (process.env.ESKI_TABLOLARI_SIL === 'onaylandi') {
+    try {
+      await vt.sorgu(`DROP TABLE IF EXISTS ${ESKI_TABLOLAR.join(', ')} CASCADE`);
+      const kalan = await vt.sorgu<{ s: string }>("SELECT count(*)::text AS s FROM information_schema.tables WHERE table_schema = 'public' AND table_name = ANY($1)", [ESKI_TABLOLAR]);
+      console.log(`[eski-tablolar] silindi, kalan: ${kalan[0]?.s}`);
+    } catch (e) { console.error('[eski-tablolar] silinemedi', e); }
+  }
   return vt;
 }
 
