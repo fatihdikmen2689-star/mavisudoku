@@ -78,7 +78,7 @@ export async function sifirlamaIste(epostaHam: string, kok: string, ip: string):
   await vt.sorgu('DELETE FROM y_sifirlama WHERE oyuncu_id = $1 OR son < now()', [o.id]);
   await vt.sorgu("INSERT INTO y_sifirlama (ozet, oyuncu_id, son) VALUES ($1, $2, now() + interval '1 hour')", [ozet(jeton), o.id]);
   const baglanti = `${kok}/sifre-yenile?t=${jeton}`;
-  await postaGonder(eposta, 'MaviSudoku şifre sıfırlama',
+  void postaGonder(eposta, 'MaviSudoku şifre sıfırlama',
     `Merhaba ${o.rumuz},\n\nMaviSudoku şifreni sıfırlamak için aşağıdaki bağlantıya tıkla. Bağlantı 1 saat geçerlidir.\n\n${baglanti}\n\nBu isteği sen yapmadıysan bu e-postayı yok sayabilirsin; şifren değişmez.\n\nMaviSudoku`);
 }
 

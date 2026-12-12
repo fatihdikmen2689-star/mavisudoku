@@ -27,7 +27,7 @@ export interface Istatistik {
   gunler: string[];
   cozulenler: string[];
   toplamPuan: number;
-  /** Puan ölçeği sürümü (5 = 12.12.2026 sonrası) */
+  /** Puan ölçeği sürümü (75 = güncel ölçek) */
   olcek?: number;
 }
 
@@ -57,7 +57,7 @@ export function kayitYaz(kimlik: string, k: OyunKaydi) {
 
 export const istatistikOku = (): Istatistik => {
   const s: Istatistik = { ...BOS, ...(oku<Istatistik>('istatistik') ?? {}) };
-  if (s.olcek !== 5) { s.toplamPuan = (s.toplamPuan ?? 0) * 5; s.olcek = 5; yaz('istatistik', s); }
+  if (s.olcek !== 75) { s.toplamPuan = (s.toplamPuan ?? 0) * (s.olcek === 5 ? 15 : 75); s.olcek = 75; yaz('istatistik', s); }
   return s;
 };
 

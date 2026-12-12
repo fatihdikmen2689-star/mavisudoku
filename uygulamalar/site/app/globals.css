@@ -602,8 +602,8 @@ p { margin: 0; }
 @media (max-width: 1100px) { .yon-kutular { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .yon-kutular { grid-template-columns: repeat(2, minmax(0, 1fr)); } .yon-izgara { grid-template-columns: 1fr; } }
 /* Giriş sayfası */
-.giris-duzen { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); grid-template-areas: 'bas kart' 'arti kart'; column-gap: 64px; row-gap: 0; align-items: center; padding: 80px 22px 120px; }
-.giris-sol { grid-area: bas; align-self: end; }
+.giris-duzen { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); grid-template-areas: 'bas kart' 'arti kart'; grid-template-rows: auto 1fr; column-gap: 64px; row-gap: 0; align-items: start; padding: 64px 22px 120px; }
+.giris-sol { grid-area: bas; align-self: start; }
 .giris-sag { grid-area: kart; }
 .giris-duzen > .giris-artilar { grid-area: arti; align-self: start; }
 .giris-artilar { list-style: none; margin: 36px 0 0; padding: 0; display: grid; gap: 18px; }

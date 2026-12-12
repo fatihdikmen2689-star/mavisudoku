@@ -62,7 +62,7 @@ export default function Gizlilik() {
       <h2 id="aktarim">Kimlere aktarıyoruz</h2>
       <ul>
         <li><strong>Barındırma ve veritabanı hizmeti sağlayıcıları:</strong> site Railway üzerinde çalışır, veriler Vercel üzerinden sunulan bir PostgreSQL veritabanında tutulur. Bu sağlayıcıların sunucuları yurt dışında olabilir; aktarım, hizmetin sunulması için gerekli ölçüde ve KVKK m. 9’daki usullere uygun olarak yapılır.</li>
-        <li><strong>E-posta hizmeti sağlayıcısı (Hostinger):</strong> yalnızca şifre sıfırlama e-postasını size iletmek için.</li>
+        <li><strong>E-posta gönderim hizmeti (Resend ya da Hostinger):</strong> yalnızca şifre sıfırlama e-postasını size iletmek için; e-posta adresiniz bu amaçla iletilir.</li>
         <li><strong>Google:</strong> “Google ile devam et” seçerseniz kimlik doğrulama için; reklamlar gösterilirse Google reklam hizmetleri için (kişiselleştirme yalnızca izninizle).</li>
         <li><strong>Yetkili kamu kurumları:</strong> yalnızca kanunen zorunlu olduğunda.</li>
       </ul>
