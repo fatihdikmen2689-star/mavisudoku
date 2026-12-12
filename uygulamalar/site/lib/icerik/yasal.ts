@@ -11,9 +11,9 @@ export const VERI_SORUMLUSU = {
   /** Şirketse MERSİS numarası (şahıs işletmesinde boş kalabilir) */
   mersis: '',
   site: 'mavisudoku.com',
-  kvkkEposta: 'kvkk@mavisudoku.com',
+  kvkkEposta: 'iletisim@mavisudoku.com',
   iletisimEposta: 'iletisim@mavisudoku.com',
-  destekEposta: 'destek@mavisudoku.com',
+  destekEposta: 'iletisim@mavisudoku.com',
   /** Kayıtlı elektronik posta (KEP) adresi varsa */
   kep: '',
 };
