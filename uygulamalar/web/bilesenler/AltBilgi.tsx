@@ -10,7 +10,7 @@ export async function AltBilgi() {
   return (
     <footer className="alt">
       <div className="alt-ic">
-        <span className="alt-logo" style={{ fontWeight: 700 }}>Mavi<span style={{ color: 'var(--mavi)' }}>Sudoku</span> <span style={{ fontWeight: 500, color: 'var(--soluk)' }}>· {new Date().getFullYear()}</span></span>
+        <span className="alt-logo" style={{ fontWeight: 700 }}>MaviSudoku <span style={{ fontWeight: 500, color: 'var(--soluk)' }}>· {new Date().getFullYear()}</span></span>
         <InstagramBaglanti tur="alt" />
         <nav aria-label={t.etiket}>
           <Link href={y('/hakkimizda')}>{t.hakkimizda}</Link>

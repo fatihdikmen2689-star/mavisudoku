@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/inter';
+import '@fontsource-variable/space-grotesk';
 // Stiller sırayla yüklenir; sonraki dosya öncekinin kurallarını ezebilir
 import './stiller/01-temel.css';
 import './stiller/02-hareket.css';
@@ -15,6 +16,8 @@ import './stiller/11-cozucu.css';
 import './stiller/11-kare-seviye.css';
 import './stiller/12-hafif.css';
 import './stiller/13-kontrol-panel.css';
+// Sade tasarım: renkler, yazı tipleri ve bileşenlerin yeni görünümü (en son yüklenir, öncekileri ezer)
+import './stiller/14-sade.css';
 import { SwKayit } from '../bilesenler/SwKayit.tsx';
 import { testSunucusu } from '../lib/ortam.ts';
 import { HataDinleyici } from '../bilesenler/HataDinleyici.tsx';
@@ -44,7 +47,7 @@ export const metadata: Metadata = {
   icons: { icon: [{ url: '/favicon.ico', sizes: '48x48' }, { url: '/simge/simge-96.png', sizes: '96x96', type: 'image/png' }, { url: '/simge/simge-192.png', sizes: '192x192', type: 'image/png' }], apple: '/simge/apple.png' },
 };
 
-export const viewport: Viewport = { themeColor: '#0B2545', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#FFFFFF', width: 'device-width', initialScale: 1 };
 
 const HAFIF_BETIK = `try{var n=navigator,c=n.connection;if((n.hardwareConcurrency&&n.hardwareConcurrency<=4&&(n.deviceMemory||4)<=4)||(c&&c.saveData))document.documentElement.classList.add('hafif')}catch(e){}`;
 

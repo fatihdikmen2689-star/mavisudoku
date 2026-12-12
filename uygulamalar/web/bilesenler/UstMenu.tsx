@@ -39,12 +39,13 @@ const Simge = ({ ad }: { ad: string }) => <svg viewBox="0 0 24 24" aria-hidden="
 export function Logo({ dil = VARSAYILAN_DIL }: { dil?: Dil }) {
   return (
     <Link className="logo" href={dilliYol(dil, '/')} aria-label={sozluk(dil).menu.logoEtiket}>
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-        <rect x="1" y="1" width="32" height="32" rx="8" fill="#2F7BF5" />
-        <path d="M12 1v32M22 1v32M1 12h32M1 22h32" stroke="#0B2545" strokeWidth="1.5" />
-        <text x="17" y="22" textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff">9</text>
+      {/* Logo: 3×3 lacivert kare, ortadaki hücre mavi */}
+      <svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true">
+        <rect x="1" y="1" width="26" height="26" rx="6" fill="#0B2545" />
+        <path d="M10 1v26M18 1v26M1 10h26M1 18h26" stroke="#FFFFFF" strokeOpacity="0.35" strokeWidth="1.5" />
+        <rect x="10" y="10" width="8" height="8" fill="#1F5FD1" />
       </svg>
-      <b style={{ fontWeight: 700 }}>Mavi<span>Sudoku</span></b>
+      <b className="logo-yazi">MaviSudoku</b>
     </Link>
   );
 }

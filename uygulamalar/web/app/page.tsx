@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Maskot } from '../bilesenler/Maskot.tsx';
 import { SeviyeSimgesi } from '../bilesenler/SeviyeSimgesi.tsx';
 import { Reklam } from '../bilesenler/Reklam.tsx';
 import { SEVIYE_SIRASI, SEVIYELER } from '@mavisudoku/motor';
@@ -37,7 +36,7 @@ export default async function AnaSayfa() {
     <>
       <UstMenu oyuncu={oyuncu} seri={ozet.seri} aktif="ana" />
       {oyuncu?.tip === 'uye' && <HosGeldin ad={oyuncu.rumuz} seri={ozet.seri} />}
-      <main className="sayfa" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+      <main className="sayfa ana-sayfa" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
         <section className="gunluk-pano" aria-labelledby="hero-baslik">
           <div className="gp-sol">
             <p className="gp-tarih">{TARIH_BICIMI.format(new Date()).toLocaleUpperCase('tr')}</p>
@@ -50,15 +49,15 @@ export default async function AnaSayfa() {
             <p className="gp-yazi">Herkese aynı bulmaca. Çöz, süreni bugünün sıralamasında gör; her gün yeni bir tane.</p>
             <div className="gp-dugmeler">
               <Link className="ana-btn" href={`/bulmaca/${gunlukId}`}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
                 Günün sudokusunu çöz
+                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9h10M10 5l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </Link>
               <Link className="gp-ikincil" href={`/oyna/${sonSeviye}`}>Hemen oyna · {SEVIYE_UI[sonSeviye].ad}</Link>
             </div>
+            {ozet.seri > 0 && <p className="gp-seri"><span className="gp-seri-nokta" aria-hidden="true" />{ozet.seri} günlük serin var. Bugün de çöz, seri sürsün.</p>}
           </div>
           <Link className="gp-sag" href={`/bulmaca/${gunlukId}`} aria-label={`Günün sudokusu: ${SEVIYE_UI[gunluk.seviye].ad}`}>
-            <Maskot hal="selam" boyut={84} className="gp-maskot" />
-            <div className="gp-tahta"><MiniIzgara bulmaca={gunluk.bulmaca} boyut={280} koyu canli /></div>
+            <div className="gp-tahta"><MiniIzgara bulmaca={gunluk.bulmaca} boyut={340} canli /></div>
           </Link>
         </section>
 
@@ -84,7 +83,7 @@ export default async function AnaSayfa() {
 
 
         <section id="seviyeler" aria-labelledby="seviye-baslik">
-          <h2 id="seviye-baslik" style={{ margin: '0 0 14px', fontSize: 24, fontWeight: 700, color: 'var(--lacivert)' }}>Seviyeni seç</h2>
+          <h2 id="seviye-baslik" className="bolum-baslik">Seviyeni seç</h2>
           <div className="seviye-izgara">
             {SEVIYE_SIRASI.map((s, k) => {
               const o = ozet.seviyeler[s], sv = SEVIYELER[s];
