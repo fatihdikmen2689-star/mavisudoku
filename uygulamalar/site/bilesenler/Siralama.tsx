@@ -48,6 +48,19 @@ export function SiralamaTablosu({ tur: ilk = 'gun', limit = 10, sekmeli = false,
 export function UstHesap() {
   const [rumuz, setRumuz] = useState<string | null | undefined>(undefined);
   useEffect(() => { fetch('/api/ben', { cache: 'no-store' }).then((x) => x.json()).then((x) => setRumuz(x.oyuncu?.rumuz ?? null)).catch(() => setRumuz(null)); }, []);
-  if (rumuz === undefined) return <span style={{ width: 40 }} />;
-  return <Link href={rumuz ? '/profil' : '/giris'} style={{ fontSize: 13, color: 'var(--metin)', maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rumuz ?? 'Giriş'}</Link>;
+  if (rumuz === undefined) return <span className="ust-hesap ust-hesap-bos" aria-hidden="true" />;
+  if (!rumuz) {
+    return (
+      <Link href="/giris" className="ust-hesap" aria-label="Giriş yap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8" /><path d="M4.5 20c1.4-3.6 4.2-5.3 7.5-5.3s6.1 1.7 7.5 5.3" /></svg>
+        <span>Giriş</span>
+      </Link>
+    );
+  }
+  return (
+    <Link href="/profil" className="ust-hesap ust-hesap-uye" aria-label={`Profil: ${rumuz}`}>
+      <i aria-hidden="true">{rumuz.slice(0, 1).toLocaleUpperCase('tr')}</i>
+      <span>{rumuz}</span>
+    </Link>
+  );
 }

@@ -34,12 +34,3 @@ export function MobilMenu({ menu }: { menu: [string, string][] }) {
   );
 }
 
-/** Sağ üstteki ana düğme: oyun ekranındayken "Oyna" yerine günün sudokusuna götürür */
-export function UstDugme() {
-  const yol = usePathname() ?? '/';
-  const oyunda = yol === '/' || ['/oyna', '/bulmaca', '/kazik-sudoku'].some((y) => aktifMi(yol, y));
-  if (yol === '/gunluk') return <Link href="/oyna/kolay" className="dugme dugme-kucuk">Oyna</Link>;
-  return oyunda
-    ? <Link href="/gunluk" className="dugme dugme-kucuk">Günlük</Link>
-    : <Link href="/oyna/kolay" className="dugme dugme-kucuk">Oyna</Link>;
-}
