@@ -16,8 +16,8 @@ import type { Metadata } from 'next';
 import { ANA_SAYFA_SSS, anaSayfaVerisi, ldMetni } from '../lib/seo.ts';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Sudoku oyna ve çöz: ücretsiz online sudoku · MaviSudoku' },
-  description: 'Ücretsiz online sudoku oyna ve çöz. Kolay, orta, zor ve uzman seviyede her gün yeni sudoku; çocuklar için 4×4 ve 6×6 mini sudoku, arkadaşlarınla canlı sudoku yarışı. Üyelik gerekmez.',
+  title: { absolute: 'Sudoku (su doku) oyna: ücretsiz online sudoku · MaviSudoku' },
+  description: 'Ücretsiz online sudoku (su doku) oyna ve çöz. Kolay, orta, zor ve uzman seviyede her gün yeni sudoku; çocuklar için 4×4 ve 6×6 mini sudoku, arkadaşlarınla canlı sudoku yarışı. Üyelik gerekmez.',
   alternates: { canonical: '/' },
 };
 
