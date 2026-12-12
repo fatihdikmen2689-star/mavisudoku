@@ -35,6 +35,8 @@ export async function mevcutOyuncu(): Promise<Oyuncu | null> {
   if (!o) return null;
   const a = Buffer.from(o.jeton_ozet), b = Buffer.from(ozet(jeton));
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  // Son görülme günde en fazla bir kez güncellenir (saklama süresi buna göre işler)
+  await vt.sorgu("UPDATE y_oyuncu SET son_gorulme = now() WHERE id = $1 AND son_gorulme < now() - interval '1 day'", [o.id]);
   return { id: o.id, rumuz: o.rumuz, google: !!o.google_sub };
 }
 

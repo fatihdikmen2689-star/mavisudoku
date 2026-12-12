@@ -49,5 +49,5 @@ export function UstHesap() {
   const [rumuz, setRumuz] = useState<string | null | undefined>(undefined);
   useEffect(() => { fetch('/api/ben', { cache: 'no-store' }).then((x) => x.json()).then((x) => setRumuz(x.oyuncu?.rumuz ?? null)).catch(() => setRumuz(null)); }, []);
   if (rumuz === undefined) return <span style={{ width: 40 }} />;
-  return <Link href="/profil" style={{ fontSize: 13, color: 'var(--metin)', maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rumuz ?? 'Giriş'}</Link>;
+  return <Link href={rumuz ? '/profil' : '/giris'} style={{ fontSize: 13, color: 'var(--metin)', maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rumuz ?? 'Giriş'}</Link>;
 }

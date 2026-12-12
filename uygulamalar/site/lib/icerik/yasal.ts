@@ -18,7 +18,7 @@ export const VERI_SORUMLUSU = {
   kep: '',
 };
 
-export const SON_GUNCELLEME = '3 Aralık 2026';
+export const SON_GUNCELLEME = '12 Aralık 2026';
 
 export const eksikBilgiVar = () => !VERI_SORUMLUSU.ad || !VERI_SORUMLUSU.adres;
 

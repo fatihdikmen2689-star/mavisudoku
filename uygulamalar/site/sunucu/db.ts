@@ -88,6 +88,11 @@ async function ac(): Promise<Veritabani> {
     vt = { async sorgu<T>(m: string, p: Deger[] = []) { return (await db.query<T>(m, p)).rows; } };
   }
   for (const komut of SEMA.split(';').map((x) => x.trim()).filter(Boolean)) await vt.sorgu(komut);
+  // Saklama süreleri (gizlilik metniyle aynı): 2 yıl kullanılmayan oyuncular, 7 günden eski odalar
+  try {
+    await vt.sorgu("DELETE FROM y_oyuncu WHERE son_gorulme < now() - interval '2 years'");
+    await vt.sorgu("DELETE FROM y_oda WHERE olusturma < now() - interval '7 days'");
+  } catch { /* temizlik başarısızsa açılışı engellemesin */ }
   return vt;
 }
 

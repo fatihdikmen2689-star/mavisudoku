@@ -22,6 +22,12 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
     if (!r.hata) void yukle();
   };
   const cikis = async () => { await fetch('/api/cikis', { method: 'POST' }); location.href = '/'; };
+  const sil = async () => {
+    if (!window.confirm('Hesabın, puanların ve sıralamadaki bütün sonuçların kalıcı olarak silinsin mi? Bu işlem geri alınamaz.')) return;
+    await fetch('/api/profil', { method: 'DELETE' });
+    try { Object.keys(localStorage).filter((k) => k.startsWith('ms:')).forEach((k) => localStorage.removeItem(k)); } catch { /* yok */ }
+    location.href = '/';
+  };
   if (!ben) return <p className="kucuk">Yükleniyor…</p>;
   const o = ben.oyuncu;
   return (
@@ -57,8 +63,11 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
         {o?.google
           ? <p className="kucuk" style={{ fontSize: 15 }}>Google hesabın bağlı. Başka bir cihazda “Google ile gir”e basınca aynı rumuz ve puanla devam edersin.</p>
           : <p className="kucuk" style={{ fontSize: 15 }}>Google hesabını bağlarsan telefonda ve bilgisayarda aynı rumuz ve puanla oynarsın. E-posta adresini saklamayız.</p>}
-        {ben.googleAcik !== false && !o?.google && <a href="/api/google" className="dugme dugme-koyu" style={{ justifySelf: 'start' }}>Google ile gir</a>}
-        {o && <button type="button" onClick={cikis} style={{ justifySelf: 'start', background: 'none', border: 0, padding: 0, color: 'var(--ikincil)', cursor: 'pointer' }}>Bu cihazda çıkış yap</button>}
+        {ben.googleAcik !== false && !o?.google && <Link href="/giris" className="dugme dugme-koyu" style={{ justifySelf: 'start' }}>Google ile gir</Link>}
+        {o && <div className="dugmeler" style={{ gap: 20 }}>
+          <button type="button" onClick={cikis} style={{ background: 'none', border: 0, padding: 0, color: 'var(--ikincil)', cursor: 'pointer' }}>Bu cihazda çıkış yap</button>
+          <button type="button" onClick={sil} style={{ background: 'none', border: 0, padding: 0, color: 'var(--kirmizi)', cursor: 'pointer' }}>Hesabımı sil</button>
+        </div>}
       </div>
     </div>
   );
