@@ -99,7 +99,7 @@ async function ac(): Promise<Veritabani> {
   if (process.env.ESKI_TABLOLARI_SIL === 'onaylandi') {
     try {
       await vt.sorgu(`DROP TABLE IF EXISTS ${ESKI_TABLOLAR.join(', ')} CASCADE`);
-      const kalan = await vt.sorgu<{ s: string }>("SELECT count(*)::text AS s FROM information_schema.tables WHERE table_schema = 'public' AND table_name = ANY($1)", [ESKI_TABLOLAR]);
+      const kalan = await vt.sorgu<{ s: string }>(`SELECT count(*)::text AS s FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN (${ESKI_TABLOLAR.map((t) => `'${t}'`).join(', ')})`);
       console.log(`[eski-tablolar] silindi, kalan: ${kalan[0]?.s}`);
     } catch (e) { console.error('[eski-tablolar] silinemedi', e); }
   }
