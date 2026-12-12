@@ -524,13 +524,13 @@ p { margin: 0; }
 .sayac-secici output { min-width: 104px; text-align: center; font-size: 17px; color: var(--ikincil); }
 .sayac-secici output b { font-size: 30px; font-weight: 700; color: var(--metin); letter-spacing: -.02em; margin-right: 4px; font-variant-numeric: tabular-nums; }
 .oda-dugme { padding: 15px 28px; font-size: 17px; font-weight: 500; align-self: flex-start; }
-.oda-katil { border-radius: 22px; background: #000; color: #F5F5F7; padding: 36px; display: flex; flex-direction: column; gap: 14px; }
-.oda-katil p { color: #A1A1A6; font-size: 16px; }
-.oda-katil input { margin-top: 8px; width: 100%; border: 0; border-radius: 16px; background: #1C1C1E; color: #fff; font: 700 40px var(--font); letter-spacing: .32em; text-align: center; padding: 16px 0 16px .32em; text-transform: uppercase; }
-.oda-katil input::placeholder { color: #48484A; }
-.oda-katil input:focus { outline: 3px solid rgba(79, 163, 255, .6); }
+.oda-katil { border-radius: 22px; background: var(--mavi); color: #fff; padding: 36px; display: flex; flex-direction: column; gap: 14px; }
+.oda-katil p { color: rgba(255,255,255,.85); font-size: 16px; }
+.oda-katil input { margin-top: 8px; width: 100%; border: 0; border-radius: 16px; background: rgba(0,0,0,.18); color: #fff; font: 700 40px var(--font); letter-spacing: .32em; text-align: center; padding: 16px 0 16px .32em; text-transform: uppercase; }
+.oda-katil input::placeholder { color: rgba(255,255,255,.45); }
+.oda-katil input:focus { outline: 3px solid rgba(255, 255, 255, .7); }
 .oda-katil .oda-dugme { margin-top: auto; }
-.oda-katil .oda-dugme:disabled { opacity: .4; cursor: default; }
+.oda-katil .oda-dugme:disabled { opacity: .55; cursor: default; }
 .oda-adimlar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .oda-adimlar li { padding: 28px; display: flex; flex-direction: column; gap: 8px; }
 .oda-adimlar span { font-size: 56px; font-weight: 700; color: var(--mavi); letter-spacing: -.04em; line-height: 1; margin-bottom: 8px; }
@@ -660,7 +660,7 @@ p { margin: 0; }
 /* Telefonda "Kalan" satırı gizli (bilgi satırı yeterli); kural kartları yana kaydırılır */
 @media (max-width: 900px) { .panel-alt { display: none; } }
 @media (max-width: 700px) {
-  .kural-karolar { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin: 0 -22px; padding: 0 22px 8px; scrollbar-width: none; }
-  .kural-karolar::-webkit-scrollbar { display: none; }
-  .kural-karolar > figure { flex: 0 0 78%; scroll-snap-align: start; }
+  .kural-karolar { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .kural-karolar > figure { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px; }
+  .kural-karolar figcaption b { margin-top: 0; font-size: 18px; }
 }
