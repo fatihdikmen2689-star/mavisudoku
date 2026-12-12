@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { BLOG_YAZILARI, blogYazisiBul } from '../../../lib/icerik/blog-yazilari.ts';
+import { BLOG_YAZILARI, blogYazisiBul, fotoAdresi } from '../../../lib/icerik/blog-yazilari.ts';
 import { blogGorseli } from '../../../lib/blog-gorsel.ts';
 import { SEVIYE } from '../../../lib/seviye.ts';
 import { ldMetni, kurumVerisi, siteKokAdresi } from '../../../lib/icerik/seo.ts';
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const y = blogYazisiBul((await params).slug);
   if (!y) return {};
   const baslik = y.seoBaslik ?? y.baslik;
-  return { title: baslik, description: y.ozet, alternates: { canonical: `/blog/${y.slug}` }, openGraph: { type: 'article', title: baslik, description: y.ozet, publishedTime: y.tarih } };
+  return { title: baslik, description: y.ozet, alternates: { canonical: `/blog/${y.slug}` }, openGraph: { type: 'article', title: baslik, description: y.ozet, publishedTime: y.tarih, images: [{ url: fotoAdresi(y.foto, 1200, 630), width: 1200, height: 630, alt: y.foto.alt }] } };
 }
 
 export default async function BlogYazisiSayfasi({ params }: { params: Promise<{ slug: string }> }) {
@@ -27,10 +27,15 @@ export default async function BlogYazisiSayfasi({ params }: { params: Promise<{ 
   const sira = BLOG_YAZILARI.indexOf(y);
   const sonraki = BLOG_YAZILARI[(sira + 1) % BLOG_YAZILARI.length];
   const adres = `${siteKokAdresi()}/blog/${y.slug}`;
-  const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: y.baslik, description: y.ozet, inLanguage: 'tr', datePublished: y.tarih, dateModified: y.tarih, image: `${adres}/opengraph-image`, mainEntityOfPage: adres, author: kurumVerisi(), publisher: kurumVerisi() };
+  const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: y.baslik, description: y.ozet, inLanguage: 'tr', datePublished: y.tarih, dateModified: y.tarih, image: fotoAdresi(y.foto, 1200, 630), mainEntityOfPage: adres, author: kurumVerisi(), publisher: kurumVerisi() };
   return (
     <main className="kap-dar" style={{ paddingBottom: 96 }}>
       <SayfaBasi yol={[['MaviSudoku', '/'], ['Blog', '/blog'], [y.kisaAd, `/blog/${y.slug}`]]} ust={tarihMetni(y.tarih)} baslik={y.baslik} />
+      <figure className="blog-foto">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={fotoAdresi(y.foto, 1600, 900)} srcSet={`${fotoAdresi(y.foto, 800, 450)} 800w, ${fotoAdresi(y.foto, 1600, 900)} 1600w`} sizes="(max-width: 760px) 100vw, 760px" alt={y.foto.alt} width={1600} height={900} />
+        <figcaption>Fotoğraf: <a href={`${y.foto.sayfa}?utm_source=mavisudoku&utm_medium=referral`} target="_blank" rel="noopener noreferrer">{y.foto.yazar}</a> / <a href="https://unsplash.com/?utm_source=mavisudoku&utm_medium=referral" target="_blank" rel="noopener noreferrer">Unsplash</a></figcaption>
+      </figure>
       <article className="makale">
         <p className="giris-metni">{y.giris}</p>
         {y.bolumler.map((b, i) => (

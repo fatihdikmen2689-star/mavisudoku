@@ -1,6 +1,6 @@
 /** Blog: sitedeki yazılar konu, okuma süresi ve kapak rengiyle */
 import { TAKTIKLER, REHBERLER, type Taktik } from './icerik/taktikler.ts';
-import { BLOG_YAZILARI } from './icerik/blog-yazilari.ts';
+import { BLOG_YAZILARI, fotoAdresi } from './icerik/blog-yazilari.ts';
 
 export type Konu = 'Yazı' | 'Rehber' | 'Teknik' | 'Çocuklar';
 export interface Yazi { t: Pick<Taktik, 'slug' | 'baslik' | 'ozet'>; konu: Konu; dakika: number; zemin: string; simge: string; adres: string; kapakResmi?: string }
@@ -15,7 +15,7 @@ const SIMGE: Record<string, string> = {
 const kelime = (t: Pick<Taktik, 'giris' | 'bolumler'>) => [t.giris, ...t.bolumler.flatMap((b) => [...(b.paragraflar ?? []), ...(b.liste ?? []), b.not ?? ''])].join(' ').split(/\s+/).length;
 
 const BLOG: Yazi[] = BLOG_YAZILARI.map((y) => ({
-  t: y, konu: 'Yazı', dakika: Math.max(2, Math.round(kelime(y) / 180)), zemin: '#EEF3FC', simge: y.kapak, adres: `/blog/${y.slug}`, kapakResmi: `/blog/${y.slug}/opengraph-image`,
+  t: y, konu: 'Yazı', dakika: Math.max(2, Math.round(kelime(y) / 180)), zemin: '#EEF3FC', simge: y.kapak, adres: `/blog/${y.slug}`, kapakResmi: fotoAdresi(y.foto, 1200, 630),
 }));
 
 const ESKI: Yazi[] = [...REHBERLER, ...TAKTIKLER].map((t, i) => ({

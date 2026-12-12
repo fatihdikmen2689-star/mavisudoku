@@ -6,11 +6,16 @@ import type { Taktik, Bolum } from './taktikler.ts';
 
 export type GorselId = 'kolayBulmaca' | 'ortaBulmaca' | 'kurallar' | 'tekAday' | 'gizliTekli';
 export type BlogBolum = Bolum & { gorsel?: GorselId; gorselAciklama?: string };
-export type BlogYazisi = Omit<Taktik, 'bolumler'> & { tarih: string; kapak: string; bolumler: BlogBolum[]; kaynaklar?: [string, string][] };
+/** Unsplash fotoğrafı (ücretsiz lisans): images.unsplash.com/photo-<id>, yazar ve fotoğraf sayfası */
+export type Foto = { id: string; yazar: string; sayfa: string; alt: string };
+export type BlogYazisi = Omit<Taktik, 'bolumler'> & { tarih: string; kapak: string; foto: Foto; bolumler: BlogBolum[]; kaynaklar?: [string, string][] };
+
+export const fotoAdresi = (f: Foto, w = 1600, h?: number) => `https://images.unsplash.com/photo-${f.id}?auto=format&fit=crop&q=80&w=${w}${h ? `&h=${h}` : ''}`;
 
 export const BLOG_YAZILARI: BlogYazisi[] = [
   {
     slug: 'sudoku-beyne-iyi-gelir-mi',
+    foto: { id: '1640537702474-3e503c21eefc', yazar: 'Richard Bell', sayfa: 'https://unsplash.com/photos/xFGRrdyd92E', alt: 'Kalemle sudoku kitabı çözen bir kişinin elleri' },
     baslik: 'Sudoku beyne iyi gelir mi? Araştırmalar ne diyor',
     seoBaslik: 'Sudoku beyne iyi gelir mi? Araştırmalar ne diyor',
     kisaAd: 'Sudoku ve beyin',
@@ -70,6 +75,7 @@ export const BLOG_YAZILARI: BlogYazisi[] = [
   },
   {
     slug: 'yeni-baslayanlar-icin-sudoku-ipuclari',
+    foto: { id: '1731320965510-0c48cf81bd56', yazar: 'Mohamed Marey', sayfa: 'https://unsplash.com/photos/Z2wO6-_c1wA', alt: 'Kâğıt üzerinde sudoku, kurşun kalem ve cetvel' },
     baslik: 'Sudokuya yeni başlayanlar için 7 ipucu',
     kisaAd: 'Yeni başlayanlara ipuçları',
     seviye: 'kolay',
@@ -128,6 +134,7 @@ export const BLOG_YAZILARI: BlogYazisi[] = [
   },
   {
     slug: 'su-doku-mu-sudoku-mu',
+    foto: { id: '1676653323490-6bf1dcd695f4', yazar: 'Bozhin Karaivanov', sayfa: 'https://unsplash.com/photos/yqcWOAHH1Rs', alt: 'Elle doldurulmuş bir sudoku ızgarasının yakın çekimi' },
     baslik: 'Su doku mu, sudoku mu? Doğru yazılışı ve anlamı',
     seoBaslik: 'Su doku mu sudoku mu? Doğru yazılışı ve anlamı',
     kisaAd: 'Su doku mu, sudoku mu?',
@@ -169,6 +176,7 @@ export const BLOG_YAZILARI: BlogYazisi[] = [
   },
   {
     slug: 'gunde-10-dakika-sudoku',
+    foto: { id: '1731692243942-26c035b5cf60', yazar: 'Luna Lee', sayfa: 'https://unsplash.com/photos/t_JLz2Nf0ho', alt: 'Kalemle sudoku çözen bir kadının eli' },
     baslik: 'Günde 10 dakika sudoku: alışkanlık nasıl kazanılır?',
     seoBaslik: 'Günde 10 dakika sudoku: alışkanlık nasıl kazanılır',
     kisaAd: 'Günde 10 dakika',
