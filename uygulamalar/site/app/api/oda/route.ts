@@ -1,12 +1,14 @@
 import { oyuncuyuGetirYaDaAc } from '../../../sunucu/oyuncu.ts';
 import { odaKur } from '../../../sunucu/oda.ts';
 import { veritabani } from '../../../sunucu/db.ts';
+import { olay } from '../../../sunucu/olay.ts';
 import { seviyeMi } from '../../../lib/seviye.ts';
 
 export async function POST(istek: Request) {
   const g = await istek.json().catch(() => ({})) as { seviye?: unknown; kapasite?: unknown };
   const seviye = seviyeMi(g.seviye) ? g.seviye : 'kolay';
   const o = await oyuncuyuGetirYaDaAc();
+  await olay('oda', seviye);
   return Response.json({ kod: await odaKur(o.id, seviye, Number(g.kapasite) || 2) });
 }
 

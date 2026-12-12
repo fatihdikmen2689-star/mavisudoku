@@ -64,6 +64,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   const [yuklendi, setYuklendi] = useState(false);
   const [enIyi, setEnIyi] = useState<number | null>(null);
   const diyalog = useRef<HTMLDialogElement>(null);
+  const basladiBildirildi = useRef(false);
   const [sunucu, setSunucu] = useState<{ sira: number | null; toplam: number; rumuz: string; puan: number } | null>(null);
 
   // Kayıtlı oyunu yükle
@@ -122,6 +123,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
 
   const yaz = useCallback((v: number, i = secili, ipucuyla = false) => {
     if (i < 0 || bitti || duraklat || hakBitti || bas[i]) return;
+    if (!basladiBildirildi.current && !girilen.some(Boolean)) { basladiBildirildi.current = true; fetch('/api/olay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tur: 'basla', seviye }), keepalive: true }).catch(() => {}); }
     if (girilen[i] === coz[i]) return; // doğru rakam kilitli
     if (notModu && !ipucuyla) {
       if (girilen[i]) return;
@@ -365,7 +367,6 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
 
         <div className="panel-alt">
           <span>Kalan <b>{kalan}</b></span>
-          <button type="button" onClick={bastanBasla}>Baştan başla</button>
         </div>
         <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>Klavye: 1–{n} rakam, oklar hareket, N not, H ipucu, ⌫ sil, Ctrl+Z geri al. İlerlemen bu cihazda kaydedilir.</p>
       </div>

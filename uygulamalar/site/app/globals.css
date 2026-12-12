@@ -586,3 +586,24 @@ p { margin: 0; }
   .seviye-sekme.seviyeler { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; overflow: visible; margin: 0 0 12px; padding: 0; }
   .seviye-sekme.seviyeler a { padding: 9px 4px; text-align: center; font-size: 14px; white-space: nowrap; }
 }
+/* Yönetim paneli */
+.yon-kutular { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.yon-kutu { background: var(--gri); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 2px; }
+.yon-kutu span { font-size: 13px; color: var(--ikincil); }
+.yon-kutu b { font-size: 30px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.yon-kutu small { font-size: 12px; color: var(--ikincil); }
+.yon-izgara { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.yon-kart { padding: 20px 22px; margin-bottom: 16px; }
+.yon-izgara .yon-kart { margin-bottom: 0; }
+.yon-kart-bas { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.yon-kart-bas h2 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.yon-tablo-kap { overflow-x: auto; }
+.yon-tablo { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.yon-tablo th { text-align: left; font-weight: 500; color: var(--ikincil); padding: 8px 10px; border-bottom: 1px solid var(--cizgi-koyu); white-space: nowrap; }
+.yon-tablo td { padding: 9px 10px; border-bottom: 1px solid var(--cizgi); }
+.yon-tablo tr:last-child td { border-bottom: 0; }
+.yon-islem { border: 0; background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer; color: var(--metin); }
+.yon-islem:hover { background: #FDE7E9; color: var(--kirmizi); }
+.yon-ara { border: 0; border-radius: 999px; padding: 7px 14px; font: 14px var(--font); background: #fff; }
+@media (max-width: 1100px) { .yon-kutular { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .yon-kutular { grid-template-columns: repeat(2, minmax(0, 1fr)); } .yon-izgara { grid-template-columns: 1fr; } }

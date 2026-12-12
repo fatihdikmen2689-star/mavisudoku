@@ -4,6 +4,7 @@ import './globals.css';
 import { Ust } from '../bilesenler/Ust.tsx';
 import { Alt } from '../bilesenler/Alt.tsx';
 import { CerezBandi } from '../bilesenler/CerezBandi.tsx';
+import { Olcum } from '../bilesenler/Olcum.tsx';
 import { ADSENSE_ISTEMCI, ONAY_BETIGI } from '../lib/icerik/reklam.ts';
 
 const site = process.env.SITE_URL ?? 'https://mavisudoku.com';
@@ -37,6 +38,7 @@ export default function KokDuzen({ children }: { children: React.ReactNode }) {
         <div id="icerik">{children}</div>
         <Alt />
         <CerezBandi />
+        <Olcum />
       </body>
     </html>
   );

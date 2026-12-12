@@ -1,3 +1,4 @@
+import { olay } from '../../../sunucu/olay.ts';
 import { cocukPdf, EN_FAZLA_ADET, seviyePdf, pdfSeviyeMi, SEVIYE_PDF_EN_FAZLA } from '../../../sunucu/yazdir.ts';
 
 export const runtime = 'nodejs';
@@ -20,6 +21,7 @@ export async function GET(istek: Request) {
     pdf = await cocukPdf({ boyut, adet, tohum });
     ad = `mavisudoku-cocuk-${boyut}x${boyut}-${tohum}.pdf`;
   }
+  if (!/bot|crawl|spider/i.test(istek.headers.get('user-agent') ?? '')) await olay('pdf', pdfSeviyeMi(seviye) ? seviye : `cocuk-${p.get('boyut') ?? '4'}`);
   return new Response(pdf as unknown as BodyInit, {
     headers: {
       'Content-Type': 'application/pdf',

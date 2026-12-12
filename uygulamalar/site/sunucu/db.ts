@@ -41,6 +41,20 @@ CREATE TABLE IF NOT EXISTS y_oda (
   baslangic TIMESTAMPTZ,
   olusturma TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS y_olay (
+  gun TEXT NOT NULL,
+  tur TEXT NOT NULL,
+  anahtar TEXT NOT NULL DEFAULT '',
+  sayi INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (gun, tur, anahtar)
+);
+CREATE TABLE IF NOT EXISTS y_olay_saat (
+  gun TEXT NOT NULL,
+  saat INT NOT NULL,
+  tur TEXT NOT NULL,
+  sayi INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (gun, saat, tur)
+);
 ALTER TABLE y_oda ADD COLUMN IF NOT EXISTS kapasite INT NOT NULL DEFAULT 8;
 CREATE TABLE IF NOT EXISTS y_oda_uye (
   kod TEXT NOT NULL REFERENCES y_oda(kod) ON DELETE CASCADE,
@@ -55,7 +69,8 @@ CREATE TABLE IF NOT EXISTS y_oda_uye (
 );
 `;
 
-let hazir: Promise<Veritabani> | null = null;
+// Tek bağlantı: Next.js sunucusunun bütün parçaları aynı havuzu kullanır
+const g = globalThis as unknown as { __msVt?: Promise<Veritabani> | null };
 
 async function ac(): Promise<Veritabani> {
   let vt: Veritabani;
@@ -77,6 +92,6 @@ async function ac(): Promise<Veritabani> {
 }
 
 export function veritabani(): Promise<Veritabani> {
-  if (!hazir) hazir = ac().catch((e) => { hazir = null; throw e; });
-  return hazir;
+  if (!g.__msVt) g.__msVt = ac().catch((e) => { g.__msVt = null; throw e; });
+  return g.__msVt;
 }

@@ -6,5 +6,5 @@ export const dynamic = 'force-dynamic';
 export default function robots(): MetadataRoute.Robots {
   const site = (process.env.SITE_URL ?? 'https://mavisudoku.com').replace(/\/$/, '');
   if (!/mavisudoku\.com/.test(site)) return { rules: [{ userAgent: '*', disallow: '/' }] };
-  return { rules: [{ userAgent: '*', allow: '/', disallow: ['/api/', '/profil'] }], sitemap: `${site}/sitemap.xml` };
+  return { rules: [{ userAgent: '*', allow: '/', disallow: ['/api/', '/profil', '/yonetim'] }], sitemap: `${site}/sitemap.xml` };
 }

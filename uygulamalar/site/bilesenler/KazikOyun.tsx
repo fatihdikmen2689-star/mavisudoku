@@ -176,7 +176,6 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye }:
         <button type="button" className="dugme yeni-oyun" onClick={yeniOyun}>Yeni oyun</button>
         <div className="panel-alt">
           <span>Kalan <b>{kalan}</b></span>
-          <button type="button" onClick={() => { setD(bos()); setGecmis([]); }}>Baştan başla</button>
         </div>
         <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>Klavye: 1–9 rakam, oklar hareket, N not, ⌫ sil, Ctrl+Z geri al. İlerlemen bu cihazda kaydedilir.</p>
       </div>
