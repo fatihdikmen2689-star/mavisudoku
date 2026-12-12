@@ -5,9 +5,9 @@
  */
 export const VERI_SORUMLUSU = {
   /** Gerçek kişi ad soyadı ya da şirket unvanı */
-  ad: '',
+  ad: 'Çiğdem Arıman',
   /** Tebligata elverişli açık adres */
-  adres: '',
+  adres: 'Emko Sanayi Sitesi A5 Blok No:3, Eskişehir',
   /** Şirketse MERSİS numarası (şahıs işletmesinde boş kalabilir) */
   mersis: '',
   site: 'mavisudoku.com',
