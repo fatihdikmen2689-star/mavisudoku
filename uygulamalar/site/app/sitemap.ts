@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { SEVIYE_SIRASI } from '../lib/seviye.ts';
 import { TAKTIKLER, REHBERLER } from '../lib/icerik/taktikler.ts';
+import { BLOG_YAZILARI } from '../lib/icerik/blog-yazilari.ts';
 import { PDF_SAYFALARI } from '../lib/icerik/pdf-sayfalari.ts';
 import { SINIFLAR } from '../lib/icerik/siniflar.ts';
 
@@ -24,6 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     s('/arkadas', 0.7, 'monthly'),
     s('/siralama', 0.6, 'daily'),
     ...[...TAKTIKLER, ...REHBERLER].map((t) => s(`/taktikler/${t.slug}`, 0.6, 'monthly')),
+    ...BLOG_YAZILARI.map((y) => s(`/blog/${y.slug}`, 0.6, 'monthly')),
     s('/yazdirilabilir', 0.8, 'daily'),
     ...PDF_SAYFALARI.map((p) => s(`/yazdirilabilir/${p.slug}`, 0.7, 'daily')),
     ...SINIFLAR.map((x) => s(`/${x.slug}`, 0.7, 'monthly')),

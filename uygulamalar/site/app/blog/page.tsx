@@ -10,6 +10,12 @@ export const metadata: Metadata = {
 };
 
 function Kapak({ y, buyuk = false }: { y: Yazi; buyuk?: boolean }) {
+  if (y.kapakResmi) {
+    return <span className="blog-kapak" aria-hidden="true" style={{ aspectRatio: '1200 / 630', borderRadius: buyuk ? 28 : undefined, padding: 0, overflow: 'hidden', background: '#fff' }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={y.kapakResmi} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+    </span>;
+  }
   return (
     <span className="blog-kapak" aria-hidden="true" style={{ background: y.zemin, aspectRatio: buyuk ? '16 / 9' : undefined, borderRadius: buyuk ? 28 : undefined }}>
       <span style={{ fontSize: buyuk ? 120 : 64, fontWeight: 700, letterSpacing: '-.04em', color: '#0066D6', whiteSpace: 'pre-line', textAlign: 'center', lineHeight: 1 }}>{y.simge}</span>
@@ -36,7 +42,7 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ k
       </header>
 
       {!secili && (
-        <Link href={`/taktikler/${one.t.slug}`} className="blog-kart" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 40, marginBottom: 64 }}>
+        <Link href={one.adres} className="blog-kart" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 40, marginBottom: 64 }}>
           <span style={{ flex: '1 1 520px', minWidth: 0, display: 'block' }}><Kapak y={one} buyuk /></span>
           <span style={{ flex: '1 1 340px', minWidth: 0, display: 'block' }}>
             <span className="ust-baslik" style={{ fontSize: 14, display: 'block' }}>Öne çıkan · {one.dakika} dk okuma</span>
@@ -48,7 +54,7 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ k
 
       <div className="blog-izgara">
         {liste.map((y) => (
-          <Link key={y.t.slug} href={`/taktikler/${y.t.slug}`} className="blog-kart gorun">
+          <Link key={y.t.slug} href={y.adres} className="blog-kart gorun">
             <Kapak y={y} />
             <span className="kucuk" style={{ fontSize: 13 }}>{y.konu} · {y.dakika} dk</span>
             <b>{y.t.baslik}</b>
