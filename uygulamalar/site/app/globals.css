@@ -552,15 +552,15 @@ p { margin: 0; }
 .kisayollar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .kisayol { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 24px 48px 24px 24px; border-radius: 22px; background: var(--gri); color: var(--metin); transition: transform .3s var(--egri), background .2s; }
 .kisayol:hover { text-decoration: none; transform: translateY(-2px); background: #EBEBF0; }
-.kisayol.koyu { background: #000; color: #F5F5F7; }
-.kisayol.koyu:hover { background: #1C1C1E; }
+.kisayol.koyu { background: var(--mavi); color: #fff; }
+.kisayol.koyu:hover { background: #0058B8; }
 .kisayol-ust { font-size: 13px; font-weight: 600; color: var(--mavi); }
-.kisayol.koyu .kisayol-ust { color: #4FA3FF; }
+.kisayol.koyu .kisayol-ust { color: rgba(255,255,255,.8); }
 .kisayol b { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
 .kisayol-m { font-size: 15px; color: var(--ikincil); }
-.kisayol.koyu .kisayol-m { color: #A1A1A6; }
+.kisayol.koyu .kisayol-m { color: rgba(255,255,255,.85); }
 .kisayol-ok { position: absolute; right: 22px; top: 50%; margin-top: -14px; font-size: 24px; color: var(--mavi); }
-.kisayol.koyu .kisayol-ok { color: #4FA3FF; }
+.kisayol.koyu .kisayol-ok { color: #fff; }
 .bolum-bas { max-width: 720px; margin-bottom: 36px; }
 .bolum-bas .orta-metin { margin-top: 12px; }
 .kural-karolar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
