@@ -418,3 +418,9 @@ p { margin: 0; }
 .deneme-reklam span { color: var(--ikincil); font-size: 15px; }
 .deneme-reklam b { font-size: 48px; font-weight: 700; color: var(--mavi); }
 .deneme-reklam button { border: 0; background: var(--gri); border-radius: 999px; padding: 8px 18px; cursor: pointer; }
+
+.dugme-wp { background: #25D366; color: #fff; }
+.dugme-wp:hover { background: #1EBE5A; }
+/* Gri kart içindeki gri öğeler beyaz olsun */
+.kart .secenek-grup span, .kart .dugme-gri { background: #fff; }
+.kart .dugme-gri:hover { background: #F0F0F3; }

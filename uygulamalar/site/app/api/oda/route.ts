@@ -1,5 +1,6 @@
 import { oyuncuyuGetirYaDaAc } from '../../../sunucu/oyuncu.ts';
 import { odaKur } from '../../../sunucu/oda.ts';
+import { veritabani } from '../../../sunucu/db.ts';
 import { seviyeMi } from '../../../lib/seviye.ts';
 
 export async function POST(istek: Request) {
@@ -7,4 +8,11 @@ export async function POST(istek: Request) {
   const seviye = seviyeMi(g.seviye) ? g.seviye : 'kolay';
   const o = await oyuncuyuGetirYaDaAc();
   return Response.json({ kod: await odaKur(o.id, seviye) });
+}
+
+/** Şu an açık odalar ve içlerindeki oyuncular (son 2 dakikada görülen) */
+export async function GET() {
+  const vt = await veritabani();
+  const [r] = await vt.sorgu<{ oda: string; oyuncu: string }>("SELECT count(DISTINCT kod) AS oda, count(*) AS oyuncu FROM y_oda_uye WHERE son_gorulme > now() - interval '2 minutes'");
+  return Response.json({ oda: Number(r?.oda ?? 0), oyuncu: Number(r?.oyuncu ?? 0) }, { headers: { 'Cache-Control': 'no-store' } });
 }

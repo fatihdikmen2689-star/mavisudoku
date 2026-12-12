@@ -42,10 +42,21 @@ export function OdaEkrani({ kod }: { kod: string }) {
   const paylas = async () => {
     const adres = `${location.origin}/arkadas/${kod}`;
     try {
-      if (navigator.share) await navigator.share({ title: 'MaviSudoku odası', text: `Benimle sudoku oyna! Oda kodu: ${kod}`, url: adres });
-      else { await navigator.clipboard.writeText(adres); setKopyalandi(true); setTimeout(() => setKopyalandi(false), 2000); }
+      await navigator.clipboard.writeText(adres); setKopyalandi(true); setTimeout(() => setKopyalandi(false), 2000);
     } catch { /* iptal */ }
   };
+
+  const davetMetni = () => `MaviSudoku'da benimle sudoku oynar mısın? Oda kodu: ${kod}\n${location.origin}/arkadas/${kod}`;
+  const whatsapp = () => window.open(`https://wa.me/?text=${encodeURIComponent(davetMetni())}`, '_blank', 'noopener');
+  const paylasDugmeleri = (
+    <div className="dugmeler" style={{ gap: 10 }}>
+      <button type="button" className="dugme dugme-wp" onClick={whatsapp}>
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3c-.2.3-.9.9-.9 2.2s1 2.6 1.1 2.7c.1.2 1.9 2.9 4.6 4 1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3Z" /></svg>
+        WhatsApp’tan paylaş
+      </button>
+      <button type="button" className="dugme dugme-gri" onClick={paylas}>{kopyalandi ? 'Bağlantı kopyalandı' : 'Bağlantıyı kopyala'}</button>
+    </div>
+  );
 
   const oda = useMemo(() => ({
     ilerleme: ({ dolu, hata: h }: { dolu: number; hata: number }) => {
@@ -86,6 +97,10 @@ export function OdaEkrani({ kod }: { kod: string }) {
   if (basladi && d.uyeyim && d.bulmaca) {
     return (
       <div>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, flexWrap: 'wrap', marginBottom: 12 }}>
+          <span className="kucuk">Oda</span><b className="sayi" style={{ fontSize: 24, letterSpacing: '.12em' }}>{kod}</b>
+          <span className="kucuk">{d.uyeler.length} kişi · {SEVIYE[d.seviye].ad}</span>
+        </div>
         <Oyun key={`oda:${kod}`} kimlik={`oda:${kod}`} baslik={`Oda ${kod}`} seviye={d.seviye} bulmaca={d.bulmaca.bulmaca} cozum={d.bulmaca.cozum} oda={oda} />
         <section className="kart" style={{ marginTop: 32, maxWidth: 520 }} aria-label="Canlı sıralama">
           <h2 style={{ fontSize: 19, fontWeight: 600 }}>{bitenler.length ? `${bitenler[0].rumuz} ilk bitirdi` : 'Canlı durum'}</h2>
@@ -100,14 +115,15 @@ export function OdaEkrani({ kod }: { kod: string }) {
     <div style={{ display: 'grid', gap: 16, maxWidth: 620 }}>
       <div className="kart" style={{ padding: 32 }}>
         <p className="ust-baslik" style={{ fontSize: 15 }}>{SEVIYE[d.seviye].ad} · {d.uyeler.length} kişi</p>
-        <p style={{ fontSize: 56, fontWeight: 700, letterSpacing: '.12em' }} className="sayi">{kod}</p>
+        <p className="kucuk" style={{ marginTop: 6 }}>Oda kodu</p>
+        <p style={{ fontSize: 56, fontWeight: 700, letterSpacing: '.12em', lineHeight: 1.1 }} className="sayi">{kod}</p>
         {kalanSn !== null && kalanSn > 0
           ? <p className="h2" style={{ marginTop: 12 }}>{kalanSn}…</p>
           : <div className="dugmeler" style={{ marginTop: 18, gap: 12 }}>
               {!d.uyeyim && <button type="button" className="dugme" onClick={katil}>Odaya katıl</button>}
               {d.sahipBen && <button type="button" className="dugme" onClick={basla} disabled={d.uyeler.length < 1}>Başlat</button>}
-              <button type="button" className="dugme dugme-gri" onClick={paylas}>{kopyalandi ? 'Bağlantı kopyalandı' : 'Bağlantıyı paylaş'}</button>
             </div>}
+        {!(kalanSn !== null && kalanSn > 0) && <div style={{ marginTop: 18 }}><p className="kucuk" style={{ marginBottom: 8 }}>Arkadaşlarını davet et:</p>{paylasDugmeleri}</div>}
         {d.uyeyim && !d.sahipBen && !d.baslangic && <p className="kucuk" style={{ marginTop: 14 }}>Odayı kuran kişinin başlatmasını bekliyorsun.</p>}
         {d.sahipBen && !d.baslangic && <p className="kucuk" style={{ marginTop: 14 }}>Herkes gelince Başlat’a bas. Tek başına da başlatabilirsin.</p>}
         {hata && <p role="alert" style={{ marginTop: 12, color: 'var(--kirmizi)' }}>{hata}</p>}
