@@ -630,7 +630,7 @@ p { margin: 0; }
 
 /* Telefonda tahta ve rakamlar birlikte görünsün: tahtanın boyu ekran yüksekliğine göre */
 @media (max-width: 900px) {
-  .oyun-tahta > .tahta { width: min(100%, max(240px, calc(100dvh - 460px))); margin-left: auto; margin-right: auto; container-type: inline-size; }
+  .oyun-tahta > .tahta { width: min(100%, max(260px, calc(100dvh - 375px))); margin-left: auto; margin-right: auto; container-type: inline-size; }
   .oyun-tahta > .tahta .hucre { font-size: clamp(14px, 7.2cqw, 34px); }
   .oyun-tahta > .tahta[data-n='6'] .hucre { font-size: clamp(16px, 9cqw, 40px); }
   .oyun-tahta > .tahta[data-n='4'] .hucre { font-size: clamp(18px, 11cqw, 48px); }
@@ -639,19 +639,20 @@ p { margin: 0; }
   .oyun-panel { gap: 10px; }
   .oyun { gap: 10px; }
   .bilgi-satir { margin-bottom: 8px; }
-  .tus { height: clamp(48px, 6.4dvh, 64px); }
+  .tus { height: clamp(46px, 6.2dvh, 64px); }
   .arac { padding: 6px 2px 7px; }
 }
 @media (max-width: 900px) and (max-height: 700px) { .tus { font-size: 30px; } }
 
 /* Telefonda ana sayfa başlığı sıkı: oyun hemen görünsün */
 @media (max-width: 900px) {
-  .ana-bas { margin-bottom: 10px; gap: 8px; align-items: center; }
+  .ana-bas { margin-bottom: 8px; gap: 8px; align-items: center; flex-wrap: nowrap; }
+  .ana-gunluk-ek { display: none; }
   .ana-h1 { font-size: 26px; }
   .ana-alt { display: none; }
   .ana-gunluk { width: auto; padding: 7px 12px; font-size: 13px; }
   .ana-gunluk b { font-size: 15px; }
 }
 @media (max-width: 900px) {
-  .ana-oyun .oyun-tahta > .tahta { width: min(100%, max(225px, calc(100dvh - 500px))); }
+  .ana-oyun .oyun-tahta > .tahta { width: min(100%, max(235px, calc(100dvh - 405px))); }
 }

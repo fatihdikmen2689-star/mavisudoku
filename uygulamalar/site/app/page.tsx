@@ -54,7 +54,7 @@ export default function AnaSayfa() {
             <h1 id="ana-baslik" className="ana-h1">Sudoku oyna</h1>
             <p className="ana-alt">Ücretsiz online sudoku (su doku). Kolaydan ekstreme, her gün yeni bulmaca, üyelik gerekmez.</p>
           </div>
-          <Link href="/gunluk" className="ana-gunluk"><span className="nabiz" />Günün sudokusu #{gun.no} · {SEVIYE[gun.seviye].ad}<b>›</b></Link>
+          <Link href="/gunluk" className="ana-gunluk"><span className="nabiz" />Günün sudokusu<span className="ana-gunluk-ek"> #{gun.no} · {SEVIYE[gun.seviye].ad}</span><b>›</b></Link>
         </header>
         <SeviyeSekmesi aktif="kolay" />
         <Oyun key={b.kimlik} kimlik={b.kimlik} baslik={b.baslik} seviye="kolay" bulmaca={b.bulmaca} cozum={b.cozum} />
