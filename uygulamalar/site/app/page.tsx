@@ -92,7 +92,7 @@ export default function AnaSayfa() {
               </figure>
             ))}
           </div>
-          <p style={{ marginTop: 28 }}><Link href="/sudoku-kurallari" className="bag">Sudoku kuralları</Link> <Link href="/taktikler/sudoku-nasil-oynanir" className="bag" style={{ marginLeft: 24 }}>Adım adım örnek çözüm</Link></p>
+          <p style={{ marginTop: 28, display: 'flex', flexWrap: 'wrap', gap: '10px 24px' }}><Link href="/sudoku-kurallari" className="bag">Sudoku kuralları</Link><Link href="/taktikler/sudoku-nasil-oynanir" className="bag">Adım adım örnek çözüm</Link></p>
         </div>
       </section>
 

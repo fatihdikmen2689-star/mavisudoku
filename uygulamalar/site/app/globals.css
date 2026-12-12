@@ -656,3 +656,11 @@ p { margin: 0; }
 @media (max-width: 900px) {
   .ana-oyun .oyun-tahta > .tahta { width: min(100%, max(235px, calc(100dvh - 405px))); }
 }
+
+/* Telefonda "Kalan" satırı gizli (bilgi satırı yeterli); kural kartları yana kaydırılır */
+@media (max-width: 900px) { .panel-alt { display: none; } }
+@media (max-width: 700px) {
+  .kural-karolar { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin: 0 -22px; padding: 0 22px 8px; scrollbar-width: none; }
+  .kural-karolar::-webkit-scrollbar { display: none; }
+  .kural-karolar > figure { flex: 0 0 78%; scroll-snap-align: start; }
+}

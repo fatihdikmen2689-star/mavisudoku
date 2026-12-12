@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { UstBaglantilar, MobilMenu } from './UstBaglantilar.tsx';
+import { UstBaglantilar, MobilMenu, UstDugme } from './UstBaglantilar.tsx';
 import { UstHesap } from './Siralama.tsx';
 import { Logo } from './Logo.tsx';
 
@@ -24,7 +24,7 @@ export function Ust() {
         <UstBaglantilar menu={MENU} />
         <div className="ust-sag">
           <UstHesap />
-          <Link href="/oyna/kolay" className="dugme dugme-kucuk">Oyna</Link>
+          <UstDugme />
           <MobilMenu menu={MENU} />
         </div>
       </div>
