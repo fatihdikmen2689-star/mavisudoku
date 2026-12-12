@@ -18,15 +18,15 @@ export const donusAdresi = (kok: string) => `${kok}/api/google/donus`;
 
 export function yetkiAdresi(kok: string, durum: string): string {
   return 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
-    client_id: process.env.GOOGLE_CLIENT_ID ?? '', redirect_uri: donusAdresi(kok), response_type: 'code', scope: 'openid', state: durum, prompt: 'select_account',
+    client_id: (process.env.GOOGLE_CLIENT_ID ?? '').trim().replace(/^"|"$/g, ''), redirect_uri: donusAdresi(kok), response_type: 'code', scope: 'openid', state: durum, prompt: 'select_account',
   });
 }
 
 export async function googleSub(kod: string, kok: string): Promise<string> {
-  const istemci = process.env.GOOGLE_CLIENT_ID ?? '';
+  const istemci = (process.env.GOOGLE_CLIENT_ID ?? '').trim().replace(/^"|"$/g, '');
   const r = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ code: kod, client_id: istemci, client_secret: process.env.GOOGLE_CLIENT_SECRET ?? '', redirect_uri: donusAdresi(kok), grant_type: 'authorization_code' }),
+    body: new URLSearchParams({ code: kod, client_id: istemci, client_secret: (process.env.GOOGLE_CLIENT_SECRET ?? '').trim().replace(/^"|"$/g, ''), redirect_uri: donusAdresi(kok), grant_type: 'authorization_code' }),
   });
   if (!r.ok) throw new Error(`jeton ${r.status} ${(await r.text()).slice(0, 200)}`);
   const { id_token } = await r.json() as { id_token?: string };
