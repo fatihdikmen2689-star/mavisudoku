@@ -20,14 +20,44 @@ export function SeviyeListesi() {
   );
 }
 
-export function Sss({ sorular, baslik = 'Sık sorulanlar' }: { sorular: { s: string; c: string }[]; baslik?: string }) {
+/** Zorluk karoları: açıktan koyuya mavi, logodaki basamaklar gibi */
+const KARO: { zemin: string; acik: boolean }[] = [
+  { zemin: '#EEF3FC', acik: true }, { zemin: '#DCE8FA', acik: true }, { zemin: '#C3D9F6', acik: true }, { zemin: '#9DC0F0', acik: true },
+  { zemin: '#5895E2', acik: false }, { zemin: '#2B7BDC', acik: false }, { zemin: '#0066D6', acik: false }, { zemin: '#0B3F86', acik: false },
+];
+
+export function SeviyeKarolari() {
+  return (
+    <ol className="sv-karolar">
+      {SEVIYE_SIRASI.map((s, k) => (
+        <li key={s}>
+          <Link href={`/oyna/${s}`} className={`sv-karo gorun${KARO[k].acik ? '' : ' koyu'}`} style={{ background: KARO[k].zemin }}>
+            <span className="sv-karo-ust"><span>0{k + 1}</span><span>{SEVIYE[s].sure}</span></span>
+            <b>{SEVIYE[s].ad}</b>
+            <span className="sv-karo-alt">{SEVIYE[s].teknik}</span>
+            <span className="sv-karo-ok" aria-hidden="true">Oyna ›</span>
+          </Link>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function Sss({ sorular, baslik = 'Sık sorulanlar.', alt = 'Aradığını bulamazsan bize yaz.' }: { sorular: { s: string; c: string }[]; baslik?: string; alt?: string }) {
   return (
     <section className="bolum" aria-labelledby="sss">
-      <div className="kap-dar">
-        <h2 id="sss" className="h2" style={{ marginBottom: 24 }}>{baslik}</h2>
+      <div className="kap sss-duzen">
+        <div className="sss-sol">
+          <h2 id="sss" className="h2">{baslik}</h2>
+          <p className="orta-metin" style={{ marginTop: 12 }}>{alt}</p>
+          <div className="dugmeler" style={{ marginTop: 20, gap: 20 }}>
+            <Link href="/taktikler/sudoku-nasil-oynanir" className="bag">Sudoku nasıl oynanır</Link>
+            <Link href="/iletisim" className="bag">İletişim</Link>
+          </div>
+        </div>
         <div className="sss">
           {sorular.map((x) => (
-            <details key={x.s}><summary>{x.s}</summary><p>{x.c}</p></details>
+            <details key={x.s}><summary>{x.s}<span className="sss-isaret" aria-hidden="true" /></summary><p>{x.c}</p></details>
           ))}
         </div>
       </div>

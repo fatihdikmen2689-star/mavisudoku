@@ -4,7 +4,7 @@ import { gununBulmacasi } from '../sunucu/bulmaca.ts';
 import { SEVIYE } from '../lib/seviye.ts';
 import { ANA_SAYFA_SSS, anaSayfaVerisi, ldMetni } from '../lib/icerik/seo.ts';
 import { GeriSayim, KisiselDegerler, HaftaTakvimi } from '../bilesenler/Canli.tsx';
-import { SeviyeListesi, Sss } from '../bilesenler/Bolumler.tsx';
+import { SeviyeKarolari, Sss } from '../bilesenler/Bolumler.tsx';
 import { ReklamBolumu } from '../bilesenler/Reklam.tsx';
 import { MiniIzgara } from '../bilesenler/MiniIzgara.tsx';
 import { SiralamaTablosu } from '../bilesenler/Siralama.tsx';
@@ -60,13 +60,15 @@ export default function AnaSayfa() {
       </section>
 
       <section className="bolum bolum-gri" aria-labelledby="sv">
-        <div className="kap sv-duzen">
-          <div className="sv-sol gorun">
-            <h2 id="sv" className="h2">Bugün hangi zorluk?</h2>
-            <p className="orta-metin">Sekiz seviye, her biri tek çözümlü. Ruh haline göre seç.</p>
-            <Link href="/seviyeler" className="bag" style={{ display: 'inline-block', marginTop: 22 }}>Hangisi bana göre</Link>
+        <div className="kap">
+          <div className="sv-bas gorun">
+            <div>
+              <h2 id="sv" className="h2">Bugün hangi zorluk?</h2>
+              <p className="orta-metin" style={{ marginTop: 12 }}>Sekiz seviye, açıktan koyuya. Her bulmaca tek çözümlü.</p>
+            </div>
+            <Link href="/seviyeler" className="bag">Hangisi bana göre</Link>
           </div>
-          <SeviyeListesi />
+          <SeviyeKarolari />
         </div>
       </section>
 
