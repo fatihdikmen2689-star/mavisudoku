@@ -21,6 +21,7 @@ const ONE_CIKANLAR = [
   { kat: 'Günün sudokusu', baslik: 'Her gün yeni.\nHerkese aynı.', metin: 'Gece yarısı yenilenir. Çöz, serini büyüt.', simge: '', koyu: false, href: '/gunluk' },
   { kat: 'Açıklamalı ipucu', baslik: 'Cevabı değil, yolu gösterir.', metin: 'Takıldığında hangi yöntemin işe yaradığını adım adım gör.', simge: '?', koyu: true, href: '/oyna/orta' },
   { kat: 'Not modu', baslik: 'Kalemle yazar gibi.', metin: 'Adayları not al; doğru rakamı girince notlar kendiliğinden silinir.', simge: '1 2\n3 ·', koyu: false, href: '/taktikler/sudokuda-not-alma' },
+  { kat: 'Kazık sudoku', baslik: 'Kafesler ve toplamlar.', metin: 'Killer sudokunun Türkçesi. Her gün yeni bir kazık bulmaca.', simge: '17', koyu: true, href: '/kazik-sudoku' },
   { kat: 'Sudoku çözücü', baslik: 'Takıldığın bulmacayı çöz.', metin: 'Gazetedeki sudokuyu gir, çözümü ve izlenecek yolu gör.', simge: '✓', koyu: false, href: '/sudoku-cozucu' },
 ];
 
@@ -86,23 +87,15 @@ export default function AnaSayfa() {
 
       <section className="karolar">
         <div className="karo koyu gorun">
-          <h2 className="h2">Kazık sudoku.</h2>
-          <p className="orta-metin">Kafesler ve toplamlar. Killer sudokunun Türkçesi.</p>
+          <h2 className="h2">Arkadaşınla.</h2>
+          <p className="orta-metin">Aynı bulmaca. Aynı anda. İlk bitiren kazanır.</p>
           <div className="dugmeler" style={{ justifyContent: 'center', gap: 24 }}>
-            <Link href="/kazik-sudoku" className="bag">Oyna</Link>
-            <Link href="/taktikler" className="bag">Kuralları öğren</Link>
+            <Link href="/arkadas" className="bag">Oda kur</Link>
+            <Link href="/arkadas#katil" className="bag">Odaya katıl</Link>
           </div>
           <div className="karo-alt" aria-hidden="true">
-            <span style={{ width: 128, height: 128, borderRadius: 24, background: '#1C1C1E', position: 'relative', display: 'block' }}>
-              <span style={{ position: 'absolute', inset: 18, border: '1.5px dashed #8E8E93', borderRadius: 6 }} />
-              <b style={{ position: 'absolute', left: 24, top: 22, fontSize: 15, color: '#F5F5F7' }}>17</b>
-              <b style={{ position: 'absolute', right: 30, bottom: 26, fontSize: 34, fontWeight: 600, color: '#4FA3FF' }}>8</b>
-            </span>
-            <span style={{ width: 128, height: 128, borderRadius: 24, background: '#1C1C1E', position: 'relative', display: 'block' }}>
-              <span style={{ position: 'absolute', inset: 18, border: '1.5px dashed #8E8E93', borderRadius: 6 }} />
-              <b style={{ position: 'absolute', left: 24, top: 22, fontSize: 15, color: '#F5F5F7' }}>9</b>
-              <b style={{ position: 'absolute', right: 30, bottom: 26, fontSize: 34, fontWeight: 600, color: '#8E8E93' }}>?</b>
-            </span>
+            <span className="skor"><b>4:12</b><span>Sen · kazandın</span></span>
+            <span className="skor"><b style={{ color: '#8E8E93' }}>4:40</b><span>Arkadaşın</span></span>
           </div>
         </div>
         <div className="karo gorun">

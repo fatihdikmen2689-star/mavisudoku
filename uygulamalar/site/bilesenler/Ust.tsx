@@ -13,10 +13,11 @@ export function Logo({ boyut = 18 }: { boyut?: number }) {
 export const MENU: [string, string][] = [
   ['Günlük', '/gunluk'],
   ['Seviyeler', '/seviyeler'],
+  ['Arkadaşla', '/arkadas'],
   ['Kazık sudoku', '/kazik-sudoku'],
   ['Öğren', '/taktikler'],
-  ['Çözücü', '/sudoku-cozucu'],
   ['Yazdır', '/yazdirilabilir'],
+  ['Blog', '/blog'],
 ];
 
 /** Sayfanın üstünde yapışık, buzlu cam menü */
