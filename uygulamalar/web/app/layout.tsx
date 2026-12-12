@@ -36,6 +36,8 @@ export const metadata: Metadata = {
   title: { default: 'MaviSudoku · Ücretsiz online sudoku', template: '%s · MaviSudoku' },
   description: 'Her gün yeni bir sudoku. Mini, Kolay, Orta, Zor, Uzman, Usta ve Ekstrem seviyelerde çöz; her bulmacanın kendi sıralamasında yerini gör.',
   openGraph: { siteName: 'MaviSudoku', locale: 'tr_TR', type: 'website' },
+  // Google bu etiketi sıralamada kullanmaz (2009'dan beri); zararı yok, diğer bazı arama motorları okuyabilir
+  keywords: ['sudoku', 'su doku', 'sudoku oyna', 'su doku oyna', 'ücretsiz sudoku oyna', 'online sudoku', 'sudoku oyunu', 'mini sudoku', 'mini su doku oyna', '4x4 sudoku', '6x6 sudoku', 'kolay sudoku', 'zor sudoku', 'zor su doku oyna', 'uzman sudoku', 'ekstrem sudoku', 'arkadaşlarınla sudoku oyna', 'arkadaşlarınla su doku oyna', 'birlikte su doku oyna', 'günlük sudoku', 'günün sudokusu', 'sudoku yazdır', 'su doku yazdır', 'sudoku pdf', 'sudoku indir', 'sudoku nasıl oynanır', 'su doku nasıl oynanır', 'sudoku çöz', 'sudoku çözücü', 'sudoku örnekleri', 'kazık sudoku', 'killer sudoku', 'mavi sudoku'],
   twitter: { card: 'summary_large_image' },
   formatDetection: { telephone: false },
   applicationName: 'MaviSudoku',
