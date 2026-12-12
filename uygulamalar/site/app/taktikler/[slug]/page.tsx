@@ -1,0 +1,71 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+import { TAKTIKLER, REHBERLER, taktikBul, yaziDizisi } from '../../../lib/icerik/taktikler.ts';
+import { SEKILLER } from '../../../lib/icerik/sekiller.ts';
+import { SINIFLAR } from '../../../lib/icerik/siniflar.ts';
+import { SEVIYE } from '../../../lib/seviye.ts';
+import { ldMetni, kurumVerisi, siteKokAdresi } from '../../../lib/icerik/seo.ts';
+import { SayfaBasi } from '../../../bilesenler/Bolumler.tsx';
+import { TaktikSekil } from '../../../bilesenler/TaktikSekil.tsx';
+import { Reklam } from '../../../bilesenler/Reklam.tsx';
+
+export const generateStaticParams = () => [...TAKTIKLER, ...REHBERLER].map((t) => ({ slug: t.slug }));
+export const dynamicParams = false;
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const t = taktikBul((await params).slug);
+  if (!t) return {};
+  const baslik = t.seoBaslik ?? t.baslik;
+  return { title: baslik, description: t.ozet, alternates: { canonical: `/taktikler/${t.slug}` }, openGraph: { type: 'article', title: baslik, description: t.ozet } };
+}
+
+export default async function TaktikSayfasi({ params }: { params: Promise<{ slug: string }> }) {
+  const t = taktikBul((await params).slug);
+  if (!t) notFound();
+  const dizi = yaziDizisi(t);
+  const rehber = dizi === REHBERLER;
+  const sonraki = dizi[dizi.indexOf(t) + 1];
+  const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: t.baslik, description: t.ozet, inLanguage: 'tr', mainEntityOfPage: `${siteKokAdresi()}/taktikler/${t.slug}`, author: kurumVerisi(), publisher: kurumVerisi() };
+  const ortaReklam = Math.min(1, t.bolumler.length - 1);
+  return (
+    <main className="kap-dar" style={{ paddingBottom: 96 }}>
+      <SayfaBasi yol={[['MaviSudoku', '/'], ['Öğren', '/taktikler'], [t.kisaAd, `/taktikler/${t.slug}`]]} ust={rehber ? 'Rehber' : `${SEVIYE[t.seviye].ad} seviye teknik`} baslik={t.baslik} />
+      <article className="makale">
+        <p className="giris-metni">{t.giris}</p>
+        {t.bolumler.map((b, i) => (
+          <section key={i}>
+            {b.baslik && <h2>{b.baslik}</h2>}
+            {b.paragraflar?.map((p, j) => <p key={j}>{p}</p>)}
+            {b.liste && (b.numarali ? <ol>{b.liste.map((l) => <li key={l}>{l}</li>)}</ol> : <ul>{b.liste.map((l) => <li key={l}>{l}</li>)}</ul>)}
+            {b.sekil && <TaktikSekil sekil={SEKILLER[b.sekil]} />}
+            {b.not && <p className="not">{b.not}</p>}
+            {i === ortaReklam && t.slug !== 'cocuklar-icin-sudoku' && <div style={{ margin: '36px 0' }}><Reklam yer="icerik" bicim="yatay" /></div>}
+          </section>
+        ))}
+        {t.slug === 'cocuklar-icin-sudoku' && (
+          <section>
+            <h2>Sınıfa göre sudoku</h2>
+            <ul>{SINIFLAR.map((x) => <li key={x.no}><Link href={`/${x.slug}`}>{x.no}. sınıf sudoku</Link>: {x.aciklama.split(':')[0]}</li>)}</ul>
+          </section>
+        )}
+      </article>
+
+      <div className="kart" style={{ marginTop: 40, display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', justifyContent: 'space-between', padding: 28 }}>
+        <div>
+          <b style={{ display: 'block', fontSize: 21, letterSpacing: '-.02em' }}>Şimdi dene.</b>
+          <span className="kucuk">{SEVIYE[t.seviye].ad} seviyede bir bulmaca çöz; takılırsan ipucu bu tekniği gösterir.</span>
+        </div>
+        <Link className="dugme" href={`/oyna/${t.seviye}`}>{SEVIYE[t.seviye].ad} sudoku oyna</Link>
+      </div>
+      {sonraki && (
+        <p style={{ marginTop: 28, fontSize: 17 }}>
+          <span className="kucuk" style={{ display: 'block', marginBottom: 4 }}>{rehber ? 'Sıradaki yazı' : 'Sıradaki teknik'}</span>
+          <Link href={`/taktikler/${sonraki.slug}`} className="bag" style={{ fontSize: 21, fontWeight: 600, whiteSpace: 'normal' }}>{sonraki.baslik}</Link>
+        </p>
+      )}
+      {t.slug !== 'cocuklar-icin-sudoku' && <div style={{ marginTop: 56 }}><Reklam yer="icerik" bicim="yatay" /></div>}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(ld) }} />
+    </main>
+  );
+}
