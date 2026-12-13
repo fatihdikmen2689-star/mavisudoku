@@ -1,6 +1,7 @@
 /** Arama motorları için ortak bilgiler: yapılandırılmış veri (schema.org) ve seviye metinleri */
 import type { SeviyeId } from '@mavisudoku/motor';
-const INSTAGRAM = process.env.NEXT_PUBLIC_INSTAGRAM ?? '';
+export const INSTAGRAM = process.env.NEXT_PUBLIC_INSTAGRAM ?? '';
+export const INSTAGRAM_ADRESI = INSTAGRAM ? `https://www.instagram.com/${INSTAGRAM}/` : '';
 
 export const siteKokAdresi = () => (process.env.SITE_URL ?? 'https://mavisudoku.com').replace(/\/$/, '');
 

@@ -99,6 +99,9 @@ p { margin: 0; }
 .alt-sutunlar a { display: block; color: var(--koyu-gri); }
 .alt-son { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--cizgi-koyu); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .alt-son nav { display: flex; gap: 16px; flex-wrap: wrap; }
+.alt-sol { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.alt-son a.alt-instagram { display: inline-flex; align-items: center; gap: 6px; color: var(--metin); font-weight: 500; }
+.alt-son a.alt-instagram:hover { color: var(--mavi); }
 .alt-son a, .alt-son button { color: var(--koyu-gri); background: none; border: 0; padding: 0; font-size: 12px; cursor: pointer; }
 @media (max-width: 720px) { .alt-sutunlar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { SayfaBasi } from '../../bilesenler/Bolumler.tsx';
 import { VERI_SORUMLUSU as V, sorumluAdi } from '../../lib/icerik/yasal.ts';
+import { INSTAGRAM, INSTAGRAM_ADRESI } from '../../lib/icerik/seo.ts';
 
 export const metadata: Metadata = { title: 'İletişim', description: 'MaviSudoku ile iletişim: genel sorular, öneriler, oyun sorunları ve kişisel veri başvuruları.', alternates: { canonical: '/iletisim' } };
 
@@ -16,12 +17,19 @@ export default function Iletisim() {
       <SayfaBasi yol={[['MaviSudoku', '/'], ['İletişim', '/iletisim']]} baslik="İletişim" aciklama="Size en kısa sürede dönmeye çalışırız. Konuya göre doğru adrese yazmanız işleri hızlandırır." />
       <div style={{ display: 'grid', gap: 12 }}>
         {KANALLAR.map((k) => (
-          <section key={k.eposta} className="kart" style={{ padding: 24 }}>
+          <section key={k.baslik} className="kart" style={{ padding: 24 }}>
             <h2 style={{ fontSize: 19, fontWeight: 600, letterSpacing: '-.015em' }}>{k.baslik}</h2>
             <p style={{ marginTop: 6 }}><a href={`mailto:${k.eposta}`} style={{ fontSize: 17 }}>{k.eposta}</a></p>
             {k.not && <p className="kucuk" style={{ marginTop: 6 }}>{k.not}</p>}
           </section>
         ))}
+        {INSTAGRAM_ADRESI && (
+          <section className="kart" style={{ padding: 24 }}>
+            <h2 style={{ fontSize: 19, fontWeight: 600, letterSpacing: '-.015em' }}>Instagram</h2>
+            <p style={{ marginTop: 6 }}><a href={INSTAGRAM_ADRESI} target="_blank" rel="noopener" style={{ fontSize: 17 }}>@{INSTAGRAM}</a></p>
+            <p className="kucuk" style={{ marginTop: 6 }}>Günün bulmacaları, ipuçları ve yenilikler için bizi takip edin; mesajla da ulaşabilirsiniz.</p>
+          </section>
+        )}
       </div>
       <section className="makale" style={{ marginTop: 40 }}>
         <h2>Veri sorumlusu</h2>
