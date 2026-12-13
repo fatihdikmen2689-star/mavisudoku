@@ -78,7 +78,10 @@ export const SEVIYE_SEO: Record<SeviyeId, { baslik: string; aciklama: string }> 
 };
 
 /** Seviye sayfasının altındaki açıklayıcı metin: aramada "kolay sudoku", "uzman sudoku" vb. için sayfanın konusu */
-export const SEVIYE_ICERIK: Record<SeviyeId, { h1: string; paragraflar: string[]; baglantilar: [string, string][] }> = {
+/** Oyunun altında, kaydırınca görünen ek anlatım bölümleri */
+export interface EkBolum { baslik: string; paragraflar?: string[]; liste?: string[]; numarali?: boolean }
+
+export const SEVIYE_ICERIK: Record<SeviyeId, { h1: string; paragraflar: string[]; baglantilar: [string, string][]; ek?: EkBolum[] }> = {
   mini4: {
     h1: '4×4 sudoku (4\'lü mini sudoku)',
     paragraflar: [
@@ -102,6 +105,41 @@ export const SEVIYE_ICERIK: Record<SeviyeId, { h1: string; paragraflar: string[]
       'Sudokuyu yeni öğreniyorsan önce kuralları ve ilk hamleleri anlatan rehbere göz at. Kolay seviye rahat gelmeye başlayınca Orta seviyeye geç; orada gizli tekli yöntemi devreye girer.',
     ],
     baglantilar: [['Sudoku nasıl oynanır?', '/taktikler/sudoku-nasil-oynanir'], ['Tek aday yöntemi', '/taktikler/tek-aday'], ['Kolay sudoku PDF', '/yazdirilabilir/kolay-sudoku-pdf']],
+    ek: [
+      {
+        baslik: 'Kolay sudoku kimler için?',
+        paragraflar: [
+          'Kolay seviye, sudokuyu ilk kez 9×9 ızgarada oynayanlar, uzun bir aradan sonra yeniden başlayanlar ve kafasını dağıtmak için kısa bir mola arayanlar için uygundur. 4×4 ya da 6×6 mini sudokuları rahatça çözen çocuklar da bir sonraki adım olarak kolay sudokuya geçebilir.',
+          'Bu seviyede tahmin yapmana hiç gerek yoktur. Her bulmacanın tek bir çözümü vardır ve her rakam, ızgaraya dikkatle bakarak mantıkla bulunur.',
+        ],
+      },
+      {
+        baslik: 'Adım adım kolay sudoku çözme',
+        numarali: true,
+        liste: [
+          'En dolu satır, sütun ya da 3×3 kutudan başla. Eksik rakam sayısı az olan yerlerde cevap daha çabuk ortaya çıkar.',
+          'Bir rakam seç (örneğin 1) ve tahtayı o rakam için tara. Hangi satırlarda ve sütunlarda zaten 1 olduğuna bak; bir kutuda 1’in gidebileceği tek bir hücre kalıyorsa onu yerleştir.',
+          'Aynı taramayı 2’den 9’a kadar her rakam için tekrarla. Kolay bulmacaların çoğu yalnızca bu yöntemle biter.',
+          'Takılırsan tek bir boş hücreye odaklan: Satırında, sütununda ve kutusunda hangi rakamlar var? Geriye tek rakam kalıyorsa cevap odur.',
+          'Her yeni rakam başka hücrelerin önünü açar. Yerleştirdiğin rakamın satırına, sütununa ve kutusuna yeniden bak.',
+        ],
+      },
+      {
+        baslik: 'Süre, hata ve puan',
+        paragraflar: [
+          'MaviSudoku’da kolay bir bulmaca için hedef süre 6 dakikadır. Hedef sürenin altında bitirirsen daha çok puan alırsın; ama acele etme, her hata ve her ipucu puanını biraz düşürür. Kolay seviyede 3 hata ve 3 ipucu hakkın vardır.',
+          'Kolay bulmacaları düzenli olarak 6 dakikanın altında ve hatasız bitirmeye başladıysan Orta seviyeye geçme vaktin gelmiş demektir.',
+        ],
+      },
+      {
+        baslik: 'Kolay sudoku hakkında sık sorulanlar',
+        liste: [
+          'Kolay sudokuda not almak gerekir mi? Hayır. Kolay bulmacalar not almadan çözülebilecek şekilde seçilir; yine de istersen not modunu kullanabilirsin.',
+          'Her gün yeni kolay sudoku var mı? Evet. Bu sayfadaki bulmaca her gün yenilenir; ayrıca herkesin aynı bulmacayı çözdüğü günün sudokusu da var.',
+          'Kolay sudoku ücretsiz mi? Evet, tamamen ücretsizdir ve oynamak için üye olman gerekmez. Üye olursan puanların ve serin hesabına kaydedilir, başka bir cihazdan girdiğinde de kaybolmaz.',
+        ],
+      },
+    ],
   },
   orta: {
     h1: 'Orta seviye sudoku',

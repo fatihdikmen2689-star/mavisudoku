@@ -42,7 +42,16 @@ export default async function OynaSayfasi({ params }: { params: Promise<{ seviye
             <Link key={yol} href={yol} className="kart-bag"><b>{ad}</b><span>{yol.startsWith('/yazdirilabilir') ? 'Cevap anahtarlı, A4' : yol.startsWith('/taktikler') ? 'Adım adım anlatım' : 'Aç'}</span></Link>
           ))}
         </div>
-        <p style={{ marginTop: 28 }}><Link href="/seviyeler" className="bag">Tüm seviyeleri karşılaştır</Link></p>
+        {icerik.ek?.map((b) => (
+          <div key={b.baslik}>
+            <h2>{b.baslik}</h2>
+            {b.paragraflar?.map((x) => <p key={x}>{x}</p>)}
+            {b.liste && (b.numarali
+              ? <ol>{b.liste.map((x) => <li key={x}>{x}</li>)}</ol>
+              : <ul>{b.liste.map((x) => <li key={x}>{x}</li>)}</ul>)}
+          </div>
+        ))}
+        <p style={{ marginTop: 28 }}><Link href="/seviyeler" className="bag">Tüm seviyeleri karşılaştır</Link>{icerik.ek && <> · <Link href="/puanlama" className="bag">Puanlama nasıl hesaplanır?</Link> · <Link href="/gunluk" className="bag">Günün sudokusu</Link></>}</p>
       </section>
 
       {reklamli && <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 64 }} />}
