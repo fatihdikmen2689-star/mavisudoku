@@ -27,8 +27,8 @@ export function MobilMenu({ menu }: { menu: [string, string][] }) {
         <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 6h14M2 12h14" stroke="#1D1D1F" strokeWidth="1.6" strokeLinecap="round" /></svg>
       </summary>
       <nav className="menu-panel" aria-label="Mobil menü">
-        <Link href="/">Ana sayfa</Link>
-        {menu.map(([ad, href]) => <Link key={href} href={href}>{ad}</Link>)}
+        <Link href="/" aria-current={yol === '/' ? 'page' : undefined}>Ana sayfa</Link>
+        {menu.map(([ad, href]) => <Link key={href} href={href} aria-current={yol === href || yol.startsWith(href + '/') ? 'page' : undefined}>{ad}</Link>)}
       </nav>
     </details>
   );
