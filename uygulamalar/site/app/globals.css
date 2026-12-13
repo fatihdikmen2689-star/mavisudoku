@@ -271,6 +271,8 @@ p { margin: 0; }
 .reklam-kare { width: 100%; max-width: 336px; min-height: 280px; }
 .reklam-ornek { display: flex; align-items: center; justify-content: center; min-height: inherit; border: 1px dashed var(--cizgi-koyu); border-radius: 16px; color: var(--ucuncul); font-size: 13px; background: #FAFAFC; }
 .reklam-bolum { padding: 40px 0; }
+/* Doldurulmayan reklam alanı (onay öncesi ya da envanter yokken) boşluk bırakmasın */
+.reklam:has(ins[data-ad-status="unfilled"]), .reklam-dis:has(ins[data-ad-status="unfilled"]), .reklam-bolum:has(ins[data-ad-status="unfilled"]) { display: none !important; }
 
 /* ---------- Mini önizleme ızgarası ---------- */
 .mini-izgara { grid-auto-rows: minmax(0, 1fr); display: grid; width: 100%; aspect-ratio: 1; border: 2px solid var(--metin); border-radius: 10px; overflow: hidden; background: #fff; }

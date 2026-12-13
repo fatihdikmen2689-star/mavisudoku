@@ -13,7 +13,7 @@ type Bicim = 'yatay' | 'dikey' | 'kare';
 export function Reklam({ yer = 'icerik', bicim = 'yatay', className = '', dis }: { yer?: ReklamYeri; bicim?: Bicim; className?: string; dis?: React.CSSProperties }) {
   const ic = ReklamIc({ yer, bicim, className });
   if (!ic) return null;
-  return dis ? <div style={dis}>{ic}</div> : ic;
+  return dis ? <div className="reklam-dis" style={dis}>{ic}</div> : ic;
 }
 
 function ReklamIc({ yer, bicim, className }: { yer: ReklamYeri; bicim: Bicim; className: string }) {
