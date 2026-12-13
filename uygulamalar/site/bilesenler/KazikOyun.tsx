@@ -182,7 +182,7 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye }:
 
       <dialog ref={diyalog} className="diyalog" aria-labelledby="kazik-bitti">
         <p className="ust-baslik" style={{ marginBottom: 4 }}>Kazık sudoku · {baslik}</p>
-        <h2 id="kazik-bitti" className="h3" style={{ fontSize: 34 }}>Çözdün.</h2>
+        <p id="kazik-bitti" className="h3" style={{ fontSize: 34 }}>Çözdün.</p>
         <dl>
           <div><dt>Süre</dt><dd>{sureMetni(d.s)}</dd></div>
           <div><dt>Hata</dt><dd>{d.hata}</dd></div>

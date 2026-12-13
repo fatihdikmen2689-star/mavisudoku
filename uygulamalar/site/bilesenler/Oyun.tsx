@@ -373,7 +373,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
 
       <dialog ref={diyalog} className="diyalog" aria-labelledby="bitti-baslik">
         <p className="ust-baslik" style={{ marginBottom: 4 }}>{SEVIYE[seviye].ad} · {baslik}</p>
-        <h2 id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>Çözdün.</h2>
+        <p id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>Çözdün.</p>
         <dl>
           <div><dt>Süre</dt><dd>{sureMetni(sure)}</dd></div>
           <div><dt>Seviye</dt><dd style={{ fontSize: 18 }}>{SEVIYE[seviye].ad}</dd></div>
