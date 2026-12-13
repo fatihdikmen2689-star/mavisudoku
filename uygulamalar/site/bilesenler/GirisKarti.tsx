@@ -16,6 +16,8 @@ function GoogleG() {
 }
 
 type Mod = 'giris' | 'kayit' | 'unuttum';
+/** Sıfırlama e-postası gönderilebiliyor mu? (Resend anahtarı eklenince Railway'de NEXT_PUBLIC_POSTA_HAZIR=1 yapılır) */
+const POSTA_HAZIR = process.env.NEXT_PUBLIC_POSTA_HAZIR === '1';
 
 export function GirisKarti({ hataKodu, ilkMod = 'giris' }: { hataKodu?: string; ilkMod?: Mod }) {
   const [ben, setBen] = useState<{ rumuz: string; google: boolean; eposta?: string | null } | null | undefined>(undefined);
@@ -56,9 +58,10 @@ export function GirisKarti({ hataKodu, ilkMod = 'giris' }: { hataKodu?: string; 
           <button type="button" role="tab" aria-selected={mod === 'kayit'} onClick={() => degistir('kayit')}>Kaydol</button>
         </div>
       )}
-      {mod === 'unuttum' && <div><h2 className="h3">Şifreni mi unuttun?</h2><p className="kucuk" style={{ fontSize: 15, marginTop: 6 }}>E-postanı yaz, sıfırlama bağlantısı gönderelim.</p></div>}
+      {mod === 'unuttum' && <div><h2 className="h3">Şifreni mi unuttun?</h2><p className="kucuk" style={{ fontSize: 15, marginTop: 6 }}>{POSTA_HAZIR ? 'E-postanı yaz, sıfırlama bağlantısı gönderelim.' : <>Hesabına kayıtlı e-posta adresinden <a href="mailto:iletisim@mavisudoku.com?subject=%C5%9Eifre%20s%C4%B1f%C4%B1rlama">iletisim@mavisudoku.com</a> adresine yaz, şifreni sıfırlamana yardımcı olalım.</>}</p></div>}
+      {mod === 'unuttum' && !POSTA_HAZIR && <button type="button" className="profil-bag" style={{ fontSize: 14, justifySelf: 'center', marginTop: 16 }} onClick={() => degistir('giris')}>Girişe dön</button>}
 
-      <form className="giris-form" onSubmit={gonder}>
+      {(mod !== 'unuttum' || POSTA_HAZIR) && <form className="giris-form" onSubmit={gonder}>
         <label className="alan">E-posta
           <input type="email" value={eposta} onChange={(e) => setEposta(e.target.value)} required autoComplete="email" inputMode="email" />
         </label>
@@ -77,7 +80,7 @@ export function GirisKarti({ hataKodu, ilkMod = 'giris' }: { hataKodu?: string; 
         </button>
         {mod === 'giris' && <button type="button" className="profil-bag" style={{ fontSize: 14, justifySelf: 'center' }} onClick={() => degistir('unuttum')}>Şifremi unuttum</button>}
         {mod === 'unuttum' && <button type="button" className="profil-bag" style={{ fontSize: 14, justifySelf: 'center' }} onClick={() => degistir('giris')}>Girişe dön</button>}
-      </form>
+      </form>}
 
       {mod !== 'unuttum' && (
         <>
