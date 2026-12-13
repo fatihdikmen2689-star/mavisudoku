@@ -20,6 +20,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
   formatDetection: { telephone: false },
   appleWebApp: { capable: true, title: 'MaviSudoku', statusBarStyle: 'default' },
+  ...(ADSENSE_ISTEMCI ? { other: { 'google-adsense-account': ADSENSE_ISTEMCI } } : {}),
   ...(testSunucusu ? { robots: { index: false, follow: false } } : {}),
 };
 
