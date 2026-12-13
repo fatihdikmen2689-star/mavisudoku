@@ -5,7 +5,7 @@ import { VERI_SORUMLUSU as V } from '../../lib/icerik/yasal.ts';
 
 export const metadata: Metadata = { title: 'Çerez politikası', description: 'MaviSudoku’da kullanılan çerezler ve tarayıcı depolaması: ne işe yaradıkları, ne kadar kaldıkları ve tercihinizi nasıl değiştireceğiniz.', alternates: { canonical: '/cerezler' } };
 
-const BOLUMLER = [{ id: 'nedir', ad: 'Çerez nedir?' }, { id: 'zorunlu', ad: 'Zorunlu çerezler' }, { id: 'depolama', ad: 'Tarayıcı depolaması' }, { id: 'reklam', ad: 'Reklam çerezleri' }, { id: 'tercih', ad: 'Tercihinizi değiştirme' }];
+const BOLUMLER = [{ id: 'nedir', ad: 'Çerez nedir?' }, { id: 'zorunlu', ad: 'Zorunlu çerezler' }, { id: 'depolama', ad: 'Tarayıcı depolaması' }, { id: 'reklam', ad: 'Reklam çerezleri' }, { id: 'analitik', ad: 'İstatistik (Google Analytics)' }, { id: 'tercih', ad: 'Tercihinizi değiştirme' }];
 
 export default function Cerezler() {
   return (
@@ -31,6 +31,8 @@ export default function Cerezler() {
       <h2 id="reklam">Reklam çerezleri</h2>
       <p>Site reklamlarla desteklenir. Reklam gösterildiğinde Google’ın reklam hizmetleri çerez kullanabilir. Çerez bandında <strong>“Tümünü kabul et”</strong> seçerseniz reklamlar ilgi alanlarınıza göre kişiselleştirilir; <strong>“Yalnızca gerekli”</strong> seçerseniz kişiselleştirilmemiş reklam istenir. Seçim yapana kadar reklam isteği gönderilmez. Çocuklara yönelik sayfalarda reklam yoktur.</p>
 
+      <h2 id="analitik">İstatistik (Google Analytics)</h2>
+      <p>Sitenin nasıl kullanıldığını anlamak için Google Analytics kullanırız (hangi sayfaların açıldığı, ziyaretçilerin hangi ülke ya da şehirden ve hangi cihazdan geldiği gibi toplu bilgiler). Çerez bandında <strong>“Tümünü kabul et”</strong> seçerseniz Google Analytics <code>_ga</code> ve <code>_ga_*</code> çerezlerini (en fazla 2 yıl) kullanır. <strong>“Yalnızca gerekli”</strong> seçerseniz ya da henüz seçim yapmadıysanız çerez yazılmaz; Google’a yalnızca çerezsiz, kimliksiz sayım sinyalleri gider. Bu verilerle sizi tanımayız ve bunları reklam için satmayız.</p>
       <h2 id="tercih">Tercihinizi değiştirme</h2>
       <p>Tercihinizi istediğiniz an değiştirebilirsiniz: <CerezTercihi />. Sayfanın en altındaki “Çerez tercihleri” bağlantısı da aynı işi görür. Sorularınız için: {V.iletisimEposta}</p>
     </YasalSayfa>

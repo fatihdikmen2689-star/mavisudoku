@@ -24,7 +24,7 @@ export default function Gizlilik() {
         <li>Üye olmadan oynayabilirsiniz. Ad, soyad, telefon ya da doğum tarihi istemeyiz. E-postayla kaydolursanız yalnızca <strong>e-posta adresinizi</strong> ve şifrenizin geri çevrilemez özetini saklarız; size reklam ya da bülten e-postası göndermeyiz.</li>
         <li>İlk bulmacanızda size rastgele bir <strong>rumuz</strong> ve tarayıcınızda saklanan bir oyuncu kimliği verilir; sıralama ve arkadaş odaları bununla çalışır.</li>
         <li>“Google ile devam et” derseniz Google’dan yalnızca hesabınızın değişmeyen kimlik numarasını alırız. <strong>E-posta adresinizi ve adınızı almayız.</strong></li>
-        <li>Sayfa görüntüleme gibi istatistikleri yalnızca günlük toplam olarak tutarız; kim olduğunuzu bilmeyiz.</li>
+        <li>Sayfa görüntüleme gibi istatistikleri kendi sistemimizde yalnızca günlük toplam olarak tutarız. Ayrıca Google Analytics kullanırız; çerezleri yalnızca “Tümünü kabul et” derseniz yazılır.</li>
         <li>Verilerinizi satmayız. Hesabınızı profil sayfasından istediğiniz an silebilirsiniz.</li>
       </ul>
 
@@ -63,7 +63,7 @@ export default function Gizlilik() {
       <ul>
         <li><strong>Barındırma ve veritabanı hizmeti sağlayıcıları:</strong> site Railway üzerinde çalışır, veriler Vercel üzerinden sunulan bir PostgreSQL veritabanında tutulur. Bu sağlayıcıların sunucuları yurt dışında olabilir; aktarım, hizmetin sunulması için gerekli ölçüde ve KVKK m. 9’daki usullere uygun olarak yapılır.</li>
         <li><strong>E-posta gönderim hizmeti (Resend ya da Hostinger):</strong> yalnızca şifre sıfırlama e-postasını size iletmek için; e-posta adresiniz bu amaçla iletilir.</li>
-        <li><strong>Google:</strong> “Google ile devam et” seçerseniz kimlik doğrulama için; reklamlar gösterilirse Google reklam hizmetleri için (kişiselleştirme yalnızca izninizle).</li>
+        <li><strong>Google:</strong> “Google ile devam et” seçerseniz kimlik doğrulama için; reklamlar gösterilirse Google reklam hizmetleri için (kişiselleştirme yalnızca izninizle); site istatistikleri için Google Analytics (çerezler yalnızca izninizle).</li>
         <li><strong>Yetkili kamu kurumları:</strong> yalnızca kanunen zorunlu olduğunda.</li>
       </ul>
       <p>Verilerinizi pazarlama amacıyla üçüncü kişilere satmayız ya da kiralamayız.</p>

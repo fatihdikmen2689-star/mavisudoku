@@ -7,6 +7,8 @@
  * Tanımlı değilse geliştirmede "Reklam alanı" kutusu görünür, yayında hiçbir şey görünmez.
  */
 export const ADSENSE_ISTEMCI = process.env.NEXT_PUBLIC_ADSENSE_ISTEMCI ?? '';
+/** Google Analytics 4 ölçüm kimliği (G-...). Onay modu: "Tümünü kabul et" denmedikçe çerez yazılmaz. */
+export const ANALYTICS_KIMLIK = process.env.NEXT_PUBLIC_ANALYTICS_KIMLIK ?? '';
 export const REKLAM_SLOT = {
   icerik: process.env.NEXT_PUBLIC_ADSENSE_SLOT_ICERIK ?? '',
   yan: process.env.NEXT_PUBLIC_ADSENSE_SLOT_YAN ?? '',

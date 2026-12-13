@@ -5,7 +5,7 @@ import { Ust } from '../bilesenler/Ust.tsx';
 import { Alt } from '../bilesenler/Alt.tsx';
 import { CerezBandi } from '../bilesenler/CerezBandi.tsx';
 import { Olcum } from '../bilesenler/Olcum.tsx';
-import { ADSENSE_ISTEMCI, ONAY_BETIGI } from '../lib/icerik/reklam.ts';
+import { ADSENSE_ISTEMCI, ANALYTICS_KIMLIK, ONAY_BETIGI } from '../lib/icerik/reklam.ts';
 
 const site = process.env.SITE_URL ?? 'https://mavisudoku.com';
 const testSunucusu = !/mavisudoku\.com/.test(site);
@@ -30,7 +30,9 @@ export default function KokDuzen({ children }: { children: React.ReactNode }) {
   return (
     <html lang="tr">
       <head>
-        {ADSENSE_ISTEMCI && <script dangerouslySetInnerHTML={{ __html: ONAY_BETIGI }} />}
+        {(ADSENSE_ISTEMCI || ANALYTICS_KIMLIK) && <script dangerouslySetInnerHTML={{ __html: ONAY_BETIGI }} />}
+        {ANALYTICS_KIMLIK && <script async src={`https://www.googletagmanager.com/gtag/js?id=${ANALYTICS_KIMLIK}`} />}
+        {ANALYTICS_KIMLIK && <script dangerouslySetInnerHTML={{ __html: `gtag('js',new Date());gtag('config','${ANALYTICS_KIMLIK}');` }} />}
         {ADSENSE_ISTEMCI && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_ISTEMCI}`} crossOrigin="anonymous" />}
       </head>
       <body>
