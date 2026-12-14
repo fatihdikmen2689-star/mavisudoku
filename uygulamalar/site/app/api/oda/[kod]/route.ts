@@ -1,5 +1,5 @@
 import { mevcutOyuncu, oyuncuyuGetirYaDaAc } from '../../../../sunucu/oyuncu.ts';
-import { odaDurumu, katil, baslat, ilerleme, bitir, cik, rovans, kodMu } from '../../../../sunucu/oda.ts';
+import { odaDurumu, katil, baslat, ilerleme, bitir, cik, rovans, tepkiVer, mesajGonder, kodMu } from '../../../../sunucu/oda.ts';
 import { numaraliBulmaca } from '../../../../sunucu/bulmaca.ts';
 
 const bas = { 'Cache-Control': 'no-store' };
@@ -18,7 +18,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ kod: strin
 export async function POST(istek: Request, { params }: { params: Promise<{ kod: string }> }) {
   const kod = (await params).kod.toUpperCase();
   if (!kodMu(kod)) return Response.json({ hata: 'Geçersiz kod.' }, { status: 404 });
-  const g = await istek.json().catch(() => ({})) as { islem?: string; dolu?: number; hata?: number; ipucu?: number; cevap?: string };
+  const g = await istek.json().catch(() => ({})) as { islem?: string; dolu?: number; hata?: number; ipucu?: number; cevap?: string; emoji?: string; metin?: string };
   const o = await oyuncuyuGetirYaDaAc();
   let sorun: string | null = null;
   if (g.islem === 'rovans') {
@@ -29,6 +29,8 @@ export async function POST(istek: Request, { params }: { params: Promise<{ kod: 
   else if (g.islem === 'basla') sorun = await baslat(kod, o.id);
   else if (g.islem === 'ilerleme') await ilerleme(kod, o.id, Number(g.dolu) || 0, Number(g.hata) || 0);
   else if (g.islem === 'cik') await cik(kod, o.id);
+  else if (g.islem === 'mesaj') sorun = await mesajGonder(kod, o.id, String(g.metin ?? ''));
+  else if (g.islem === 'tepki') await tepkiVer(kod, o.id, String(g.emoji ?? ''));
   else if (g.islem === 'bitti') sorun = await bitir(kod, o.id, String(g.cevap ?? ''), Number(g.hata) || 0, Number(g.ipucu) || 0);
   else sorun = 'Bilinmeyen işlem.';
   return sorun ? Response.json({ hata: sorun }, { status: 400 }) : Response.json({ tamam: true });

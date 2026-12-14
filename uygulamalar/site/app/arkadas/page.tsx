@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { OdaGiris, AcikOdalar } from '../../bilesenler/OdaGiris.tsx';
+import { AcikOdalar } from '../../bilesenler/OdaGiris.tsx';
+import { OdaBaslat } from '../../bilesenler/OdaBaslat.tsx';
 import { SonMucadeleler } from '../../bilesenler/SonMucadeleler.tsx';
 import { Sss } from '../../bilesenler/Bolumler.tsx';
 import { ReklamBolumu } from '../../bilesenler/Reklam.tsx';
@@ -34,7 +35,7 @@ export default function Arkadas() {
         <p className="alt-metin yukari g2">Bir oda kur, arkadaşlarını çağır. İlk bitiren kazanır.</p>
         <div className="yukari g3" style={{ marginTop: 22 }}><AcikOdalar /></div>
       </section>
-      <div className="kap" style={{ paddingBottom: 24 }}><OdaGiris /></div>
+      <div className="kap" style={{ paddingBottom: 24 }}><OdaBaslat /></div>
       <SonMucadeleler />
 
       <section className="bolum" aria-labelledby="nasil">

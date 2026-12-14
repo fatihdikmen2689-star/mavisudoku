@@ -39,7 +39,7 @@ export default function Gizlilik() {
           <tr><td><strong>E-posta adresi ve şifre özeti</strong> (şifrenin kendisi değil; scrypt ile tuzlanarak özetlenir), şifre sıfırlama isteğinde 1 saat geçerli tek kullanımlık bağlantının özeti</td><td>Yalnızca e-posta ve şifreyle kaydolursanız ya da şifre sıfırlama isterseniz</td></tr>
           <tr><td><strong>Google kimlik numarası</strong> (yalnızca “sub” denen, hesabınıza ait değişmeyen numara)</td><td>Yalnızca “Google ile devam et” seçerseniz</td></tr>
           <tr><td><strong>Oyun sonuçları:</strong> bulmaca numarası, seviye, süre, hata ve ipucu sayısı, puan, tarih</td><td>Bir bulmacayı bitirdiğinizde</td></tr>
-          <tr><td><strong>Arkadaş odası bilgileri:</strong> oda kodu, odaya katılım, doldurulan hücre sayısı, bitiş süresi</td><td>Bir odaya girdiğinizde</td></tr>
+          <tr><td><strong>Arkadaş odası bilgileri:</strong> oda kodu, odaya katılım, doldurulan hücre sayısı, bitiş süresi, odada yazdığınız sohbet mesajları ve gönderdiğiniz emoji tepkileri</td><td>Bir odaya girdiğinizde ya da odada yazdığınızda</td></tr>
           <tr><td><strong>Teknik kayıtlar:</strong> IP adresi, tarayıcı bilgisi, istek zamanı ve adresi</td><td>Siteye her istek yapıldığında barındırma hizmetinin sunucu kayıtlarında; kötüye kullanımı önlemek için</td></tr>
         </tbody>
       </table>
@@ -69,15 +69,16 @@ export default function Gizlilik() {
       <p>Verilerinizi pazarlama amacıyla üçüncü kişilere satmayız ya da kiralamayız.</p>
 
       <h2 id="gorunen">Herkese görünen bilgiler</h2>
-      <p>Sıralamalarda ve arkadaş odalarında yalnızca <strong>rumuzunuz</strong>, puanınız ve süreniz görünür. Gerçek adınızı rumuz olarak kullanmamanızı öneririz; rumuzunuzu <Link href="/profil">profil</Link> sayfasından değiştirebilirsiniz.</p>
+      <p>Sıralamalarda ve arkadaş odalarında yalnızca <strong>rumuzunuz</strong>, puanınız ve süreniz görünür; oda sohbetine yazdıklarınızı o odadaki oyuncular görür. Sohbette bağlantı, telefon numarası, e-posta ve sosyal medya hesabı paylaşımı engellenir. Gerçek adınızı rumuz olarak kullanmamanızı öneririz; rumuzunuzu <Link href="/profil">profil</Link> sayfasından değiştirebilirsiniz.</p>
 
       <h2 id="cocuklar">Çocuklar</h2>
-      <p>Mini 4×4 ve 6×6 seviyeleri, sınıf sayfaları ve yazdırılabilir sudoku sayfaları çocuklar için hazırlanmıştır ve bu sayfalarda reklam gösterilmez. Oynamak için yaş, ad ya da iletişim bilgisi istemeyiz; e-postayla kayıt isteğe bağlıdır ve 18 yaşından küçüklerin velisinin bilgisiyle kaydolmasını öneririz. Velilerin, çocuklarının rumuz olarak gerçek adını kullanmamasına dikkat etmesini öneririz.</p>
+      <p>Mini 4×4 ve 6×6 seviyeleri, sınıf sayfaları ve yazdırılabilir sudoku sayfaları çocuklar için hazırlanmıştır ve bu sayfalarda reklam gösterilmez. Oynamak için yaş, ad ya da iletişim bilgisi istemeyiz; e-postayla kayıt isteğe bağlıdır ve 18 yaşından küçüklerin velisinin bilgisiyle kaydolmasını öneririz. Velilerin, çocuklarının rumuz olarak gerçek adını kullanmamasına dikkat etmesini öneririz. Mini seviyelerdeki ve rastgele eşleşilen odalarda serbest yazı kapalıdır; yalnızca hazır mesajlar gönderilebilir.</p>
 
       <h2 id="saklama">Saklama ve silme</h2>
       <ul>
         <li>Oyuncu bilgileri ve sonuçlar, hesabınızı silene kadar ya da 2 yıl boyunca hiç kullanılmadığı tespit edilene kadar saklanır.</li>
         <li>Profil sayfasındaki <strong>“Hesabımı sil”</strong> ile rumuzunuz, e-posta adresiniz ve şifre özetiniz, Google bağlantınız ve bütün sonuçlarınız kalıcı olarak silinir.</li>
+        <li>Arkadaş odaları, içindeki sohbet mesajlarıyla birlikte 7 gün sonra kendiliğinden silinir.</li>
         <li>Sunucu kayıtları barındırma sağlayıcısının saklama süresince (genellikle birkaç hafta) tutulur.</li>
       </ul>
 

@@ -6,6 +6,8 @@ import { numaraliBulmaca } from './bulmaca.ts';
 import { rastgeleNo, seviyeMi } from '../lib/seviye.ts';
 import { puanHesapla } from '../lib/puan.ts';
 import { gunAnahtari } from '../lib/tarih.ts';
+import { filtrele } from './filtre.ts';
+import { SEVIYE } from '../lib/seviye.ts';
 
 const HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
 export const EN_FAZLA_UYE = 8;
@@ -89,35 +91,129 @@ export async function rovans(kod: string, oyuncu: string): Promise<{ kod?: strin
   return katilVar(s.sonraki);
 }
 
+/** Rastgele rakip: aynı seviyede, tek kişinin beklediği ve o kişinin şu an sayfada olduğu bir eşleşme odası varsa
+ *  oraya katılır ve oyun hemen başlar; yoksa yeni bir eşleşme odası açılır ve rakip beklenir. */
+export async function rakipBul(oyuncu: string, seviye: SeviyeId): Promise<string> {
+  const vt = await veritabani();
+  const adaylar = await vt.sorgu<{ kod: string }>(
+    `SELECT o.kod FROM y_oda o JOIN y_oda_uye u ON u.kod = o.kod
+     WHERE o.eslesme AND o.baslangic IS NULL AND o.seviye = $1 AND o.sahip <> $2
+       AND o.olusturma > now() - interval '10 minutes'
+     GROUP BY o.kod HAVING count(*) = 1 AND max(u.son_gorulme) > now() - interval '10 seconds'
+     ORDER BY min(o.olusturma) LIMIT 3`, [seviye, oyuncu]);
+  for (const a of adaylar) {
+    // Aynı odaya iki kişi aynı anda girmesin: başlangıcı yalnızca bir istek alabilir
+    const r = await vt.sorgu("UPDATE y_oda SET baslangic = now() + interval '3 seconds' WHERE kod = $1 AND baslangic IS NULL RETURNING kod", [a.kod]);
+    if (!r.length) continue;
+    await vt.sorgu('INSERT INTO y_oda_uye (kod, oyuncu_id) VALUES ($1,$2) ON CONFLICT DO NOTHING', [a.kod, oyuncu]);
+    return a.kod;
+  }
+  const kod = await odaKur(oyuncu, seviye, 2);
+  await vt.sorgu('UPDATE y_oda SET eslesme = true WHERE kod = $1', [kod]);
+  return kod;
+}
+
+export const TEPKILER = ['👋', '🔥', '😅', '💪', '😎', '🍀'] as const;
+/** Bekleme salonunda hızlı emoji tepkisi (birkaç saniye görünür) */
+export async function tepkiVer(kod: string, oyuncu: string, emoji: string): Promise<void> {
+  if (!(TEPKILER as readonly string[]).includes(emoji)) return;
+  const vt = await veritabani();
+  await vt.sorgu('UPDATE y_oda_uye SET tepki = $3, tepki_zaman = now() WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu, emoji]);
+}
+
+/** Bu haftanın (pazartesiden beri, TSİ) oda şampiyonları: en az iki kişilik odalarda ilk bitirme sayısı */
+export async function haftaninSampiyonlari(adet = 5): Promise<{ rumuz: string; galibiyet: number; oda: number }[]> {
+  const vt = await veritabani();
+  const r = await vt.sorgu<{ rumuz: string; galibiyet: string; oda: string }>(
+    `WITH hafta AS (SELECT (date_trunc('week', now() AT TIME ZONE 'Europe/Istanbul') AT TIME ZONE 'Europe/Istanbul') AS bas),
+     odalar AS (SELECT u.kod FROM y_oda o JOIN y_oda_uye u ON u.kod = o.kod, hafta
+                WHERE o.baslangic >= hafta.bas GROUP BY u.kod HAVING count(*) >= 2 AND count(u.bitis) >= 1),
+     kazananlar AS (SELECT DISTINCT ON (u.kod) u.kod, u.oyuncu_id FROM y_oda_uye u JOIN odalar USING (kod)
+                    WHERE u.bitis IS NOT NULL ORDER BY u.kod, u.bitis)
+     SELECT y.rumuz, count(k.kod) AS galibiyet, count(DISTINCT u.kod) AS oda
+     FROM y_oda_uye u JOIN odalar USING (kod) JOIN y_oyuncu y ON y.id = u.oyuncu_id
+     LEFT JOIN kazananlar k ON k.kod = u.kod AND k.oyuncu_id = u.oyuncu_id
+     GROUP BY y.rumuz HAVING count(k.kod) > 0
+     ORDER BY count(k.kod) DESC, count(DISTINCT u.kod) ASC, y.rumuz LIMIT $1`, [Math.max(1, Math.min(20, adet))]);
+  return r.map((x) => ({ rumuz: x.rumuz, galibiyet: Number(x.galibiyet), oda: Number(x.oda) }));
+}
+
+/** Oda sohbeti. Rastgele eşleşme odalarında ve çocuk seviyelerinde yalnızca hazır mesajlar yazılabilir. */
+export const HAZIR_MESAJLAR = ['Merhaba! 👋', 'Hazırım', 'İyi şanslar! 🍀', 'Hadi başlayalım', 'Bir dakika bekleyin', 'Tebrikler! 🎉', 'Güzel yarıştı', 'Rövanş? 🔁'] as const;
+export const MESAJ_UZUNLUK = 120;
+const sohbetModu = (oda: { eslesme: boolean; seviye: string }): 'serbest' | 'hazir' =>
+  oda.eslesme || (seviyeMi(oda.seviye) && SEVIYE[oda.seviye].cocuk) ? 'hazir' : 'serbest';
+
+export async function mesajGonder(kod: string, oyuncu: string, ham: string): Promise<string | null> {
+  const vt = await veritabani();
+  const [oda] = await vt.sorgu<{ eslesme: boolean; seviye: string }>('SELECT eslesme, seviye FROM y_oda WHERE kod = $1', [kod]);
+  if (!oda) return 'Oda bulunamadı.';
+  const [uye] = await vt.sorgu('SELECT 1 FROM y_oda_uye WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu]);
+  if (!uye) return 'Yazmak için odada olmalısın.';
+  const metin = ham.replace(/\s+/g, ' ').trim().slice(0, MESAJ_UZUNLUK);
+  if (!metin) return null;
+  if (sohbetModu(oda) === 'hazir' && !(HAZIR_MESAJLAR as readonly string[]).includes(metin)) return 'Bu odada yalnızca hazır mesajlar gönderilebilir.';
+  const f = filtrele(metin);
+  if (f === 'iletisim') return 'Güvenliğin için bağlantı, telefon numarası ya da e-posta paylaşılamaz.';
+  if (f !== 'temiz') return 'Bu mesaj gönderilemedi. Lütfen nazik ol.';
+  const [say] = await vt.sorgu<{ son: string; dakika: string }>(
+    `SELECT count(*) FILTER (WHERE zaman > now() - interval '2 seconds') AS son, count(*) FILTER (WHERE zaman > now() - interval '1 minute') AS dakika
+     FROM y_oda_mesaj WHERE kod = $1 AND oyuncu_id = $2`, [kod, oyuncu]);
+  if (Number(say.son) > 0 || Number(say.dakika) >= 15) return 'Biraz yavaş: çok hızlı yazıyorsun.';
+  await vt.sorgu('INSERT INTO y_oda_mesaj (kod, oyuncu_id, metin) VALUES ($1,$2,$3)', [kod, oyuncu, metin]);
+  return null;
+}
+
 export interface OdaDurumu {
   kod: string; seviye: SeviyeId; no: number; kapasite: number; sahipBen: boolean; uyeyim: boolean;
   baslangic: string | null; simdi: string; bosHucre: number;
   /** Oyun başladı ve herkes ya bitirdi ya oyundan çıktı */
   herkesBitti: boolean;
+  /** Sohbet: serbest yazı ya da yalnızca hazır mesajlar; son 50 mesaj */
+  sohbet: 'serbest' | 'hazir';
+  mesajlar: { id: number; rumuz: string; metin: string; ben: boolean }[];
+  /** Rastgele rakip eşleşmesi için açılmış oda */
+  eslesme: boolean;
   /** Rövanş odası kurulduysa kodu ve kuranın rumuzu */
   sonraki: { kod: string; kuran: string } | null;
-  uyeler: { rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean }[];
+  uyeler: { rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean; tepki: string | null }[];
 }
 
 export async function odaDurumu(kod: string, oyuncu: string | null): Promise<OdaDurumu | null> {
   const vt = await veritabani();
-  const [oda] = await vt.sorgu<{ no: number; seviye: string; sahip: string; baslangic: Date | null; kapasite: number; sonraki: string | null; sonraki_kuran: string | null }>(
-    `SELECT o.no, o.seviye, o.sahip, o.baslangic, o.kapasite, o.sonraki,
+  const [oda] = await vt.sorgu<{ no: number; seviye: string; sahip: string; baslangic: Date | null; kapasite: number; sonraki: string | null; sonraki_kuran: string | null; eslesme: boolean }>(
+    `SELECT o.no, o.seviye, o.sahip, o.baslangic, o.kapasite, o.sonraki, o.eslesme,
        (SELECT y.rumuz FROM y_oda s JOIN y_oyuncu y ON y.id = s.sahip WHERE s.kod = o.sonraki) AS sonraki_kuran
      FROM y_oda o WHERE o.kod = $1`, [kod]);
   if (!oda || !seviyeMi(oda.seviye)) return null;
   if (oyuncu) await vt.sorgu('UPDATE y_oda_uye SET son_gorulme = now() WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu]);
-  const uyeler = await vt.sorgu<{ oyuncu_id: string; rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; bitis: Date | null; ayrildi: Date | null; canli: boolean }>(
-    `SELECT u.oyuncu_id, o.rumuz, u.dolu, u.hata, u.sure, u.puan, u.bitis, u.ayrildi, (u.son_gorulme > now() - interval '15 seconds') AS canli
+  // Oyun başlamadan kurucu 20 sn'dir görünmüyorsa başlatma yetkisi odadaki en eski çevrimiçi oyuncuya geçer
+  if (!oda.baslangic) {
+    const yeni = await vt.sorgu<{ oyuncu_id: string }>(
+      `UPDATE y_oda SET sahip = (SELECT u.oyuncu_id FROM y_oda_uye u WHERE u.kod = $1 AND u.oyuncu_id <> $2 AND u.son_gorulme > now() - interval '15 seconds' ORDER BY u.katilma LIMIT 1)
+       WHERE kod = $1 AND sahip = $2 AND baslangic IS NULL
+         AND NOT EXISTS (SELECT 1 FROM y_oda_uye k WHERE k.kod = $1 AND k.oyuncu_id = $2 AND k.son_gorulme > now() - interval '20 seconds')
+         AND EXISTS (SELECT 1 FROM y_oda_uye u WHERE u.kod = $1 AND u.oyuncu_id <> $2 AND u.son_gorulme > now() - interval '15 seconds')
+       RETURNING sahip AS oyuncu_id`, [kod, oda.sahip]);
+    if (yeni.length) oda.sahip = yeni[0].oyuncu_id;
+  }
+  const uyeler = await vt.sorgu<{ oyuncu_id: string; rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; bitis: Date | null; ayrildi: Date | null; canli: boolean; kopuk: boolean; tepki: string | null }>(
+    `SELECT u.oyuncu_id, o.rumuz, u.dolu, u.hata, u.sure, u.puan, u.bitis, u.ayrildi, CASE WHEN u.tepki_zaman > now() - interval '4 seconds' THEN u.tepki END AS tepki, (u.son_gorulme > now() - interval '15 seconds') AS canli, (u.son_gorulme < now() - interval '2 minutes') AS kopuk
      FROM y_oda_uye u JOIN y_oyuncu o ON o.id = u.oyuncu_id WHERE u.kod = $1 ORDER BY u.bitis ASC NULLS LAST, (u.ayrildi IS NOT NULL), u.dolu DESC, o.rumuz`, [kod]);
+  const mesajlar = await vt.sorgu<{ id: number; rumuz: string; metin: string; oyuncu_id: string }>(
+    `SELECT * FROM (SELECT m.id, y.rumuz, m.metin, m.oyuncu_id FROM y_oda_mesaj m JOIN y_oyuncu y ON y.id = m.oyuncu_id
+     WHERE m.kod = $1 ORDER BY m.id DESC LIMIT 50) x ORDER BY id`, [kod]);
   const b = numaraliBulmaca(oda.no);
   return {
+    sohbet: sohbetModu(oda),
+    mesajlar: mesajlar.map((m) => ({ id: m.id, rumuz: m.rumuz, metin: m.metin, ben: m.oyuncu_id === oyuncu })),
     kod, seviye: oda.seviye, no: oda.no, kapasite: oda.kapasite, sahipBen: oda.sahip === oyuncu, uyeyim: uyeler.some((u) => u.oyuncu_id === oyuncu),
     baslangic: oda.baslangic ? new Date(oda.baslangic).toISOString() : null, simdi: new Date().toISOString(),
     bosHucre: b ? [...b.bulmaca].filter((c) => c === '0').length : 81,
+    eslesme: oda.eslesme,
     sonraki: oda.sonraki && oda.sonraki_kuran ? { kod: oda.sonraki, kuran: oda.sonraki_kuran } : null,
-    herkesBitti: !!oda.baslangic && uyeler.length > 0 && uyeler.every((u) => u.bitis || u.ayrildi),
-    uyeler: uyeler.map((u) => ({ rumuz: u.rumuz, dolu: u.dolu, hata: u.hata, sure: u.sure, puan: u.puan, ben: u.oyuncu_id === oyuncu, sahip: u.oyuncu_id === oda.sahip, cevrimici: u.canli, ayrildi: !u.bitis && !!u.ayrildi })),
+    herkesBitti: !!oda.baslangic && uyeler.length > 0 && uyeler.every((u) => u.bitis || u.ayrildi || u.kopuk),
+    uyeler: uyeler.map((u) => ({ rumuz: u.rumuz, dolu: u.dolu, hata: u.hata, sure: u.sure, puan: u.puan, ben: u.oyuncu_id === oyuncu, sahip: u.oyuncu_id === oda.sahip, cevrimici: u.canli, ayrildi: !u.bitis && !!u.ayrildi, tepki: u.tepki })),
   };
 }
 
@@ -131,7 +227,7 @@ export interface Mucadele {
 export async function sonMucadeleler(adet = 8): Promise<Mucadele[]> {
   const vt = await veritabani();
   const odalar = await vt.sorgu<{ kod: string; seviye: string; kisi: string; acik: string; son: Date }>(
-    `SELECT o.kod, o.seviye, count(*) AS kisi, count(*) FILTER (WHERE u.bitis IS NULL AND u.ayrildi IS NULL) AS acik, max(u.bitis) AS son
+    `SELECT o.kod, o.seviye, count(*) AS kisi, count(*) FILTER (WHERE u.bitis IS NULL AND u.ayrildi IS NULL AND u.son_gorulme > now() - interval '2 minutes' AND o.baslangic > now() - interval '2 hours') AS acik, max(u.bitis) AS son
      FROM y_oda o JOIN y_oda_uye u ON u.kod = o.kod
      WHERE o.baslangic IS NOT NULL AND o.baslangic > now() - interval '7 days'
      GROUP BY o.kod, o.seviye HAVING count(*) >= 2 AND count(u.bitis) >= 1

@@ -33,8 +33,15 @@ export async function mevcutOyuncu(): Promise<Oyuncu | null> {
   const vt = await veritabani();
   const [o] = await vt.sorgu<{ id: string; rumuz: string; jeton_ozet: string; google_sub: string | null; eposta: string | null }>('SELECT id, rumuz, jeton_ozet, google_sub, eposta FROM y_oyuncu WHERE id = $1', [id]);
   if (!o) return null;
-  const a = Buffer.from(o.jeton_ozet), b = Buffer.from(ozet(jeton));
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  const oz = ozet(jeton);
+  const a = Buffer.from(o.jeton_ozet), b = Buffer.from(oz);
+  const ilkOturum = a.length === b.length && timingSafeEqual(a, b);
+  // Diğer cihazların oturumları y_oturum'da (her cihazın kendi anahtarı)
+  if (!ilkOturum) {
+    const [s] = await vt.sorgu('SELECT 1 FROM y_oturum WHERE ozet = $1 AND oyuncu_id = $2', [oz, o.id]);
+    if (!s) return null;
+    await vt.sorgu("UPDATE y_oturum SET son_gorulme = now() WHERE ozet = $1 AND son_gorulme < now() - interval '1 day'", [oz]);
+  }
   // Son görülme günde en fazla bir kez güncellenir (saklama süresi buna göre işler)
   await vt.sorgu("UPDATE y_oyuncu SET son_gorulme = now() WHERE id = $1 AND son_gorulme < now() - interval '1 day'", [o.id]);
   return { id: o.id, rumuz: o.rumuz, google: !!o.google_sub, eposta: o.eposta };
@@ -65,9 +72,8 @@ export async function googleIleGir(sub: string): Promise<Oyuncu> {
   const vt = await veritabani();
   const [bagli] = await vt.sorgu<{ id: string; rumuz: string }>('SELECT id, rumuz FROM y_oyuncu WHERE google_sub = $1', [sub]);
   if (bagli) {
-    const jeton = randomBytes(24).toString('base64url');
-    await vt.sorgu('UPDATE y_oyuncu SET jeton_ozet = $2, son_gorulme = now() WHERE id = $1', [bagli.id, ozet(jeton)]);
-    (await cookies()).set(OYUNCU_CEREZ, `${bagli.id}.${jeton}`, cerezAyari);
+    // Bu cihaz için yeni oturum; diğer cihazlardaki oturumlar açık kalır
+    await oturumAc(bagli.id);
     return { id: bagli.id, rumuz: bagli.rumuz, google: true };
   }
   const o = await oyuncuyuGetirYaDaAc();
@@ -76,13 +82,23 @@ export async function googleIleGir(sub: string): Promise<Oyuncu> {
 }
 
 export async function cikisYap() {
+  const c = (await cookies()).get(OYUNCU_CEREZ)?.value;
+  const jeton = c?.split('.')[1];
+  if (jeton) await (await veritabani()).sorgu('DELETE FROM y_oturum WHERE ozet = $1', [ozet(jeton)]).catch(() => {});
   (await cookies()).delete(OYUNCU_CEREZ);
 }
 
-/** Var olan bir oyuncuya yeni oturum açar (eski oturumlar düşer) */
-export async function oturumAc(id: string) {
+/** Var olan bir oyuncuya bu cihaz için yeni oturum açar. Diğer cihazlar açık kalır;
+ *  digerleriniKapat (şifre yenileme) verilirse bütün eski oturumlar düşer. */
+export async function oturumAc(id: string, digerleriniKapat = false) {
   const vt = await veritabani();
   const jeton = randomBytes(24).toString('base64url');
-  await vt.sorgu('UPDATE y_oyuncu SET jeton_ozet = $2, son_gorulme = now() WHERE id = $1', [id, ozet(jeton)]);
+  if (digerleriniKapat) {
+    await vt.sorgu('DELETE FROM y_oturum WHERE oyuncu_id = $1', [id]);
+    await vt.sorgu('UPDATE y_oyuncu SET jeton_ozet = $2, son_gorulme = now() WHERE id = $1', [id, ozet(jeton)]);
+  } else {
+    await vt.sorgu('INSERT INTO y_oturum (ozet, oyuncu_id) VALUES ($1, $2)', [ozet(jeton), id]);
+    await vt.sorgu('UPDATE y_oyuncu SET son_gorulme = now() WHERE id = $1', [id]);
+  }
   (await cookies()).set(OYUNCU_CEREZ, `${id}.${jeton}`, cerezAyari);
 }

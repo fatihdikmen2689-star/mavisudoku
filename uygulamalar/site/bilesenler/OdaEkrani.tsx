@@ -5,10 +5,13 @@ import { Oyun } from './Oyun.tsx';
 import { SEVIYE, type SeviyeId } from '../lib/seviye.ts';
 import { sureMetni } from '../lib/tarih.ts';
 import { OdaPaylas } from './OdaPaylas.tsx';
+import { bip, titret, sesAcik, sesAyarla } from '../lib/ses.ts';
+import { OdaSohbet } from './OdaSohbet.tsx';
 
-interface Uye { rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean }
+interface Uye { rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean; tepki: string | null }
 interface Durum {
-  kod: string; seviye: SeviyeId; no: number; kapasite: number; sahipBen: boolean; uyeyim: boolean; baslangic: string | null; simdi: string; bosHucre: number; herkesBitti: boolean; sonraki: { kod: string; kuran: string } | null;
+  kod: string; seviye: SeviyeId; no: number; kapasite: number; sahipBen: boolean; uyeyim: boolean; baslangic: string | null; simdi: string; bosHucre: number; herkesBitti: boolean; sonraki: { kod: string; kuran: string } | null; eslesme: boolean;
+  sohbet: 'serbest' | 'hazir'; mesajlar: { id: number; rumuz: string; metin: string; ben: boolean }[];
   uyeler: Uye[]; rumuz: string | null; bulmaca: { bulmaca: string; cozum: string } | null; hata?: string;
 }
 
@@ -37,6 +40,30 @@ export function OdaEkrani({ kod }: { kod: string }) {
     const s = setInterval(() => setSimdi(Date.now()), 250);
     return () => { clearInterval(t); clearInterval(s); };
   }, [yenile]);
+
+  // Sesler: geri sayımda bip, başlarken yüksek bip; başkası bitirince ve rakip bulununca titreşim
+  const [ses, setSes] = useState(true);
+  useEffect(() => { setSes(sesAcik()); }, []);
+  const sonSaniye = useRef<number | null>(null);
+  const oncekiBiten = useRef<number | null>(null);
+  const oncekiKisi = useRef<number | null>(null);
+  useEffect(() => {
+    if (!d?.baslangic) return;
+    const k = Math.ceil((new Date(d.baslangic).getTime() - fark - simdi) / 1000);
+    if (k === sonSaniye.current || k < -1 || k > 5) return;
+    sonSaniye.current = k;
+    if (k > 0) bip(660, 0.12); else if (k === 0) { bip(990, 0.3); titret(80); }
+  }, [d?.baslangic, fark, simdi]);
+  useEffect(() => {
+    if (!d) return;
+    const n = d.uyeler.filter((u) => u.sure != null).length;
+    const ilk = d.uyeler.find((u) => u.sure != null);
+    if (oncekiBiten.current !== null && n > oncekiBiten.current && ilk && !ilk.ben && n === 1) { bip(440, 0.25); titret([120, 60, 120]); }
+    oncekiBiten.current = n;
+    if (oncekiKisi.current !== null && d.uyeler.length > oncekiKisi.current && !d.baslangic) { bip(880, 0.1); titret(60); }
+    oncekiKisi.current = d.uyeler.length;
+  }, [d]);
+  const tepki = async (emoji: string) => { await gonder(kod, { islem: 'tepki', emoji }); void yenile(); };
 
   const katil = async () => { const r = await gonder(kod, { islem: 'katil' }); if (r.hata) setHata(r.hata); void yenile(); };
   const basla = async () => { const r = await gonder(kod, { islem: 'basla' }); if (r.hata) setHata(r.hata); void yenile(); };
@@ -126,9 +153,12 @@ export function OdaEkrani({ kod }: { kod: string }) {
   const odaProp = { ...odaIslem, cik: () => { if (!cikiliyor) void cik(); }, siralama: <><p style={{ fontWeight: 600, margin: '4px 0 2px' }}>{tabloBaslik}</p>{tablo}{sonucEylem}</> };
 
   // Oyun başladı ama ben oyunda değilim (çıktım ya da dışarıdan bakıyorum): sıralama
+  const sohbet = d.uyeyim ? <OdaSohbet kod={kod} mesajlar={d.mesajlar} mod={d.sohbet} yazabilir yenile={() => void yenile()} /> : null;
+
   if (basladi && (!d.uyeyim || benAyrildim)) {
     return (
-      <section className="kart" style={{ maxWidth: 560 }} aria-label="Oda sıralaması">
+      <div className="oda-alt-izgara">
+      <section className="kart" aria-label="Oda sıralaması">
         <p className="ust-baslik" style={{ fontSize: 15 }}>Oda {kod} · {SEVIYE[d.seviye].ad}</p>
         <h1 className="h3" style={{ fontSize: 28, margin: '4px 0 12px' }}>{benAyrildim ? 'Oyundan çıktın' : 'Bu odada oyun başladı'}</h1>
         <h2 style={{ fontSize: 17, fontWeight: 600 }}>{tabloBaslik}</h2>
@@ -136,6 +166,8 @@ export function OdaEkrani({ kod }: { kod: string }) {
         {sonucEylem}
         <p style={{ marginTop: 16 }}><Link href="/arkadas" className="bag">Yeni oda kur</Link></p>
       </section>
+      {sohbet}
+      </div>
     );
   }
 
@@ -146,14 +178,33 @@ export function OdaEkrani({ kod }: { kod: string }) {
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, flexWrap: 'wrap', marginBottom: 12 }}>
           <span className="kucuk">Oda</span><b className="sayi" style={{ fontSize: 24, letterSpacing: '.12em' }}>{kod}</b>
           <span className="kucuk">{d.uyeler.length} / {d.kapasite} kişi · {SEVIYE[d.seviye].ad}</span>
+          <button type="button" style={{ marginLeft: 'auto', background: 'none', border: 0, fontSize: 15, color: 'var(--mavi)', cursor: 'pointer' }} aria-pressed={ses} onClick={() => { const y = !ses; setSes(y); sesAyarla(y); if (y) bip(660, 0.1); }}>{ses ? '🔊 Ses açık' : '🔇 Ses kapalı'}</button>
         </div>
         <Oyun key={`oda:${kod}`} kimlik={`oda:${kod}`} baslik={`Oda ${kod}`} seviye={d.seviye} bulmaca={d.bulmaca.bulmaca} cozum={d.bulmaca.cozum} oda={odaProp} />
-        <section className="kart" style={{ marginTop: 32, maxWidth: 520 }} aria-label="Canlı sıralama">
+        <div className="oda-alt-izgara" style={{ marginTop: 32 }}>
+        <section className="kart" aria-label="Canlı sıralama">
           <h2 id="oda-siralama" style={{ fontSize: 19, fontWeight: 600 }}>{tabloBaslik}</h2>
           {tablo}
           {sonucEylem}
           {benBittim && <p style={{ marginTop: 16 }}><Link href="/arkadas" className="bag">Yeni oda kur</Link></p>}
         </section>
+        {benBittim ? sohbet : <OdaSohbet kod={kod} mesajlar={[]} mod={d.sohbet} yazabilir={false} yenile={() => {}} />}
+        </div>
+      </div>
+    );
+  }
+
+  // Rastgele rakip aranıyor
+  if (d.eslesme && !d.baslangic && d.uyeyim && d.uyeler.length < 2) {
+    return (
+      <div className="kart arama" role="status" aria-live="polite">
+        <div className="arama-halka" aria-hidden="true" />
+        <h1 className="h2">Rakip aranıyor…</h1>
+        <p className="alt-metin" style={{ maxWidth: 480 }}>{SEVIYE[d.seviye].ad} seviyede bekleyen biri gelince yarış kendiliğinden başlar. Bu sayfayı açık tut.</p>
+        <div className="dugmeler" style={{ justifyContent: 'center' }}>
+          <Link href="/arkadas" className="dugme dugme-gri">Vazgeç</Link>
+        </div>
+        <p className="kucuk">Uzun sürerse arkadaşını davet et: oda kodu <b className="sayi">{kod}</b>. {paylasDugmeleri}</p>
       </div>
     );
   }
@@ -215,6 +266,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
                 <li key={u.rumuz}>
                   <span className="lobi-avatar" style={{ background: u.ben ? 'var(--mavi)' : 'var(--metin)' }}>{u.rumuz.slice(0, 1)}</span>
                   <span style={{ fontWeight: u.ben ? 600 : 400 }}>{u.rumuz}{u.ben ? ' (sen)' : ''}</span>
+                  {u.tepki && <span key={u.tepki + u.rumuz} className="lobi-tepki" aria-label={`${u.rumuz}: ${u.tepki}`}>{u.tepki}</span>}
                   <span className="kucuk" style={{ marginLeft: 'auto' }}>{u.sahip ? 'Kurucu' : u.cevrimici ? 'Hazır' : 'Ayrıldı'}</span>
                 </li>
               ))}
@@ -225,9 +277,16 @@ export function OdaEkrani({ kod }: { kod: string }) {
                 </li>
               ))}
             </ul>
+            {d.uyeyim && (
+              <div className="tepkiler" aria-label="Tepki gönder">
+                {['👋', '🔥', '😅', '💪', '😎', '🍀'].map((e) => <button key={e} type="button" onClick={() => void tepki(e)} aria-label={`${e} gönder`}>{e}</button>)}
+              </div>
+            )}
           </section>
         </div>
       )}
+
+      {!geriSayim && sohbet && <div style={{ marginTop: 16 }}>{sohbet}</div>}
 
       {d.uyeyim && !geriSayim && (
         <div className="lobi-alt">

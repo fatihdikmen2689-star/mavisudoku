@@ -9,19 +9,34 @@ const MADALYA = ['🥇', '🥈', '🥉'];
 
 /** Son mücadeleler: biten odalar ve kazananları (30 sn'de bir yenilenir) */
 export function SonMucadeleler() {
-  const [liste, setListe] = useState<Mucadele[] | null>(null);
+  const [veri, setVeri] = useState<{ mucadeleler: Mucadele[]; sampiyonlar: { rumuz: string; galibiyet: number; oda: number }[] } | null>(null);
   useEffect(() => {
-    const al = () => fetch('/api/oda/son', { cache: 'no-store' }).then((x) => x.json()).then(setListe).catch(() => {});
+    const al = () => fetch('/api/oda/son', { cache: 'no-store' }).then((x) => x.json()).then(setVeri).catch(() => {});
     void al();
     const t = setInterval(() => { if (document.visibilityState === 'visible') void al(); }, 30000);
     return () => clearInterval(t);
   }, []);
-  if (!liste?.length) return null;
+  const liste = veri?.mucadeleler ?? [];
+  const sampiyonlar = veri?.sampiyonlar ?? [];
+  if (!liste.length && !sampiyonlar.length) return null;
   return (
     <section className="bolum" aria-labelledby="mucadele-b" style={{ paddingTop: 24 }}>
       <div className="kap">
         <h2 id="mucadele-b" className="h2" style={{ marginBottom: 8 }}>Son mücadeleler</h2>
         <p className="alt-metin" style={{ marginBottom: 28 }}>Odalarda biten yarışlar ve kazananları.</p>
+        {sampiyonlar.length > 0 && (
+          <section className="kart sampiyonlar" aria-labelledby="sampiyon-b">
+            <div>
+              <h3 id="sampiyon-b" className="h3">Haftanın oda şampiyonları</h3>
+              <p className="kucuk">Pazartesiden beri en çok oda kazananlar. Her pazartesi sıfırlanır.</p>
+            </div>
+            <ol>
+              {sampiyonlar.map((x, i) => (
+                <li key={x.rumuz}><span className="sira">{i < 3 ? MADALYA[i] : `${i + 1}.`}</span><span className="ad">{x.rumuz}</span><span className="sayi"><b>{x.galibiyet}</b> galibiyet · {x.oda} oda</span></li>
+              ))}
+            </ol>
+          </section>
+        )}
         <ul className="mucadeleler">
           {liste.map((m) => {
             const k = m.ilkler[0];

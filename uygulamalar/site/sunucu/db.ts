@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS y_oyuncu (
 );
 ALTER TABLE y_oyuncu ADD COLUMN IF NOT EXISTS eposta TEXT UNIQUE;
 ALTER TABLE y_oyuncu ADD COLUMN IF NOT EXISTS sifre_ozet TEXT;
+ALTER TABLE y_oyuncu ADD COLUMN IF NOT EXISTS renk TEXT;
 CREATE TABLE IF NOT EXISTS y_sonuc (
   id BIGSERIAL PRIMARY KEY,
   oyuncu_id TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
@@ -71,6 +72,26 @@ CREATE TABLE IF NOT EXISTS y_oda_uye (
 );
 ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS ayrildi TIMESTAMPTZ;
 ALTER TABLE y_oda ADD COLUMN IF NOT EXISTS sonraki TEXT;
+ALTER TABLE y_oda ADD COLUMN IF NOT EXISTS eslesme BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS katilma TIMESTAMPTZ NOT NULL DEFAULT now();
+ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS tepki TEXT;
+ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS tepki_zaman TIMESTAMPTZ;
+-- Cihaz başına oturum: bir cihazda giriş yapmak diğer cihazlardaki oturumu kapatmaz
+CREATE TABLE IF NOT EXISTS y_oturum (
+  ozet TEXT PRIMARY KEY,
+  oyuncu_id TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  olusturma TIMESTAMPTZ NOT NULL DEFAULT now(),
+  son_gorulme TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS y_oturum_oyuncu ON y_oturum (oyuncu_id);
+CREATE TABLE IF NOT EXISTS y_oda_mesaj (
+  id SERIAL PRIMARY KEY,
+  kod TEXT NOT NULL REFERENCES y_oda(kod) ON DELETE CASCADE,
+  oyuncu_id TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  metin TEXT NOT NULL,
+  zaman TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS y_oda_mesaj_kod ON y_oda_mesaj (kod, id);
 CREATE TABLE IF NOT EXISTS y_sifirlama (
   ozet TEXT PRIMARY KEY,
   oyuncu_id TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
@@ -109,6 +130,7 @@ async function ac(): Promise<Veritabani> {
   try {
     await vt.sorgu("DELETE FROM y_oyuncu WHERE son_gorulme < now() - interval '2 years'");
     await vt.sorgu("DELETE FROM y_oda WHERE olusturma < now() - interval '7 days'");
+    await vt.sorgu("DELETE FROM y_oturum WHERE son_gorulme < now() - interval '400 days'");
   } catch { /* temizlik başarısızsa açılışı engellemesin */ }
   return vt;
 }

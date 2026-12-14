@@ -75,3 +75,31 @@ export function OdaGiris() {
     </div>
   );
 }
+
+/** Rastgele rakip bul: aynı seviyede o an bekleyen biriyle eşleşir; yoksa rakip beklenir */
+export function RakipBul() {
+  const router = useRouter();
+  const [seviye, setSeviye] = useState<SeviyeId>('kolay');
+  const [bekle, setBekle] = useState(false);
+  const [hata, setHata] = useState('');
+  const bul = async () => {
+    setBekle(true); setHata('');
+    const r = await fetch('/api/oda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seviye, eslesme: true }) }).then((x) => x.json()).catch(() => null);
+    if (r?.kod) router.push(`/arkadas/${r.kod}`); else { setHata('Şu an rakip aranamadı, tekrar dene.'); setBekle(false); }
+  };
+  return (
+    <section className="kart rakip-bul" aria-labelledby="rakip-b">
+      <div>
+        <h2 id="rakip-b" className="h3">Arkadaşın yok mu? Rakip bul.</h2>
+        <p className="oda-alt">O an aynı seviyede bekleyen biriyle eşleş, bire bir yarışın.</p>
+      </div>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <select value={seviye} onChange={(e) => setSeviye(e.target.value as SeviyeId)} aria-label="Seviye">
+          {SEVIYE_SIRASI.map((s) => <option key={s} value={s}>{SEVIYE[s].ad}</option>)}
+        </select>
+        <button type="button" className="dugme" onClick={bul} disabled={bekle}>{bekle ? 'Aranıyor…' : 'Rakip bul'}</button>
+      </div>
+      {hata && <p role="alert" style={{ color: 'var(--kirmizi)', flexBasis: '100%', margin: 0 }}>{hata}</p>}
+    </section>
+  );
+}

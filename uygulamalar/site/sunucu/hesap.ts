@@ -90,6 +90,6 @@ export async function sifreYenile(jeton: string, sifre: string): Promise<{ hata?
   if (!r) return { hata: 'Bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı iste.' };
   await vt.sorgu('UPDATE y_oyuncu SET sifre_ozet = $2 WHERE id = $1', [r.oyuncu_id, await sifreOzetle(sifre)]);
   await vt.sorgu('DELETE FROM y_sifirlama WHERE oyuncu_id = $1', [r.oyuncu_id]);
-  await oturumAc(r.oyuncu_id);
+  await oturumAc(r.oyuncu_id, true);
   return {};
 }
