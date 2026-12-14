@@ -17,7 +17,7 @@ export function SinifSayfasi({ sinif: s }: { sinif: Sinif }) {
   return (
     <main>
       <div className="kap">
-        <SayfaBasi yol={[['MaviSudoku', '/'], ['Çocuklar için sudoku', '/taktikler/cocuklar-icin-sudoku'], [`${s.no}. sınıf sudoku`, `/${s.slug}`]]} baslik={`${s.no}. sınıf sudoku`} aciklama={s.giris} />
+        <SayfaBasi yol={[['MaviSudoku', '/'], ['Çocuklar için sudoku', '/sudoku-taktikleri/cocuklar-icin-sudoku'], [`${s.no}. sınıf sudoku`, `/${s.slug}`]]} baslik={`${s.no}. sınıf sudoku`} aciklama={s.giris} />
       </div>
       <section className="kap" style={{ display: 'flex', gap: 40, flexWrap: 'wrap', alignItems: 'flex-start', paddingBottom: 40 }}>
         <div style={{ flex: '1 1 420px', minWidth: 0 }}>
@@ -49,7 +49,7 @@ export function SinifSayfasi({ sinif: s }: { sinif: Sinif }) {
         <h2>Diğer sınıflar</h2>
         <ul>
           {SINIFLAR.filter((x) => x.no !== s.no).map((x) => <li key={x.no}><Link href={`/${x.slug}`}>{x.no}. sınıf sudoku</Link></li>)}
-          <li><Link href="/taktikler/cocuklar-icin-sudoku">Çocuklar için sudoku rehberi</Link></li>
+          <li><Link href="/sudoku-taktikleri/cocuklar-icin-sudoku">Çocuklar için sudoku rehberi</Link></li>
         </ul>
       </section>
       <Sss sorular={s.sss} />

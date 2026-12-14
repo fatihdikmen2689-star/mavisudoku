@@ -73,7 +73,7 @@ export default async function KazikSudoku({ searchParams }: { searchParams: Prom
         <Reklam yer="icerik" bicim="yatay" dis={{ margin: '32px 0' }} />
         <h3>3. Notları kafeslerle birlikte kullan</h3>
         <p>Bir kafesin olası rakamlarını not al ve satır, sütun, kutu kurallarıyla ele. Örneğin 2 hücrelik 5 kafesi 1+4 ya da 2+3 olabilir; kafesin bulunduğu satırda 1 zaten varsa 1+4 olamaz, demek ki kafeste 2 ve 3 vardır.</p>
-        <p>Klasik tekniklerin hepsi kazık sudokuda da işe yarar: <Link href="/taktikler/gizli-tekli">gizli tekli</Link>, <Link href="/taktikler/ciplak-cift">aday çifti</Link> ve <Link href="/taktikler/x-wing">X-Wing</Link>. Daha kolay bir başlangıç için <Link href="/kolay-sudoku-oyna">kolay sudoku</Link> oyna.</p>
+        <p>Klasik tekniklerin hepsi kazık sudokuda da işe yarar: <Link href="/sudoku-taktikleri/gizli-tekli">gizli tekli</Link>, <Link href="/sudoku-taktikleri/ciplak-cift">aday çifti</Link> ve <Link href="/sudoku-taktikleri/x-wing">X-Wing</Link>. Daha kolay bir başlangıç için <Link href="/kolay-sudoku-oyna">kolay sudoku</Link> oyna.</p>
       </section>
       <Sss sorular={SSS} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni([app, ld]) }} />

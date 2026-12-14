@@ -8,14 +8,14 @@ import { ReklamBolumu } from '../../bilesenler/Reklam.tsx';
 export const metadata: Metadata = {
   title: 'Sudoku nasıl çözülür? Taktikler ve rehberler',
   description: 'Sudoku nasıl oynanır, tek aday, gizli tekli, işaretleme, çıplak çift ve X-Wing. Örnek ızgaralarla adım adım Türkçe sudoku (su doku) çözme teknikleri.',
-  alternates: { canonical: '/taktikler' },
+  alternates: { canonical: '/sudoku-taktikleri' },
 };
 
 export default function Taktikler() {
   return (
     <main>
       <div className="kap">
-        <SayfaBasi yol={[['MaviSudoku', '/'], ['Öğren', '/taktikler']]} baslik="Sudoku nasıl çözülür?"
+        <SayfaBasi yol={[['MaviSudoku', '/'], ['Öğren', '/sudoku-taktikleri']]} baslik="Sudoku nasıl çözülür?"
           aciklama="Kolaydan Usta seviyeye, her adımda bir teknik. Sırayla okursan her seviyenin gerektirdiği yöntemi tam zamanında öğrenirsin." />
       </div>
       <section className="kap" style={{ paddingBottom: 72 }} aria-labelledby="adimlar">
@@ -23,7 +23,7 @@ export default function Taktikler() {
         <ol className="sv-liste" style={{ maxWidth: 820 }}>
           {TAKTIKLER.map((t, i) => (
             <li key={t.slug}>
-              <Link href={`/taktikler/${t.slug}`} className="sv">
+              <Link href={`/sudoku-taktikleri/${t.slug}`} className="sv">
                 <span className="sv-no">0{i + 1}</span>
                 <span className="sv-ad"><b>{t.kisaAd}</b><span>{t.ozet}</span></span>
                 <span className="sv-sure">{SEVIYE[t.seviye].ad}</span>
@@ -39,7 +39,7 @@ export default function Taktikler() {
           <h2 id="rehber" className="h2" style={{ marginBottom: 32 }}>Rehberler.</h2>
           <div className="izgara-3">
             {REHBERLER.map((t) => (
-              <Link key={t.slug} href={`/taktikler/${t.slug}`} className="kart-bag" style={{ background: '#fff', padding: 24, minHeight: 170 }}>
+              <Link key={t.slug} href={`/sudoku-taktikleri/${t.slug}`} className="kart-bag" style={{ background: '#fff', padding: 24, minHeight: 170 }}>
                 <b style={{ fontSize: 19 }}>{t.kisaAd}</b>
                 <span style={{ marginTop: 8 }}>{t.ozet}</span>
               </Link>

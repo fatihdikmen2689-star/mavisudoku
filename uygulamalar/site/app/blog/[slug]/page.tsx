@@ -30,7 +30,7 @@ export default async function BlogYazisiSayfasi({ params }: { params: Promise<{ 
   const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: y.baslik, description: y.ozet, inLanguage: 'tr', datePublished: y.tarih, dateModified: y.tarih, image: fotoAdresi(y.foto, 1200, 630), mainEntityOfPage: adres, author: kurumVerisi(), publisher: kurumVerisi() };
   return (
     <main className="kap-dar" style={{ paddingBottom: 96 }}>
-      <SayfaBasi yol={[['MaviSudoku', '/'], ['Blog', '/blog'], [y.kisaAd, `/blog/${y.slug}`]]} ust={tarihMetni(y.tarih)} baslik={y.baslik} />
+      <SayfaBasi yol={[['MaviSudoku', '/'], ['Blog', '/sudoku-blog'], [y.kisaAd, `/blog/${y.slug}`]]} ust={tarihMetni(y.tarih)} baslik={y.baslik} />
       <figure className="blog-foto">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={fotoAdresi(y.foto, 1600, 900)} srcSet={`${fotoAdresi(y.foto, 800, 450)} 800w, ${fotoAdresi(y.foto, 1600, 900)} 1600w`} sizes="(max-width: 760px) 100vw, 760px" alt={y.foto.alt} width={1600} height={900} />

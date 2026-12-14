@@ -41,7 +41,7 @@ export default async function OynaSayfasi({ params }: { params: Promise<{ oyunSa
         <h2>{bilgi.ad} sudoku için rehberler</h2>
         <div className="izgara-3" style={{ marginTop: 14 }}>
           {icerik.baglantilar.map(([ad, yol]) => (
-            <Link key={yol} href={yol} className="kart-bag"><b>{ad}</b><span>{yol.startsWith('/yazdirilabilir') ? 'Cevap anahtarlı, A4' : yol.startsWith('/taktikler') ? 'Adım adım anlatım' : 'Aç'}</span></Link>
+            <Link key={yol} href={yol} className="kart-bag"><b>{ad}</b><span>{yol.startsWith('/yazdirilabilir-sudoku') ? 'Cevap anahtarlı, A4' : yol.startsWith('/sudoku-taktikleri') ? 'Adım adım anlatım' : 'Aç'}</span></Link>
           ))}
         </div>
         {icerik.ek?.map((b) => (

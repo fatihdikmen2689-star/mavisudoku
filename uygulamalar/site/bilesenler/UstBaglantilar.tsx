@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
-const aktifMi = (yol: string, href: string) => yol === href || yol.startsWith(href + '/');
+/** Ana sayfası taşınan bölümlerin alt sayfaları eski önekte kaldı: /blog/…, /yazdirilabilir/… */
+const ALT_ONEK: Record<string, string> = { '/sudoku-blog': '/blog', '/yazdirilabilir-sudoku': '/yazdirilabilir' };
+const aktifMi = (yol: string, href: string) => yol === href || yol.startsWith(href + '/') || (href in ALT_ONEK && yol.startsWith(ALT_ONEK[href] + '/'));
 
 export function UstBaglantilar({ menu }: { menu: [string, string][] }) {
   const yol = usePathname() ?? '/';
@@ -28,7 +30,7 @@ export function MobilMenu({ menu }: { menu: [string, string][] }) {
       </summary>
       <nav className="menu-panel" aria-label="Mobil menü">
         <Link href="/" aria-current={yol === '/' ? 'page' : undefined}>Ana sayfa</Link>
-        {menu.map(([ad, href]) => <Link key={href} href={href} aria-current={yol === href || yol.startsWith(href + '/') ? 'page' : undefined}>{ad}</Link>)}
+        {menu.map(([ad, href]) => <Link key={href} href={href} aria-current={aktifMi(yol, href) ? 'page' : undefined}>{ad}</Link>)}
       </nav>
     </details>
   );

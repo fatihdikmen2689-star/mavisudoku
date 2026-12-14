@@ -10,7 +10,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: 'Sudoku PDF indir: ücretsiz yazdırılabilir sudoku',
   description: 'Ücretsiz sudoku indir ve yazdır: cevaplı sudoku bulmacaları PDF; kolay, orta, zor, uzman ve usta seviyede 9×9 sudoku; çocuklar için 4×4 ve 6×6. Cevap anahtarı dahil, her gün yeni bulmacalar.',
-  alternates: { canonical: '/yazdirilabilir' },
+  alternates: { canonical: '/yazdirilabilir-sudoku' },
 };
 
 /** Çocuklara da yönelik sayfa: reklam yok */
@@ -22,7 +22,7 @@ export default function Yazdirilabilir() {
   return (
     <main>
       <div className="kap">
-        <SayfaBasi yol={[['MaviSudoku', '/'], ['Yazdırılabilir sudoku', '/yazdirilabilir']]} baslik="Kâğıtta da güzel."
+        <SayfaBasi yol={[['MaviSudoku', '/'], ['Yazdırılabilir sudoku', '/yazdirilabilir-sudoku']]} baslik="Kâğıtta da güzel."
           aciklama="Sudoku PDF’ini indir ve yazdır. Ücretsiz, üyelik gerekmez. Her bulmacanın tek çözümü var; cevap anahtarı her PDF’in sonunda." />
       </div>
       <section className="kap" style={{ paddingBottom: 24 }}>
@@ -55,7 +55,7 @@ export default function Yazdirilabilir() {
       <section className="bolum bolum-gri" style={{ marginTop: 56 }}>
         <div className="kap-dar makale">
           <h2 style={{ marginTop: 0 }}>Sudoku kitabı yerine ücretsiz PDF</h2>
-          <p>Bulmacalar her gün yenilenir; “Başka bulmacalar” düğmesiyle istediğin kadar farklı set indirebilirsin. Yolculukta, bekleme salonunda ya da sınıfta çözebileceğin sudokulara kitap almadan ulaşırsın. Kâğıtta takılırsan <Link href="/taktikler/sudoku-cozme-yontemleri">sudoku çözme yöntemlerine</Link> göz at.</p>
+          <p>Bulmacalar her gün yenilenir; “Başka bulmacalar” düğmesiyle istediğin kadar farklı set indirebilirsin. Yolculukta, bekleme salonunda ya da sınıfta çözebileceğin sudokulara kitap almadan ulaşırsın. Kâğıtta takılırsan <Link href="/sudoku-taktikleri/sudoku-cozme-yontemleri">sudoku çözme yöntemlerine</Link> göz at.</p>
           <h2>Anne babalar ve öğretmenler için</h2>
           <ul>
             <li>İlk bulmacada kuralı birlikte söyleyin: “Her satırda, her sütunda ve her kalın kutuda her rakam bir kez.”</li>

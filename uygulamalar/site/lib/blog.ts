@@ -24,7 +24,7 @@ const ESKI: Yazi[] = [...REHBERLER, ...TAKTIKLER].map((t, i) => ({
   dakika: Math.max(2, Math.round(kelime(t) / 180)),
   zemin: ZEMIN[i % ZEMIN.length],
   simge: SIMGE[t.slug] ?? '#',
-  adres: `/taktikler/${t.slug}`,
+  adres: `/sudoku-taktikleri/${t.slug}`,
 }));
 
 export const YAZILAR: Yazi[] = [...BLOG, ...ESKI];

@@ -36,10 +36,10 @@ const KISAYOL = [
 ];
 
 const YAZILAR: [string, string, string][] = [
-  ['Sudoku nasıl oynanır?', 'Kurallar ve adım adım örnek', '/taktikler/sudoku-nasil-oynanir'],
-  ['Sudoku çözme yöntemleri', 'Tek aday, gizli tekli, X-Wing', '/taktikler/sudoku-cozme-yontemleri'],
-  ['Sudoku ipuçları', 'Daha hızlı çözmek için 10 öneri', '/taktikler/sudoku-ipuclari'],
-  ['Sudokunun tarihi', 'Sudoku ne demek, nereden çıktı?', '/taktikler/sudoku-tarihi'],
+  ['Sudoku nasıl oynanır?', 'Kurallar ve adım adım örnek', '/sudoku-taktikleri/sudoku-nasil-oynanir'],
+  ['Sudoku çözme yöntemleri', 'Tek aday, gizli tekli, X-Wing', '/sudoku-taktikleri/sudoku-cozme-yontemleri'],
+  ['Sudoku ipuçları', 'Daha hızlı çözmek için 10 öneri', '/sudoku-taktikleri/sudoku-ipuclari'],
+  ['Sudokunun tarihi', 'Sudoku ne demek, nereden çıktı?', '/sudoku-taktikleri/sudoku-tarihi'],
 ];
 
 export default function AnaSayfa() {
@@ -92,7 +92,7 @@ export default function AnaSayfa() {
               </figure>
             ))}
           </div>
-          <p style={{ marginTop: 28, display: 'flex', flexWrap: 'wrap', gap: '10px 24px' }}><Link href="/sudoku-kurallari" className="bag">Sudoku kuralları</Link><Link href="/taktikler/sudoku-nasil-oynanir" className="bag">Adım adım örnek çözüm</Link></p>
+          <p style={{ marginTop: 28, display: 'flex', flexWrap: 'wrap', gap: '10px 24px' }}><Link href="/sudoku-kurallari" className="bag">Sudoku kuralları</Link><Link href="/sudoku-taktikleri/sudoku-nasil-oynanir" className="bag">Adım adım örnek çözüm</Link></p>
         </div>
       </section>
 
@@ -119,13 +119,13 @@ export default function AnaSayfa() {
           <div className="makale gorun">
             <h2 id="nedir" className="h2" style={{ marginTop: 0, color: 'var(--metin)' }}>Sudoku nedir?</h2>
             <p style={{ marginTop: 16 }}>Sudoku, 9×9’luk bir ızgaraya rakamları kurallara uyarak yerleştirdiğin bir mantık bulmacasıdır. Adı Japoncadır ve kabaca “rakamlar tek olmalı” anlamına gelir. Türkiye’de “su doku” diye de aranır; doğru yazımı bitişik “sudoku”dur.</p>
-            <p>MaviSudoku’daki her bulmaca kendi sudoku motorumuzla üretilir, tek çözümlüdür ve tahmin gerektirmez. Online sudoku oynarken not alabilir, açıklamalı ipucuyla hangi yöntemin işe yaradığını görebilir, istersen bulmacaları <Link href="/yazdirilabilir">PDF olarak yazdırabilirsin</Link>. Çocuklar için <Link href="/4x4-sudoku-oyna">4×4</Link> ve <Link href="/6x6-sudoku-oyna">6×6 mini sudoku</Link> da var.</p>
+            <p>MaviSudoku’daki her bulmaca kendi sudoku motorumuzla üretilir, tek çözümlüdür ve tahmin gerektirmez. Online sudoku oynarken not alabilir, açıklamalı ipucuyla hangi yöntemin işe yaradığını görebilir, istersen bulmacaları <Link href="/yazdirilabilir-sudoku">PDF olarak yazdırabilirsin</Link>. Çocuklar için <Link href="/4x4-sudoku-oyna">4×4</Link> ve <Link href="/6x6-sudoku-oyna">6×6 mini sudoku</Link> da var.</p>
           </div>
           <div className="yazi-listesi">
             {YAZILAR.map(([b, m, href]) => (
               <Link key={href} href={href} className="kart-bag gorun" style={{ background: '#fff' }}><b>{b}</b><span>{m}</span></Link>
             ))}
-            <Link href="/blog" className="bag" style={{ marginTop: 6 }}>Tüm yazılar</Link>
+            <Link href="/sudoku-blog" className="bag" style={{ marginTop: 6 }}>Tüm yazılar</Link>
           </div>
         </div>
       </section>
@@ -134,7 +134,7 @@ export default function AnaSayfa() {
       <section className="bolum" style={{ paddingBottom: 0 }} aria-label="Araçlar">
         <div className="kap izgara-3">
           <Link href="/sudoku-cozucu" className="kart-bag" style={{ padding: 28 }}><b style={{ fontSize: 21 }}>Sudoku çözücü</b><span>Takıldığın bulmacayı gir, çözümü adım adım gör.</span></Link>
-          <Link href="/yazdirilabilir" className="kart-bag" style={{ padding: 28 }}><b style={{ fontSize: 21 }}>Sudoku PDF</b><span>Cevap anahtarlı, kolaydan ustaya yazdırılabilir sudoku.</span></Link>
+          <Link href="/yazdirilabilir-sudoku" className="kart-bag" style={{ padding: 28 }}><b style={{ fontSize: 21 }}>Sudoku PDF</b><span>Cevap anahtarlı, kolaydan ustaya yazdırılabilir sudoku.</span></Link>
           <Link href="/sudoku-ornekleri" className="kart-bag" style={{ padding: 28 }}><b style={{ fontSize: 21 }}>Sudoku örnekleri</b><span>Her seviyeden çözümlü bir örnek.</span></Link>
         </div>
       </section>

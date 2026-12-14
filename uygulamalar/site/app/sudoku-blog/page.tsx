@@ -6,7 +6,7 @@ import { Reklam } from '../../bilesenler/Reklam.tsx';
 export const metadata: Metadata = {
   title: 'Sudoku blogu: rehberler, teknikler ve ipuçları',
   description: 'Sudoku (su doku) üzerine yazılar: sudokunun tarihi, çözme teknikleri, çocuklarla sudoku, not alma ve daha hızlı çözmek için ipuçları.',
-  alternates: { canonical: '/blog' },
+  alternates: { canonical: '/sudoku-blog' },
 };
 
 function Kapak({ y, buyuk = false }: { y: Yazi; buyuk?: boolean }) {
@@ -36,8 +36,8 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ k
           <p className="orta-metin" style={{ marginTop: 10 }}>Sudoku üzerine yazılar, teknikler ve ipuçları.</p>
         </div>
         <nav aria-label="Konular" className="seviye-sekme" style={{ margin: 0 }}>
-          <Link href="/blog" aria-current={!secili ? 'page' : undefined}>Tümü</Link>
-          {KONULAR.map((k) => <Link key={k} href={`/blog?konu=${encodeURIComponent(k)}`} aria-current={secili === k ? 'page' : undefined}>{k}</Link>)}
+          <Link href="/sudoku-blog" aria-current={!secili ? 'page' : undefined}>Tümü</Link>
+          {KONULAR.map((k) => <Link key={k} href={`/sudoku-blog?konu=${encodeURIComponent(k)}`} aria-current={secili === k ? 'page' : undefined}>{k}</Link>)}
         </nav>
       </header>
 

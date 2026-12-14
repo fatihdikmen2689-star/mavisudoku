@@ -25,7 +25,7 @@ export default async function SeviyePdfSayfasi({ params }: { params: Promise<{ s
   return (
     <main>
       <div className="kap">
-        <SayfaBasi yol={[['MaviSudoku', '/'], ['Yazdırılabilir sudoku', '/yazdirilabilir'], [p.h1, `/yazdirilabilir/${p.slug}`]]} baslik={p.h1} aciklama={p.giris} />
+        <SayfaBasi yol={[['MaviSudoku', '/'], ['Yazdırılabilir sudoku', '/yazdirilabilir-sudoku'], [p.h1, `/yazdirilabilir/${p.slug}`]]} baslik={p.h1} aciklama={p.giris} />
       </div>
       <section className="kap" style={{ display: 'flex', gap: 40, flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div className="kart" style={{ padding: 32, flex: '1 1 420px', minWidth: 0 }}>
@@ -40,11 +40,11 @@ export default async function SeviyePdfSayfasi({ params }: { params: Promise<{ s
       <section className="kap-dar makale" style={{ paddingBottom: 96 }}>
         <h2>Bu seviyede neler var?</h2>
         {p.paragraflar.map((x) => <p key={x}>{x}</p>)}
-        <p>Ekranda oynamak istersen <Link href={p.oyna[1]}>{p.oyna[0].toLocaleLowerCase('tr')}</Link> sayfasında ipucu ve not modu var. Teknikler için <Link href="/taktikler/sudoku-cozme-yontemleri">sudoku çözme yöntemleri</Link>.</p>
+        <p>Ekranda oynamak istersen <Link href={p.oyna[1]}>{p.oyna[0].toLocaleLowerCase('tr')}</Link> sayfasında ipucu ve not modu var. Teknikler için <Link href="/sudoku-taktikleri/sudoku-cozme-yontemleri">sudoku çözme yöntemleri</Link>.</p>
         <h2>Diğer seviyeler</h2>
         <ul>
           {PDF_SAYFALARI.filter((x) => x.slug !== p.slug).map((x) => <li key={x.slug}><Link href={`/yazdirilabilir/${x.slug}`}>{x.ad}</Link></li>)}
-          <li><Link href="/yazdirilabilir">Çocuklar için 4×4 ve 6×6 sudoku PDF</Link></li>
+          <li><Link href="/yazdirilabilir-sudoku">Çocuklar için 4×4 ve 6×6 sudoku PDF</Link></li>
         </ul>
       </section>
     </main>

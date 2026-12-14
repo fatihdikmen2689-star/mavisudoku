@@ -10,9 +10,9 @@ export const MENU: [string, string][] = [
   ['Seviyeler', '/sudoku-seviyeleri'],
   ['Sıralama', '/sudoku-siralamasi'],
   ['Arkadaşla', '/arkadasinla-sudoku-oyna'],
-  ['Öğren', '/taktikler'],
-  ['Yazdır', '/yazdirilabilir'],
-  ['Blog', '/blog'],
+  ['Öğren', '/sudoku-taktikleri'],
+  ['Yazdır', '/yazdirilabilir-sudoku'],
+  ['Blog', '/sudoku-blog'],
 ];
 
 /** Sayfanın üstünde yapışık, buzlu cam menü */

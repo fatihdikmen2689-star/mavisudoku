@@ -31,7 +31,7 @@ export default function CozucuSayfasi() {
       <section className="kap-dar makale" style={{ paddingTop: 32 }}>
         <h2 style={{ marginTop: 0 }}>Sudoku çözümü: cevap değil, yöntem</h2>
         <p>Çoğu sudoku çözücü yalnızca sonucu verir. MaviSudoku çözücüsü her adımda en kolay mantıklı hamleyi bulur ve açıklar: bir birimde kalan son boş hücre, tek aday ya da gizli tekli. Takıldığın yerde yalnızca bir adım ilerleyip bulmacanın kalanını kendin çözebilirsin.</p>
-        <p>Teknikleri ayrıntılı öğrenmek için <Link href="/taktikler/sudoku-cozme-yontemleri">sudoku çözme yöntemleri</Link> rehberine, en baştan başlamak için <Link href="/taktikler/sudoku-nasil-oynanir">sudoku nasıl oynanır</Link> yazısına göz at. Yeni bir bulmaca istersen <Link href="/kolay-sudoku-oyna">kolay</Link>, <Link href="/zor-sudoku-oyna">zor</Link> ya da <Link href="/uzman-sudoku-oyna">uzman sudoku</Link> oyna.</p>
+        <p>Teknikleri ayrıntılı öğrenmek için <Link href="/sudoku-taktikleri/sudoku-cozme-yontemleri">sudoku çözme yöntemleri</Link> rehberine, en baştan başlamak için <Link href="/sudoku-taktikleri/sudoku-nasil-oynanir">sudoku nasıl oynanır</Link> yazısına göz at. Yeni bir bulmaca istersen <Link href="/kolay-sudoku-oyna">kolay</Link>, <Link href="/zor-sudoku-oyna">zor</Link> ya da <Link href="/uzman-sudoku-oyna">uzman sudoku</Link> oyna.</p>
       </section>
       <Sss sorular={SSS} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(ld) }} />

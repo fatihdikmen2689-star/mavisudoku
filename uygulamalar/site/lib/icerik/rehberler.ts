@@ -1,4 +1,4 @@
-/** Taktik dizisinin dışındaki genel sudoku yazıları (/taktikler/<slug> adresinde yayınlanır) */
+/** Taktik dizisinin dışındaki genel sudoku yazıları (/sudoku-taktikleri/<slug> adresinde yayınlanır) */
 import type { Taktik } from './taktikler.ts';
 
 export const REHBERLER: Taktik[] = [

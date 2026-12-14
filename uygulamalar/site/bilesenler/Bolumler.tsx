@@ -55,7 +55,7 @@ export function Sss({ sorular, baslik = 'Sık sorulanlar.', alt = 'Aradığını
           <h2 id="sss" className="h2">{baslik}</h2>
           <p className="orta-metin" style={{ marginTop: 12 }}>{alt}</p>
           <div className="dugmeler" style={{ marginTop: 20, gap: 20 }}>
-            <Link href="/taktikler/sudoku-nasil-oynanir" className="bag">Sudoku nasıl oynanır</Link>
+            <Link href="/sudoku-taktikleri/sudoku-nasil-oynanir" className="bag">Sudoku nasıl oynanır</Link>
             <Link href="/iletisim" className="bag">İletişim</Link>
           </div>
         </div>

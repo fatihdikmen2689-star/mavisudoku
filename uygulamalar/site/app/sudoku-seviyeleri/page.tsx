@@ -18,14 +18,14 @@ export default function Seviyeler() {
       </div>
       <section className="kap" style={{ paddingBottom: 80 }}>
         <SeviyeKarolari />
-        <p className="kucuk" style={{ marginTop: 18 }}>Mini 4×4 ve 6×6 çocuklar içindir. Kolay ve mini seviyeleri <Link href="/yazdirilabilir">yazdırabilirsin</Link>.</p>
+        <p className="kucuk" style={{ marginTop: 18 }}>Mini 4×4 ve 6×6 çocuklar içindir. Kolay ve mini seviyeleri <Link href="/yazdirilabilir-sudoku">yazdırabilirsin</Link>.</p>
       </section>
       <ReklamBolumu />
       <section className="bolum bolum-gri">
         <div className="kap-dar makale">
           <h2 style={{ marginTop: 0 }}>Seviyeler nasıl belirlenir?</h2>
           <p>Her bulmacayı, bir insanın çözerken kullanacağı tekniklerle baştan sona çözeriz. Yalnızca tarama ve tek aday yetiyorsa bulmaca Kolay, gizli tekli gerekiyorsa Orta, işaretleme ya da aday çiftleri gerekiyorsa Zor olur. Uzman seviye gizli çiftler ve üçlüler, Usta seviye X-Wing gibi ileri teknikler ister. Bilinen tekniklerin yetmediği bulmacalar Ekstrem’dir.</p>
-          <p>Bu yüzden iki kolay bulmaca arasında süre farkı az olur ve bir seviyede rahatladığında bir üstüne geçmek doğal gelir. Teknikleri sırayla öğrenmek için <Link href="/taktikler">sudoku nasıl çözülür</Link> sayfasına bak.</p>
+          <p>Bu yüzden iki kolay bulmaca arasında süre farkı az olur ve bir seviyede rahatladığında bir üstüne geçmek doğal gelir. Teknikleri sırayla öğrenmek için <Link href="/sudoku-taktikleri">sudoku nasıl çözülür</Link> sayfasına bak.</p>
         </div>
       </section>
     </main>

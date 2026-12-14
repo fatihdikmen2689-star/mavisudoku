@@ -16,7 +16,7 @@ const tam = Object.fromEntries(TAM_IZGARA.map((v, i) => [i, v]));
 export default function Kurallar() {
   return (
     <main className="kap-dar" style={{ paddingBottom: 96 }}>
-      <SayfaBasi yol={[['MaviSudoku', '/'], ['Öğren', '/taktikler'], ['Sudoku kuralları', '/sudoku-kurallari']]} baslik="Sudoku kuralları"
+      <SayfaBasi yol={[['MaviSudoku', '/'], ['Öğren', '/sudoku-taktikleri'], ['Sudoku kuralları', '/sudoku-kurallari']]} baslik="Sudoku kuralları"
         aciklama="Tek bir kural var: her satır, her sütun ve kalın çizgili her kutu, rakamları birer kez içermelidir." />
       <article className="makale">
         <h2 style={{ marginTop: 0 }}>9×9 sudoku</h2>
@@ -29,7 +29,7 @@ export default function Kurallar() {
         <h2>Tahmin gerekmez</h2>
         <p>İyi bir sudokunun tek bir çözümü vardır ve bu çözüme yalnızca mantıkla ulaşılır. MaviSudoku’daki her bulmaca bu şekilde üretilir: tahmin edip geri dönmen gerekmez. Matematik de gerekmez; rakamlar yalnızca dokuz farklı semboldür.</p>
         <h2>Mini sudoku (4×4 ve 6×6)</h2>
-        <p>Kural aynıdır, yalnızca rakam sayısı azalır. 4×4 ızgarada 1–4 rakamları ve 2×2 kutular, 6×6 ızgarada 1–6 rakamları ve 2×3 kutular kullanılır. Çocuklar ve sudokuyu yeni öğrenenler için idealdir; <Link href="/yazdirilabilir">yazdırılabilir</Link> olarak da indirebilirsin.</p>
+        <p>Kural aynıdır, yalnızca rakam sayısı azalır. 4×4 ızgarada 1–4 rakamları ve 2×2 kutular, 6×6 ızgarada 1–6 rakamları ve 2×3 kutular kullanılır. Çocuklar ve sudokuyu yeni öğrenenler için idealdir; <Link href="/yazdirilabilir-sudoku">yazdırılabilir</Link> olarak da indirebilirsin.</p>
         <Reklam yer="icerik" bicim="yatay" dis={{ margin: '36px 0' }} />
         <h2>MaviSudoku’da oyun</h2>
         <ul>
@@ -39,7 +39,7 @@ export default function Kurallar() {
           <li><strong>Not modu:</strong> Bir hücreye birden çok aday yazabilirsin. Doğru rakamı girdiğinde aynı satır, sütun ve kutudaki o rakamın notları kendiliğinden silinir.</li>
           <li><strong>Kayıt:</strong> Yarım bıraktığın bulmaca bu cihazda kaydedilir ve kaldığın yerden devam eder.</li>
         </ul>
-        <p>Çözme tekniklerini öğrenmek için <Link href="/taktikler">sudoku nasıl çözülür</Link> sayfasına göz at.</p>
+        <p>Çözme tekniklerini öğrenmek için <Link href="/sudoku-taktikleri">sudoku nasıl çözülür</Link> sayfasına göz at.</p>
       </article>
       <div style={{ marginTop: 40 }}><Link href="/kolay-sudoku-oyna" className="dugme">Kolay sudoku ile başla</Link></div>
     </main>

@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const t = taktikBul((await params).slug);
   if (!t) return {};
   const baslik = t.seoBaslik ?? t.baslik;
-  return { title: baslik, description: t.ozet, alternates: { canonical: `/taktikler/${t.slug}` }, openGraph: { type: 'article', title: baslik, description: t.ozet } };
+  return { title: baslik, description: t.ozet, alternates: { canonical: `/sudoku-taktikleri/${t.slug}` }, openGraph: { type: 'article', title: baslik, description: t.ozet } };
 }
 
 export default async function TaktikSayfasi({ params }: { params: Promise<{ slug: string }> }) {
@@ -26,11 +26,11 @@ export default async function TaktikSayfasi({ params }: { params: Promise<{ slug
   const dizi = yaziDizisi(t);
   const rehber = dizi === REHBERLER;
   const sonraki = dizi[dizi.indexOf(t) + 1];
-  const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: t.baslik, description: t.ozet, inLanguage: 'tr', mainEntityOfPage: `${siteKokAdresi()}/taktikler/${t.slug}`, author: kurumVerisi(), publisher: kurumVerisi() };
+  const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: t.baslik, description: t.ozet, inLanguage: 'tr', mainEntityOfPage: `${siteKokAdresi()}/sudoku-taktikleri/${t.slug}`, author: kurumVerisi(), publisher: kurumVerisi() };
   const ortaReklam = Math.min(1, t.bolumler.length - 1);
   return (
     <main className="kap-dar" style={{ paddingBottom: 96 }}>
-      <SayfaBasi yol={[['MaviSudoku', '/'], ['Öğren', '/taktikler'], [t.kisaAd, `/taktikler/${t.slug}`]]} ust={rehber ? 'Rehber' : `${SEVIYE[t.seviye].ad} seviye teknik`} baslik={t.baslik} />
+      <SayfaBasi yol={[['MaviSudoku', '/'], ['Öğren', '/sudoku-taktikleri'], [t.kisaAd, `/sudoku-taktikleri/${t.slug}`]]} ust={rehber ? 'Rehber' : `${SEVIYE[t.seviye].ad} seviye teknik`} baslik={t.baslik} />
       <article className="makale">
         <p className="giris-metni">{t.giris}</p>
         {t.bolumler.map((b, i) => (
@@ -61,7 +61,7 @@ export default async function TaktikSayfasi({ params }: { params: Promise<{ slug
       {sonraki && (
         <p style={{ marginTop: 28, fontSize: 17 }}>
           <span className="kucuk" style={{ display: 'block', marginBottom: 4 }}>{rehber ? 'Sıradaki yazı' : 'Sıradaki teknik'}</span>
-          <Link href={`/taktikler/${sonraki.slug}`} className="bag" style={{ fontSize: 21, fontWeight: 600, whiteSpace: 'normal' }}>{sonraki.baslik}</Link>
+          <Link href={`/sudoku-taktikleri/${sonraki.slug}`} className="bag" style={{ fontSize: 21, fontWeight: 600, whiteSpace: 'normal' }}>{sonraki.baslik}</Link>
         </p>
       )}
       {t.slug !== 'cocuklar-icin-sudoku' && <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 56 }} />}
