@@ -402,8 +402,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           <>
             <div className="diyalog-siralama" aria-label="Oda sıralaması">{oda.siralama}</div>
             <div className="dugmeler">
-              <Link href="/arkadas" className="dugme">Yeni oda kur</Link>
-              <button type="button" className="dugme dugme-gri" onClick={() => diyalog.current?.close()}>Kapat</button>
+              <button type="button" className="bag" onClick={() => diyalog.current?.close()}>Kapat</button>
             </div>
           </>
         ) : (

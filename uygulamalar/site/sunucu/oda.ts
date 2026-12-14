@@ -71,17 +71,40 @@ export async function cik(kod: string, oyuncu: string): Promise<void> {
   else if (oda.sahip !== oyuncu) await vt.sorgu('DELETE FROM y_oda_uye WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu]);
 }
 
+/** Rövanş: aynı seviye ve kişi sayısıyla yeni oda. İlk isteyen kurar, diğerleri aynı odaya katılır. */
+export async function rovans(kod: string, oyuncu: string): Promise<{ kod?: string; hata?: string }> {
+  const vt = await veritabani();
+  const [oda] = await vt.sorgu<{ seviye: string; kapasite: number; sonraki: string | null }>('SELECT seviye, kapasite, sonraki FROM y_oda WHERE kod = $1', [kod]);
+  if (!oda || !seviyeMi(oda.seviye)) return { hata: 'Oda bulunamadı.' };
+  const [uye] = await vt.sorgu('SELECT 1 FROM y_oda_uye WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu]);
+  if (!uye) return { hata: 'Bu odada değilsin.' };
+  const katilVar = async (yeni: string) => { const h = await katil(yeni, oyuncu); return h ? { hata: h } : { kod: yeni }; };
+  if (oda.sonraki) return katilVar(oda.sonraki);
+  const yeni = await odaKur(oyuncu, oda.seviye, oda.kapasite);
+  const r = await vt.sorgu('UPDATE y_oda SET sonraki = $2 WHERE kod = $1 AND sonraki IS NULL RETURNING kod', [kod, yeni]);
+  if (r.length) return { kod: yeni };
+  // Aynı anda başkası da kurdu: kendi odamızı silip onunkine katılırız
+  await vt.sorgu('DELETE FROM y_oda WHERE kod = $1', [yeni]);
+  const [s] = await vt.sorgu<{ sonraki: string }>('SELECT sonraki FROM y_oda WHERE kod = $1', [kod]);
+  return katilVar(s.sonraki);
+}
+
 export interface OdaDurumu {
   kod: string; seviye: SeviyeId; no: number; kapasite: number; sahipBen: boolean; uyeyim: boolean;
   baslangic: string | null; simdi: string; bosHucre: number;
   /** Oyun başladı ve herkes ya bitirdi ya oyundan çıktı */
   herkesBitti: boolean;
+  /** Rövanş odası kurulduysa kodu ve kuranın rumuzu */
+  sonraki: { kod: string; kuran: string } | null;
   uyeler: { rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean }[];
 }
 
 export async function odaDurumu(kod: string, oyuncu: string | null): Promise<OdaDurumu | null> {
   const vt = await veritabani();
-  const [oda] = await vt.sorgu<{ no: number; seviye: string; sahip: string; baslangic: Date | null; kapasite: number }>('SELECT no, seviye, sahip, baslangic, kapasite FROM y_oda WHERE kod = $1', [kod]);
+  const [oda] = await vt.sorgu<{ no: number; seviye: string; sahip: string; baslangic: Date | null; kapasite: number; sonraki: string | null; sonraki_kuran: string | null }>(
+    `SELECT o.no, o.seviye, o.sahip, o.baslangic, o.kapasite, o.sonraki,
+       (SELECT y.rumuz FROM y_oda s JOIN y_oyuncu y ON y.id = s.sahip WHERE s.kod = o.sonraki) AS sonraki_kuran
+     FROM y_oda o WHERE o.kod = $1`, [kod]);
   if (!oda || !seviyeMi(oda.seviye)) return null;
   if (oyuncu) await vt.sorgu('UPDATE y_oda_uye SET son_gorulme = now() WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu]);
   const uyeler = await vt.sorgu<{ oyuncu_id: string; rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; bitis: Date | null; ayrildi: Date | null; canli: boolean }>(
@@ -92,6 +115,7 @@ export async function odaDurumu(kod: string, oyuncu: string | null): Promise<Oda
     kod, seviye: oda.seviye, no: oda.no, kapasite: oda.kapasite, sahipBen: oda.sahip === oyuncu, uyeyim: uyeler.some((u) => u.oyuncu_id === oyuncu),
     baslangic: oda.baslangic ? new Date(oda.baslangic).toISOString() : null, simdi: new Date().toISOString(),
     bosHucre: b ? [...b.bulmaca].filter((c) => c === '0').length : 81,
+    sonraki: oda.sonraki && oda.sonraki_kuran ? { kod: oda.sonraki, kuran: oda.sonraki_kuran } : null,
     herkesBitti: !!oda.baslangic && uyeler.length > 0 && uyeler.every((u) => u.bitis || u.ayrildi),
     uyeler: uyeler.map((u) => ({ rumuz: u.rumuz, dolu: u.dolu, hata: u.hata, sure: u.sure, puan: u.puan, ben: u.oyuncu_id === oyuncu, sahip: u.oyuncu_id === oda.sahip, cevrimici: u.canli, ayrildi: !u.bitis && !!u.ayrildi })),
   };

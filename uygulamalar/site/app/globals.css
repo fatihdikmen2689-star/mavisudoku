@@ -769,3 +769,11 @@ p { margin: 0; }
 .mucadele-sira li { display: flex; align-items: center; gap: 8px; font-size: 15px; padding-top: 6px; border-top: 1px solid var(--cizgi); }
 .mucadele-sira .ad { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mucadele-sira .sayi { color: var(--ikincil); font-size: 14px; }
+.oda-eylem { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.oda-eylem .dugme { min-height: 44px; }
+.diyalog .oda-eylem { justify-content: center; }
+.diyalog-siralama:focus, .diyalog-siralama:focus-visible { outline: none; }
+.diyalog button.bag { background: none; border: 0; padding: 6px 10px; font: inherit; font-size: 16px; color: var(--mavi); cursor: pointer; }
+.oda-eylem > .dugme:first-child { flex-basis: 100%; }
+.oda-eylem > .dugme-gri { flex: 1 1 0; text-align: center; justify-content: center; }
+@media (min-width: 700px) { .kart .oda-eylem > .dugme:first-child { flex-basis: auto; } .kart .oda-eylem > .dugme-gri { flex: 0 0 auto; } }

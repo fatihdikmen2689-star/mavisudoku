@@ -1,5 +1,5 @@
 import { mevcutOyuncu, oyuncuyuGetirYaDaAc } from '../../../../sunucu/oyuncu.ts';
-import { odaDurumu, katil, baslat, ilerleme, bitir, cik, kodMu } from '../../../../sunucu/oda.ts';
+import { odaDurumu, katil, baslat, ilerleme, bitir, cik, rovans, kodMu } from '../../../../sunucu/oda.ts';
 import { numaraliBulmaca } from '../../../../sunucu/bulmaca.ts';
 
 const bas = { 'Cache-Control': 'no-store' };
@@ -21,6 +21,10 @@ export async function POST(istek: Request, { params }: { params: Promise<{ kod: 
   const g = await istek.json().catch(() => ({})) as { islem?: string; dolu?: number; hata?: number; ipucu?: number; cevap?: string };
   const o = await oyuncuyuGetirYaDaAc();
   let sorun: string | null = null;
+  if (g.islem === 'rovans') {
+    const r = await rovans(kod, o.id);
+    return r.hata ? Response.json({ hata: r.hata }, { status: 400 }) : Response.json({ kod: r.kod });
+  }
   if (g.islem === 'katil') sorun = await katil(kod, o.id);
   else if (g.islem === 'basla') sorun = await baslat(kod, o.id);
   else if (g.islem === 'ilerleme') await ilerleme(kod, o.id, Number(g.dolu) || 0, Number(g.hata) || 0);

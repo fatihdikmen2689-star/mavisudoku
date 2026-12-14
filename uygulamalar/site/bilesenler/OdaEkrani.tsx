@@ -4,10 +4,11 @@ import Link from 'next/link';
 import { Oyun } from './Oyun.tsx';
 import { SEVIYE, type SeviyeId } from '../lib/seviye.ts';
 import { sureMetni } from '../lib/tarih.ts';
+import { OdaPaylas } from './OdaPaylas.tsx';
 
 interface Uye { rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean }
 interface Durum {
-  kod: string; seviye: SeviyeId; no: number; kapasite: number; sahipBen: boolean; uyeyim: boolean; baslangic: string | null; simdi: string; bosHucre: number; herkesBitti: boolean;
+  kod: string; seviye: SeviyeId; no: number; kapasite: number; sahipBen: boolean; uyeyim: boolean; baslangic: string | null; simdi: string; bosHucre: number; herkesBitti: boolean; sonraki: { kod: string; kuran: string } | null;
   uyeler: Uye[]; rumuz: string | null; bulmaca: { bulmaca: string; cozum: string } | null; hata?: string;
 }
 
@@ -59,6 +60,14 @@ export function OdaEkrani({ kod }: { kod: string }) {
   );
 
   const [cikiliyor, setCikiliyor] = useState(false);
+  const [rovansBekle, setRovansBekle] = useState(false);
+  const [rovansHata, setRovansHata] = useState('');
+  const rovansYap = useCallback(async () => {
+    setRovansBekle(true); setRovansHata('');
+    const r = await gonder(kod, { islem: 'rovans' });
+    if (r.kod) { window.location.assign(`/arkadas/${r.kod}`); return; }
+    setRovansHata(r.hata ?? 'Rövanş odası açılamadı.'); setRovansBekle(false);
+  }, [kod]);
   const cik = useCallback(async () => {
     setCikiliyor(true);
     await gonder(kod, { islem: 'cik' });
@@ -103,7 +112,18 @@ export function OdaEkrani({ kod }: { kod: string }) {
   const benAyrildim = d.uyeler.some((u) => u.ben && u.ayrildi);
   const tabloBaslik = d.herkesBitti ? (bitenler.length ? `Sonuç: ${bitenler[0].ben ? 'kazandın! 🏆' : `${bitenler[0].rumuz} kazandı`}` : 'Oyun bitti')
     : bitenler.length ? `${bitenler[0].ben ? 'İlk sen bitirdin' : `${bitenler[0].rumuz} ilk bitirdi`} · diğerleri çözüyor` : 'Canlı sıralama';
-  const odaProp = { ...odaIslem, cik: () => { if (!cikiliyor) void cik(); }, siralama: <><p style={{ fontWeight: 600, margin: '4px 0 2px' }}>{tabloBaslik}</p>{tablo}</> };
+  const benSira = bitenler.findIndex((u) => u.ben) + 1;
+  const paylasMetni = benSira === 1 ? `MaviSudoku'da ${d.uyeler.length} kişilik odada birinci oldum! 🏆 Sen de arkadaşlarınla dene:` : benSira > 1 ? `MaviSudoku'da ${d.uyeler.length} kişilik odada ${benSira}. oldum. Sen de arkadaşlarınla dene:` : `MaviSudoku'da arkadaşlarımla sudoku yarışı yaptık. Sen de dene:`;
+  const sonucEylem = d.uyeyim && bitenler.length > 0 && (benBittim || benAyrildim || d.herkesBitti) ? (
+    <div className="oda-eylem">
+      <button type="button" className="dugme" onClick={() => void rovansYap()} disabled={rovansBekle}>
+        {rovansBekle ? 'Açılıyor…' : d.sonraki ? `Rövanşa katıl · ${d.sonraki.kuran} kurdu` : 'Rövanş: aynı ekiple tekrar'}
+      </button>
+      <OdaPaylas kod={kod} metin={paylasMetni} />
+      {rovansHata && <p className="kucuk" role="alert" style={{ color: 'var(--kirmizi)', flexBasis: '100%' }}>{rovansHata}</p>}
+    </div>
+  ) : null;
+  const odaProp = { ...odaIslem, cik: () => { if (!cikiliyor) void cik(); }, siralama: <><p style={{ fontWeight: 600, margin: '4px 0 2px' }}>{tabloBaslik}</p>{tablo}{sonucEylem}</> };
 
   // Oyun başladı ama ben oyunda değilim (çıktım ya da dışarıdan bakıyorum): sıralama
   if (basladi && (!d.uyeyim || benAyrildim)) {
@@ -113,6 +133,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
         <h1 className="h3" style={{ fontSize: 28, margin: '4px 0 12px' }}>{benAyrildim ? 'Oyundan çıktın' : 'Bu odada oyun başladı'}</h1>
         <h2 style={{ fontSize: 17, fontWeight: 600 }}>{tabloBaslik}</h2>
         {tablo}
+        {sonucEylem}
         <p style={{ marginTop: 16 }}><Link href="/arkadas" className="bag">Yeni oda kur</Link></p>
       </section>
     );
@@ -130,6 +151,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
         <section className="kart" style={{ marginTop: 32, maxWidth: 520 }} aria-label="Canlı sıralama">
           <h2 id="oda-siralama" style={{ fontSize: 19, fontWeight: 600 }}>{tabloBaslik}</h2>
           {tablo}
+          {sonucEylem}
           {benBittim && <p style={{ marginTop: 16 }}><Link href="/arkadas" className="bag">Yeni oda kur</Link></p>}
         </section>
       </div>
