@@ -68,13 +68,13 @@ export function OdaEkrani({ kod }: { kod: string }) {
   const katil = async () => { const r = await gonder(kod, { islem: 'katil' }); if (r.hata) setHata(r.hata); void yenile(); };
   const basla = async () => { const r = await gonder(kod, { islem: 'basla' }); if (r.hata) setHata(r.hata); void yenile(); };
   const paylas = async () => {
-    const adres = `${location.origin}/arkadas/${kod}`;
+    const adres = `${location.origin}/arkadasinla-sudoku-oyna/${kod}`;
     try {
       await navigator.clipboard.writeText(adres); setKopyalandi(true); setTimeout(() => setKopyalandi(false), 2000);
     } catch { /* iptal */ }
   };
 
-  const davetMetni = () => `MaviSudoku'da benimle sudoku oynar mısın? Oda kodu: ${kod}\n${location.origin}/arkadas/${kod}`;
+  const davetMetni = () => `MaviSudoku'da benimle sudoku oynar mısın? Oda kodu: ${kod}\n${location.origin}/arkadasinla-sudoku-oyna/${kod}`;
   const whatsapp = () => window.open(`https://wa.me/?text=${encodeURIComponent(davetMetni())}`, '_blank', 'noopener');
   const paylasDugmeleri = (
     <div className="dugmeler" style={{ gap: 10 }}>
@@ -92,13 +92,13 @@ export function OdaEkrani({ kod }: { kod: string }) {
   const rovansYap = useCallback(async () => {
     setRovansBekle(true); setRovansHata('');
     const r = await gonder(kod, { islem: 'rovans' });
-    if (r.kod) { window.location.assign(`/arkadas/${r.kod}`); return; }
+    if (r.kod) { window.location.assign(`/arkadasinla-sudoku-oyna/${r.kod}`); return; }
     setRovansHata(r.hata ?? 'Rövanş odası açılamadı.'); setRovansBekle(false);
   }, [kod]);
   const cik = useCallback(async () => {
     setCikiliyor(true);
     await gonder(kod, { islem: 'cik' });
-    window.location.assign('/arkadas');
+    window.location.assign('/arkadasinla-sudoku-oyna');
   }, [kod]);
   const odaIslem = useMemo(() => ({
     ilerleme: ({ dolu, hata: h }: { dolu: number; hata: number }) => {
@@ -109,7 +109,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
     bitti: ({ cevap, hata: h, ipucu }: { cevap: string; hata: number; ipucu: number }) => { void gonder(kod, { islem: 'bitti', cevap, hata: h, ipucu }).then(() => yenile()); },
   }), [kod, yenile]);
 
-  if (hata && !d) return <div className="kart" style={{ padding: 32 }}><p style={{ fontSize: 19 }}>{hata}</p><p style={{ marginTop: 16 }}><Link href="/arkadas" className="bag">Yeni oda kur</Link></p></div>;
+  if (hata && !d) return <div className="kart" style={{ padding: 32 }}><p style={{ fontSize: 19 }}>{hata}</p><p style={{ marginTop: 16 }}><Link href="/arkadasinla-sudoku-oyna" className="bag">Yeni oda kur</Link></p></div>;
   if (!d) return <p className="kucuk">Oda yükleniyor…</p>;
 
   const baslangic = d.baslangic ? new Date(d.baslangic).getTime() - fark : null;
@@ -164,7 +164,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
         <h2 style={{ fontSize: 17, fontWeight: 600 }}>{tabloBaslik}</h2>
         {tablo}
         {sonucEylem}
-        <p style={{ marginTop: 16 }}><Link href="/arkadas" className="bag">Yeni oda kur</Link></p>
+        <p style={{ marginTop: 16 }}><Link href="/arkadasinla-sudoku-oyna" className="bag">Yeni oda kur</Link></p>
       </section>
       {sohbet}
       </div>
@@ -186,7 +186,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
           <h2 id="oda-siralama" style={{ fontSize: 19, fontWeight: 600 }}>{tabloBaslik}</h2>
           {tablo}
           {sonucEylem}
-          {benBittim && <p style={{ marginTop: 16 }}><Link href="/arkadas" className="bag">Yeni oda kur</Link></p>}
+          {benBittim && <p style={{ marginTop: 16 }}><Link href="/arkadasinla-sudoku-oyna" className="bag">Yeni oda kur</Link></p>}
         </section>
         {benBittim ? sohbet : <OdaSohbet kod={kod} mesajlar={[]} mod={d.sohbet} yazabilir={false} yenile={() => {}} />}
         </div>

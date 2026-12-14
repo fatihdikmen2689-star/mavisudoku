@@ -125,7 +125,7 @@ export function Cozucu() {
             </div>
           )}
           {adimSayisi > 0 && !bitti && <p className="kucuk" style={{ marginTop: 8 }}>{adimSayisi} adım uygulandı.</p>}
-          {bitti && <p style={{ color: 'var(--metin)', fontWeight: 600 }}>Çözüldü. Benzer bulmacaları <a href="/oyna/orta">ekranda çözmeyi</a> dene.</p>}
+          {bitti && <p style={{ color: 'var(--metin)', fontWeight: 600 }}>Çözüldü. Benzer bulmacaları <a href="/orta-sudoku-oyna">ekranda çözmeyi</a> dene.</p>}
         </div>
       </div>
     </div>

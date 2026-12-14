@@ -61,7 +61,7 @@ export default function Yazdirilabilir() {
             <li>İlk bulmacada kuralı birlikte söyleyin: “Her satırda, her sütunda ve her kalın kutuda her rakam bir kez.”</li>
             <li>Takıldığında hangi rakamın eksik olduğunu sormak, cevabı söylemekten daha öğreticidir.</li>
             <li>Kurşun kalem ve silgi kullanmak hatadan korkmayı azaltır.</li>
-            <li>4×4 kolay gelmeye başlayınca 6×6’ya, o da kolaylaşınca büyük kutulu 9×9’a geçin. Ekranda <Link href="/oyna/mini4">Mini 4×4</Link> ve <Link href="/oyna/mini6">Mini 6×6</Link> da var.</li>
+            <li>4×4 kolay gelmeye başlayınca 6×6’ya, o da kolaylaşınca büyük kutulu 9×9’a geçin. Ekranda <Link href="/4x4-sudoku-oyna">Mini 4×4</Link> ve <Link href="/6x6-sudoku-oyna">Mini 6×6</Link> da var.</li>
             <li>Sınıfa göre sayfalar: <Link href="/1-sinif-sudoku">1. sınıf</Link>, <Link href="/2-sinif-sudoku">2. sınıf</Link> ve <Link href="/3-sinif-sudoku">3. sınıf sudoku</Link>.</li>
           </ul>
         </div>

@@ -31,13 +31,13 @@ export function OdaGiris() {
     setBekle(true); setHata('');
     const r = await fetch('/api/oda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seviye, kapasite }) }).then((x) => x.json()).catch(() => null);
     setBekle(false);
-    if (r?.kod) router.push(`/arkadas/${r.kod}`); else setHata('Oda kurulamadı, tekrar dene.');
+    if (r?.kod) router.push(`/arkadasinla-sudoku-oyna/${r.kod}`); else setHata('Oda kurulamadı, tekrar dene.');
   };
   const katil = (e: React.FormEvent) => {
     e.preventDefault();
     const k = kod.trim().toUpperCase();
     if (!/^[A-Z0-9]{5}$/.test(k)) { setHata('Oda kodu 5 karakterdir.'); return; }
-    router.push(`/arkadas/${k}`);
+    router.push(`/arkadasinla-sudoku-oyna/${k}`);
   };
   return (
     <div className="oda-giris">

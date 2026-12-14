@@ -5,6 +5,7 @@ import { PdfFormu } from './PdfFormu.tsx';
 import { SayfaBasi, Sss } from './Bolumler.tsx';
 import { cocukBulmacalari, gununTohumu } from '../sunucu/yazdir.ts';
 import { SINIFLAR, type Sinif } from '../lib/icerik/siniflar.ts';
+import { oynaYolu } from '../lib/seviye.ts';
 
 export const sinifMetaVerisi = (s: Sinif): Metadata => ({ title: s.baslik, description: s.aciklama, alternates: { canonical: `/${s.slug}` } });
 
@@ -23,13 +24,13 @@ export function SinifSayfasi({ sinif: s }: { sinif: Sinif }) {
           <h2 className="h3">{s.no}. sınıf sudoku oyna</h2>
           <p className="kucuk" style={{ margin: '6px 0 18px', fontSize: 15 }}>Ücretsiz, üyelik gerekmez; telefonda, tablette ve akıllı tahtada çalışır.</p>
           <div className="izgara-2">
-            {s.seviyeler.map((v) => <Link key={v.id} href={`/oyna/${v.id}`} className="kart-bag"><b>{v.ad}</b><span>{v.not}</span></Link>)}
+            {s.seviyeler.map((v) => <Link key={v.id} href={oynaYolu(v.id)} className="kart-bag"><b>{v.ad}</b><span>{v.not}</span></Link>)}
           </div>
         </div>
         {ornek && (
           <figure style={{ margin: 0, width: s.boyut === 4 ? 200 : 240 }}>
             <MiniIzgara bulmaca={ornek.bulmaca} etiket="Örnek bulmaca" />
-            <figcaption className="kucuk" style={{ marginTop: 8 }}>Örnek bulmaca · <Link href={`/oyna/mini${s.boyut}`}>Ekranda çöz</Link></figcaption>
+            <figcaption className="kucuk" style={{ marginTop: 8 }}>Örnek bulmaca · <Link href={`/${s.boyut}x${s.boyut}-sudoku-oyna`}>Ekranda çöz</Link></figcaption>
           </figure>
         )}
       </section>

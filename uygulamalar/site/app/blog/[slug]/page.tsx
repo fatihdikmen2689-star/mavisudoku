@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { BLOG_YAZILARI, blogYazisiBul, fotoAdresi } from '../../../lib/icerik/blog-yazilari.ts';
 import { blogGorseli } from '../../../lib/blog-gorsel.ts';
-import { SEVIYE } from '../../../lib/seviye.ts';
+import { SEVIYE, oynaYolu } from '../../../lib/seviye.ts';
 import { ldMetni, kurumVerisi, siteKokAdresi } from '../../../lib/icerik/seo.ts';
 import { SayfaBasi } from '../../../bilesenler/Bolumler.tsx';
 import { TaktikSekil } from '../../../bilesenler/TaktikSekil.tsx';
@@ -61,7 +61,7 @@ export default async function BlogYazisiSayfasi({ params }: { params: Promise<{ 
           <b style={{ display: 'block', fontSize: 21, letterSpacing: '-.02em' }}>Şimdi bir bulmaca çöz.</b>
           <span className="kucuk">Ücretsiz, üyelik gerekmez. Her gün yeni bir günün sudokusu.</span>
         </div>
-        <Link className="dugme" href={`/oyna/${y.seviye}`}>{SEVIYE[y.seviye].ad} sudoku oyna</Link>
+        <Link className="dugme" href={oynaYolu(y.seviye)}>{SEVIYE[y.seviye].ad} sudoku oyna</Link>
       </div>
       {sonraki && sonraki !== y && (
         <p style={{ marginTop: 28, fontSize: 17 }}>

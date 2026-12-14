@@ -8,7 +8,7 @@ export default function Bulunamadi() {
       <p className="alt-metin" style={{ margin: '16px auto 0', maxWidth: 520 }}>Aradığın sayfayı bulamadık. Belki taşındı, belki hiç yoktu.</p>
       <div className="dugmeler" style={{ marginTop: 32 }}>
         <Link href="/" className="dugme">Ana sayfa</Link>
-        <Link href="/gunluk" className="bag">Günün sudokusu</Link>
+        <Link href="/gunluk-sudoku-oyna" className="bag">Günün sudokusu</Link>
       </div>
     </main>
   );

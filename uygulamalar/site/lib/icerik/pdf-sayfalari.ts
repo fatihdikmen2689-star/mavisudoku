@@ -25,7 +25,7 @@ export const PDF_SAYFALARI: PdfSayfasi[] = [
       'Kolay sudokularda verilen rakam sayısı fazladır; her boş hücre tarama ya da tek aday yöntemiyle bulunur ve not almak gerekmez. İlk kez sudoku çözen yetişkinler, sudokuya 4×4 ve 6×6 ile başlamış çocuklar ve kısa bir zihin molası isteyenler için uygundur.',
       'Bulmacalar her gün yenilenir. "Başka bulmacalar" düğmesiyle istediğin kadar farklı set indirebilir, sınıfta ya da evde kitap almadan kullanabilirsin.',
     ],
-    oyna: ['Kolay sudoku oyna', '/oyna/kolay'],
+    oyna: ['Kolay sudoku oyna', '/kolay-sudoku-oyna'],
   },
   {
     seviye: 'orta', slug: 'orta-sudoku-pdf', ad: 'Orta sudoku PDF',
@@ -37,7 +37,7 @@ export const PDF_SAYFALARI: PdfSayfasi[] = [
       'Orta seviyede verilen rakamlar azalır ve tarama tek başına yetmez. Bir rakamın satırda, sütunda ya da kutuda gidebileceği tek yeri bulduğun gizli tekli yöntemi devreye girer; birkaç hücreye kurşun kalemle not almak işini kolaylaştırır.',
       'Kâğıtta takıldığında cevap anahtarına bakmadan önce satır satır tarama yapmayı dene. Yöntemleri adım adım görmek için gizli tekli rehberine göz atabilirsin.',
     ],
-    oyna: ['Orta seviye sudoku oyna', '/oyna/orta'],
+    oyna: ['Orta seviye sudoku oyna', '/orta-sudoku-oyna'],
   },
   {
     seviye: 'zor', slug: 'zor-sudoku-pdf', ad: 'Zor sudoku PDF',
@@ -49,7 +49,7 @@ export const PDF_SAYFALARI: PdfSayfasi[] = [
       'Zor sudokularda aday işaretlemek şarttır. İşaretleme (kilitli aday) ve aday çiftleri gibi teknikler olmadan ilerlemek zordur, ama hiçbir bulmaca tahmin gerektirmez; her adım mantıkla bulunur.',
       'Kâğıtta çözerken her hücrenin köşesine küçük adaylar yaz ve rakam yerleştikçe sil. Takıldığın bir hamleyi ekranda açıklamalı ipucuyla görmek için zor sudoku sayfasını kullanabilirsin.',
     ],
-    oyna: ['Zor sudoku oyna', '/oyna/zor'],
+    oyna: ['Zor sudoku oyna', '/zor-sudoku-oyna'],
   },
   {
     seviye: 'uzman', slug: 'uzman-sudoku-pdf', ad: 'Uzman sudoku PDF',
@@ -61,7 +61,7 @@ export const PDF_SAYFALARI: PdfSayfasi[] = [
       'Uzman bulmacalarda verilen rakam sayısı azdır ve ilk hamleyi bulmak bile düşünmeyi gerektirir. Gizli çiftler, aday üçlüleri ve düzenli not takibi bu seviyenin anahtarıdır.',
       'Uzun bir yolculuk ya da sakin bir akşam için iyi bir seçimdir. Teknikleri tazelemek istersen sudoku çözme yöntemleri rehberine göz at.',
     ],
-    oyna: ['Uzman sudoku oyna', '/oyna/uzman'],
+    oyna: ['Uzman sudoku oyna', '/uzman-sudoku-oyna'],
   },
   {
     seviye: 'usta', slug: 'cok-zor-sudoku-pdf', ad: 'Çok zor sudoku PDF',
@@ -73,7 +73,7 @@ export const PDF_SAYFALARI: PdfSayfasi[] = [
       'Usta seviye bulmacalar X-Wing, XY-Wing ve Swordfish gibi ileri teknikler gerektirir. Eksiksiz aday notu tutmadan çözmek neredeyse imkânsızdır; yine de her bulmacanın tek çözümü vardır ve hepsi mantıkla çözülür.',
       'X-Wing kalıbını öğrenmek usta bulmacaların kilidini açar. Takıldığın bir bulmacayı sudoku çözücüye girip bir adım ilerleyebilir, kalanını kendin bitirebilirsin.',
     ],
-    oyna: ['Usta seviye sudoku oyna', '/oyna/usta'],
+    oyna: ['Usta seviye sudoku oyna', '/usta-sudoku-oyna'],
   },
 ];
 

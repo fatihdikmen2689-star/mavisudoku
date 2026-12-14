@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { TAKTIKLER, REHBERLER, taktikBul, yaziDizisi } from '../../../lib/icerik/taktikler.ts';
 import { SEKILLER } from '../../../lib/icerik/sekiller.ts';
 import { SINIFLAR } from '../../../lib/icerik/siniflar.ts';
-import { SEVIYE } from '../../../lib/seviye.ts';
+import { SEVIYE, oynaYolu } from '../../../lib/seviye.ts';
 import { ldMetni, kurumVerisi, siteKokAdresi } from '../../../lib/icerik/seo.ts';
 import { SayfaBasi } from '../../../bilesenler/Bolumler.tsx';
 import { TaktikSekil } from '../../../bilesenler/TaktikSekil.tsx';
@@ -56,7 +56,7 @@ export default async function TaktikSayfasi({ params }: { params: Promise<{ slug
           <b style={{ display: 'block', fontSize: 21, letterSpacing: '-.02em' }}>Şimdi dene.</b>
           <span className="kucuk">{SEVIYE[t.seviye].ad} seviyede bir bulmaca çöz; takılırsan ipucu bu tekniği gösterir.</span>
         </div>
-        <Link className="dugme" href={`/oyna/${t.seviye}`}>{SEVIYE[t.seviye].ad} sudoku oyna</Link>
+        <Link className="dugme" href={oynaYolu(t.seviye)}>{SEVIYE[t.seviye].ad} sudoku oyna</Link>
       </div>
       {sonraki && (
         <p style={{ marginTop: 28, fontSize: 17 }}>

@@ -41,7 +41,7 @@ export default function Kurallar() {
         </ul>
         <p>Çözme tekniklerini öğrenmek için <Link href="/taktikler">sudoku nasıl çözülür</Link> sayfasına göz at.</p>
       </article>
-      <div style={{ marginTop: 40 }}><Link href="/oyna/kolay" className="dugme">Kolay sudoku ile başla</Link></div>
+      <div style={{ marginTop: 40 }}><Link href="/kolay-sudoku-oyna" className="dugme">Kolay sudoku ile başla</Link></div>
     </main>
   );
 }

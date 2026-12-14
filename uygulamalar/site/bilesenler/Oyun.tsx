@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { duzen, ipucuPlani, kalinParcala, type SeviyeId, type IpucuPlani, type Boyut } from '@mavisudoku/motor';
 import { HATA_HAKKI, IPUCU_HAKKI, puanHesapla } from '../lib/puan.ts';
 import { odulluReklamGoster } from '../lib/odullu.ts';
-import { SEVIYE, rastgeleNo } from '../lib/seviye.ts';
+import { SEVIYE, rastgeleNo, oynaYolu } from '../lib/seviye.ts';
 import { sureMetni } from '../lib/tarih.ts';
 import { kayitOku, kayitYaz, cozulduKaydet, istatistikOku, type OyunKaydi } from '../lib/kayit.ts';
 
@@ -353,7 +353,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
 
       <div className="oyun-panel">
         {oda ? (bitti ? null : <button type="button" className="dugme dugme-gri yeni-oyun" onClick={() => setCikSor(true)}>Oyundan çık</button>) : gunluk
-          ? <Link href={`/oyna/${seviye}`} className="dugme yeni-oyun">Yeni oyun</Link>
+          ? <Link href={oynaYolu(seviye)} className="dugme yeni-oyun">Yeni oyun</Link>
           : <button type="button" className="dugme yeni-oyun" onClick={yeniBulmaca}>Yeni oyun</button>}
 
         <div className="araclar">
@@ -396,7 +396,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           <div><dt>Seviye</dt><dd style={{ fontSize: 18 }}>{SEVIYE[seviye].ad}</dd></div>
           <div><dt>Puan</dt><dd style={{ color: 'var(--mavi)' }}>{puan}</dd></div>
         </dl>
-        {sunucu?.sira && <p style={{ margin: '-6px 0 10px', fontSize: 17 }}><b>{sunucu.sira}.</b> sıradasın · {sunucu.toplam} kişi · <Link href="/siralama">{sunucu.rumuz}</Link></p>}
+        {sunucu?.sira && <p style={{ margin: '-6px 0 10px', fontSize: 17 }}><b>{sunucu.sira}.</b> sıradasın · {sunucu.toplam} kişi · <Link href="/sudoku-siralamasi">{sunucu.rumuz}</Link></p>}
         <p className="kucuk" style={{ marginBottom: 18 }}>{hata} hata · {ipucu} ipucu{enIyi != null ? ` · En iyi süren ${sureMetni(enIyi)}` : ''}</p>
         {oda ? (
           <>

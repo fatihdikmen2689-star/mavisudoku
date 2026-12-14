@@ -30,9 +30,9 @@ const KURALLAR = [
 ];
 
 const KISAYOL = [
-  { ust: 'Her gün yeni', b: 'Günün sudokusu', m: 'Herkes aynı bulmacayı çözer, sıralamaya girersin.', href: '/gunluk', koyu: false },
-  { ust: '2–8 kişi', b: 'Arkadaşınla oyna', m: 'Oda kur, WhatsApp’tan paylaş. İlk bitiren kazanır.', href: '/arkadas', koyu: true },
-  { ust: 'Puan tablosu', b: 'Sıralama', m: 'Bugünün, haftanın ve tüm zamanların en iyileri.', href: '/siralama', koyu: false },
+  { ust: 'Her gün yeni', b: 'Günün sudokusu', m: 'Herkes aynı bulmacayı çözer, sıralamaya girersin.', href: '/gunluk-sudoku-oyna', koyu: false },
+  { ust: '2–8 kişi', b: 'Arkadaşınla oyna', m: 'Oda kur, WhatsApp’tan paylaş. İlk bitiren kazanır.', href: '/arkadasinla-sudoku-oyna', koyu: true },
+  { ust: 'Puan tablosu', b: 'Sıralama', m: 'Bugünün, haftanın ve tüm zamanların en iyileri.', href: '/sudoku-siralamasi', koyu: false },
 ];
 
 const YAZILAR: [string, string, string][] = [
@@ -54,7 +54,7 @@ export default function AnaSayfa() {
             <h1 id="ana-baslik" className="ana-h1">Sudoku oyna</h1>
             <p className="ana-alt">Ücretsiz online sudoku (su doku). Kolaydan ekstreme, her gün yeni bulmaca, üyelik gerekmez.</p>
           </div>
-          <Link href="/gunluk" className="ana-gunluk"><span className="nabiz" />Günün sudokusu<span className="ana-gunluk-ek"> #{gun.no} · {SEVIYE[gun.seviye].ad}</span><b>›</b></Link>
+          <Link href="/gunluk-sudoku-oyna" className="ana-gunluk"><span className="nabiz" />Günün sudokusu<span className="ana-gunluk-ek"> #{gun.no} · {SEVIYE[gun.seviye].ad}</span><b>›</b></Link>
         </header>
         <SeviyeSekmesi aktif="kolay" />
         <Oyun key={b.kimlik} kimlik={b.kimlik} baslik={b.baslik} seviye="kolay" bulmaca={b.bulmaca} cozum={b.cozum} />
@@ -68,7 +68,7 @@ export default function AnaSayfa() {
               <span className="kisayol-ust">{k.ust}</span>
               <b>{k.b}</b>
               <span className="kisayol-m">{k.m}</span>
-              {k.href === '/gunluk' && <span className="kisayol-m">Yeni bulmacaya <GeriSayim /></span>}
+              {k.href === '/gunluk-sudoku-oyna' && <span className="kisayol-m">Yeni bulmacaya <GeriSayim /></span>}
               <span className="kisayol-ok" aria-hidden="true">›</span>
             </Link>
           ))}
@@ -103,8 +103,8 @@ export default function AnaSayfa() {
             <h2 id="sira" className="h2">Bugünün en iyileri</h2>
             <p className="orta-metin">Günün sudokusunu en yüksek puanla çözenler. Puan seviyeye, süreye, hata ve ipucu sayısına göre hesaplanır.</p>
             <div className="dugmeler" style={{ marginTop: 22, gap: 24 }}>
-              <Link href="/gunluk" className="dugme">Sen de çöz</Link>
-              <Link href="/siralama" className="bag">Tüm sıralama</Link>
+              <Link href="/gunluk-sudoku-oyna" className="dugme">Sen de çöz</Link>
+              <Link href="/sudoku-siralamasi" className="bag">Tüm sıralama</Link>
             </div>
           </div>
           <div className="kart" style={{ flex: '1 1 480px', minWidth: 0, padding: 16 }}><SiralamaTablosu tur="gun" limit={5} /></div>
@@ -119,7 +119,7 @@ export default function AnaSayfa() {
           <div className="makale gorun">
             <h2 id="nedir" className="h2" style={{ marginTop: 0, color: 'var(--metin)' }}>Sudoku nedir?</h2>
             <p style={{ marginTop: 16 }}>Sudoku, 9×9’luk bir ızgaraya rakamları kurallara uyarak yerleştirdiğin bir mantık bulmacasıdır. Adı Japoncadır ve kabaca “rakamlar tek olmalı” anlamına gelir. Türkiye’de “su doku” diye de aranır; doğru yazımı bitişik “sudoku”dur.</p>
-            <p>MaviSudoku’daki her bulmaca kendi sudoku motorumuzla üretilir, tek çözümlüdür ve tahmin gerektirmez. Online sudoku oynarken not alabilir, açıklamalı ipucuyla hangi yöntemin işe yaradığını görebilir, istersen bulmacaları <Link href="/yazdirilabilir">PDF olarak yazdırabilirsin</Link>. Çocuklar için <Link href="/oyna/mini4">4×4</Link> ve <Link href="/oyna/mini6">6×6 mini sudoku</Link> da var.</p>
+            <p>MaviSudoku’daki her bulmaca kendi sudoku motorumuzla üretilir, tek çözümlüdür ve tahmin gerektirmez. Online sudoku oynarken not alabilir, açıklamalı ipucuyla hangi yöntemin işe yaradığını görebilir, istersen bulmacaları <Link href="/yazdirilabilir">PDF olarak yazdırabilirsin</Link>. Çocuklar için <Link href="/4x4-sudoku-oyna">4×4</Link> ve <Link href="/6x6-sudoku-oyna">6×6 mini sudoku</Link> da var.</p>
           </div>
           <div className="yazi-listesi">
             {YAZILAR.map(([b, m, href]) => (
@@ -145,8 +145,8 @@ export default function AnaSayfa() {
         <Logo boyut={48} className="ortali-logo" />
         <h2 className="h2" style={{ marginTop: 18 }}>Bir bulmaca daha?</h2>
         <div className="dugmeler" style={{ marginTop: 22 }}>
-          <Link href="/gunluk" className="dugme">Günün sudokusu</Link>
-          <Link href="/oyna/orta" className="bag">Orta seviye sudoku oyna</Link>
+          <Link href="/gunluk-sudoku-oyna" className="dugme">Günün sudokusu</Link>
+          <Link href="/orta-sudoku-oyna" className="bag">Orta seviye sudoku oyna</Link>
         </div>
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(anaSayfaVerisi(ANA_SAYFA_SSS)) }} />

@@ -13,7 +13,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: 'Günün sudokusu: her gün yeni günlük sudoku',
   description: 'Günün sudokusu: herkes aynı bulmacayı çözer, her gece yarısı yenilenir. Ücretsiz günlük sudoku (su doku) oyna, serini büyüt. Üyelik gerekmez.',
-  alternates: { canonical: '/gunluk' },
+  alternates: { canonical: '/gunluk-sudoku-oyna' },
 };
 
 const GUNLER: [string, string][] = [['Pazartesi', 'Kolay'], ['Salı', 'Orta'], ['Çarşamba', 'Orta'], ['Perşembe', 'Zor'], ['Cuma', 'Zor'], ['Cumartesi', 'Orta'], ['Pazar', 'Uzman']];
@@ -35,7 +35,7 @@ export default function Gunluk() {
       <section className="kart" style={{ marginTop: 56, maxWidth: 866, padding: 24 }} aria-labelledby="gun-sira">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, padding: '0 10px 8px' }}>
           <h2 id="gun-sira" style={{ fontSize: 21, fontWeight: 700 }}>Bugünün sıralaması</h2>
-          <Link href="/siralama" className="bag" style={{ fontSize: 15 }}>Tümü</Link>
+          <Link href="/sudoku-siralamasi" className="bag" style={{ fontSize: 15 }}>Tümü</Link>
         </div>
         <SiralamaTablosu tur="gun" limit={10} />
       </section>
@@ -60,10 +60,10 @@ export default function Gunluk() {
           <thead><tr><th>Gün</th><th>Seviye</th></tr></thead>
           <tbody>{GUNLER.map(([g, s]) => <tr key={g}><td>{g}</td><td>{s}</td></tr>)}</tbody>
         </table>
-        <p>Bugünkü bulmaca sana kolay ya da zor geldiyse <Link href="/seviyeler">seviyeler</Link> sayfasından istediğin zorlukta yeni bir sudoku açabilirsin.</p>
+        <p>Bugünkü bulmaca sana kolay ya da zor geldiyse <Link href="/sudoku-seviyeleri">seviyeler</Link> sayfasından istediğin zorlukta yeni bir sudoku açabilirsin.</p>
       </section>
       <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 64 }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(yolVerisi([['MaviSudoku', '/'], ['Günün sudokusu', '/gunluk']])) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(yolVerisi([['MaviSudoku', '/'], ['Günün sudokusu', '/gunluk-sudoku-oyna']])) }} />
     </main>
   );
 }

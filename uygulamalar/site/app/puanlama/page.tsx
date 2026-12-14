@@ -65,7 +65,7 @@ export default function Puanlama() {
           <li>Her bulmacada yalnızca <strong>ilk çözümün</strong> sayılır; aynı bulmacayı tekrar çözmek puanı artırmaz.</li>
           <li>Oyun sırasında üstte görünen puan bir tahmindir: o ana kadarki süre, hata ve ipucuna göre, doldurduğun hücre oranında artar. Kesin puan bulmacayı bitirince hesaplanır.</li>
         </ul>
-        <p style={{ marginTop: 28, display: 'flex', flexWrap: 'wrap', gap: '10px 24px' }}><Link href="/siralama" className="bag">Sıralamaya bak</Link><Link href="/gunluk" className="bag">Günün sudokusunu çöz</Link></p>
+        <p style={{ marginTop: 28, display: 'flex', flexWrap: 'wrap', gap: '10px 24px' }}><Link href="/sudoku-siralamasi" className="bag">Sıralamaya bak</Link><Link href="/gunluk-sudoku-oyna" className="bag">Günün sudokusunu çöz</Link></p>
       </article>
     </main>
   );

@@ -113,7 +113,7 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye }:
   }, [d.g, coz]);
   const yeniOyun = () => {
     const t = Math.floor(Math.random() * 2 ** 31) + 1;
-    router.push(`/kazik-sudoku?${new URLSearchParams({ ...(seviye === 'kolay' ? { seviye } : {}), b: String(t) })}`);
+    router.push(`/kazik-sudoku-oyna?${new URLSearchParams({ ...(seviye === 'kolay' ? { seviye } : {}), b: String(t) })}`);
   };
 
   return (

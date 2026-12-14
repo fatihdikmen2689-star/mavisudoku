@@ -1,25 +1,27 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { Oyun } from '../../../bilesenler/Oyun.tsx';
-import { Reklam } from '../../../bilesenler/Reklam.tsx';
-import { SeviyeSekmesi } from '../../../bilesenler/SeviyeSekmesi.tsx';
-import { seviyeninGunlukBulmacasi } from '../../../sunucu/bulmaca.ts';
-import { SEVIYE, SEVIYE_SIRASI, seviyeMi } from '../../../lib/seviye.ts';
-import { SEVIYE_SEO, SEVIYE_ICERIK, ldMetni, yolVerisi } from '../../../lib/icerik/seo.ts';
+import { Oyun } from '../../bilesenler/Oyun.tsx';
+import { Reklam } from '../../bilesenler/Reklam.tsx';
+import { SeviyeSekmesi } from '../../bilesenler/SeviyeSekmesi.tsx';
+import { seviyeninGunlukBulmacasi } from '../../sunucu/bulmaca.ts';
+import { SEVIYE, SEVIYE_SIRASI, oynaYolu, yoldanSeviye } from '../../lib/seviye.ts';
+import { SEVIYE_SEO, SEVIYE_ICERIK, ldMetni, yolVerisi } from '../../lib/icerik/seo.ts';
 
 export const revalidate = 300;
-export const generateStaticParams = () => SEVIYE_SIRASI.map((seviye) => ({ seviye }));
+export const dynamicParams = false;
+/** /kolay-sudoku-oyna, /4x4-sudoku-oyna … ; başka her adres 404 */
+export const generateStaticParams = () => SEVIYE_SIRASI.map((s) => ({ oyunSayfasi: oynaYolu(s).slice(1) }));
 
-export async function generateMetadata({ params }: { params: Promise<{ seviye: string }> }): Promise<Metadata> {
-  const { seviye } = await params;
-  if (!seviyeMi(seviye)) return {};
-  return { title: SEVIYE_SEO[seviye].baslik, description: SEVIYE_SEO[seviye].aciklama, alternates: { canonical: `/oyna/${seviye}` } };
+export async function generateMetadata({ params }: { params: Promise<{ oyunSayfasi: string }> }): Promise<Metadata> {
+  const seviye = yoldanSeviye((await params).oyunSayfasi);
+  if (!seviye) return {};
+  return { title: SEVIYE_SEO[seviye].baslik, description: SEVIYE_SEO[seviye].aciklama, alternates: { canonical: oynaYolu(seviye) } };
 }
 
-export default async function OynaSayfasi({ params }: { params: Promise<{ seviye: string }> }) {
-  const { seviye } = await params;
-  if (!seviyeMi(seviye)) notFound();
+export default async function OynaSayfasi({ params }: { params: Promise<{ oyunSayfasi: string }> }) {
+  const seviye = yoldanSeviye((await params).oyunSayfasi);
+  if (!seviye) notFound();
   const b = seviyeninGunlukBulmacasi(seviye);
   const bilgi = SEVIYE[seviye];
   const icerik = SEVIYE_ICERIK[seviye];
@@ -51,11 +53,11 @@ export default async function OynaSayfasi({ params }: { params: Promise<{ seviye
               : <ul>{b.liste.map((x) => <li key={x}>{x}</li>)}</ul>)}
           </div>
         ))}
-        <p style={{ marginTop: 28 }}><Link href="/seviyeler" className="bag">Tüm seviyeleri karşılaştır</Link>{icerik.ek && <> · <Link href="/puanlama" className="bag">Puanlama nasıl hesaplanır?</Link> · <Link href="/gunluk" className="bag">Günün sudokusu</Link></>}</p>
+        <p style={{ marginTop: 28 }}><Link href="/sudoku-seviyeleri" className="bag">Tüm seviyeleri karşılaştır</Link>{icerik.ek && <> · <Link href="/puanlama" className="bag">Puanlama nasıl hesaplanır?</Link> · <Link href="/gunluk-sudoku-oyna" className="bag">Günün sudokusu</Link></>}</p>
       </section>
 
       {reklamli && <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 64 }} />}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(yolVerisi([['MaviSudoku', '/'], ['Seviyeler', '/seviyeler'], [bilgi.ad, `/oyna/${seviye}`]])) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(yolVerisi([['MaviSudoku', '/'], ['Seviyeler', '/sudoku-seviyeleri'], [bilgi.ad, oynaYolu(seviye)]])) }} />
     </main>
   );
 }

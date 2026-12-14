@@ -42,3 +42,11 @@ export function rastgeleNo(seviye: SeviyeId, rastgele: () => number = Math.rando
 
 /** Numaradan kararlı tohum */
 export const noTohumu = (no: number): number => (Math.imul(no ^ 0x5bd1e995, 2654435761) >>> 0) ^ 0x2f6b;
+
+/** Seviyenin oyun sayfası adresi: kolay → /kolay-sudoku-oyna, mini4 → /4x4-sudoku-oyna */
+export const oynaYolu = (seviye: SeviyeId): string =>
+  `/${seviye === 'mini4' ? '4x4' : seviye === 'mini6' ? '6x6' : seviye}-sudoku-oyna`;
+
+/** Adres parçasından seviye: "kolay-sudoku-oyna" → kolay; eşleşmezse null */
+export const yoldanSeviye = (parca: string): SeviyeId | null =>
+  SEVIYE_SIRASI.find((s) => oynaYolu(s) === `/${parca}`) ?? null;

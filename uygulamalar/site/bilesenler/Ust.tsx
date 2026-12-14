@@ -6,10 +6,10 @@ import { Logo } from './Logo.tsx';
 export { Logo };
 
 export const MENU: [string, string][] = [
-  ['Günlük', '/gunluk'],
-  ['Seviyeler', '/seviyeler'],
-  ['Sıralama', '/siralama'],
-  ['Arkadaşla', '/arkadas'],
+  ['Günlük', '/gunluk-sudoku-oyna'],
+  ['Seviyeler', '/sudoku-seviyeleri'],
+  ['Sıralama', '/sudoku-siralamasi'],
+  ['Arkadaşla', '/arkadasinla-sudoku-oyna'],
   ['Öğren', '/taktikler'],
   ['Yazdır', '/yazdirilabilir'],
   ['Blog', '/blog'],

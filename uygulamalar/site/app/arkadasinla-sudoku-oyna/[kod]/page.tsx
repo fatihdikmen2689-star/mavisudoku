@@ -18,7 +18,7 @@ export default async function Oda({ params }: { params: Promise<{ kod: string }>
   if (!/^[A-Z0-9]{5}$/.test(kod)) notFound();
   return (
     <main className="kap-genis oyun-sayfa">
-      <nav aria-label="Konum" className="ekmek"><a href="/arkadas">Arkadaşınla oyna</a><span aria-hidden="true">/</span><span>Oda {kod}</span></nav>
+      <nav aria-label="Konum" className="ekmek"><a href="/arkadasinla-sudoku-oyna">Arkadaşınla oyna</a><span aria-hidden="true">/</span><span>Oda {kod}</span></nav>
       <OdaEkrani kod={kod} />
     </main>
   );

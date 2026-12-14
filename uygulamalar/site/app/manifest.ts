@@ -17,6 +17,6 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: '/simge/simge-512.png', sizes: '512x512', type: 'image/png' },
       { src: '/simge/simge-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
-    shortcuts: [{ name: 'Günün sudokusu', url: '/gunluk' }, { name: 'Kolay bulmaca', url: '/oyna/kolay' }],
+    shortcuts: [{ name: 'Günün sudokusu', url: '/gunluk-sudoku-oyna' }, { name: 'Kolay bulmaca', url: '/kolay-sudoku-oyna' }],
   };
 }

@@ -55,7 +55,7 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
           <div><h2 className="h3">Henüz oyuncu değilsin</h2><p className="kucuk">İlk bulmacanı bitirince sana bir rumuz verilir.</p></div>
         </section>
         <div className="dugmeler" style={{ gap: 12 }}>
-          <Link href="/gunluk" className="dugme">Günün sudokusunu çöz</Link>
+          <Link href="/gunluk-sudoku-oyna" className="dugme">Günün sudokusunu çöz</Link>
           {ben.googleAcik !== false && <Link href="/giris" className="dugme dugme-gri">Google ile gir</Link>}
         </div>
         {mesaj && <p role="status" className="kucuk">{mesaj}</p>}
@@ -143,7 +143,7 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
       )}
 
       <div className="profil-alt">
-        <Link href="/siralama" className="profil-bag">Sıralamaya git</Link>
+        <Link href="/sudoku-siralamasi" className="profil-bag">Sıralamaya git</Link>
         <button type="button" className="profil-bag" onClick={cikis}>Çıkış yap</button>
         <button type="button" className="profil-bag kirmizi" onClick={sil}>Hesabımı sil</button>
       </div>

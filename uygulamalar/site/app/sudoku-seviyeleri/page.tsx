@@ -6,14 +6,14 @@ import { ReklamBolumu } from '../../bilesenler/Reklam.tsx';
 export const metadata: Metadata = {
   title: 'Sudoku seviyeleri: kolaydan ekstreme 8 seviye',
   description: 'Mini 4×4 ve 6×6’dan Ekstrem’e sekiz sudoku seviyesi. Her seviyenin zorluğu, tahmini süresi ve hangi çözme tekniklerini gerektirdiği. Hemen ücretsiz oyna.',
-  alternates: { canonical: '/seviyeler' },
+  alternates: { canonical: '/sudoku-seviyeleri' },
 };
 
 export default function Seviyeler() {
   return (
     <main>
       <div className="kap">
-        <SayfaBasi yol={[['MaviSudoku', '/'], ['Seviyeler', '/seviyeler']]} baslik="Hangi seviye sana göre?"
+        <SayfaBasi yol={[['MaviSudoku', '/'], ['Seviyeler', '/sudoku-seviyeleri']]} baslik="Hangi seviye sana göre?"
           aciklama="Zorluğu ipucu sayısı değil, bulmacayı çözmek için gereken teknik belirler. Mini seviyeler çocuklar için; Kolay’dan Ekstrem’e her adımda biraz daha ileri bir yöntem gerekir." />
       </div>
       <section className="kap" style={{ paddingBottom: 80 }}>

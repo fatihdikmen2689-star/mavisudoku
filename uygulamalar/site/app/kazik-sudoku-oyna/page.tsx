@@ -9,7 +9,7 @@ import { ldMetni, siteKokAdresi } from '../../lib/icerik/seo.ts';
 export const metadata: Metadata = {
   title: 'Kazık sudoku oyna: ücretsiz online killer sudoku',
   description: 'Ücretsiz online kazık sudoku (killer sudoku) oyna. Her gün yeni bulmaca, kolay ve zor seviye, not modu. Kafes toplamlarıyla çözülen sudoku; kuralları ve çözüm ipuçları bu sayfada.',
-  alternates: { canonical: '/kazik-sudoku' },
+  alternates: { canonical: '/kazik-sudoku-oyna' },
 };
 
 const SSS = [
@@ -34,10 +34,10 @@ export default async function KazikSudoku({ searchParams }: { searchParams: Prom
   const b = kazikBulmacasi(tohum, seviye);
   const adres = (s: 'kolay' | 'zor', t?: number) => {
     const q = new URLSearchParams({ ...(s === 'kolay' ? { seviye: s } : {}), ...(t ? { b: String(t) } : {}) }).toString();
-    return q ? `/kazik-sudoku?${q}` : '/kazik-sudoku';
+    return q ? `/kazik-sudoku-oyna?${q}` : '/kazik-sudoku-oyna';
   };
   const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: SSS.map((x) => ({ '@type': 'Question', name: x.s, acceptedAnswer: { '@type': 'Answer', text: x.c } })) };
-  const app = { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'MaviSudoku kazık sudoku', url: `${siteKokAdresi()}/kazik-sudoku`, applicationCategory: 'GameApplication', operatingSystem: 'Web', inLanguage: 'tr', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' } };
+  const app = { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'MaviSudoku kazık sudoku', url: `${siteKokAdresi()}/kazik-sudoku-oyna`, applicationCategory: 'GameApplication', operatingSystem: 'Web', inLanguage: 'tr', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' } };
   return (
     <main>
       <section className="kap-genis oyun-sayfa" aria-labelledby="kz-baslik">
@@ -73,7 +73,7 @@ export default async function KazikSudoku({ searchParams }: { searchParams: Prom
         <Reklam yer="icerik" bicim="yatay" dis={{ margin: '32px 0' }} />
         <h3>3. Notları kafeslerle birlikte kullan</h3>
         <p>Bir kafesin olası rakamlarını not al ve satır, sütun, kutu kurallarıyla ele. Örneğin 2 hücrelik 5 kafesi 1+4 ya da 2+3 olabilir; kafesin bulunduğu satırda 1 zaten varsa 1+4 olamaz, demek ki kafeste 2 ve 3 vardır.</p>
-        <p>Klasik tekniklerin hepsi kazık sudokuda da işe yarar: <Link href="/taktikler/gizli-tekli">gizli tekli</Link>, <Link href="/taktikler/ciplak-cift">aday çifti</Link> ve <Link href="/taktikler/x-wing">X-Wing</Link>. Daha kolay bir başlangıç için <Link href="/oyna/kolay">kolay sudoku</Link> oyna.</p>
+        <p>Klasik tekniklerin hepsi kazık sudokuda da işe yarar: <Link href="/taktikler/gizli-tekli">gizli tekli</Link>, <Link href="/taktikler/ciplak-cift">aday çifti</Link> ve <Link href="/taktikler/x-wing">X-Wing</Link>. Daha kolay bir başlangıç için <Link href="/kolay-sudoku-oyna">kolay sudoku</Link> oyna.</p>
       </section>
       <Sss sorular={SSS} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni([app, ld]) }} />

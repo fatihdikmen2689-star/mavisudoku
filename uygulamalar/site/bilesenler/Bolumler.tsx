@@ -1,6 +1,6 @@
 /** Birden çok sayfada kullanılan bölümler */
 import Link from 'next/link';
-import { SEVIYE, SEVIYE_SIRASI } from '../lib/seviye.ts';
+import { SEVIYE, SEVIYE_SIRASI, oynaYolu } from '../lib/seviye.ts';
 import { ldMetni, yolVerisi } from '../lib/icerik/seo.ts';
 
 export function SeviyeListesi() {
@@ -8,7 +8,7 @@ export function SeviyeListesi() {
     <ol className="sv-liste">
       {SEVIYE_SIRASI.map((s, k) => (
         <li key={s}>
-          <Link href={`/oyna/${s}`} className="sv">
+          <Link href={oynaYolu(s)} className="sv">
             <span className="sv-no">0{k + 1}</span>
             <span className="sv-ad"><b>{SEVIYE[s].ad}</b><span>{SEVIYE[s].teknik}</span></span>
             <span className="sv-sure">{SEVIYE[s].sure}</span>
@@ -31,7 +31,7 @@ export function SeviyeKarolari() {
     <ol className="sv-karolar">
       {SEVIYE_SIRASI.map((s, k) => (
         <li key={s}>
-          <Link href={`/oyna/${s}`} className={`sv-karo gorun${KARO[k].acik ? '' : ' koyu'}`} style={{ background: KARO[k].zemin }}>
+          <Link href={oynaYolu(s)} className={`sv-karo gorun${KARO[k].acik ? '' : ' koyu'}`} style={{ background: KARO[k].zemin }}>
             <span className="sv-karo-ust"><span>0{k + 1}</span><span>{SEVIYE[s].sure}</span></span>
             <b>{SEVIYE[s].ad}</b>
             <span className="sv-karo-alt">{SEVIYE[s].teknik}</span>

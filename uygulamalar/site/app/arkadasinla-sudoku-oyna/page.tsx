@@ -10,7 +10,7 @@ import { ldMetni, yolVerisi } from '../../lib/icerik/seo.ts';
 export const metadata: Metadata = {
   title: 'Arkadaşınla sudoku oyna: aynı bulmaca, aynı anda',
   description: 'Arkadaşlarınla birlikte su doku oyna: oda kur, kaç kişilik olacağını seç, WhatsApp’tan paylaş. Aynı sudokuyu aynı anda çözün, ilk bitiren kazanır. Ücretsiz, üyelik gerekmez.',
-  alternates: { canonical: '/arkadas' },
+  alternates: { canonical: '/arkadasinla-sudoku-oyna' },
 };
 
 const ADIMLAR = [
@@ -53,10 +53,10 @@ export default function Arkadas() {
       <section className="bolum ortali" style={{ paddingTop: 0 }}>
         <div className="kap">
           <p className="orta-metin">Tek başına mı oynamak istersin?</p>
-          <div className="dugmeler" style={{ marginTop: 16 }}><Link href="/gunluk" className="dugme dugme-gri">Günün sudokusu</Link><Link href="/siralama" className="bag">Sıralama</Link></div>
+          <div className="dugmeler" style={{ marginTop: 16 }}><Link href="/gunluk-sudoku-oyna" className="dugme dugme-gri">Günün sudokusu</Link><Link href="/sudoku-siralamasi" className="bag">Sıralama</Link></div>
         </div>
       </section>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni([yolVerisi([['MaviSudoku', '/'], ['Arkadaşınla oyna', '/arkadas']]), { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: SSS.map((x) => ({ '@type': 'Question', name: x.s, acceptedAnswer: { '@type': 'Answer', text: x.c } })) }]) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni([yolVerisi([['MaviSudoku', '/'], ['Arkadaşınla oyna', '/arkadasinla-sudoku-oyna']]), { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: SSS.map((x) => ({ '@type': 'Question', name: x.s, acceptedAnswer: { '@type': 'Answer', text: x.c } })) }]) }} />
     </main>
   );
 }

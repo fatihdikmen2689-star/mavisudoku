@@ -13,12 +13,22 @@ const ayar: NextConfig = {
   async redirects() {
     return [
       { source: '/:yol*', has: [{ type: 'host', value: 'www.mavisudoku.com' }], destination: 'https://mavisudoku.com/:yol*', permanent: true },
-      { source: '/oda/:kod', destination: '/arkadas/:kod', permanent: true },
-      { source: '/mac/:id', destination: '/arkadas', permanent: true },
+      { source: '/oda/:kod', destination: '/arkadasinla-sudoku-oyna/:kod', permanent: true },
+      { source: '/mac/:id', destination: '/arkadasinla-sudoku-oyna', permanent: true },
       { source: '/kayit', destination: '/giris?kayit=1', permanent: true },
       { source: '/kayit/google', destination: '/giris', permanent: true },
       { source: '/sifremi-unuttum', destination: '/giris?unuttum=1', permanent: false },
       { source: '/cevrimdisi', destination: '/', permanent: true },
+      // Adresler '…-sudoku-oyna' biçimine geçti (2026-12-14); eski adresler kalıcı yönlenir
+      { source: '/gunluk', destination: '/gunluk-sudoku-oyna', permanent: true },
+      { source: '/arkadas', destination: '/arkadasinla-sudoku-oyna', permanent: true },
+      { source: '/arkadas/:kod', destination: '/arkadasinla-sudoku-oyna/:kod', permanent: true },
+      { source: '/seviyeler', destination: '/sudoku-seviyeleri', permanent: true },
+      { source: '/siralama', destination: '/sudoku-siralamasi', permanent: true },
+      { source: '/kazik-sudoku', destination: '/kazik-sudoku-oyna', permanent: true },
+      { source: '/oyna/mini4', destination: '/4x4-sudoku-oyna', permanent: true },
+      { source: '/oyna/mini6', destination: '/6x6-sudoku-oyna', permanent: true },
+      { source: '/oyna/:seviye(kolay|orta|zor|uzman|usta|ekstrem)', destination: '/:seviye-sudoku-oyna', permanent: true },
     ];
   },
   async headers() {
