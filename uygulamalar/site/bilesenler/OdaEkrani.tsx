@@ -202,7 +202,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
         <h1 className="h2">Rakip aranıyor…</h1>
         <p className="alt-metin" style={{ maxWidth: 480 }}>{SEVIYE[d.seviye].ad} seviyede bekleyen biri gelince yarış kendiliğinden başlar. Bu sayfayı açık tut.</p>
         <div className="dugmeler" style={{ justifyContent: 'center' }}>
-          <Link href="/arkadas" className="dugme dugme-gri">Vazgeç</Link>
+          <Link href="/arkadasinla-sudoku-oyna" className="dugme dugme-gri">Vazgeç</Link>
         </div>
         <p className="kucuk">Uzun sürerse arkadaşını davet et: oda kodu <b className="sayi">{kod}</b>. {paylasDugmeleri}</p>
       </div>

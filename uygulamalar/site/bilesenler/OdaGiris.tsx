@@ -85,7 +85,7 @@ export function RakipBul() {
   const bul = async () => {
     setBekle(true); setHata('');
     const r = await fetch('/api/oda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seviye, eslesme: true }) }).then((x) => x.json()).catch(() => null);
-    if (r?.kod) router.push(`/arkadas/${r.kod}`); else { setHata('Şu an rakip aranamadı, tekrar dene.'); setBekle(false); }
+    if (r?.kod) router.push(`/arkadasinla-sudoku-oyna/${r.kod}`); else { setHata('Şu an rakip aranamadı, tekrar dene.'); setBekle(false); }
   };
   return (
     <section className="kart rakip-bul" aria-labelledby="rakip-b">

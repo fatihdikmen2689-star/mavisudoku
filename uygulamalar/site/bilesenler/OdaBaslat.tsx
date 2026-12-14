@@ -35,7 +35,7 @@ export function OdaBaslat() {
   const istek = async (govde: object) => {
     setBekle(true); setHata('');
     const r = await fetch('/api/oda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde) }).then((x) => x.json()).catch(() => null);
-    if (r?.kod) router.push(`/arkadas/${r.kod}`); else { setHata('Şu an olmadı, tekrar dene.'); setBekle(false); }
+    if (r?.kod) router.push(`/arkadasinla-sudoku-oyna/${r.kod}`); else { setHata('Şu an olmadı, tekrar dene.'); setBekle(false); }
   };
   const kodYaz = (i: number, v: string) => {
     const temiz = v.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -90,7 +90,7 @@ export function OdaBaslat() {
       )}
 
       {sekme === 'katil' && (
-        <form className="ob-govde ob-katil" role="tabpanel" onSubmit={(e) => { e.preventDefault(); if (tamKod.length === 5) router.push(`/arkadas/${tamKod}`); }}>
+        <form className="ob-govde ob-katil" role="tabpanel" onSubmit={(e) => { e.preventDefault(); if (tamKod.length === 5) router.push(`/arkadasinla-sudoku-oyna/${tamKod}`); }}>
           <p className="ob-aciklama">Arkadaşının gönderdiği 5 karakterlik kodu yaz.</p>
           <div className="ob-kod">
             {kod.map((h, i) => (
