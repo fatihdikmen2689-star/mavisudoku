@@ -62,10 +62,21 @@ export async function bitir(kod: string, oyuncu: string, cevap: string, hata: nu
   return null;
 }
 
+/** Oyun sırasında "Oyundan çık": oyuncu tabloda kalır, en sona "çıktı" olarak yazılır. Başlamadan çıkan odadan silinir. */
+export async function cik(kod: string, oyuncu: string): Promise<void> {
+  const vt = await veritabani();
+  const [oda] = await vt.sorgu<{ baslangic: Date | null; sahip: string }>('SELECT baslangic, sahip FROM y_oda WHERE kod = $1', [kod]);
+  if (!oda) return;
+  if (oda.baslangic) await vt.sorgu('UPDATE y_oda_uye SET ayrildi = now() WHERE kod = $1 AND oyuncu_id = $2 AND bitis IS NULL AND ayrildi IS NULL', [kod, oyuncu]);
+  else if (oda.sahip !== oyuncu) await vt.sorgu('DELETE FROM y_oda_uye WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu]);
+}
+
 export interface OdaDurumu {
   kod: string; seviye: SeviyeId; no: number; kapasite: number; sahipBen: boolean; uyeyim: boolean;
   baslangic: string | null; simdi: string; bosHucre: number;
-  uyeler: { rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean }[];
+  /** Oyun başladı ve herkes ya bitirdi ya oyundan çıktı */
+  herkesBitti: boolean;
+  uyeler: { rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean }[];
 }
 
 export async function odaDurumu(kod: string, oyuncu: string | null): Promise<OdaDurumu | null> {
@@ -73,14 +84,42 @@ export async function odaDurumu(kod: string, oyuncu: string | null): Promise<Oda
   const [oda] = await vt.sorgu<{ no: number; seviye: string; sahip: string; baslangic: Date | null; kapasite: number }>('SELECT no, seviye, sahip, baslangic, kapasite FROM y_oda WHERE kod = $1', [kod]);
   if (!oda || !seviyeMi(oda.seviye)) return null;
   if (oyuncu) await vt.sorgu('UPDATE y_oda_uye SET son_gorulme = now() WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu]);
-  const uyeler = await vt.sorgu<{ oyuncu_id: string; rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; bitis: Date | null; canli: boolean }>(
-    `SELECT u.oyuncu_id, o.rumuz, u.dolu, u.hata, u.sure, u.puan, u.bitis, (u.son_gorulme > now() - interval '15 seconds') AS canli
-     FROM y_oda_uye u JOIN y_oyuncu o ON o.id = u.oyuncu_id WHERE u.kod = $1 ORDER BY u.bitis ASC NULLS LAST, u.dolu DESC, o.rumuz`, [kod]);
+  const uyeler = await vt.sorgu<{ oyuncu_id: string; rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; bitis: Date | null; ayrildi: Date | null; canli: boolean }>(
+    `SELECT u.oyuncu_id, o.rumuz, u.dolu, u.hata, u.sure, u.puan, u.bitis, u.ayrildi, (u.son_gorulme > now() - interval '15 seconds') AS canli
+     FROM y_oda_uye u JOIN y_oyuncu o ON o.id = u.oyuncu_id WHERE u.kod = $1 ORDER BY u.bitis ASC NULLS LAST, (u.ayrildi IS NOT NULL), u.dolu DESC, o.rumuz`, [kod]);
   const b = numaraliBulmaca(oda.no);
   return {
     kod, seviye: oda.seviye, no: oda.no, kapasite: oda.kapasite, sahipBen: oda.sahip === oyuncu, uyeyim: uyeler.some((u) => u.oyuncu_id === oyuncu),
     baslangic: oda.baslangic ? new Date(oda.baslangic).toISOString() : null, simdi: new Date().toISOString(),
     bosHucre: b ? [...b.bulmaca].filter((c) => c === '0').length : 81,
-    uyeler: uyeler.map((u) => ({ rumuz: u.rumuz, dolu: u.dolu, hata: u.hata, sure: u.sure, puan: u.puan, ben: u.oyuncu_id === oyuncu, sahip: u.oyuncu_id === oda.sahip, cevrimici: u.canli })),
+    herkesBitti: !!oda.baslangic && uyeler.length > 0 && uyeler.every((u) => u.bitis || u.ayrildi),
+    uyeler: uyeler.map((u) => ({ rumuz: u.rumuz, dolu: u.dolu, hata: u.hata, sure: u.sure, puan: u.puan, ben: u.oyuncu_id === oyuncu, sahip: u.oyuncu_id === oda.sahip, cevrimici: u.canli, ayrildi: !u.bitis && !!u.ayrildi })),
   };
+}
+
+export interface Mucadele {
+  kod: string; seviye: SeviyeId; kisi: number; bitti: boolean; dakikaOnce: number;
+  /** Bitirenler, bitiriş sırasıyla (ilki kazanan); en çok 3 */
+  ilkler: { rumuz: string; sure: number; puan: number | null }[];
+}
+
+/** "Arkadaşınla oyna" sayfası için son mücadeleler: en az iki kişilik, en az biri bitirmiş odalar (son 7 gün) */
+export async function sonMucadeleler(adet = 8): Promise<Mucadele[]> {
+  const vt = await veritabani();
+  const odalar = await vt.sorgu<{ kod: string; seviye: string; kisi: string; acik: string; son: Date }>(
+    `SELECT o.kod, o.seviye, count(*) AS kisi, count(*) FILTER (WHERE u.bitis IS NULL AND u.ayrildi IS NULL) AS acik, max(u.bitis) AS son
+     FROM y_oda o JOIN y_oda_uye u ON u.kod = o.kod
+     WHERE o.baslangic IS NOT NULL AND o.baslangic > now() - interval '7 days'
+     GROUP BY o.kod, o.seviye HAVING count(*) >= 2 AND count(u.bitis) >= 1
+     ORDER BY max(u.bitis) DESC LIMIT $1`, [Math.max(1, Math.min(20, adet))]);
+  if (!odalar.length) return [];
+  const kodlar = odalar.map((o) => o.kod);
+  const bitenler = await vt.sorgu<{ kod: string; rumuz: string; sure: number; puan: number | null }>(
+    `SELECT u.kod, y.rumuz, u.sure, u.puan FROM y_oda_uye u JOIN y_oyuncu y ON y.id = u.oyuncu_id
+     WHERE u.kod IN (${kodlar.map((_, i) => `$${i + 1}`).join(',')}) AND u.bitis IS NOT NULL ORDER BY u.bitis ASC`, kodlar);
+  return odalar.filter((o) => seviyeMi(o.seviye)).map((o) => ({
+    kod: o.kod, seviye: o.seviye as SeviyeId, kisi: Number(o.kisi), bitti: Number(o.acik) === 0,
+    dakikaOnce: Math.max(0, Math.round((Date.now() - new Date(o.son).getTime()) / 60000)),
+    ilkler: bitenler.filter((b) => b.kod === o.kod).slice(0, 3).map(({ rumuz, sure, puan }) => ({ rumuz, sure, puan })),
+  }));
 }

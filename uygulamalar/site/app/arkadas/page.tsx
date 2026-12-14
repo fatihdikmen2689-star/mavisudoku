@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { OdaGiris, AcikOdalar } from '../../bilesenler/OdaGiris.tsx';
+import { SonMucadeleler } from '../../bilesenler/SonMucadeleler.tsx';
 import { Sss } from '../../bilesenler/Bolumler.tsx';
 import { ReklamBolumu } from '../../bilesenler/Reklam.tsx';
 import { ldMetni, yolVerisi } from '../../lib/icerik/seo.ts';
@@ -34,6 +35,7 @@ export default function Arkadas() {
         <div className="yukari g3" style={{ marginTop: 22 }}><AcikOdalar /></div>
       </section>
       <div className="kap" style={{ paddingBottom: 24 }}><OdaGiris /></div>
+      <SonMucadeleler />
 
       <section className="bolum" aria-labelledby="nasil">
         <div className="kap">

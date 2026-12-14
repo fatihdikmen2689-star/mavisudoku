@@ -5,9 +5,9 @@ import { Oyun } from './Oyun.tsx';
 import { SEVIYE, type SeviyeId } from '../lib/seviye.ts';
 import { sureMetni } from '../lib/tarih.ts';
 
-interface Uye { rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean }
+interface Uye { rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean }
 interface Durum {
-  kod: string; seviye: SeviyeId; no: number; kapasite: number; sahipBen: boolean; uyeyim: boolean; baslangic: string | null; simdi: string; bosHucre: number;
+  kod: string; seviye: SeviyeId; no: number; kapasite: number; sahipBen: boolean; uyeyim: boolean; baslangic: string | null; simdi: string; bosHucre: number; herkesBitti: boolean;
   uyeler: Uye[]; rumuz: string | null; bulmaca: { bulmaca: string; cozum: string } | null; hata?: string;
 }
 
@@ -58,7 +58,13 @@ export function OdaEkrani({ kod }: { kod: string }) {
     </div>
   );
 
-  const oda = useMemo(() => ({
+  const [cikiliyor, setCikiliyor] = useState(false);
+  const cik = useCallback(async () => {
+    setCikiliyor(true);
+    await gonder(kod, { islem: 'cik' });
+    window.location.assign('/arkadas');
+  }, [kod]);
+  const odaIslem = useMemo(() => ({
     ilerleme: ({ dolu, hata: h }: { dolu: number; hata: number }) => {
       if (Date.now() - sonIlerleme.current < 800) return;
       sonIlerleme.current = Date.now();
@@ -79,19 +85,38 @@ export function OdaEkrani({ kod }: { kod: string }) {
   const tablo = (
     <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
       {d.uyeler.map((u, k) => (
-        <li key={u.rumuz} style={{ padding: '12px 0', borderBottom: '1px solid var(--cizgi)' }}>
+        <li key={u.rumuz} style={{ padding: '12px 0', borderBottom: '1px solid var(--cizgi)', opacity: u.ayrildi ? 0.55 : 1 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 15 }}>
             <span style={{ fontWeight: u.ben ? 600 : 400 }}>
-              {u.sure != null && k === 0 ? '🏆 ' : ''}{u.rumuz}{u.ben ? ' (sen)' : ''}{u.sahip ? ' · kurucu' : ''}
-              {!u.cevrimici && u.sure == null && <span className="kucuk"> · ayrıldı</span>}
+              <span className="sayi" style={{ display: 'inline-block', minWidth: 26 }}>{u.sure != null && k < 3 ? ['🥇', '🥈', '🥉'][k] : `${k + 1}.`}</span>
+              {u.rumuz}{u.ben ? ' (sen)' : ''}{u.sahip ? ' · kurucu' : ''}
+              {u.ayrildi ? <span className="kucuk"> · oyundan çıktı</span> : !u.cevrimici && u.sure == null && <span className="kucuk"> · bağlantı yok</span>}
             </span>
-            <span className="sayi" style={{ color: 'var(--ikincil)' }}>{u.sure != null ? `${sureMetni(u.sure)} · ${u.puan} p` : basladi ? `%${Math.round((u.dolu / d.bosHucre) * 100)}` : 'hazır'}</span>
+            <span className="sayi" style={{ color: 'var(--ikincil)' }}>{u.sure != null ? `${sureMetni(u.sure)} · ${u.puan} p` : u.ayrildi ? '—' : d.herkesBitti ? 'bitirmedi' : basladi ? `%${Math.round((u.dolu / d.bosHucre) * 100)}` : 'hazır'}</span>
           </div>
-          {basladi && <div style={{ marginTop: 6, height: 4, borderRadius: 2, background: 'var(--cizgi)' }}><div style={{ width: `${Math.min(100, (u.dolu / d.bosHucre) * 100)}%`, height: '100%', borderRadius: 2, background: u.ben ? 'var(--mavi)' : 'var(--metin)', transition: 'width .5s' }} /></div>}
+          {basladi && !u.ayrildi && <div style={{ marginTop: 6, height: 4, borderRadius: 2, background: 'var(--cizgi)' }}><div style={{ width: `${Math.min(100, (u.dolu / d.bosHucre) * 100)}%`, height: '100%', borderRadius: 2, background: u.ben ? 'var(--mavi)' : 'var(--metin)', transition: 'width .5s' }} /></div>}
         </li>
       ))}
     </ol>
   );
+
+  const benAyrildim = d.uyeler.some((u) => u.ben && u.ayrildi);
+  const tabloBaslik = d.herkesBitti ? (bitenler.length ? `Sonuç: ${bitenler[0].ben ? 'kazandın! 🏆' : `${bitenler[0].rumuz} kazandı`}` : 'Oyun bitti')
+    : bitenler.length ? `${bitenler[0].ben ? 'İlk sen bitirdin' : `${bitenler[0].rumuz} ilk bitirdi`} · diğerleri çözüyor` : 'Canlı sıralama';
+  const odaProp = { ...odaIslem, cik: () => { if (!cikiliyor) void cik(); }, siralama: <><p style={{ fontWeight: 600, margin: '4px 0 2px' }}>{tabloBaslik}</p>{tablo}</> };
+
+  // Oyun başladı ama ben oyunda değilim (çıktım ya da dışarıdan bakıyorum): sıralama
+  if (basladi && (!d.uyeyim || benAyrildim)) {
+    return (
+      <section className="kart" style={{ maxWidth: 560 }} aria-label="Oda sıralaması">
+        <p className="ust-baslik" style={{ fontSize: 15 }}>Oda {kod} · {SEVIYE[d.seviye].ad}</p>
+        <h1 className="h3" style={{ fontSize: 28, margin: '4px 0 12px' }}>{benAyrildim ? 'Oyundan çıktın' : 'Bu odada oyun başladı'}</h1>
+        <h2 style={{ fontSize: 17, fontWeight: 600 }}>{tabloBaslik}</h2>
+        {tablo}
+        <p style={{ marginTop: 16 }}><Link href="/arkadas" className="bag">Yeni oda kur</Link></p>
+      </section>
+    );
+  }
 
   // Oyun sürerken: tahta + canlı tablo
   if (basladi && d.uyeyim && d.bulmaca) {
@@ -101,9 +126,9 @@ export function OdaEkrani({ kod }: { kod: string }) {
           <span className="kucuk">Oda</span><b className="sayi" style={{ fontSize: 24, letterSpacing: '.12em' }}>{kod}</b>
           <span className="kucuk">{d.uyeler.length} / {d.kapasite} kişi · {SEVIYE[d.seviye].ad}</span>
         </div>
-        <Oyun key={`oda:${kod}`} kimlik={`oda:${kod}`} baslik={`Oda ${kod}`} seviye={d.seviye} bulmaca={d.bulmaca.bulmaca} cozum={d.bulmaca.cozum} oda={oda} />
+        <Oyun key={`oda:${kod}`} kimlik={`oda:${kod}`} baslik={`Oda ${kod}`} seviye={d.seviye} bulmaca={d.bulmaca.bulmaca} cozum={d.bulmaca.cozum} oda={odaProp} />
         <section className="kart" style={{ marginTop: 32, maxWidth: 520 }} aria-label="Canlı sıralama">
-          <h2 style={{ fontSize: 19, fontWeight: 600 }}>{bitenler.length ? `${bitenler[0].rumuz} ilk bitirdi` : 'Canlı durum'}</h2>
+          <h2 id="oda-siralama" style={{ fontSize: 19, fontWeight: 600 }}>{tabloBaslik}</h2>
           {tablo}
           {benBittim && <p style={{ marginTop: 16 }}><Link href="/arkadas" className="bag">Yeni oda kur</Link></p>}
         </section>

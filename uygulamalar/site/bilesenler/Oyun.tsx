@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { duzen, ipucuPlani, kalinParcala, type SeviyeId, type IpucuPlani, type Boyut } from '@mavisudoku/motor';
@@ -18,7 +18,13 @@ export interface OyunProps {
   /** Günün sudokusu: seri sayılır */
   gunluk?: boolean;
   /** Arkadaş odası: sonuç odaya gider, ilerleme bildirilir */
-  oda?: { ilerleme: (d: { dolu: number; hata: number }) => void; bitti: (d: { cevap: string; hata: number; ipucu: number }) => void };
+  oda?: {
+    ilerleme: (d: { dolu: number; hata: number }) => void; bitti: (d: { cevap: string; hata: number; ipucu: number }) => void;
+    /** "Oyundan çık" onaylanınca */
+    cik: () => void;
+    /** Bitiş penceresinde gösterilen oda sıralaması (canlı güncellenir) */
+    siralama: ReactNode;
+  };
 }
 
 type Hamle = { i: number; deger: number; not: number };
@@ -55,6 +61,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   const [sure, setSure] = useState(0);
   const [duraklat, setDuraklat] = useState(false);
   const [bitti, setBitti] = useState(false);
+  const [cikSor, setCikSor] = useState(false);
   const [hakBitti, setHakBitti] = useState(false);
   const [gecmis, setGecmis] = useState<Hamle[][]>([]);
   const [plan, setPlan] = useState<IpucuPlani | null>(null);
@@ -322,6 +329,16 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
             <button type="button" className="dugme" onClick={() => setDuraklat(false)}>Devam et</button>
           </div>
         )}
+        {cikSor && oda && !bitti && (
+          <div className="perde" role="alertdialog" aria-labelledby="cik-baslik">
+            <p className="h3" id="cik-baslik">Oyundan çıkılsın mı?</p>
+            <p className="orta-metin" style={{ fontSize: 17, maxWidth: 340 }}>Çıkarsan sıralamada en sona yazılırsın, diğerleri oynamaya devam eder.</p>
+            <div className="dugmeler" style={{ justifyContent: 'center', gap: 12 }}>
+              <button type="button" className="dugme" onClick={() => setCikSor(false)}>Oynamaya devam et</button>
+              <button type="button" className="dugme dugme-gri" onClick={oda.cik}>Evet, çık</button>
+            </div>
+          </div>
+        )}
         {hakBitti && !bitti && (
           <div className="perde" role="alertdialog" aria-labelledby="hak-baslik">
             <p className="h3" id="hak-baslik">Hata hakkın bitti</p>
@@ -335,7 +352,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
       </div>
 
       <div className="oyun-panel">
-        {oda ? null : gunluk
+        {oda ? (bitti ? null : <button type="button" className="dugme dugme-gri yeni-oyun" onClick={() => setCikSor(true)}>Oyundan çık</button>) : gunluk
           ? <Link href={`/oyna/${seviye}`} className="dugme yeni-oyun">Yeni oyun</Link>
           : <button type="button" className="dugme yeni-oyun" onClick={yeniBulmaca}>Yeni oyun</button>}
 
@@ -381,10 +398,20 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
         </dl>
         {sunucu?.sira && <p style={{ margin: '-6px 0 10px', fontSize: 17 }}><b>{sunucu.sira}.</b> sıradasın · {sunucu.toplam} kişi · <Link href="/siralama">{sunucu.rumuz}</Link></p>}
         <p className="kucuk" style={{ marginBottom: 18 }}>{hata} hata · {ipucu} ipucu{enIyi != null ? ` · En iyi süren ${sureMetni(enIyi)}` : ''}</p>
-        <div className="dugmeler">
-          <button type="button" className="dugme" onClick={() => { diyalog.current?.close(); yeniBulmaca(); }}>Yeni bulmaca</button>
-          <button type="button" className="dugme dugme-gri" onClick={() => diyalog.current?.close()}>Kapat</button>
-        </div>
+        {oda ? (
+          <>
+            <div className="diyalog-siralama" aria-label="Oda sıralaması">{oda.siralama}</div>
+            <div className="dugmeler">
+              <Link href="/arkadas" className="dugme">Yeni oda kur</Link>
+              <button type="button" className="dugme dugme-gri" onClick={() => diyalog.current?.close()}>Kapat</button>
+            </div>
+          </>
+        ) : (
+          <div className="dugmeler">
+            <button type="button" className="dugme" onClick={() => { diyalog.current?.close(); yeniBulmaca(); }}>Yeni bulmaca</button>
+            <button type="button" className="dugme dugme-gri" onClick={() => diyalog.current?.close()}>Kapat</button>
+          </div>
+        )}
       </dialog>
     </div>
   );
