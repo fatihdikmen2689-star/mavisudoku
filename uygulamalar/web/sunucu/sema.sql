@@ -248,6 +248,9 @@ CREATE TABLE IF NOT EXISTS oda_oyunculari (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS oda_oyuncu_uye ON oda_oyunculari (oda_id, kullanici_id) WHERE kullanici_id IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS oda_oyuncu_misafir ON oda_oyunculari (oda_id, misafir_id) WHERE misafir_id IS NOT NULL;
+-- Oyun sırasında "Oyundan çık" diyen oyuncu (maçı/odayı bırakmış sayılır)
+ALTER TABLE oda_oyunculari ADD COLUMN IF NOT EXISTS ayrildi TIMESTAMPTZ;
+ALTER TABLE mac_ilerleme ADD COLUMN IF NOT EXISTS ayrildi TIMESTAMPTZ;
 
 -- Google ile giriş: hesabın Google kimliği (sub) ve Google'dan gelip kaydı tamamlanmamış kişiler
 ALTER TABLE kullanicilar ADD COLUMN IF NOT EXISTS google_id TEXT;

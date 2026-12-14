@@ -20,7 +20,7 @@ export default async function OdaSayfasi({ params }: { params: Promise<{ kod: st
   catch (e) { if (e instanceof OyunHatasi && e.durum === 404) notFound(); throw e; }
   const ben = d.oyuncular.find((o) => o.ben);
   // Oyun başladı, odadayım ve henüz bitirmedim: oyun ekranı
-  if (d.durum === 'basladi' && d.bulmacaId && ben && !ben.bitti && !d.bitti) {
+  if (d.durum === 'basladi' && d.bulmacaId && ben && !ben.bitti && !ben.ayrildi && !d.bitti) {
     return (
       <>
         <UstMenu oyuncu={oyuncu} aktif="arkadas" />

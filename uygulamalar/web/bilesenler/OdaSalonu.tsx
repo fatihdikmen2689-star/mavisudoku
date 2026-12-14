@@ -6,7 +6,8 @@ import { HikayePaylas } from './HikayePaylas.tsx';
 import { useRouter } from 'next/navigation';
 import type { OdaDurumu } from '../sunucu/oda.ts';
 import { Maskot } from './Maskot.tsx';
-import { SEVIYE_UI, sureMetni } from '../lib/bicim.ts';
+import { OdaSiralamasi } from './OdaSiralamasi.tsx';
+import { SEVIYE_UI } from '../lib/bicim.ts';
 
 export function OdaSalonu({ ilk }: { ilk: OdaDurumu }) {
   const [d, setD] = useState(ilk);
@@ -27,7 +28,7 @@ export function OdaSalonu({ ilk }: { ilk: OdaDurumu }) {
         const v: OdaDurumu = await r.json();
         setD(v);
         const b = v.oyuncular.find((o) => o.ben);
-        if (v.durum === 'basladi' && b && !b.bitti && !v.bitti) router.refresh();
+        if (v.durum === 'basladi' && b && !b.bitti && !b.ayrildi && !v.bitti) router.refresh();
       } catch { /* yeniden denenir */ }
     }, 2000);
     return () => clearInterval(t);
@@ -63,30 +64,15 @@ export function OdaSalonu({ ilk }: { ilk: OdaDurumu }) {
 
   if (d.durum === 'basladi') {
     // Sonuç (ya da başlamış bir odaya dışarıdan bakan)
-    const ilkUc = d.oyuncular.slice(0, 3);
+    const cikti = !!ben?.ayrildi;
     return (
       <section className="kart oda-salon">
-        <Maskot hal={bitti && ben?.sira === 1 ? 'kutlama' : bitti ? 'mutlu' : 'dusunuyor'} boyut={76} />
-        <h1>{!ben ? 'Bu odada oyun başladı' : bitti ? (ben.sira === 1 ? 'Odada birincisin! 🏆' : `Odada ${ben.sira}. oldun`) : 'Bitirdin! Diğerleri hâlâ çözüyor…'}</h1>
+        <Maskot hal={bitti && ben?.sira === 1 && !cikti ? 'kutlama' : bitti && !cikti ? 'mutlu' : 'dusunuyor'} boyut={76} />
+        <h1>{!ben ? 'Bu odada oyun başladı' : cikti ? 'Oyundan çıktın' : bitti ? (ben.sira === 1 ? 'Odada birincisin! 🏆' : `Odada ${ben.sira}. oldun`) : 'Bitirdin! Diğerleri hâlâ çözüyor…'}</h1>
         <p className="oda-alt">{SEVIYE_UI[d.seviye].ad} · {d.oyuncular.length} kişi · kazananı puan belirler{!bitti ? ' · sıralama herkes bitince kesinleşir' : ''}</p>
-        {bitti && ilkUc.length >= 2 && (
-          <div className="oda-podyum" aria-hidden="true">
-            {[ilkUc[1], ilkUc[0], ilkUc[2]].filter(Boolean).map((o) => (
-              <div key={o.ad} className={`oda-basamak s${o.sira}`}><span className="ad">{o.ben ? 'Sen' : o.ad}</span><span className="puan">{(o.puan ?? 0).toLocaleString('tr-TR')}</span><span className="kup">{o.sira}</span></div>
-            ))}
-          </div>
-        )}
-        <ol className="oda-liste genis">
-          {d.oyuncular.map((o) => (
-            <li key={o.ad} className={o.ben ? 'ben' : undefined}>
-              <span className="oda-sira">{o.sira}</span>
-              <div className="oda-orta"><div className="oda-ust"><strong>{o.ben ? `${o.ad} (sen)` : o.ad}</strong><span>{o.bitti ? `${sureMetni(o.sure)} · ${o.hata} hata` : bitti ? 'Bitirmedi' : `Çözüyor · ${o.dogru}/${d.bosHucre}`}</span></div></div>
-              <b className="oda-puan">{o.bitti ? (o.puan ?? 0).toLocaleString('tr-TR') : '—'}</b>
-            </li>
-          ))}
-        </ol>
+        <OdaSiralamasi d={d} />
         <div className="oda-dugmeler">
-          {bitti && ben && <HikayePaylas odaKod={d.kod} />}
+          {bitti && ben && !cikti && <HikayePaylas odaKod={d.kod} />}
           <Link className="ana-btn" href="/arkadas">Yeni oda kur</Link>
           <Link className="ikincil-btn" href="/">Ana sayfa</Link>
         </div>

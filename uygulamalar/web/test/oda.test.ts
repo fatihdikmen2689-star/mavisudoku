@@ -67,3 +67,29 @@ test('kurucu odayı kapatır; oyuncu ayrılabilir', async () => {
   assert.equal((await odaDurumu(db, a, kod)).durum, 'iptal');
   await assert.rejects(odaKatil(db, b, kod), /kapandı/);
 });
+
+test('oyun sırasında oyundan çıkan sona yazılır; kalanlar bitirince oda biter', async () => {
+  const a = await uye('cka'), b = await uye('ckb'), c = await uye('ckc');
+  const { kod } = await odaKur(db, a, 'kolay', 3);
+  await odaKatil(db, b, kod); await odaKatil(db, c, kod);
+  const d = await odaDurumu(db, a, kod);
+  await odaIlerleme(db, a, kod, 20, 0, 9000);
+  await odaKapat(db, a, kod); // kurucu oyun sırasında çıkar: oda kapanmaz
+  let s = await odaDurumu(db, b, kod);
+  assert.equal(s.durum, 'basladi'); assert.equal(s.oyuncular.length, 3);
+  assert.equal(s.oyuncular.find((x) => x.ad === 'cka')!.ayrildi, true);
+  assert.equal(s.oyuncular[2].ad, 'cka', 'çıkan, canlı puanı yüksek olsa da en sonda');
+  const bitir = async (o: Oyuncu) => {
+    const v = await oyunVer(db, o, 'kolay', d.bulmacaId!);
+    await db.sorgu(`UPDATE oyunlar SET baslangic = now() - interval '20 minutes' WHERE id = $1`, [v.oyunId]);
+    return oyunBitir(db, o, v.oyunId, { cevap: cozumKaristir(v.cozumK, v.oyunId), sure: 600, hata: 0, ipucu: 0 });
+  };
+  await bitir(b);
+  assert.equal((await odaDurumu(db, b, kod)).bitti, false);
+  await bitir(c);
+  s = await odaDurumu(db, c, kod);
+  assert.equal(s.bitti, true, 'çıkan beklenmez');
+  assert.deepEqual(s.oyuncular.map((x) => x.sira), [1, 2, 3]);
+  await odaKapat(db, b, kod); // bitirdikten sonra çıkmak bir şey değiştirmez
+  assert.equal((await odaDurumu(db, b, kod)).oyuncular.find((x) => x.ad === 'ckb')!.ayrildi, false);
+});

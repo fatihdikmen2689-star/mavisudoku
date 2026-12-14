@@ -11,7 +11,7 @@ import type { Veritabani } from '../sunucu/db.ts';
 import { kayitOl, buYil, misafirOlustur } from '../sunucu/kimlik.ts';
 import type { Oyuncu, KayitGirdisi } from '../sunucu/kimlik.ts';
 import { oyunVer, oyunBitir, cozumKaristir, OyunHatasi, oyuncuOzeti } from '../sunucu/oyun.ts';
-import { davetGonder, davetYanitla, davetIptal, macDurumu, ilerlemeBildir, macListesi, bekleyenDavetSayisi } from '../sunucu/mac.ts';
+import { davetGonder, davetYanitla, davetIptal, macDurumu, ilerlemeBildir, macListesi, bekleyenDavetSayisi, mactanCik } from '../sunucu/mac.ts';
 
 let db: Veritabani;
 let ali: Oyuncu, ayse: Oyuncu, can: Oyuncu;
@@ -122,4 +122,21 @@ test('havuz tükenince maç için yeni bulmaca üretilir', async () => {
   }
   const [{ n }] = await db.sorgu<{ n: number }>(`SELECT count(DISTINCT bulmaca_id)::int AS n FROM maclar WHERE seviye = 'mini6'`);
   assert.equal(n, 3);
+});
+
+test('oyundan çıkan maçı kaybeder; rakip bitirince maç biter', async () => {
+  const { macId } = await davetGonder(db, can, 'ayse_mac', 'mini4');
+  await davetYanitla(db, ayse, macId, true);
+  await mactanCik(db, can, macId);
+  let d = await macDurumu(db, can, macId);
+  assert.equal(d.ben.ayrildi, true); assert.equal(d.sonuc, 'kaybettin'); assert.equal(d.bitti, false);
+  d = await macDurumu(db, ayse, macId);
+  assert.equal(d.rakip.ayrildi, true); assert.equal(d.sonuc, 'kazandin');
+  const oy = await oyunVer(db, ayse, 'mini4', d.bulmacaId!);
+  await baslangiciGeriAl(macId);
+  await oyunBitir(db, ayse, oy.oyunId, { cevap: cozumKaristir(oy.cozumK, oy.oyunId), sure: 60, hata: 0, ipucu: 0 });
+  d = await macDurumu(db, ayse, macId);
+  assert.equal(d.sonuc, 'kazandin'); assert.equal(d.bitti, true);
+  await mactanCik(db, ayse, macId); // bitirdikten sonra çıkmak bir şey değiştirmez
+  assert.equal((await macDurumu(db, ayse, macId)).ben.ayrildi, false);
 });

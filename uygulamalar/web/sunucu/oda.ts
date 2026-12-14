@@ -85,7 +85,15 @@ export async function odaKapat(db: Veritabani, o: Oyuncu, kod: string): Promise<
   const oda = await odaBul(db, kod);
   const { sutun, id } = sahip(o);
   const p = await db.sorgu<{ kurucu: boolean }>(`SELECT kurucu FROM oda_oyunculari WHERE oda_id = $1 AND ${sutun} = $2`, [oda.id, id]);
-  if (!p.length || oda.durum !== 'bekliyor') return;
+  if (!p.length) return;
+  if (oda.durum === 'basladi') {
+    // Oyun sırasında çıkış: oyuncu listede kalır, "çıktı" olarak sona yazılır (bitirdiyse bir şey değişmez)
+    if (oda.bulmaca_id) await db.sorgu(
+      `UPDATE oda_oyunculari p SET ayrildi = now() WHERE p.oda_id = $1 AND p.${sutun} = $2 AND p.ayrildi IS NULL
+         AND NOT EXISTS (SELECT 1 FROM oyunlar g WHERE g.bulmaca_id = $3 AND g.${sutun} = $2 AND g.bitis IS NOT NULL)`, [oda.id, id, oda.bulmaca_id]);
+    return;
+  }
+  if (oda.durum !== 'bekliyor') return;
   if (p[0].kurucu) await db.sorgu(`UPDATE odalar SET durum = 'iptal' WHERE id = $1 AND durum = 'bekliyor'`, [oda.id]);
   else await db.sorgu(`DELETE FROM oda_oyunculari WHERE oda_id = $1 AND ${sutun} = $2`, [oda.id, id]); // odadan ayrıl
 }
@@ -128,7 +136,7 @@ export async function odaIlerleme(db: Veritabani, o: Oyuncu, kod: string, dogru:
     [kod, id, s(dogru, 81), s(hata, 999), s(puan, 10_000_000)]);
 }
 
-export interface OdaOyuncusu { ad: string; ben: boolean; kurucu: boolean; misafir: boolean; dogru: number; hata: number; canliPuan: number; bitti: boolean; puan: number | null; sure: number | null; sira: number | null }
+export interface OdaOyuncusu { ad: string; ben: boolean; kurucu: boolean; misafir: boolean; dogru: number; hata: number; canliPuan: number; bitti: boolean; /** Oyundan çıktı (bitirmeden) */ ayrildi: boolean; puan: number | null; sure: number | null; sira: number | null }
 export interface OdaDurumu {
   kod: string; seviye: SeviyeId; kapasite: number; durum: 'bekliyor' | 'basladi' | 'iptal';
   bulmacaId: number | null; baslamayaKalanMs: number | null; bosHucre: number;
@@ -139,8 +147,8 @@ export interface OdaDurumu {
 
 export async function odaDurumu(db: Veritabani, o: Oyuncu | null, kod: string): Promise<OdaDurumu> {
   const oda = await odaBul(db, kod);
-  const satirlar = await db.sorgu<{ kullanici_id: number | null; misafir_id: number | null; ad: string; kurucu: boolean; dogru: number; hata: number; canli_puan: number; bitis: Date | null; puan: number | null; sure: number | null; g_hata: number | null }>(
-    `SELECT p.kullanici_id, p.misafir_id, p.ad, p.kurucu, p.dogru, p.hata, p.canli_puan, g.bitis, g.puan, g.sure, g.hata AS g_hata
+  const satirlar = await db.sorgu<{ kullanici_id: number | null; misafir_id: number | null; ad: string; kurucu: boolean; dogru: number; hata: number; canli_puan: number; ayrildi: Date | null; bitis: Date | null; puan: number | null; sure: number | null; g_hata: number | null }>(
+    `SELECT p.kullanici_id, p.misafir_id, p.ad, p.kurucu, p.dogru, p.hata, p.canli_puan, p.ayrildi, g.bitis, g.puan, g.sure, g.hata AS g_hata
      FROM oda_oyunculari p
      LEFT JOIN oyunlar g ON g.bulmaca_id = $2 AND (g.kullanici_id = p.kullanici_id OR g.misafir_id = p.misafir_id)
      WHERE p.oda_id = $1 ORDER BY p.katilma`, [oda.id, oda.bulmaca_id ?? 0]);
@@ -149,16 +157,17 @@ export async function odaDurumu(db: Veritabani, o: Oyuncu | null, kod: string): 
   const bos = oda.bos ?? 0;
   const oyuncular: OdaOyuncusu[] = satirlar.map((s) => {
     const bitti = !!s.bitis;
-    return { ad: s.ad, ben: benMi(s), kurucu: s.kurucu, misafir: s.misafir_id !== null, bitti,
+    return { ad: s.ad, ben: benMi(s), kurucu: s.kurucu, misafir: s.misafir_id !== null, bitti, ayrildi: !bitti && !!s.ayrildi,
       dogru: bitti ? bos : s.dogru, hata: bitti ? (s.g_hata ?? s.hata) : s.hata,
       canliPuan: bitti ? (s.puan ?? 0) : s.canli_puan, puan: bitti ? s.puan : null, sure: bitti ? s.sure : null, sira: null };
   });
   const zamanAsimi = oda.durum === 'basladi' && oda.kalan_ms !== null && -oda.kalan_ms > ODA_SURE_DAKIKA * 60_000;
-  const bitti = oda.durum === 'basladi' && (oyuncular.every((x) => x.bitti) || zamanAsimi);
+  const bitti = oda.durum === 'basladi' && (oyuncular.every((x) => x.bitti || x.ayrildi) || zamanAsimi);
   if (oda.durum === 'basladi') {
-    // Sıra: bitirenler puana göre (eşitlikte kısa süre), sonra bitirmeyenler canlı puana göre
+    // Sıra: bitirenler puana göre (eşitlikte kısa süre), sonra hâlâ çözenler canlı puana göre, en sonda oyundan çıkanlar
     const sirali = [...oyuncular].sort((a, b) =>
-      Number(b.bitti) - Number(a.bitti) || (b.bitti ? (b.puan! - a.puan! || a.sure! - b.sure!) : b.canliPuan - a.canliPuan));
+      Number(b.bitti) - Number(a.bitti) || Number(a.ayrildi) - Number(b.ayrildi)
+      || (b.bitti ? (b.puan! - a.puan! || a.sure! - b.sure!) : b.canliPuan - a.canliPuan));
     sirali.forEach((x, i) => { x.sira = i + 1; });
     oyuncular.sort((a, b) => a.sira! - b.sira!);
   }

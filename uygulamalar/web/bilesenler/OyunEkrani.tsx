@@ -24,6 +24,8 @@ import { sesCal, sesAcikMi, sesAyarla } from '../lib/ses.ts';
 import { odulluAcik, odulluReklamGoster } from '../lib/odullu.ts';
 import { ipucuPlani, kalinParcala, type IpucuPlani } from '@mavisudoku/motor';
 import { olayGonder } from './Olcum.tsx';
+import { OdaSiralamasi } from './OdaSiralamasi.tsx';
+import { MacSiralamasi } from './MacSiralamasi.tsx';
 const EK_HAK_SINIRI = EK_HAK;
 
 interface Adim { i: number; deger: number; not: number }
@@ -193,6 +195,17 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
   const macB = useMac(mac?.id, dogruSayisi, ilerleme?.hata ?? 0);
   const odaB = useOda(oda?.kod, dogruSayisi, ilerleme?.hata ?? 0, canliHam);
   const yarisB = oda ? odaB : macB;
+  /** "Oyundan çık" onayı (yalnızca maç ve odada) */
+  const [cikOnay, setCikOnay] = useState(false);
+  const [cikiliyor, setCikiliyor] = useState(false);
+  const oyundanCik = async () => {
+    setCikiliyor(true);
+    try {
+      if (mac) await fetch(`/api/mac/${mac.id}/cik`, { method: 'POST' });
+      else if (oda) await fetch(`/api/oda/${oda.kod}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ islem: 'kapat' }) });
+    } catch { /* bağlantı yoksa da sayfadan çıkılır */ }
+    window.location.assign('/arkadas');
+  };
   /** Maç modunda geri sayım bitene kadar tahta kapalı */
   const bekliyor = yaris && !yarisB.basladi;
 
@@ -477,6 +490,12 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>
             <span className="mod-yazi">{oyunModu ? 'Oyun modundan çık' : 'Oyun modu'}</span>
           </button>
+          {yaris && !bitti && (
+            <button type="button" className="mod-btn cik-btn" aria-label="Oyundan çık" onClick={() => setCikOnay(true)}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg>
+              <span className="mod-yazi">Oyundan çık</span>
+            </button>
+          )}
           <div className="sure-kutu">
             <div className="skor">
               {canli && (
@@ -547,6 +566,9 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
                 </span>
                 <span className="durum-sag">Kalan<span className="uzun-yazi"> hücre</span>: <b style={{ color: 'var(--mavi)' }}>{kalan}</b></span>
               </div>
+              {mac && macB.durum?.rakip.ayrildi && (
+                <p className="uyari" role="status" style={{ margin: 0 }}><strong>{mac.rakip}</strong> oyundan çıktı, maçı sen kazandın. İstersen bulmacayı bitir; süren bulmacanın sıralamasına girer.</p>
+              )}
               {mac && macB.durum?.rakip.bitti && (
                 <p className="uyari" role="status" style={{ margin: 0 }}><strong>{mac.rakip}</strong> bulmacayı {sureMetni(macB.durum.rakip.sure)} sürede bitirdi. Sen de bitir; süren bulmacanın sıralamasına girer.</p>
               )}
@@ -645,6 +667,17 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
                       {canli && canli.ham > 0 && <p className="devam-not">Bu bulmacada <b>{canli.ham.toLocaleString('tr-TR')} puanın</b> var. Puan yalnızca bulmacayı bitirince yazılır; yeni bulmacaya geçersen bu puan sayılmaz.</p>}
                       <button type="button" className="ana-btn" onClick={() => { setDevamSor(null); setDuraklat(false); }}>Kaldığım yerden devam et</button>
                       <div className="hak-ikincil"><button type="button" className="ikincil-btn" onClick={yeniBulmaca}>Yeni bulmaca başlat</button></div>
+                    </div>
+                  </div>
+                )}
+                {cikOnay && !bitti && (
+                  <div className="hak-perde" role="dialog" aria-labelledby="cik-b">
+                    <div className="hak-kutu">
+                      <Maskot hal="dusunuyor" boyut={64} />
+                      <h2 id="cik-b">Oyundan çıkmak istiyor musun?</h2>
+                      <p>{mac ? `Çıkarsan maçı ${mac.rakip} kazanmış sayılır.` : 'Çıkarsan odanın sıralamasında en sona yazılırsın; diğerleri oynamaya devam eder.'}</p>
+                      <button type="button" className="ana-btn" disabled={cikiliyor} onClick={() => setCikOnay(false)}>Oynamaya devam et</button>
+                      <div className="hak-ikincil"><button type="button" className="ikincil-btn" disabled={cikiliyor} onClick={() => void oyundanCik()}>{cikiliyor ? 'Çıkılıyor…' : 'Evet, oyundan çık'}</button></div>
                     </div>
                   </div>
                 )}
@@ -891,7 +924,7 @@ function RakipKarti({ durum, rakip, benimDogru, benimHata, bitti }: { durum: Mac
         <Cubuk dogru={bitti ? toplam : benimDogru} toplam={toplam} etiket="Senin ilerlemen" />
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}><strong>{rakip}</strong><span>{r?.bitti ? `Bitirdi · ${sureMetni(r.sure)}` : `${r?.dogru ?? 0}/${toplam} · ${r?.hata ?? 0} hata`}</span></div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}><strong>{rakip}</strong><span>{r?.bitti ? `Bitirdi · ${sureMetni(r.sure)}` : r?.ayrildi ? 'Oyundan çıktı' : `${r?.dogru ?? 0}/${toplam} · ${r?.hata ?? 0} hata`}</span></div>
         <Cubuk dogru={r?.dogru ?? 0} toplam={toplam} rakip etiket={`${rakip} ilerlemesi`} />
       </div>
       <p style={{ margin: 0, fontSize: 12.5, color: 'var(--soluk)' }}>Doğru yerleştirilen hücreler sayılır. Maçta ipucu ve duraklatma yoktur.</p>
@@ -903,7 +936,7 @@ function MacSonucu({ durum, rakip }: { durum: MacDurumu | null; rakip: string })
   const s = durum?.ben.bitti ? durum.sonuc : null;
   const baslik = s === 'kazandin' ? 'Kazandın! 🏆' : s === 'kaybettin' ? `${rakip} önce bitirdi` : 'Sonuç hesaplanıyor…';
   const alt = s === 'kazandin'
-    ? (durum!.rakip.bitti ? `${rakip} ${sureMetni(durum!.rakip.sure)} sürede bitirdi.` : `${rakip} hâlâ çözüyor.`)
+    ? (durum!.rakip.bitti ? `${rakip} ${sureMetni(durum!.rakip.sure)} sürede bitirdi.` : durum!.rakip.ayrildi ? `${rakip} oyundan çıktı.` : `${rakip} hâlâ çözüyor.`)
     : s === 'kaybettin' ? `${rakip} ${sureMetni(durum!.rakip.sure)} sürede bitirdi. Rövanş ister misin?` : '';
   return (
     <section className={`kart genislik`} role="status" aria-live="polite" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between', borderColor: s === 'kazandin' ? '#5BC48A' : undefined, borderWidth: 2 }}>
@@ -911,6 +944,7 @@ function MacSonucu({ durum, rakip }: { durum: MacDurumu | null; rakip: string })
         <strong style={{ display: 'block', fontSize: 24, fontWeight: 700, color: 'var(--lacivert)' }}>{baslik}</strong>
         {alt && <span style={{ fontSize: 14, color: 'var(--soluk)' }}>{alt}</span>}
       </div>
+      {durum && <div style={{ flex: '1 1 100%' }}><MacSiralamasi d={durum} /></div>}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         {(s === 'kazandin' || s === 'kaybettin') && <HikayePaylas macId={durum!.id} />}
         <Link className="btn-mavi" style={{ minHeight: 46, padding: '0 20px' }} href={`/arkadas?rakip=${encodeURIComponent(rakip)}&seviye=${durum?.seviye ?? ''}&gonder=1`}>Rövanş</Link>
@@ -941,16 +975,16 @@ function useSayac(hedef: number, ters = false): number {
 function OdaKarti({ durum, benimDogru, benimPuan, bitti }: { durum: OdaDurumu | null; benimDogru: number; benimPuan: number; bitti: boolean }) {
   const toplam = durum?.bosHucre ?? 0;
   const liste = (durum?.oyuncular ?? []).map((o) => (o.ben && !o.bitti ? { ...o, dogru: benimDogru, canliPuan: benimPuan, bitti: bitti || o.bitti } : o));
-  const sirali = [...liste].sort((a, b) => Number(b.bitti) - Number(a.bitti) || (b.bitti && a.bitti ? (b.puan ?? 0) - (a.puan ?? 0) : b.canliPuan - a.canliPuan));
+  const sirali = [...liste].sort((a, b) => Number(b.bitti) - Number(a.bitti) || Number(a.ayrildi) - Number(b.ayrildi) || (b.bitti && a.bitti ? (b.puan ?? 0) - (a.puan ?? 0) : b.canliPuan - a.canliPuan));
   return (
     <section className="kart oda-karti" aria-labelledby="oda-b">
       <h2 id="oda-b" style={{ margin: 0 }}>Oda sıralaması</h2>
       <ol className="oda-liste">
         {sirali.map((o, i) => (
-          <li key={o.ad} className={o.ben ? 'ben' : undefined}>
+          <li key={o.ad} className={[o.ben ? 'ben' : '', o.ayrildi ? 'cikti' : ''].filter(Boolean).join(' ') || undefined}>
             <span className="oda-sira">{i + 1}</span>
             <div className="oda-orta">
-              <div className="oda-ust"><strong>{o.ben ? 'Sen' : o.ad}</strong><span>{o.bitti ? `Bitirdi${o.sure != null ? ` · ${sureMetni(o.sure)}` : ''}` : `${o.dogru}/${toplam}`}</span></div>
+              <div className="oda-ust"><strong>{o.ben ? 'Sen' : o.ad}</strong><span>{o.bitti ? `Bitirdi${o.sure != null ? ` · ${sureMetni(o.sure)}` : ''}` : o.ayrildi ? 'Oyundan çıktı' : `${o.dogru}/${toplam}`}</span></div>
               <Cubuk dogru={o.bitti ? toplam : o.dogru} toplam={toplam} rakip={!o.ben} etiket={`${o.ad} ilerlemesi`} />
             </div>
             <b className="oda-puan">{(o.bitti && o.puan != null ? o.puan : o.canliPuan).toLocaleString('tr-TR')}</b>
@@ -976,6 +1010,7 @@ function OdaSonucKarti({ durum }: { durum: OdaDurumu | null }) {
         {durum && herkes && ben && <HikayePaylas odaKod={durum.kod} />}
         {durum && <Link className="ana-btn" href={`/oda/${durum.kod}`}>Oda sonuçları</Link>}
       </div>
+      {durum && <div className="oda-sonuc-siralama" style={{ flex: '1 1 100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}><OdaSiralamasi d={durum} /></div>}
     </section>
   );
 }

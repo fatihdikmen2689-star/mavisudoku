@@ -106,7 +106,7 @@ export async function davetYanitla(db: Veritabani, o: Oyuncu | null, macId: numb
   return { macId, basladi: true };
 }
 
-export interface MacTarafi { rumuz: string; dogru: number; hata: number; bitti: boolean; sure: number | null; puan: number | null }
+export interface MacTarafi { rumuz: string; dogru: number; hata: number; bitti: boolean; /** Bitirmeden oyundan çıktı */ ayrildi: boolean; sure: number | null; puan: number | null }
 export type MacSonucu = 'kazandin' | 'kaybettin' | 'zaman-asimi' | null;
 
 export interface MacDurumu {
@@ -136,14 +136,14 @@ const MAC_SEC = `SELECT m.id, m.davet_eden, m.davet_edilen, m.seviye, m.durum, m
   FROM maclar m JOIN kullanicilar ke ON ke.id = m.davet_eden JOIN kullanicilar kd ON kd.id = m.davet_edilen`;
 
 async function tarafOku(db: Veritabani, m: MacSatiri, kullanici: number, rumuz: string): Promise<MacTarafi & { bitis: number | null }> {
-  if (m.durum !== 'basladi' || !m.bulmaca_id) return { rumuz, dogru: 0, hata: 0, bitti: false, sure: null, puan: null, bitis: null };
+  if (m.durum !== 'basladi' || !m.bulmaca_id) return { rumuz, dogru: 0, hata: 0, bitti: false, ayrildi: false, sure: null, puan: null, bitis: null };
   const [o] = await db.sorgu<{ bitis_ms: number | null; sure: number | null; puan: number | null; hata: number | null }>(
     `SELECT (extract(epoch FROM bitis) * 1000)::float8 AS bitis_ms, sure, puan, hata FROM oyunlar WHERE bulmaca_id = $1 AND kullanici_id = $2`,
     [m.bulmaca_id, kullanici]);
-  const [i] = await db.sorgu<{ dogru: number; hata: number }>(`SELECT dogru, hata FROM mac_ilerleme WHERE mac_id = $1 AND kullanici_id = $2`, [m.id, kullanici]);
+  const [i] = await db.sorgu<{ dogru: number; hata: number; ayrildi: Date | null }>(`SELECT dogru, hata, ayrildi FROM mac_ilerleme WHERE mac_id = $1 AND kullanici_id = $2`, [m.id, kullanici]);
   const bitti = o?.bitis_ms != null;
   return {
-    rumuz, bitti,
+    rumuz, bitti, ayrildi: !bitti && !!i?.ayrildi,
     dogru: bitti ? (m.bos ?? 0) : (i?.dogru ?? 0),
     hata: bitti ? (o.hata ?? 0) : (i?.hata ?? 0),
     sure: bitti ? o.sure : null, puan: bitti ? o.puan : null,
@@ -166,14 +166,26 @@ export async function macDurumu(db: Veritabani, o: Oyuncu | null, macId: number)
   let sonuc: MacSonucu = null;
   if (b.bitis !== null && (k.bitis === null || b.bitis <= k.bitis)) sonuc = 'kazandin';
   else if (k.bitis !== null) sonuc = 'kaybettin';
+  else if (b.ayrildi) sonuc = 'kaybettin'; // oyundan çıkan kaybeder
+  else if (k.ayrildi) sonuc = 'kazandin';
   else if (zamanAsimi) sonuc = 'zaman-asimi';
   const { bitis: _b, ...benT } = b;
   const { bitis: _k, ...rakipT } = k;
   return {
     id: m.id, durum: m.durum, davetEdenBenim: edenBen, seviye: m.seviye as SeviyeId, bulmacaId: m.bulmaca_id,
     baslamayaKalanMs: m.kalan_ms, bosHucre: m.bos ?? 0, ben: benT, rakip: rakipT, sonuc,
-    bitti: m.durum !== 'basladi' ? m.durum !== 'bekliyor' : (b.bitti && k.bitti) || zamanAsimi,
+    bitti: m.durum !== 'basladi' ? m.durum !== 'bekliyor' : ((b.bitti || b.ayrildi) && (k.bitti || k.ayrildi)) || zamanAsimi,
   };
+}
+
+/** Oyun sırasında "Oyundan çık": maçı bırakır (bitirmediyse kaybetmiş sayılır) */
+export async function mactanCik(db: Veritabani, o: Oyuncu | null, macId: number): Promise<void> {
+  const ben = uyeGerekli(o);
+  await db.sorgu(
+    `UPDATE mac_ilerleme mi SET ayrildi = now()
+     FROM maclar m WHERE mi.mac_id = m.id AND m.id = $1 AND mi.kullanici_id = $2 AND m.durum = 'basladi' AND mi.ayrildi IS NULL
+       AND NOT EXISTS (SELECT 1 FROM oyunlar g WHERE g.bulmaca_id = m.bulmaca_id AND g.kullanici_id = $2 AND g.bitis IS NOT NULL)`,
+    [macId, ben.id]);
 }
 
 /** Oyuncunun anlık ilerlemesi (rakibin ekranında çubuk olarak görünür; yalnızca gösterim içindir) */

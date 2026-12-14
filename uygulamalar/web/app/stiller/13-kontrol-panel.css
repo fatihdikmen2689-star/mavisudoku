@@ -407,3 +407,8 @@ html.koyu .oda-ust strong { color: #E8F0FF; } html.koyu .oda-puan { color: #8FB8
 .oda-basamak.s1 .kup { height: 96px; background: linear-gradient(180deg, #F5B82E, #C98A06); }
 .oda-basamak.s2 .kup { height: 72px; }
 .oda-basamak.s3 .kup { height: 54px; background: linear-gradient(180deg, #E3A877, #B5703A); }
+
+/* Oyundan çık düğmesi ve sıralamada oyundan çıkanlar */
+.oyun-cubuk .cik-btn { margin-left: 0; }
+.oda-liste li.cikti { opacity: .6; }
+.oda-liste li.cikti .oda-ust span { color: #C2410C; }
