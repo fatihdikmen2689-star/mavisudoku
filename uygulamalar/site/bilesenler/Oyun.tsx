@@ -186,6 +186,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
     if (ipucu >= ipucuHakki) { void reklamlaIpucu(); return; }
     const p = ipucuPlani(bas, girilen, coz, d, secili);
     if (!p) return;
+    setIpucu((k) => k + 1); // hak düğmeye basıldığı an düşer; Kapat ya da yenileme geri vermez
     setPlan(p); setAdim(0); setSecili(-1);
   }, [bitti, duraklat, hakBitti, plan, ipucu, ipucuHakki, bas, girilen, coz, d, secili]);
 
@@ -201,7 +202,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
     if (await reklamIzle()) {
       setEkIpucu((k) => k + 1);
       const p = ipucuPlani(bas, girilen, coz, d, secili);
-      if (p) { setPlan(p); setAdim(0); setSecili(-1); }
+      if (p) { setIpucu((k) => k + 1); setPlan(p); setAdim(0); setSecili(-1); }
     }
   };
   const reklamlaHata = async () => {
@@ -211,7 +212,6 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   const ipucuIlerle = () => {
     if (!plan) return;
     if (adim < plan.adimlar.length - 1) { setAdim(adim + 1); return; }
-    setIpucu((k) => k + 1);
     setSecili(plan.hucre);
     const p = plan;
     setPlan(null);
