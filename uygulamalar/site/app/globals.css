@@ -2251,22 +2251,13 @@ body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
 .diyalog-kubi { padding-top: 24px; }
 .kubi-sevinc { display: block; height: 128px; width: auto; margin: 0 auto 6px; animation: kubi-zipla .7s var(--egri) both; }
 @keyframes kubi-zipla { 0% { opacity: 0; transform: translateY(24px) scale(.8); } 60% { opacity: 1; transform: translateY(-8px) scale(1.04); } 100% { transform: none; } }
-/* Yazdır: çocuk kartında küçük, hafifçe sallanan Kübi */
+/* Yazdır: çocuk kartında duran Kübi ve konuşma balonu */
 .yaz-kubi-kart { position: relative; }
 .yaz-kubi-kart .h3, .yaz-kubi-kart .yaz-acik { padding-right: 118px; }
 .yaz-kubi { position: absolute; top: 34px; right: 20px; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
-.yaz-kubi img { display: block; height: 112px; width: auto; transform-origin: 50% 100%; animation: kubi-zipla 2.6s ease-in-out infinite; }
-.yaz-kubi span { position: relative; order: -1; padding: 6px 12px; border-radius: 14px; background: var(--mavi); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 102, 214, .25); animation: kubi-balon 2.6s ease-in-out infinite; }
+.yaz-kubi img { display: block; height: 112px; width: auto; }
+.yaz-kubi span { position: relative; order: -1; padding: 6px 12px; border-radius: 14px; background: var(--mavi); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 102, 214, .25); }
 .yaz-kubi span::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; background: var(--mavi); transform: rotate(45deg); border-radius: 2px; }
-@keyframes kubi-zipla {
-  0%, 56%, 100% { transform: translateY(0) scale(1, 1); }
-  8% { transform: translateY(0) scale(1.06, .92); }
-  22% { transform: translateY(-16px) scale(.96, 1.05) rotate(-4deg); }
-  32% { transform: translateY(-16px) scale(.97, 1.04) rotate(4deg); }
-  44% { transform: translateY(0) scale(1.05, .94); }
-  50% { transform: translateY(0) scale(.99, 1.01); }
-}
-@keyframes kubi-balon { 0%, 56%, 100% { transform: scale(1); } 22%, 32% { transform: scale(1.06); } }
 @media (min-width: 1040px) {
   .yaz-kubi-kart .h3, .yaz-kubi-kart .yaz-acik { padding-right: 0; }
   .yaz-kubi { top: auto; bottom: 130px; right: 28px; }
@@ -2279,6 +2270,6 @@ body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
   .yaz-kubi-kart .h3, .yaz-kubi-kart .yaz-acik { padding-right: 104px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kubi-resim, .kubi[data-poz='oops'] .kubi-resim, .kubi-sevinc, .yaz-kubi img { animation: none; }
+  .kubi-resim, .kubi[data-poz='oops'] .kubi-resim, .kubi-sevinc { animation: none; }
 }
 @media print { .kubi, .kubi-sevinc, .yaz-kubi { display: none !important; } }
