@@ -2260,6 +2260,124 @@ body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
   .lobi-davet-kod { font-size: 48px; }
 }
 
+/* Lobi alt sırası: solda sohbet, sağda "Oda ayarları" (izleme, ses, rumuz, odayı kapat) */
+@media (min-width: 721px) { .lobi-izgara { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+.lobi-izgara-alt { margin-top: 16px; align-items: start; }
+.lobi-izgara-alt > .sohbet { margin: 0; }
+.lobi-ayarlar { padding: 24px 26px; border-radius: 28px; display: flex; flex-direction: column; }
+.lobi-ayarlar h2 { margin: 0 0 4px; font-size: 21px; font-weight: 600; letter-spacing: -.01em; }
+.lobi-ayar { padding: 13px 0; border-bottom: 1px solid #E5E5EA; }
+.lobi-ayar:last-child { border-bottom: 0; padding-bottom: 2px; }
+.lobi-ayar-satir { display: flex; align-items: center; gap: 12px; font-size: 15px; }
+.lobi-ayar-metin { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lobi-ayar-metin b { font-weight: 600; }
+.lobi-ayar-metin .kucuk { font-size: 13px; line-height: 1.35; }
+.lobi-ayar-bag { color: var(--mavi); font-size: 15px; }
+.lobi-ayar-kapat { background: none; border: 0; padding: 0; font: inherit; font-size: 15px; color: var(--kirmizi); cursor: pointer; }
+.lobi-ayar-kapat:disabled { opacity: .6; cursor: default; }
+.lobi-ayarlar .lobi-izleme-dugme { margin-top: 12px; width: 100%; font-size: 15px; padding: 10px 18px; background: #fff; border: 1px solid var(--cizgi); }
+.lobi-ayarlar .lobi-izleme-dugme:hover { background: #FAFAFC; }
+
+/* Oda maç ekranı: tahta ve rakam tuşları olduğu gibi; üstte iki satırlık maç başlığı, sonuç kartı tahtanın üstünde, altta sıralama ve hedefler */
+.oda-mac { margin-bottom: 18px; }
+.oda-mac .oda-serit { margin-bottom: 0; min-height: 64px; padding: 10px 10px 10px 20px; gap: 14px; }
+.oda-mac-kod { display: flex; flex-direction: column; line-height: 1.15; }
+.oda-mac-etiket { font-size: 12px; color: var(--ikincil); }
+.oda-mac-kod b { font-size: 20px; font-weight: 700; letter-spacing: .08em; }
+.oda-mac-kod .kucuk { font-size: 12.5px; }
+.oda-mac-sure { display: flex; flex-direction: column; line-height: 1.15; padding-left: 14px; border-left: 1px solid #DCDCE1; }
+.oda-mac-sure b { font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
+.oda-mac-sure .kucuk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.oda-mac-alt { display: flex; align-items: center; gap: 10px; padding: 10px 4px 0; font-size: 14px; color: var(--ikincil); }
+.oda-mac-skor b { color: var(--metin); font-weight: 600; margin-left: 2px; }
+.oda-mac-tepki { display: inline-flex; align-items: center; gap: 4px; }
+.oda-mac-tepki .kucuk { margin-right: 2px; }
+.oda-mac-tepki button { width: 34px; height: 34px; border: 1px solid var(--cizgi); background: #fff; border-radius: 50%; font-size: 17px; line-height: 1; cursor: pointer; padding: 0; }
+.oda-mac-tepki button:hover { background: var(--mavi-acik); border-color: var(--mavi-vurgu); }
+.oda-mac-tepki button:active { transform: scale(.92); }
+.oda-gelen-tepki { padding: 4px 10px; border-radius: 999px; background: var(--mavi-acik); color: var(--metin); font-size: 14px; margin-right: 6px; animation: asagi .25s var(--egri); white-space: nowrap; }
+
+.oda-sira2, .oda-hedef { margin-top: 28px; }
+.oda-sira2 h2, .oda-hedef h2 { margin: 0 0 6px; font-size: 21px; font-weight: 600; letter-spacing: -.01em; }
+.oda-sira { list-style: none; margin: 0; padding: 0; }
+.oda-sira-satir { display: grid; grid-template-columns: 30px 44px minmax(0, 1fr) minmax(60px, 160px) auto; align-items: center; column-gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--cizgi); }
+.oda-sira-satir:last-child { border-bottom: 0; }
+.oda-sira-satir.cikti { opacity: .55; }
+.oda-sira-no { font-size: 15px; color: var(--ikincil); text-align: center; }
+.oda-sira-foto { display: inline-flex; border-radius: 50%; background: none; }
+.oda-sira-ad { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.oda-sira-ust { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; font-size: 16px; }
+.oda-sira-ust b { font-weight: 600; }
+.oda-sira-satir:not(.ben) .oda-sira-ust b { font-weight: 500; }
+.oda-cip { padding: 2px 8px 2px 5px; border-radius: 999px; background: var(--gri); font-size: 12.5px; }
+.oda-seri { padding: 2px 8px; border-radius: 999px; background: #FFF1E5; color: #A24A00; font-size: 12.5px; white-space: nowrap; }
+.oda-sira-tepki { font-size: 20px; animation: asagi .25s var(--egri); }
+.oda-sira-alt { font-size: 13px; color: var(--ikincil); }
+.oda-sira-cubuk { height: 6px; border-radius: 3px; background: var(--cizgi); overflow: hidden; }
+.oda-sira-cubuk i { display: block; height: 100%; border-radius: 3px; background: var(--metin); transition: width .5s; }
+.oda-sira-satir.ben .oda-sira-cubuk i { background: var(--mavi); }
+.oda-sira-sag { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 52px; font-size: 15px; color: var(--ikincil); white-space: nowrap; }
+.oda-sira-satir:has(.oda-sira-cubuk) .oda-sira-sag { grid-column: 5; }
+.oda-sira-satir:not(:has(.oda-sira-cubuk)) .oda-sira-sag { grid-column: 4 / 6; }
+
+.oda-hedef ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.oda-hedef li, .oda-kazanim li { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: 20px; background: var(--gri); }
+.oda-hedef li b, .oda-kazanim li b { font-size: 15px; font-weight: 600; }
+.oda-hedef li .kucuk, .oda-kazanim li .kucuk { font-size: 13px; line-height: 1.35; }
+.oda-hedef li.tamam { background: #EAF8EE; }
+.oda-hedef li.tamam .kucuk { color: #1E7B3A; }
+.oda-hedef-cubuk { height: 6px; border-radius: 3px; background: #DCDCE1; overflow: hidden; }
+.oda-hedef-cubuk i { display: block; height: 100%; border-radius: 3px; background: var(--mavi); }
+
+.oda-sonuc2 { margin-bottom: 18px; padding: 24px 26px; border-radius: 28px; background: #fff; border: 1px solid var(--cizgi); box-shadow: 0 6px 24px rgba(0, 0, 0, .05); }
+.oda-sonuc2-ust { margin: 0; font-size: 14px; color: var(--ikincil); }
+.oda-sonuc2-ust b { color: var(--mavi); font-weight: 600; }
+.oda-sonuc2-bas { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin: 2px 0 14px; }
+.oda-sonuc2-bas h2 { margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.oda-sonuc2-bas .kucuk { font-size: 15px; }
+.oda-podyum { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.oda-podyum li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--gri); }
+.oda-podyum li.ben { background: var(--mavi-acik); }
+.oda-podyum-ad { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.oda-podyum-ad b { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oda-sonuc2-alt { margin: 20px 0 8px; font-size: 17px; font-weight: 600; }
+.oda-kazanim { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.oda-kazanim li.vurgu { background: #FFF6E0; }
+.oda-sonuc2 .madalya-kutu, .oda-sonuc2 .aramizda { margin-top: 12px; }
+.oda-sonuc2 .oda-eylem { margin-top: 18px; }
+.oda-sonuc2 .oda-eylem a[href*="wa.me"] { background: #25D366; color: #fff; }
+.oda-sonuc2 .misafir-uyari { margin-top: 14px; }
+.oda-sonuc2-bag { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin: 16px 0 0; font-size: 15px; }
+.oda-sonuc2-sohbet { margin-left: auto; border: 0; background: none; padding: 0; font: inherit; font-size: 14px; color: var(--ikincil); cursor: pointer; }
+.oda-sonuc2-sohbet:hover { color: var(--metin); }
+
+@media (max-width: 900px) {
+  .oda-mac { margin-bottom: 10px; }
+  .oda-mac .oda-serit { min-height: 54px; padding: 6px 6px 6px 14px; gap: 10px; }
+  .oda-mac-kod b { font-size: 16px; }
+  .oda-mac-kod .kucuk, .oda-mac-etiket { display: none; }
+  .oda-mac-sure { padding-left: 10px; }
+  .oda-mac-sure b { font-size: 19px; }
+  .oda-mac-sure .kucuk { font-size: 11.5px; }
+  .oda-mac-alt { padding: 8px 2px 0; gap: 8px; overflow-x: auto; scrollbar-width: none; font-size: 13px; white-space: nowrap; }
+  .oda-mac-alt::-webkit-scrollbar { display: none; }
+  .oda-mac-alt .oda-serit-ara { display: none; }
+  .oda-mac-alt .izleyen-hap { display: inline-flex; }
+  .oda-mac-tepki button { width: 32px; height: 32px; font-size: 16px; flex: none; }
+  .oda-mac-tepki .kucuk { display: none; }
+  .oda-sira2, .oda-hedef { margin-top: 20px; }
+  .oda-sira-satir { grid-template-columns: 24px 40px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 8px; }
+  .oda-sira-cubuk { grid-column: 3 / 5; grid-row: 2; }
+  .oda-sira-satir:has(.oda-sira-cubuk) .oda-sira-sag, .oda-sira-satir:not(:has(.oda-sira-cubuk)) .oda-sira-sag { grid-column: 4; grid-row: 1; }
+  .oda-sira-ust { font-size: 15px; }
+  .oda-hedef ul, .oda-kazanim, .oda-podyum { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .oda-hedef li, .oda-kazanim li { padding: 12px 14px; border-radius: 16px; }
+  .oda-sonuc2 { padding: 18px 16px; border-radius: 24px; margin-bottom: 12px; }
+  .oda-sonuc2-bas h2 { font-size: 26px; }
+  .oda-podyum { grid-template-columns: 1fr; }
+  .oda-sonuc2-sohbet { margin-left: 0; }
+}
+
 /* ---------- Robot Kübi: çocuk modunun maskotu (yalnızca Mini 4×4 / 6×6 ve çocuk yazdırma) ---------- */
 .kubi { display: flex; align-items: flex-end; color: var(--metin); }
 .kubi-balon { display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.3; }
