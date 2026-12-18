@@ -33,7 +33,7 @@ export default function Arkadas() {
         <p className="ust-baslik yukari">Arkadaşınla sudoku oyna</p>
         <h1 className="dev yukari g1">Aynı bulmaca. Aynı anda.</h1>
         <p className="alt-metin yukari g2">Bir oda kur, arkadaşlarını çağır. İlk bitiren kazanır.</p>
-        <div className="yukari g3" style={{ marginTop: 22 }}><AcikOdalar /></div>
+        <AcikOdalar />
       </section>
       <div className="kap" style={{ paddingBottom: 24 }}><OdaBaslat /></div>
       <SonMucadeleler />

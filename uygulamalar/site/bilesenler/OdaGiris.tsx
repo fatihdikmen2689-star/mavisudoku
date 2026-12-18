@@ -12,10 +12,14 @@ export function AcikOdalar() {
     const t = setInterval(al, 15000);
     return () => clearInterval(t);
   }, []);
+  // Sıfırken (ya da sayı gelmeden) gösterme; sayfa ıssız görünmesin
+  if (!acik || (!acik.oda && !acik.oyuncu)) return null;
   return (
-    <span className="canli-cip">
-      <i className="nabiz" />Şu an <b>{acik ? acik.oda : '…'}</b> açık oda · <b>{acik ? acik.oyuncu : '…'}</b> oyuncu
-    </span>
+    <div className="yukari" style={{ marginTop: 22 }}>
+      <span className="canli-cip">
+        <i className="nabiz" />Şu an <b>{acik.oda}</b> açık oda · <b>{acik.oyuncu}</b> oyuncu
+      </span>
+    </div>
   );
 }
 

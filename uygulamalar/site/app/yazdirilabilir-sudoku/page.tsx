@@ -28,16 +28,16 @@ export default function Yazdirilabilir() {
       <section className="kap" style={{ paddingBottom: 24 }}>
         <div className="izgara-2" style={{ gap: 16 }}>
           <div className="kart" style={{ padding: 32 }}>
-            <p className="ust-baslik" style={{ fontSize: 15 }}>9×9 · her yaş</p>
-            <h2 className="h3">Kolay’dan Usta’ya</h2>
-            <p className="kucuk" style={{ margin: '8px 0 24px', fontSize: 15 }}>Sayfa başına 4 bulmaca, alanda süre yazacak yer.</p>
-            <PdfFormu gunluk={tohum} secim={{ tur: 'seviye' }} />
-          </div>
-          <div className="kart" style={{ padding: 32 }}>
             <p className="ust-baslik" style={{ fontSize: 15 }}>Çocuklar için</p>
             <h2 className="h3">4×4, 6×6 ve büyük 9×9</h2>
             <p className="kucuk" style={{ margin: '8px 0 24px', fontSize: 15 }}>Ad ve tarih satırı, kolaydan zora sıralı bulmacalar.</p>
             <PdfFormu gunluk={tohum} secim={{ tur: 'cocuk' }} />
+          </div>
+          <div className="kart" style={{ padding: 32 }}>
+            <p className="ust-baslik" style={{ fontSize: 15 }}>9×9 · her yaş</p>
+            <h2 className="h3">Kolay’dan Usta’ya</h2>
+            <p className="kucuk" style={{ margin: '8px 0 24px', fontSize: 15 }}>Sayfa başına 4 bulmaca, alanda süre yazacak yer.</p>
+            <PdfFormu gunluk={tohum} secim={{ tur: 'seviye' }} />
           </div>
         </div>
       </section>

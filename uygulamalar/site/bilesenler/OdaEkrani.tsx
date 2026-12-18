@@ -237,6 +237,19 @@ export function OdaEkrani({ kod }: { kod: string }) {
         </ol>
       )}
 
+      {d.uyeyim && !geriSayim && (
+        <div className="lobi-alt">
+          {d.sahipBen ? (
+            <>
+              <button type="button" className="dugme lobi-ana" onClick={basla}>Başlat · {d.uyeler.length} kişi</button>
+              <p className="kucuk">{d.uyeler.length < 2 ? 'Tek başına da başlatabilirsin, ama arkadaşını beklemek daha eğlenceli.' : dolu ? 'Herkes hazır.' : 'Oda dolmadan da başlatabilirsin.'}</p>
+            </>
+          ) : (
+            <p className="lobi-bekle"><i className="nabiz" />{sahip} başlatmayı bekliyor…</p>
+          )}
+        </div>
+      )}
+
       {geriSayim ? (
         <div className="kart lobi-sayac"><span key={kalanSn} className="sayi">{kalanSn}</span></div>
       ) : (
@@ -287,19 +300,6 @@ export function OdaEkrani({ kod }: { kod: string }) {
       )}
 
       {!geriSayim && sohbet && <div style={{ marginTop: 16 }}>{sohbet}</div>}
-
-      {d.uyeyim && !geriSayim && (
-        <div className="lobi-alt">
-          {d.sahipBen ? (
-            <>
-              <button type="button" className="dugme lobi-ana" onClick={basla}>Başlat · {d.uyeler.length} kişi</button>
-              <p className="kucuk">{d.uyeler.length < 2 ? 'Tek başına da başlatabilirsin, ama arkadaşını beklemek daha eğlenceli.' : dolu ? 'Herkes hazır.' : 'Oda dolmadan da başlatabilirsin.'}</p>
-            </>
-          ) : (
-            <p className="lobi-bekle"><i className="nabiz" />{sahip} başlatmayı bekliyor…</p>
-          )}
-        </div>
-      )}
 
       {hata && <p role="alert" style={{ marginTop: 14, color: 'var(--kirmizi)' }}>{hata}</p>}
       {d.rumuz && <p className="kucuk" style={{ marginTop: 24 }}>Rumuzun: <b>{d.rumuz}</b> · <Link href="/profil">değiştir</Link></p>}
