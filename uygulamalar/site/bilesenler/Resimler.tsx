@@ -12,18 +12,28 @@ import { kubiMetni } from '../lib/dil/kubi.ts';
 export const meyveAdi = (v: number, dil: Dil = 'tr'): string => kubiMetni(dil).meyveler[v] ?? String(v);
 
 const ANAHTAR = 'mavisudoku:resim-modu';
+const DENENDI = 'mavisudoku:resim-denendi';
 
-/** Resim modu açık mı (cihazda saklanır). İlk çizimde her zaman kapalı: sunucu çıktısıyla aynı kalsın. */
-export function useResimModu(): [boolean, (v: boolean) => void] {
+/** Resim modu açık mı (cihazda saklanır). İlk çizimde her zaman kapalı: sunucu çıktısıyla aynı kalsın.
+ *  Üçüncü değer: çocuk resim modunu bu cihazda hiç denedi mi (denemediyse Kübi tanıtır). İlk çizimde true. */
+export function useResimModu(): [boolean, (v: boolean) => void, boolean] {
   const [acik, setAcik] = useState(false);
+  const [denendi, setDenendi] = useState(true);
   useEffect(() => {
-    try { setAcik(localStorage.getItem(ANAHTAR) === '1'); } catch { /* gizli sekme vb. */ }
+    try {
+      const a = localStorage.getItem(ANAHTAR) === '1';
+      setAcik(a);
+      setDenendi(a || localStorage.getItem(DENENDI) === '1');
+    } catch { /* gizli sekme vb. */ }
   }, []);
   const degistir = useCallback((v: boolean) => {
     setAcik(v);
-    try { if (v) localStorage.setItem(ANAHTAR, '1'); else localStorage.removeItem(ANAHTAR); } catch { /* yok */ }
+    if (v) setDenendi(true);
+    try {
+      if (v) { localStorage.setItem(ANAHTAR, '1'); localStorage.setItem(DENENDI, '1'); } else localStorage.removeItem(ANAHTAR);
+    } catch { /* yok */ }
   }, []);
-  return [acik, degistir];
+  return [acik, degistir, denendi];
 }
 
 /** Tek renkli, gölgeli ve parlak düz çizim (degrade yok: aynı sayfada çok kez çizilir) */
@@ -106,23 +116,23 @@ const CIZIM: Record<number, React.ReactNode> = {
 };
 
 /** Rakam / resim seçici: iki parçalı küçük anahtar */
-export function ModSecici({ resim, degistir, tek = false, dil = 'tr' }: { resim: boolean; degistir: (v: boolean) => void; tek?: boolean; dil?: Dil }) {
-  const m = kubiMetni(dil);
-  // Dar şerit (telefon): tek yuvarlak düğme, geçilecek görünümü gösterir
-  if (tek) return (
-    <button type="button" className="mod-tek" onClick={() => degistir(!resim)} title={resim ? m.rakamlarlaOyna : m.resimlerleOyna}>
-      {resim ? <span className="mod-rakam" aria-hidden="true">123</span> : <Meyve v={1} className="mod-meyve" />}
-      <span className="gizli-metin">{resim ? m.rakamlarlaOyna : m.resimlerleOyna}</span>
-    </button>
-  );
+/** Üç küçük meyve üst üste: "meyveli oyun" olduğu ilk bakışta anlaşılsın */
+function MeyveDemeti() {
   return (
-    <div className="mod-secici" role="group" aria-label={m.gorunum}>
-      <button type="button" aria-pressed={!resim} onClick={() => degistir(false)} title={m.rakamlarlaOyna}>
-        <span className="mod-rakam" aria-hidden="true">123</span><span className="gizli-metin">{m.rakamlar}</span>
-      </button>
-      <button type="button" aria-pressed={resim} onClick={() => degistir(true)} title={m.resimlerleOyna}>
-        <Meyve v={1} className="mod-meyve" /><span className="gizli-metin">{m.resimler}</span>
-      </button>
-    </div>
+    <span className="mod-demet" aria-hidden="true">
+      <Meyve v={1} className="mod-meyve" /><Meyve v={2} className="mod-meyve" /><Meyve v={3} className="mod-meyve" />
+    </span>
+  );
+}
+
+/** Rakam / meyve görünümü düğmesi. tek: telefon şeridi (dar). parla: meyveli oyun henüz denenmediyse birkaç kez hafifçe parlar. */
+export function ModSecici({ resim, degistir, tek = false, dil = 'tr', parla = false }: { resim: boolean; degistir: (v: boolean) => void; tek?: boolean; dil?: Dil; parla?: boolean }) {
+  const m = kubiMetni(dil);
+  const tam = resim ? m.rakamlarlaOyna : m.resimlerleOyna;
+  return (
+    <button type="button" className={`${tek ? 'mod-tek' : 'mod-dugme'}${parla && !resim ? ' mod-parla' : ''}`} onClick={() => degistir(!resim)} title={tam} aria-label={tam}>
+      {resim ? <span className="mod-rakam" aria-hidden="true">123</span> : <MeyveDemeti />}
+      <span className="mod-yazi" aria-hidden="true">{resim ? m.rakamlaOyna : m.meyveliOyna}</span>
+    </button>
   );
 }

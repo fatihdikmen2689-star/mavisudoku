@@ -26,6 +26,11 @@ export interface KubiMetni {
   kaldi: (k: number) => string;
   gidiyorsun: string;
   bosKaldi: (k: number) => string;
+  /** Rakam görünümündeyken ilk açılışta: meyveli oyunu tanıtan balon */
+  tanitim: string;
+  /** Mod düğmesinin kısa yazısı (telefon şeridine sığmalı) */
+  meyveliOyna: string;
+  rakamlaOyna: string;
   rakamlarlaOyna: string;
   resimlerleOyna: string;
   rakamlar: string;
@@ -59,6 +64,7 @@ const KUBI: Record<Dil, KubiMetni> = {
     kaldi: (k) => `${k} kutu kaldı.`,
     gidiyorsun: 'Süper gidiyorsun!',
     bosKaldi: (k) => `${k} boş kutu kaldı.`,
+    tanitim: 'Meyvelerle de oynayabilirsin!', meyveliOyna: 'Meyveli oyna', rakamlaOyna: 'Rakamla oyna',
     rakamlarlaOyna: 'Rakamlarla oyna', resimlerleOyna: 'Resimlerle oyna', rakamlar: 'Rakamlar', resimler: 'Resimler', gorunum: 'Oyun görünümü',
     yerlestir: 'Yerleştir',
     benimleOyna: 'Benimle oyna!',
@@ -85,6 +91,7 @@ const KUBI: Record<Dil, KubiMetni> = {
     kaldi: (k) => (k === 1 ? 'Queda 1 casilla.' : `Quedan ${k} casillas.`),
     gidiyorsun: '¡Lo haces genial!',
     bosKaldi: (k) => (k === 1 ? 'Queda 1 casilla vacía.' : `Quedan ${k} casillas vacías.`),
+    tanitim: '¡También puedes jugar con frutas!', meyveliOyna: 'Con frutas', rakamlaOyna: 'Con números',
     rakamlarlaOyna: 'Jugar con números', resimlerleOyna: 'Jugar con dibujos', rakamlar: 'Números', resimler: 'Dibujos', gorunum: 'Vista del juego',
     yerlestir: 'Poner',
     benimleOyna: '¡Juega conmigo!',
@@ -111,6 +118,7 @@ const KUBI: Record<Dil, KubiMetni> = {
     kaldi: (k) => (k === 1 ? '1 square left.' : `${k} squares left.`),
     gidiyorsun: 'You’re doing great!',
     bosKaldi: (k) => (k === 1 ? '1 empty square left.' : `${k} empty squares left.`),
+    tanitim: 'You can play with fruit too!', meyveliOyna: 'With fruit', rakamlaOyna: 'With numbers',
     rakamlarlaOyna: 'Play with numbers', resimlerleOyna: 'Play with pictures', rakamlar: 'Numbers', resimler: 'Pictures', gorunum: 'Game view',
     yerlestir: 'Place',
     benimleOyna: 'Play with me!',
@@ -137,6 +145,7 @@ const KUBI: Record<Dil, KubiMetni> = {
     kaldi: (k) => (k === 1 ? 'Falta 1 casa.' : `Faltam ${k} casas.`),
     gidiyorsun: 'Você está indo muito bem!',
     bosKaldi: (k) => (k === 1 ? 'Falta 1 casa vazia.' : `Faltam ${k} casas vazias.`),
+    tanitim: 'Você também pode jogar com frutas!', meyveliOyna: 'Com frutas', rakamlaOyna: 'Com números',
     rakamlarlaOyna: 'Jogar com números', resimlerleOyna: 'Jogar com figuras', rakamlar: 'Números', resimler: 'Figuras', gorunum: 'Modo de jogo',
     yerlestir: 'Colocar',
     benimleOyna: 'Brinque comigo!',
@@ -163,6 +172,7 @@ const KUBI: Record<Dil, KubiMetni> = {
     kaldi: (k) => (k === 1 ? 'Manca 1 casella.' : `Mancano ${k} caselle.`),
     gidiyorsun: 'Stai andando alla grande!',
     bosKaldi: (k) => (k === 1 ? 'Manca 1 casella vuota.' : `Mancano ${k} caselle vuote.`),
+    tanitim: 'Puoi giocare anche con la frutta!', meyveliOyna: 'Con frutta', rakamlaOyna: 'Con numeri',
     rakamlarlaOyna: 'Gioca con i numeri', resimlerleOyna: 'Gioca con le figure', rakamlar: 'Numeri', resimler: 'Figure', gorunum: 'Modalità di gioco',
     yerlestir: 'Metti',
     benimleOyna: 'Gioca con me!',
@@ -189,6 +199,7 @@ const KUBI: Record<Dil, KubiMetni> = {
     kaldi: (k) => (k === 1 ? 'Noch 1 Feld.' : `Noch ${k} Felder.`),
     gidiyorsun: 'Du machst das toll!',
     bosKaldi: (k) => (k === 1 ? 'Noch 1 leeres Feld.' : `Noch ${k} leere Felder.`),
+    tanitim: 'Du kannst auch mit Obst spielen!', meyveliOyna: 'Mit Obst', rakamlaOyna: 'Mit Zahlen',
     rakamlarlaOyna: 'Mit Zahlen spielen', resimlerleOyna: 'Mit Bildern spielen', rakamlar: 'Zahlen', resimler: 'Bilder', gorunum: 'Spielansicht',
     yerlestir: 'Setzen',
     benimleOyna: 'Spiel mit mir!',
@@ -215,6 +226,7 @@ const KUBI: Record<Dil, KubiMetni> = {
     kaldi: (k) => (k === 1 ? 'Plus qu’une case.' : `Plus que ${k} cases.`),
     gidiyorsun: `Tu te débrouilles très bien${B}!`,
     bosKaldi: (k) => (k === 1 ? 'Encore 1 case vide.' : `Encore ${k} cases vides.`),
+    tanitim: `Tu peux aussi jouer avec des fruits${B}!`, meyveliOyna: 'Fruits', rakamlaOyna: 'Chiffres',
     rakamlarlaOyna: 'Jouer avec les chiffres', resimlerleOyna: 'Jouer avec des images', rakamlar: 'Chiffres', resimler: 'Images', gorunum: 'Affichage du jeu',
     yerlestir: 'Placer',
     benimleOyna: `Joue avec moi${B}!`,

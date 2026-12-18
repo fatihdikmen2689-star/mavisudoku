@@ -120,7 +120,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   const diyalog = useRef<HTMLDialogElement>(null);
   const oyunKutu = useRef<HTMLDivElement>(null);
   const [st, setSt] = useState<Istatistik | null>(null);
-  const [resimTercih, setResimTercih] = useResimModu();
+  const [resimTercih, setResimTercih, resimDenendi] = useResimModu();
   // Kübi çıkartma albümü (yalnızca çocuk modu)
   const album = useAlbum();
   const [kazanim, setKazanim] = useState<Kazanim | null>(null);
@@ -398,11 +398,11 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   // Resim modu: yalnızca çocuk modunda, rakamlar yerine meyveler (oyun yine rakamlarla işler)
   const resim = !!kubi && resimTercih;
   const goster = (v: number, k?: string) => (resim ? <Meyve v={v} className={k} /> : v);
-  const kubiDurum: KubiDurum = { n, bitti, hakBitti, duraklat, ipucuAcik: !!(plan && plAdim), hata, kalan, bosSayisi, hamle: gecmis.length + kalan, resim };
+  const kubiDurum: KubiDurum = { n, bitti, hakBitti, duraklat, ipucuAcik: !!(plan && plAdim), hata, kalan, bosSayisi, hamle: gecmis.length + kalan, resim, tanit: !resimDenendi };
   const albumVar = !!kubi && dil === 'tr';
   const albumAc = (sayfa?: number) => setAlbumAcik({ sayfa });
-  const modSecici = kubi ? <div className="kubi-ekler"><ModSecici resim={resim} degistir={setResimTercih} dil={dil} />{albumVar && <AlbumDugme durum={album} ac={() => albumAc()} />}</div> : undefined;
-  const modSeciciTek = kubi ? <><ModSecici resim={resim} degistir={setResimTercih} tek dil={dil} />{albumVar && <AlbumDugme durum={album} ac={() => albumAc()} tek />}</> : undefined;
+  const modSecici = kubi ? <div className="kubi-ekler"><ModSecici resim={resim} degistir={setResimTercih} dil={dil} parla={!resimDenendi} />{albumVar && <AlbumDugme durum={album} ac={() => albumAc()} />}</div> : undefined;
+  const modSeciciTek = kubi ? <><ModSecici resim={resim} degistir={setResimTercih} tek dil={dil} parla={!resimDenendi} />{albumVar && <AlbumDugme durum={album} ac={() => albumAc()} tek />}</> : undefined;
   const kostum = albumVar ? album?.kostum : null;
 
   const basBilgi = (

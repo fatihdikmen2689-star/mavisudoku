@@ -9,9 +9,9 @@ import { kubiMetni } from '../lib/dil/kubi.ts';
 import type { KostumId } from '../lib/album.ts';
 
 /** Kübi resminin yolu (albümden kazanılan kostümle ya da kostümsüz) */
-const resimYolu = (poz: string, kostum?: KostumId | null) => (kostum ? `/maskot/kubi-${kostum}-${poz}.webp` : `/maskot/kubi-${poz}.webp`);
+const resimYolu = (poz: string, kostum?: KostumId | null) => (kostum ? `/maskot/kubi-${kostum}-${poz === 'elma' ? 'wave' : poz}.webp` : `/maskot/kubi-${poz}.webp`);
 
-export type KubiPoz = 'wave' | 'joy' | 'hint' | 'idle' | 'think' | 'oops' | 'sleep' | 'point';
+export type KubiPoz = 'elma' | 'wave' | 'joy' | 'hint' | 'idle' | 'think' | 'oops' | 'sleep' | 'point';
 
 export interface KubiDurum {
   n: number;
@@ -25,6 +25,8 @@ export interface KubiDurum {
   hamle: number; // her yazışta değişen sayaç (düşünme süresini sıfırlar)
   /** Resim modu: rakamlar yerine meyveler */
   resim?: boolean;
+  /** Resim modu bu cihazda hiç denenmedi: karşılamada Kübi elinde elmayla meyveli oyunu tanıtır */
+  tanit?: boolean;
 }
 
 const POZLAR: KubiPoz[] = ['wave', 'joy', 'hint', 'idle', 'think', 'oops', 'sleep', 'point'];
@@ -39,6 +41,7 @@ export function kubiSec(d: KubiDurum, olmadi: boolean, dusunuyor: boolean, dil: 
   if (d.duraklat) return { poz: 'sleep', bas: m.mola[0], metin: m.mola[1] };
   if (d.ipucuAcik) return { poz: 'hint', bas: m.ipucu[0], metin: m.ipucu[1] };
   if (olmadi) return { poz: 'oops', bas: m.olmadi[0], metin: m.olmadi[1] };
+  if (d.kalan >= d.bosSayisi && d.tanit && !d.resim) return { poz: 'elma', bas: m.merhaba, metin: m.tanitim };
   if (d.kalan >= d.bosSayisi) return { poz: 'wave', bas: m.merhaba, metin: d.resim ? m.kuralResim : m.kuralRakam(d.n) };
   if (dusunuyor) return { poz: 'think', bas: m.dusun, metin: d.resim ? m.dusunResim : m.dusunRakam };
   if (d.kalan <= 3) return { poz: 'point', bas: m.azKaldi, metin: m.kaldi(d.kalan) };
@@ -50,6 +53,8 @@ export function KubiKose({ durum, cesit, ek, dil = 'tr', kostum }: { durum: Kubi
   // Pozlar değişince beklemesin diye resimleri önceden yükle
   useEffect(() => {
     for (const p of POZLAR) { const r = new Image(); r.src = resimYolu(p, kostum); }
+    if (durum.tanit && !kostum) { const r = new Image(); r.src = resimYolu('elma'); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kostum]);
   const [dusunuyor, setDusunuyor] = useState(false);
   const oncekiHata = useRef(durum.hata);
