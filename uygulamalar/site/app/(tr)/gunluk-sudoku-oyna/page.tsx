@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { GunlukOyun } from '../../../bilesenler/GunlukOyun.tsx';
 import { Reklam } from '../../../bilesenler/Reklam.tsx';
-import { GeriSayim, KisiselDegerler, HaftaTakvimi } from '../../../bilesenler/Canli.tsx';
+import { KisiselDegerler, HaftaTakvimi, GunlukSeriRozeti, GunlukSayac } from '../../../bilesenler/Canli.tsx';
 import { gununBulmacasi, gununSonrakiBulmacasi } from '../../../sunucu/bulmaca.ts';
 import { SiralamaTablosu } from '../../../bilesenler/Siralama.tsx';
 import { SEVIYE } from '../../../lib/seviye.ts';
@@ -40,7 +40,7 @@ export default function Gunluk() {
             <p className="gunluk-karo-alt"><span className="gizli">{uzunTarih(anahtar)} · </span><span className="gunluk-karo-gunadi" aria-hidden="true">{gunAdi} · </span><span className="gunluk-karo-zor">{SEVIYE[b.seviye].ad}</span> · <span className="gunluk-karo-no">#{b.no}</span></p>
           </div>
         </div>
-        <p className="gunluk-karo-sayac" aria-label="Yeni bulmacaya kalan süre"><span className="gunluk-saat" aria-hidden="true" /><span><small>Yeni bulmacaya</small><GeriSayim kisa /></span></p>
+        <div className="gunluk-karo-sag"><GunlukSeriRozeti /><GunlukSayac /></div>
       </header>
       <GunlukOyun key={b.kimlik} gunun={b} sonraki={gununSonrakiBulmacasi(anahtar)} />
 

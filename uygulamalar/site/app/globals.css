@@ -1442,16 +1442,43 @@ a.bk:hover { text-decoration: none; transform: translateY(-4px); box-shadow: 0 2
 .gunluk-karo-gun { font-size: 11px; font-weight: 600; opacity: .85; letter-spacing: .02em; }
 .gunluk-karo b { font-size: 32px; font-weight: 750; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .gunluk-karo-ay { font-size: 10px; font-weight: 700; letter-spacing: .12em; opacity: .85; margin-top: 1px; }
-.gunluk-karo-bas .h1 { margin: 0; font-size: 44px; line-height: 1.05; }
+.gunluk-karo-bas .h1 { margin: 0; font-size: 40px; line-height: 1.05; }
 .gunluk-karo-alt { margin-top: 6px; font-size: 15px; color: var(--ikincil); }
 .gunluk-karo-gunadi { display: none; }
 .gunluk-karo-zor { color: #B86A00; font-weight: 600; }
 .gunluk-karo-no { color: var(--mavi); font-weight: 600; }
-.gunluk-karo-sayac { flex: none; background: #fff; border-radius: 18px; padding: 12px 18px; box-shadow: 0 1px 3px rgba(0, 0, 0, .06); display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.gunluk-karo-sayac { flex: none; background: #fff; border-radius: 18px; padding: 9px 18px; box-shadow: 0 1px 3px rgba(0, 0, 0, .06); display: flex; align-items: center; gap: 12px; white-space: nowrap; }
 .gunluk-karo-sayac .gunluk-saat { color: var(--mavi); width: 18px; height: 18px; }
+.gunluk-karo-bas .h1 { white-space: nowrap; }
+.gunluk-karo-sag { display: flex; align-items: center; gap: 10px; flex: none; }
+.gunluk-karo-seri { flex: none; display: flex; align-items: center; gap: 10px; background: #FFF4EA; border-radius: 18px; padding: 11px 16px 11px 11px; white-space: nowrap; }
+.gunluk-karo-bekle { width: 200px; height: 58px; visibility: hidden; }
+.gunluk-karo-alev { width: 36px; height: 36px; border-radius: 12px; flex: none; display: flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(160deg, #FF9F43, #F06A10); box-shadow: 0 4px 10px rgba(240, 106, 16, .25); }
+.gunluk-karo-alev svg { width: 22px; height: 22px; }
+.gunluk-karo-seri small { display: block; font-size: 12.5px; color: #A05A16; }
+.gunluk-karo-seri b { display: block; font-size: 21px; font-weight: 650; line-height: 1.15; color: var(--metin); }
+.gunluk-karo-seri-hap { display: none; }
+.gunluk-karo-sayac > span:last-child { min-width: 118px; }
+.gunluk-karo-cubuk { display: block; height: 5px; border-radius: 99px; background: #E6EEF9; margin-top: 6px; overflow: hidden; }
+.gunluk-karo-cubuk i { display: block; height: 100%; width: var(--dolu, 0%); border-radius: 99px; background: linear-gradient(90deg, #2B83F0, var(--mavi-koyu)); }
 .gunluk-karo-sayac .gunluk-saat::after { top: 3px; height: 6px; }
 .gunluk-karo-sayac small { display: block; font-size: 12.5px; color: var(--ikincil); }
 .gunluk-karo-sayac b { display: block; font-size: 22px; font-weight: 650; color: var(--metin); line-height: 1.15; }
+@media (max-width: 900px) {
+  .gunluk-karo-bas .h1 { font-size: 32px; }
+  .gunluk-karo-sag { flex-direction: column; align-items: flex-end; gap: 6px; align-self: center; }
+  .gunluk-karo-seri, .gunluk-karo-cubuk { display: none; }
+  .gunluk-karo-seri-hap { display: flex; align-items: center; gap: 5px; background: #FFF1E3; color: #B4560C; border-radius: 999px; padding: 5px 11px 5px 8px; font-size: 13px; font-weight: 650; white-space: nowrap; }
+  .gunluk-karo-seri-hap svg { width: 14px; height: 14px; color: #F06A10; }
+  .gunluk-karo-sayac { padding: 5px 11px; border-radius: 999px; gap: 6px; position: relative; overflow: hidden; }
+  .gunluk-karo-sayac::before { content: ''; position: absolute; inset: 0; width: var(--dolu, 0%); background: #DCEBFC; }
+  .gunluk-karo-sayac > * { position: relative; }
+  .gunluk-karo-sayac > span:last-child { min-width: 0; }
+  .gunluk-karo-sayac small { display: none; }
+  .gunluk-karo-sayac b { font-size: 13px; font-weight: 600; }
+  .gunluk-karo-sayac .gunluk-saat { display: block; width: 13px; height: 13px; border-width: 1.5px; }
+  .gunluk-karo-sayac .gunluk-saat::after { top: 1.5px; height: 4px; width: 1.5px; }
+}
 @media (max-width: 560px) {
   .gunluk-karo-bas { padding: 8px 10px 8px 8px; border-radius: 18px; margin-bottom: 10px; gap: 8px; }
   .gunluk-karo-sol { gap: 10px; }
@@ -1467,6 +1494,14 @@ a.bk:hover { text-decoration: none; transform: translateY(-4px); box-shadow: 0 2
   .gunluk-karo-sayac b { font-size: 12.5px; font-weight: 600; }
   .gunluk-karo-sayac .gunluk-saat { display: block; width: 12px; height: 12px; border-width: 1.4px; }
   .gunluk-karo-sayac .gunluk-saat::after { top: 1.5px; height: 3.5px; width: 1.4px; }
+  .gunluk-karo-sag { gap: 4px; }
+  .gunluk-karo-seri-hap { gap: 4px; padding: 3px 8px 3px 6px; font-size: 11.5px; }
+  .gunluk-karo-seri-hap svg { width: 12px; height: 12px; }
+  .gunluk-karo-sayac { padding: 3px 8px; margin-top: 0; align-self: auto; }
+  .gunluk-karo-sayac b { font-size: 11.5px; }
+}
+@media (max-width: 380px) {
+  .gunluk-karo-bas .h1 { font-size: 19.5px; }
 }
 
 /* Bento v2: Sıralama sayfası */

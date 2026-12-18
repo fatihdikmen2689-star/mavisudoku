@@ -1,6 +1,6 @@
 'use client';
 /** Sayfadaki küçük canlı parçalar: gece yarısına geri sayım, seri (giriş yapılmışsa hesaptan, değilse bu cihazdan) ve süreler */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { istatistikOku, type Istatistik } from '../lib/kayit.ts';
 import { hesapSerisi, type SeriOzeti } from '../lib/hesapSeri.ts';
 import { sureMetni, gunAnahtari } from '../lib/tarih.ts';
@@ -44,6 +44,46 @@ function useHesapSerisi() {
   const [h, setH] = useState<SeriOzeti | null>(null);
   useEffect(() => { hesapSerisi().then(setH); }, []);
   return h;
+}
+
+const ALEV = <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.6 2.2c.5 3.3-1.9 4.8-1.9 7.3 0 1.3.9 2.3 2.1 2.3 1.5 0 2.3-1.2 2.1-2.9 2.1 1.6 3.3 4 3.3 6.3A6.2 6.2 0 0 1 12 21.4 6.2 6.2 0 0 1 5.8 15c0-4.7 4.6-7.4 6.8-12.8z" /></svg>;
+
+/** Günün sudokusu başlığındaki seri (bilgisayarda kutu, telefonda küçük hap). Yalnızca okur. */
+export function GunlukSeriRozeti() {
+  const s = useIstatistik();
+  const h = useHesapSerisi();
+  if (!s) return <div className="gunluk-karo-seri gunluk-karo-bekle" aria-hidden="true" />;
+  const bugun = gunAnahtari(new Date()), dun = gunAnahtari(new Date(Date.now() - 86400000));
+  const sonGun = h ? h.sonGun : s.sonGun;
+  const seri = h ? h.simdi : s.sonGun && (s.sonGun === bugun || s.sonGun === dun) ? s.seri : 0;
+  const bugunTamam = sonGun === bugun;
+  const alt = bugunTamam ? 'Bugün tamam' : seri ? `Bugün çöz, ${seri + 1} olsun` : 'Bugün çöz';
+  return (
+    <>
+      <div className="gunluk-karo-seri">
+        <span className="gunluk-karo-alev">{ALEV}</span>
+        <span><small>{alt}</small><b>{seri ? `${seri} gün seri` : 'Seriye başla'}</b></span>
+      </div>
+      <span className="gunluk-karo-seri-hap">{ALEV}{`${seri} gün`}</span>
+    </>
+  );
+}
+
+/** Günün sudokusu başlığındaki sayaç: kalan süre ve günün ilerleme çubuğu (telefonda hap içi dolar) */
+export function GunlukSayac() {
+  const [k, setK] = useState<number | null>(null);
+  useEffect(() => {
+    setK(kalanSaniye(DIL.tr.tz));
+    const t = setInterval(() => setK(kalanSaniye(DIL.tr.tz)), 30000);
+    return () => clearInterval(t);
+  }, []);
+  const dolu = k == null ? '0%' : `${Math.round(((86400 - k) / 86400) * 1000) / 10}%`;
+  return (
+    <p className="gunluk-karo-sayac" aria-label="Yeni bulmacaya kalan süre" style={{ '--dolu': dolu } as CSSProperties}>
+      <span className="gunluk-saat" aria-hidden="true" />
+      <span><small>Yeni bulmacaya</small><GeriSayim kisa /><span className="gunluk-karo-cubuk" aria-hidden="true"><i /></span></span>
+    </p>
+  );
 }
 
 /** Mavi banttaki seri / çözülen / en iyi değerleri */
