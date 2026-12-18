@@ -2,14 +2,15 @@ import Link from 'next/link';
 import { UstBaglantilar, MobilMenu } from './UstBaglantilar.tsx';
 import { UstHesap } from './Siralama.tsx';
 import { Logo } from './Logo.tsx';
+import { UstGizle } from './UstGizle.tsx';
 
 export { Logo };
 
 export const MENU: [string, string][] = [
+  ['Oyna', '/'],
   ['Günlük', '/gunluk-sudoku-oyna'],
-  ['Seviyeler', '/sudoku-seviyeleri'],
+  ['Arkadaşla oyna', '/arkadasinla-sudoku-oyna'],
   ['Sıralama', '/sudoku-siralamasi'],
-  ['Arkadaşla', '/arkadasinla-sudoku-oyna'],
   ['Öğren', '/sudoku-taktikleri'],
   ['Yazdır', '/yazdirilabilir-sudoku'],
   ['Blog', '/sudoku-blog'],
@@ -27,6 +28,7 @@ export function Ust() {
           <MobilMenu menu={MENU} />
         </div>
       </div>
+      <UstGizle />
     </header>
   );
 }
