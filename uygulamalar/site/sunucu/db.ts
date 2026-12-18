@@ -81,7 +81,7 @@ ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS tahta TEXT;
 ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS ipucu INT NOT NULL DEFAULT 0;
 ALTER TABLE y_oda ADD COLUMN IF NOT EXISTS kapanis TIMESTAMPTZ;
 ALTER TABLE y_sonuc ADD COLUMN IF NOT EXISTS yarim BOOLEAN NOT NULL DEFAULT false;
--- Dışarıdan izleme: kurucu açar (başta kapalı), oyunculardan biri istemezse maç kimseye gösterilmez; izleyenler sayılır
+-- Dışarıdan izleme: kurucu açar (başta kapalı), oyunculardan biri istemezse maç kimseye gösterilmez, izleyenler sayılır
 ALTER TABLE y_oda ADD COLUMN IF NOT EXISTS izlenebilir BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS izlenmesin BOOLEAN NOT NULL DEFAULT false;
 CREATE TABLE IF NOT EXISTS y_oda_izleyen (
@@ -180,6 +180,43 @@ CREATE TABLE IF NOT EXISTS y_hata (
   zaman TIMESTAMPTZ NOT NULL DEFAULT now(),
   kapandi TIMESTAMPTZ
 );
+-- Yönetim: kişisel yönetici hesapları (rol ile), oturumları ve işlem kaydı. Ortak şifre (YONETIM_SIFRESI) Sahip olarak girer.
+CREATE TABLE IF NOT EXISTS y_yonetici (
+  id SERIAL PRIMARY KEY,
+  ad TEXT NOT NULL UNIQUE,
+  rol TEXT NOT NULL,
+  sifre_ozet TEXT,
+  davet_ozet TEXT,
+  davet_bitis TIMESTAMPTZ,
+  ekleyen TEXT,
+  olusturma TIMESTAMPTZ NOT NULL DEFAULT now(),
+  son_giris TIMESTAMPTZ
+);
+CREATE TABLE IF NOT EXISTS y_yonetim_oturum (
+  ozet TEXT PRIMARY KEY,
+  yonetici_id INT NOT NULL REFERENCES y_yonetici(id) ON DELETE CASCADE,
+  bitis TIMESTAMPTZ NOT NULL
+);
+CREATE TABLE IF NOT EXISTS y_yonetim_kayit (
+  id BIGSERIAL PRIMARY KEY,
+  zaman TIMESTAMPTZ NOT NULL DEFAULT now(),
+  kim TEXT NOT NULL,
+  rol TEXT NOT NULL,
+  islem TEXT NOT NULL,
+  hedef TEXT,
+  ayrinti TEXT
+);
+-- Sohbette susturma (bitiş anına kadar yazamaz, oynamaya devam eder)
+ALTER TABLE y_oyuncu ADD COLUMN IF NOT EXISTS susturma TIMESTAMPTZ;
+-- Filtreye takılan mesajlar: metin saklanmaz, yalnızca türü (yönetim panelinde görünür, oyunculara gitmez)
+CREATE TABLE IF NOT EXISTS y_filtre (
+  id BIGSERIAL PRIMARY KEY,
+  kod TEXT NOT NULL REFERENCES y_oda(kod) ON DELETE CASCADE,
+  oyuncu_id TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  tur TEXT NOT NULL,
+  zaman TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS y_filtre_kod ON y_filtre (kod, zaman);
 `;
 
 // Tek bağlantı: Next.js sunucusunun bütün parçaları aynı havuzu kullanır
@@ -216,6 +253,8 @@ async function ac(): Promise<Veritabani> {
     await vt.sorgu("DELETE FROM y_oyuncu WHERE son_gorulme < now() - interval '2 years'");
     await vt.sorgu("DELETE FROM y_oda WHERE olusturma < now() - interval '7 days'");
     await vt.sorgu("DELETE FROM y_oturum WHERE son_gorulme < now() - interval '400 days'");
+    await vt.sorgu("DELETE FROM y_yonetim_oturum WHERE bitis < now()");
+    await vt.sorgu("DELETE FROM y_yonetim_kayit WHERE zaman < now() - interval '2 years'");
   } catch { /* temizlik başarısızsa açılışı engellemesin */ }
   return vt;
 }
