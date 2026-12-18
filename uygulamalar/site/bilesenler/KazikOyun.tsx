@@ -15,6 +15,10 @@ interface Durum { g: number[]; n: number[]; s: number; bitti: boolean; hata: num
 
 const bitVar = (m: number, v: number) => (m & (1 << v)) !== 0;
 
+/** Aynı seviyede rastgele yeni bir kazık bulmacasının adresi */
+const yeniAdres = (seviye: 'kolay' | 'zor') =>
+  `/kazik-sudoku-oyna?${new URLSearchParams({ ...(seviye === 'kolay' ? { seviye } : {}), b: String(Math.floor(Math.random() * 2 ** 31) + 1) })}`;
+
 export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye, yanKart }: { kafesler: Kafes[]; verilen: string; cozum: string; anahtar: string; baslik: string; seviye: 'kolay' | 'zor'; yanKart?: ReactNode }) {
   const router = useRouter();
   const [duraklat, setDuraklat] = useState(false);
@@ -42,10 +46,17 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye, y
   useEffect(() => {
     try {
       const k = JSON.parse(localStorage.getItem(depo) ?? 'null') as Durum | null;
+      if (k?.bitti) {
+        // Bu bulmaca daha önce çözülmüş: çözülü tahta yerine yeni bulmaca aç (kayıt silinmez, yazılmaz)
+        setD(bos()); setGecmis([]);
+        router.replace(yeniAdres(seviye), { scroll: false });
+        return;
+      }
       setD(k && Array.isArray(k.g) && k.g.length === 81 ? { ...bos(), ...k } : bos());
     } catch { setD(bos()); }
     setGecmis([]);
     yuklendi.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [depo, bos]);
   useEffect(() => { if (yuklendi.current) try { localStorage.setItem(depo, JSON.stringify(d)); } catch { /* kapalı */ } }, [d, depo]);
   useEffect(() => {
@@ -121,9 +132,8 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye, y
     return a;
   }, [d.g, coz]);
   const yeniOyun = () => {
-    const t = Math.floor(Math.random() * 2 ** 31) + 1;
     kaydirIsaretle();
-    router.push(`/kazik-sudoku-oyna?${new URLSearchParams({ ...(seviye === 'kolay' ? { seviye } : {}), b: String(t) })}`);
+    router.push(yeniAdres(seviye));
   };
 
   return (
@@ -197,7 +207,7 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye, y
         <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>İlerlemen bu cihazda kaydedilir.</p>
       </div>
 
-      <dialog ref={diyalog} className="diyalog" aria-labelledby="kazik-bitti">
+      <dialog ref={diyalog} className="diyalog" aria-labelledby="kazik-bitti" onClose={yeniOyun}>
         <p className="ust-baslik" style={{ marginBottom: 4 }}>Kazık sudoku · {baslik}</p>
         <p id="kazik-bitti" className="h3" style={{ fontSize: 34 }}>Çözdün.</p>
         <dl>
@@ -207,7 +217,7 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye, y
         </dl>
         <SonucSeri st={st} gunluk={false} rozetGosterildi={false} kendinSor />
         <div className="dugmeler">
-          <button type="button" className="dugme" autoFocus onClick={() => { diyalog.current?.close(); yeniOyun(); }}>Sıradaki: Kazık {seviye === 'kolay' ? 'Kolay' : 'Zor'} ›</button>
+          <button type="button" className="dugme" autoFocus onClick={() => diyalog.current?.close()}>Sıradaki: Kazık {seviye === 'kolay' ? 'Kolay' : 'Zor'} ›</button>
           <button type="button" className="dugme dugme-gri" onClick={() => diyalog.current?.close()}>Kapat</button>
         </div>
       </dialog>

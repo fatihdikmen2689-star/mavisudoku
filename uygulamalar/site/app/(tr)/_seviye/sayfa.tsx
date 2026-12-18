@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { GunlukKart } from '../../../bilesenler/GunlukKart.tsx';
-import { Oyun } from '../../../bilesenler/Oyun.tsx';
+import { SeviyeOyun } from '../../../bilesenler/SeviyeOyun.tsx';
 import { Reklam } from '../../../bilesenler/Reklam.tsx';
 import { SeviyeSekmesi } from '../../../bilesenler/SeviyeSekmesi.tsx';
 import { seviyeninGunlukBulmacasi } from '../../../sunucu/bulmaca.ts';
@@ -24,7 +24,7 @@ export function OynaSayfasi({ seviye }: { seviye: SeviyeId }) {
   return (
     <main className="kap-genis oyun-sayfa">
       <SeviyeSekmesi aktif={seviye} />
-      <Oyun key={b.kimlik} kimlik={b.kimlik} baslik={b.baslik} seviye={seviye} bulmaca={b.bulmaca} cozum={b.cozum} yanKart={<GunlukKart />} />
+      <SeviyeOyun key={b.kimlik} ilk={b} yanKart={<GunlukKart />} />
 
       {reklamli && <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 72 }} />}
 

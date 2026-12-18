@@ -9,7 +9,7 @@ import { Sss } from '../../bilesenler/Bolumler.tsx';
 import { ReklamBolumu } from '../../bilesenler/Reklam.tsx';
 import { SeviyeSekmesi } from '../../bilesenler/SeviyeSekmesi.tsx';
 import { GunlukKart } from '../../bilesenler/GunlukKart.tsx';
-import { Oyun } from '../../bilesenler/Oyun.tsx';
+import { SeviyeOyun } from '../../bilesenler/SeviyeOyun.tsx';
 import { TaktikSekil } from '../../bilesenler/TaktikSekil.tsx';
 import { SiralamaTablosu } from '../../bilesenler/Siralama.tsx';
 import { Logo } from '../../bilesenler/Logo.tsx';
@@ -55,7 +55,7 @@ export default function AnaSayfa() {
           <Link href="/gunluk-sudoku-oyna" className="ana-gunluk"><span className="nabiz" />Günün sudokusu<span className="ana-gunluk-ek"> #{gun.no} · {SEVIYE[gun.seviye].ad}</span><b>›</b></Link>
         </header>
         <SeviyeSekmesi aktif="kolay" />
-        <Oyun key={b.kimlik} kimlik={b.kimlik} baslik={b.baslik} seviye="kolay" bulmaca={b.bulmaca} cozum={b.cozum} yanKart={<GunlukKart />} />
+        <SeviyeOyun key={b.kimlik} ilk={b} yanKart={<GunlukKart />} />
       </section>
 
       {/* 2. Bento: günlük, arkadaş, kazık, sıralama, öğren, yazdır */}

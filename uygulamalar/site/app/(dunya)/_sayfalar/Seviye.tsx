@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { SeviyeId } from '@mavisudoku/motor';
-import { Oyun } from '../../../bilesenler/Oyun.tsx';
+import { SeviyeOyun } from '../../../bilesenler/SeviyeOyun.tsx';
 import { Reklam } from '../../../bilesenler/Reklam.tsx';
 import { SeviyeSekmesi } from '../../../bilesenler/SeviyeSekmesi.tsx';
 import { BolumGoster, Metin, hedefYolu } from '../../../bilesenler/DilMetin.tsx';
@@ -18,7 +18,7 @@ export function Seviye({ dil, c, seviye }: SayfaProps & { seviye: SeviyeId }) {
   return (
     <main className="kap-genis oyun-sayfa">
       <SeviyeSekmesi aktif={seviye} dil={dil} />
-      <Oyun key={b.kimlik} kimlik={b.kimlik} baslik={c.bulmaca.baslik(b.no)} seviye={seviye} bulmaca={b.bulmaca} cozum={b.cozum} dil={dil} />
+      <SeviyeOyun key={b.kimlik} ilk={b} dil={dil} />
 
       {reklamli && <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 72 }} dil={dil} />}
 
@@ -51,7 +51,7 @@ export function Bulmaca({ dil, c, no }: SayfaProps & { no: number }) {
   return (
     <main className="kap-genis oyun-sayfa">
       <SeviyeSekmesi aktif={b.seviye} dil={dil} />
-      <Oyun key={b.kimlik} kimlik={b.kimlik} baslik={c.bulmaca.baslik(no)} seviye={b.seviye} bulmaca={b.bulmaca} cozum={b.cozum} dil={dil} />
+      <SeviyeOyun key={b.kimlik} ilk={b} dil={dil} adresle />
       {!SEVIYE[b.seviye].cocuk && <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 72 }} dil={dil} />}
       <section style={{ marginTop: 64, maxWidth: 760 }}>
         <h1 className="h3">{c.bulmaca.baslik(no)} · {ad}</h1>

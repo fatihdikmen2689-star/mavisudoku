@@ -7,7 +7,7 @@ import { GeriSayim } from '../../../bilesenler/Canli.tsx';
 import { Sss } from '../../../bilesenler/Bolumler.tsx';
 import { ReklamBolumu } from '../../../bilesenler/Reklam.tsx';
 import { SeviyeSekmesi } from '../../../bilesenler/SeviyeSekmesi.tsx';
-import { Oyun } from '../../../bilesenler/Oyun.tsx';
+import { SeviyeOyun } from '../../../bilesenler/SeviyeOyun.tsx';
 import { TaktikSekil } from '../../../bilesenler/TaktikSekil.tsx';
 import { SiralamaTablosu } from '../../../bilesenler/Siralama.tsx';
 import { Logo } from '../../../bilesenler/Logo.tsx';
@@ -44,7 +44,7 @@ export function Ana({ dil, c }: SayfaProps) {
           </div>
         </header>
         <SeviyeSekmesi aktif="kolay" dil={dil} />
-        <Oyun key={b.kimlik} kimlik={b.kimlik} baslik={c.bulmaca.baslik(b.no)} seviye="kolay" bulmaca={b.bulmaca} cozum={b.cozum} dil={dil}
+        <SeviyeOyun key={b.kimlik} ilk={b} dil={dil}
           panelUst={<Link href={y(dil, { tur: 'gunluk' })} className="ana-gunluk"><span className="nabiz" />{a.gunlukOyna}<span className="ana-gunluk-ek"> #{gun.no} · {sv[gun.seviye].ad}</span><b>›</b></Link>} />
       </section>
 

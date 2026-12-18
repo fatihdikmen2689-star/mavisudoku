@@ -130,10 +130,12 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
 
   /** Sıralama kaydı: oyun bittiği an gönderilir, sonuç penceresine bağlı değildir. Sunucu her bulmacada yalnızca ilk kaydı tutar. */
   const sonucGonder = useCallback((s: { cevap: string; sure: number; hata: number; ipucu: number }) => {
+    // Oyun bu arada ekrandan kalkmış olabilir (yerine yeni bulmaca açıldı): işareti doğrudan kayda yaz
+    const kaydedildiIsle = () => { const k = kayitOku(kimlik); if (k && !k.kaydedildi) kayitYaz(kimlik, { ...k, kaydedildi: true }); };
     fetch('/api/sonuc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kimlik, ...s, gunler: istatistikOku().gunler }), keepalive: true })
       .then(async (x) => {
-        if (x.ok) { setSunucu(await x.json()); setKaydedildi(true); }
-        else if (x.status < 500) setKaydedildi(true); // geçersiz istek: tekrar denemenin anlamı yok
+        if (x.ok) { setSunucu(await x.json()); setKaydedildi(true); kaydedildiIsle(); }
+        else if (x.status < 500) { setKaydedildi(true); kaydedildiIsle(); } // geçersiz istek: tekrar denemenin anlamı yok
       }).catch(() => { /* ağ hatası: sayfa yeniden açılınca tekrar denenir */ });
   }, [kimlik]);
 
@@ -338,7 +340,9 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
     setHata(0); setIpucu(0); setSure(0); setBitti(false); setHakBitti(false); setEkHata(0); setEkIpucu(0); setGecmis([]); setPlan(null); setSecili(-1);
     diyalog.current?.close();
   };
-  const yeniBulmaca = () => { kaydirIsaretle(); router.push(yol(dil, { tur: 'bulmaca', no: rastgeleNo(seviye) })); };
+  /** "Sıradaki" ile çıkılıyorsa sonuç penceresinin kapanması sayfada yeni bulmaca açmaz (yeni sayfaya gidiliyor) */
+  const sayfadanCikiyor = useRef(false);
+  const yeniBulmaca = () => { sayfadanCikiyor.current = true; kaydirIsaretle(); router.push(yol(dil, { tur: 'bulmaca', no: rastgeleNo(seviye) })); };
 
   // Vurgular
   const sd = secili >= 0 ? deger(secili) : 0;
@@ -490,7 +494,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
         {oda?.yanPanel && <div className="oda-yan-panel">{oda.yanPanel}</div>}
       </div>
 
-      <dialog ref={diyalog} className={`diyalog${kubi ? ' diyalog-kubi' : ''}`} aria-labelledby="bitti-baslik" onClose={sonucKapandi}>
+      <dialog ref={diyalog} className={`diyalog${kubi ? ' diyalog-kubi' : ''}`} aria-labelledby="bitti-baslik" onClose={() => { if (!sayfadanCikiyor.current) sonucKapandi?.(); }}>
         {kubi && <KubiSevinc />}
         <p className="ust-baslik" style={{ marginBottom: 4 }}>{SEVIYE[seviye].ad} · {baslik}</p>
         <p id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>{oda?.sonucBaslik ?? (kubi ? 'Çözdün!' : o.cozdun)}</p>
@@ -513,7 +517,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           </>
         ) : (
           <div className="dugmeler">
-            <button type="button" className="dugme" autoFocus onClick={() => { diyalog.current?.close(); yeniBulmaca(); }}>{dil === 'tr' ? `Sıradaki: ${SEVIYE[seviye].ad} ›` : o.yeniBulmaca}</button>
+            <button type="button" className="dugme" autoFocus onClick={() => { yeniBulmaca(); diyalog.current?.close(); }}>{dil === 'tr' ? `Sıradaki: ${SEVIYE[seviye].ad} ›` : o.yeniBulmaca}</button>
             <button type="button" className="dugme dugme-gri" onClick={() => diyalog.current?.close()}>{o.kapat}</button>
           </div>
         )}

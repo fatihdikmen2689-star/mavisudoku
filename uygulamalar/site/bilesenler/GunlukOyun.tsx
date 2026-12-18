@@ -1,6 +1,7 @@
 'use client';
 import { useLayoutEffect, useState } from 'react';
 import { Oyun } from './Oyun.tsx';
+import { SeviyeOyun } from './SeviyeOyun.tsx';
 import { arayuz } from '../lib/dil/arayuz.ts';
 import type { Dil } from '../lib/dil/ayar.ts';
 import { kayitOku } from '../lib/kayit.ts';
@@ -22,7 +23,7 @@ export function GunlukOyun({ gunun, sonraki, dil = 'tr' }: { gunun: OyunBulmacas
   return (
     <>
       <p className="kucuk gunluk-tamam" role="status">{a.oyun.gunlukTamam(a.seviye[sonraki.seviye].ad)}</p>
-      <Oyun key={sonraki.kimlik} kimlik={sonraki.kimlik} baslik={dil === 'tr' ? sonraki.baslik : a.oyun.bulmacaBasligi(sonraki.no)} seviye={sonraki.seviye} bulmaca={sonraki.bulmaca} cozum={sonraki.cozum} dil={dil} />
+      <SeviyeOyun key={sonraki.kimlik} ilk={sonraki} dil={dil} />
     </>
   );
 }
