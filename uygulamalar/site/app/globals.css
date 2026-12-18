@@ -1435,17 +1435,38 @@ a.bk:hover { text-decoration: none; transform: translateY(-4px); box-shadow: 0 2
   .gunluk-gunler, .gunluk-nedir, .gunluk-sira, .gunluk-serin { padding: 22px 18px; border-radius: 24px; }
   .gun-karolar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 }
-/* Günün sudokusu başlığı, yalın: tarih düz yazı, geri sayım hap değil sade yazı, saniyesiz */
-.gunluk-yalin .gunluk-ust { text-transform: none !important; letter-spacing: 0; font-size: 15px !important; font-weight: 500; }
-.gunluk-yalin .gunluk-sayac { background: none; padding: 0 0 8px; border-radius: 0; color: var(--ikincil); font-size: 15px !important; font-weight: 400; gap: 7px; white-space: nowrap; }
-.gunluk-yalin .gunluk-sayac b { color: var(--metin); font-weight: 600; }
+/* Günün sudokusu başlığı: Bento kart, solda dolu mavi takvim karosu, sağda saniyesiz sayaç */
+.gunluk-karo-bas { display: flex; justify-content: space-between; align-items: center; gap: 20px; background: var(--gri); border-radius: 24px; padding: 18px 22px; margin-bottom: 24px; }
+.gunluk-karo-sol { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.gunluk-karo { width: 72px; height: 72px; border-radius: 20px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; background: linear-gradient(160deg, #2B83F0, var(--mavi-koyu)); box-shadow: 0 6px 14px rgba(0, 102, 214, .25); }
+.gunluk-karo-gun { font-size: 11px; font-weight: 600; opacity: .85; letter-spacing: .02em; }
+.gunluk-karo b { font-size: 32px; font-weight: 750; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.gunluk-karo-ay { font-size: 10px; font-weight: 700; letter-spacing: .12em; opacity: .85; margin-top: 1px; }
+.gunluk-karo-bas .h1 { margin: 0; font-size: 44px; line-height: 1.05; }
+.gunluk-karo-alt { margin-top: 6px; font-size: 15px; color: var(--ikincil); }
+.gunluk-karo-gunadi { display: none; }
+.gunluk-karo-zor { color: #B86A00; font-weight: 600; }
+.gunluk-karo-no { color: var(--mavi); font-weight: 600; }
+.gunluk-karo-sayac { flex: none; background: #fff; border-radius: 18px; padding: 12px 18px; box-shadow: 0 1px 3px rgba(0, 0, 0, .06); display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.gunluk-karo-sayac .gunluk-saat { color: var(--mavi); width: 18px; height: 18px; }
+.gunluk-karo-sayac .gunluk-saat::after { top: 3px; height: 6px; }
+.gunluk-karo-sayac small { display: block; font-size: 12.5px; color: var(--ikincil); }
+.gunluk-karo-sayac b { display: block; font-size: 22px; font-weight: 650; color: var(--metin); line-height: 1.15; }
 @media (max-width: 560px) {
-  .gunluk-yalin.gunluk-bas { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'tarih sayac' 'baslik baslik'; row-gap: 4px; }
-  .gunluk-yalin .gunluk-ust { font-size: 13px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gunluk-yalin .gunluk-sayac { padding: 0; font-size: 13px !important; gap: 5px; }
-  .gunluk-yalin .gunluk-saat { display: block; width: 12px; height: 12px; border-width: 1.4px; }
-  .gunluk-yalin .gunluk-saat::after { top: 1.5px; height: 3.5px; width: 1.4px; }
-  .gunluk-yalin .gunluk-sayac-yazi { display: none; }
+  .gunluk-karo-bas { padding: 8px 10px 8px 8px; border-radius: 18px; margin-bottom: 10px; gap: 8px; }
+  .gunluk-karo-sol { gap: 10px; }
+  .gunluk-karo { width: 46px; height: 46px; border-radius: 13px; }
+  .gunluk-karo-gun { display: none; }
+  .gunluk-karo b { font-size: 21px; }
+  .gunluk-karo-ay { font-size: 8px; }
+  .gunluk-karo-bas .h1 { font-size: 21px; white-space: nowrap; }
+  .gunluk-karo-alt { font-size: 12.5px; margin-top: 2px; white-space: nowrap; }
+  .gunluk-karo-gunadi { display: inline; }
+  .gunluk-karo-sayac { padding: 5px 9px; border-radius: 999px; gap: 5px; align-self: flex-start; margin-top: 2px; }
+  .gunluk-karo-sayac small { display: none; }
+  .gunluk-karo-sayac b { font-size: 12.5px; font-weight: 600; }
+  .gunluk-karo-sayac .gunluk-saat { display: block; width: 12px; height: 12px; border-width: 1.4px; }
+  .gunluk-karo-sayac .gunluk-saat::after { top: 1.5px; height: 3.5px; width: 1.4px; }
 }
 
 /* Bento v2: Sıralama sayfası */

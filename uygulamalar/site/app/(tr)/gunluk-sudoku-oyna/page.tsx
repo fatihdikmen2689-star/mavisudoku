@@ -24,15 +24,23 @@ export default function Gunluk() {
   const anahtar = gunAnahtari();
   const b = gununBulmacasi(anahtar);
   // Pazartesi 0 ... Pazar 6 (gün anahtarı Türkiye tarihidir)
+  // Takvim karosu için gün, kısa ay ve gün adı (Türkiye tarihi)
+  const tarihUtc = new Date(`${anahtar}T12:00:00Z`);
+  const gunSayi = tarihUtc.getUTCDate();
+  const ayKisa = new Intl.DateTimeFormat('tr-TR', { timeZone: 'UTC', month: 'short' }).format(tarihUtc).toLocaleUpperCase('tr-TR');
+  const gunAdi = new Intl.DateTimeFormat('tr-TR', { timeZone: 'UTC', weekday: 'long' }).format(tarihUtc);
   const bugunSira = (new Date(`${anahtar}T12:00:00Z`).getUTCDay() + 6) % 7;
   return (
     <main className="kap-genis oyun-sayfa gunluk-sayfa">
-      <header className="gunluk-bas gunluk-yalin" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, flexWrap: 'wrap', marginBottom: 28 }}>
-        <div>
-          <p className="ust-baslik gunluk-ust" style={{ fontSize: 15, marginBottom: 0, textTransform: 'capitalize' }}>{uzunTarih(anahtar)} · {SEVIYE[b.seviye].ad} · #{b.no}</p>
-          <h1 className="h1" style={{ marginTop: 6 }}>Günün sudokusu</h1>
+      <header className="gunluk-karo-bas">
+        <div className="gunluk-karo-sol">
+          <div className="gunluk-karo" aria-hidden="true"><span className="gunluk-karo-gun">{gunAdi}</span><b>{gunSayi}</b><span className="gunluk-karo-ay">{ayKisa}</span></div>
+          <div>
+            <h1 className="h1">Günün sudokusu</h1>
+            <p className="gunluk-karo-alt"><span className="gizli">{uzunTarih(anahtar)} · </span><span className="gunluk-karo-gunadi" aria-hidden="true">{gunAdi} · </span><span className="gunluk-karo-zor">{SEVIYE[b.seviye].ad}</span> · <span className="gunluk-karo-no">#{b.no}</span></p>
+          </div>
         </div>
-        <p className="kucuk gunluk-sayac" style={{ fontSize: 15 }} aria-label="Yeni bulmacaya kalan süre"><span className="gunluk-saat" aria-hidden="true" /><span className="gunluk-sayac-yazi">Yeni bulmaca </span><GeriSayim kisa /><span className="gunluk-sayac-yazi"> sonra</span></p>
+        <p className="gunluk-karo-sayac" aria-label="Yeni bulmacaya kalan süre"><span className="gunluk-saat" aria-hidden="true" /><span><small>Yeni bulmacaya</small><GeriSayim kisa /></span></p>
       </header>
       <GunlukOyun key={b.kimlik} gunun={b} sonraki={gununSonrakiBulmacasi(anahtar)} />
 
