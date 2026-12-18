@@ -5,7 +5,8 @@ import { sureMetni } from '../lib/tarih.ts';
 
 interface Satir { sira: number; rumuz: string; puan: number; sure?: number; cozulen?: number; ben: boolean }
 type Tur = 'gun' | 'hafta' | 'tum';
-const AD: Record<Tur, string> = { gun: 'Bugün', hafta: 'Bu hafta', tum: 'Tüm zamanlar' };
+/** Sekme sırası: günün sıralaması en sonda */
+const AD: Record<Tur, string> = { hafta: 'Bu hafta', tum: 'Tüm zamanlar', gun: 'Bugün' };
 
 /** Sıralama tablosu (sunucudan canlı) */
 export function SiralamaTablosu({ tur: ilk = 'gun', limit = 10, sekmeli = false, koyu = false }: { tur?: Tur; limit?: number; sekmeli?: boolean; koyu?: boolean }) {

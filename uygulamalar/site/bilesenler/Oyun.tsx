@@ -25,6 +25,8 @@ export interface OyunProps {
     /** Bitiş penceresinde gösterilen oda sıralaması (canlı güncellenir) */
     siralama: ReactNode;
   };
+  /** Sonuç penceresi kapanınca (günün sudokusunda bitmiş tahtanın yerine yeni bulmaca açmak için) */
+  sonucKapandi?: () => void;
 }
 
 type Hamle = { i: number; deger: number; not: number };
@@ -40,7 +42,7 @@ export function Simge({ ad }: { ad: 'geri' | 'sil' | 'not' | 'ipucu' }) {
   return <svg viewBox="0 0 20 20" aria-hidden="true"><path {...ortak} d="M10 2.5a5.5 5.5 0 0 0-3 10.1V15h6v-2.4a5.5 5.5 0 0 0-3-10.1Z" /><path {...ortak} d="M8 17.5h4" /></svg>;
 }
 
-export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, oda }: OyunProps) {
+export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, oda, sonucKapandi }: OyunProps) {
   const router = useRouter();
   const n = Math.round(Math.sqrt(bulmaca.length)) as Boyut;
   const d = useMemo(() => duzen(n), [n]);
@@ -73,6 +75,16 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   const diyalog = useRef<HTMLDialogElement>(null);
   const basladiBildirildi = useRef(false);
   const [sunucu, setSunucu] = useState<{ sira: number | null; toplam: number; rumuz: string; puan: number } | null>(null);
+  const [kaydedildi, setKaydedildi] = useState(false);
+
+  /** Sıralama kaydı: oyun bittiği an gönderilir, sonuç penceresine bağlı değildir. Sunucu her bulmacada yalnızca ilk kaydı tutar. */
+  const sonucGonder = useCallback((s: { cevap: string; sure: number; hata: number; ipucu: number }) => {
+    fetch('/api/sonuc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kimlik, ...s }), keepalive: true })
+      .then(async (x) => {
+        if (x.ok) { setSunucu(await x.json()); setKaydedildi(true); }
+        else if (x.status < 500) setKaydedildi(true); // geçersiz istek: tekrar denemenin anlamı yok
+      }).catch(() => { /* ağ hatası: sayfa yeniden açılınca tekrar denenir */ });
+  }, [kimlik]);
 
   // Kayıtlı oyunu yükle
   useEffect(() => {
@@ -80,17 +92,21 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
     if (k && k.girilen.length === n * n) {
       setGirilen(k.girilen); setNotlar(k.notlar); setHata(k.hata); setIpucu(k.ipucu); setSure(k.sure); setBitti(k.bitti); setEkHata(k.ekHata ?? 0); setEkIpucu(k.ekIpucu ?? 0);
       if (!k.bitti && k.hata >= HATA_HAKKI(seviye) + (k.ekHata ?? 0)) setHakBitti(true);
+      setKaydedildi(!!k.kaydedildi);
+      // Bitmiş ama sonucu sunucuya ulaşmamış oyun: kaydı yeniden gönder
+      if (k.bitti && !k.kaydedildi && !oda) sonucGonder({ cevap: bas.map((b, i) => b || k.girilen[i]).join(''), sure: k.sure, hata: k.hata, ipucu: k.ipucu });
     }
     setEnIyi(istatistikOku().enIyi[seviye] ?? null);
     setYuklendi(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kimlik, n, seviye]);
 
   // Kaydet
   useEffect(() => {
     if (!yuklendi) return;
-    const k: OyunKaydi = { girilen, notlar, hata, ipucu, sure, bitti, seviye, baslik, tarih: Date.now(), ekHata, ekIpucu };
+    const k: OyunKaydi = { girilen, notlar, hata, ipucu, sure, bitti, seviye, baslik, tarih: Date.now(), ekHata, ekIpucu, kaydedildi };
     kayitYaz(kimlik, k);
-  }, [yuklendi, kimlik, girilen, notlar, hata, ipucu, sure, bitti, seviye, baslik, ekHata, ekIpucu]);
+  }, [yuklendi, kimlik, girilen, notlar, hata, ipucu, sure, bitti, seviye, baslik, ekHata, ekIpucu, kaydedildi]);
 
   // Sayaç: sekme gizliyken, duraklatılınca ya da bitince durur
   useEffect(() => {
@@ -112,12 +128,11 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
     setBitti(true);
     setPlan(null);
     if (oda) oda.bitti({ cevap, hata, ipucu });
-    else fetch('/api/sonuc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kimlik, cevap, sure: sonSure, hata, ipucu }) })
-      .then((x) => (x.ok ? x.json() : null)).then((x) => { if (x) setSunucu(x); }).catch(() => {});
+    else sonucGonder({ cevap, sure: sonSure, hata, ipucu });
     const st = cozulduKaydet({ seviye, sure: sonSure, gunluk, kimlik, puan: puanHesapla(seviye, sonSure, hata, ipucu) });
     setEnIyi(st.enIyi[seviye] ?? null);
     setTimeout(() => diyalog.current?.showModal(), 900);
-  }, [seviye, gunluk, kimlik, hata, ipucu, oda]);
+  }, [seviye, gunluk, kimlik, hata, ipucu, oda, sonucGonder]);
 
   /** Birim tamamlanınca kısa bir dalga */
   const dalgaBaslat = (i: number, yeniGirilen: number[]) => {
@@ -390,7 +405,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
         <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>Klavye: 1–{n} rakam, oklar hareket, N not, H ipucu, ⌫ sil, Ctrl+Z geri al. İlerlemen bu cihazda kaydedilir.</p>
       </div>
 
-      <dialog ref={diyalog} className="diyalog" aria-labelledby="bitti-baslik">
+      <dialog ref={diyalog} className="diyalog" aria-labelledby="bitti-baslik" onClose={sonucKapandi}>
         <p className="ust-baslik" style={{ marginBottom: 4 }}>{SEVIYE[seviye].ad} · {baslik}</p>
         <p id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>Çözdün.</p>
         <dl>

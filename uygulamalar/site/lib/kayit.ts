@@ -14,6 +14,8 @@ export interface OyunKaydi {
   tarih: number;
   ekHata?: number;
   ekIpucu?: number;
+  /** Bitiş sonucu sunucuya ulaştı (ulaşmadıysa sayfa yeniden açılınca tekrar gönderilir) */
+  kaydedildi?: boolean;
 }
 
 export interface Istatistik {

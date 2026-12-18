@@ -1,5 +1,5 @@
 /** Sunucuda bulmaca üretimi. Üretim tohumludur: aynı numara her zaman aynı bulmacayı verir. */
-import { bulmacaUret, type SeviyeId } from '@mavisudoku/motor';
+import { bulmacaUret, SEVIYE_SIRASI, type SeviyeId } from '@mavisudoku/motor';
 import { noSeviyesi, noTohumu } from '../lib/seviye.ts';
 import { gunAnahtari, gunNo, gununSeviyesi, gununTohumu } from '../lib/tarih.ts';
 
@@ -45,6 +45,14 @@ export function gununBulmacasi(anahtar = gunAnahtari()): OyunBulmacasi {
 export function seviyeninGunlukBulmacasi(seviye: SeviyeId, anahtar = gunAnahtari()): OyunBulmacasi {
   const k = ['mini4', 'mini6', 'kolay', 'orta', 'zor', 'uzman', 'usta', 'ekstrem'].indexOf(seviye);
   const no = (gunNo(anahtar) * 131 + 977) * 8 + k;
+  const b = numaraliBulmaca(no);
+  if (!b) throw new Error('Bulmaca üretilemedi');
+  return b;
+}
+
+/** Günün sudokusu çözülünce açılan yeni bulmaca: günün seviyesinde, seviye sayfalarının bulmacalarından farklı */
+export function gununSonrakiBulmacasi(anahtar = gunAnahtari()): OyunBulmacasi {
+  const no = (gunNo(anahtar) * 131 + 978) * 8 + SEVIYE_SIRASI.indexOf(gununSeviyesi(anahtar));
   const b = numaraliBulmaca(no);
   if (!b) throw new Error('Bulmaca üretilemedi');
   return b;
