@@ -122,13 +122,17 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye }:
         <div className="bilgi-satir">
           <span className="bilgi-hata"><em>Hata</em> <b>{d.hata}</b></span>
           <span className="bilgi-puan"><em>Kafes</em> <b>{kafesler.length}</b></span>
-          <span className="bilgi-sure"><em className="bilgi-seviye">Kazık · {seviye === 'kolay' ? 'Kolay' : 'Zor'} ·</em><em className="bilgi-sure-ad">Süre</em> <b>{sureMetni(d.s)}</b>
-            {!d.bitti && (
-              <button type="button" className="durdur" onClick={() => setDuraklat((x) => !x)} aria-label={duraklat ? 'Devam et' : 'Duraklat'}>
-                {duraklat ? <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5l8 5-8 5z" fill="currentColor" /></svg> : <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5v10M13 5v10" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>}
-              </button>
-            )}
-          </span>
+          {d.bitti ? (
+            <span className="bilgi-sure"><em className="bilgi-seviye">Kazık · {seviye === 'kolay' ? 'Kolay' : 'Zor'} ·</em><em className="bilgi-sure-ad">Süre</em> <b>{sureMetni(d.s)}</b></span>
+          ) : (
+            /* Normal oyun ekranındaki gibi: süre kutusunun tamamı mavi duraklat düğmesi */
+            <button type="button" className="bilgi-sure durdur-kutu" onClick={() => setDuraklat((x) => !x)} aria-label={duraklat ? 'Devam et' : 'Duraklat'} aria-pressed={duraklat}>
+              {duraklat
+                ? <svg className="durdur-simge" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor" /></svg>
+                : <svg className="durdur-simge" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>}
+              <em className="bilgi-seviye">Kazık · {seviye === 'kolay' ? 'Kolay' : 'Zor'} ·</em><em className="bilgi-sure-ad">Süre</em> <b aria-live="off">{sureMetni(d.s)}</b>
+            </button>
+          )}
         </div>
         <div className="tahta kazik" data-n={9} style={{ ['--n' as string]: 9 }} role="grid" aria-label={`Kazık sudoku ${baslik}`}>
           {Array.from({ length: 81 }, (_, i) => {
