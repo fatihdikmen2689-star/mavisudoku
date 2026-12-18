@@ -7,6 +7,7 @@ import { CanliMaclar } from '../../../bilesenler/CanliMaclar.tsx';
 import { SonMucadeleler } from '../../../bilesenler/SonMucadeleler.tsx';
 import { Sss } from '../../../bilesenler/Bolumler.tsx';
 import { ReklamBolumu } from '../../../bilesenler/Reklam.tsx';
+import { ReklamRay } from '../../../bilesenler/ReklamRay.tsx';
 import { ldMetni, yolVerisi } from '../../../lib/icerik/seo.ts';
 
 export const metadata: Metadata = {
@@ -37,8 +38,14 @@ export default function Arkadas() {
         <p className="alt-metin yukari g2">Bir oda kur, arkadaşlarını çağır. İlk bitiren kazanır.</p>
         <AcikOdalar />
       </section>
-      <div className="kap ob-alan" style={{ paddingBottom: 24 }}><OdaBaslat /><div className="ob-yan"><AcikMasalar /><CanliMaclar /></div></div>
-      <SonMucadeleler />
+      <div className="ob-cerceve">
+        <ReklamRay yer="sol" />
+        <div className="ob-orta">
+          <div className="kap ob-alan" style={{ paddingBottom: 24 }}><OdaBaslat /><AcikMasalar /><CanliMaclar /></div>
+          <SonMucadeleler />
+        </div>
+        <ReklamRay yer="yan" />
+      </div>
 
       <section className="bolum" aria-labelledby="nasil">
         <div className="kap">

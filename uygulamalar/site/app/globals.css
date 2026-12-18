@@ -972,16 +972,24 @@ button.profil-avatar { border: 0; cursor: pointer; position: relative; transitio
 .alt-diller a { color: var(--koyu-gri); }
 .alt-diller a[aria-current] { color: var(--metin); font-weight: 600; }
 
-/* Arkadaşınla oyna: oda kur kartı + rakip arayan masalar (bilgisayarda yan yana, telefonda alt alta) */
+/* Arkadaşınla oyna: oda kur kartı, altında rakip arayan masalar ve canlı maçlar, sonra son mücadeleler.
+   Geniş ekranda (1280 px+) iki yanda kaydırınca yerinde duran 160×600 reklam. */
 .ob-alan { display: flex; flex-direction: column; gap: 18px; }
-.ob-alan .masalar { width: 100%; max-width: 860px; margin: 0 auto; }
-.ob-yan { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-@media (min-width: 1100px) {
-  .kap.ob-alan { max-width: 1220px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; align-items: start; gap: 20px; }
-  .ob-alan .ob { max-width: none; margin: 0; }
-  .ob-alan .masalar { max-width: none; }
-  .ob-yan { position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow-y: auto; scrollbar-width: thin; border-radius: 28px; }
-  .ob-alan .canli-maclar { max-width: none; }
+.ob-alan .ob, .ob-alan .masalar, .ob-alan .canli-maclar { width: 100%; max-width: none; margin: 0; }
+.ob-ray { display: none; }
+.reklam-ray { width: 160px; min-height: 600px; }
+@media (min-width: 1280px) {
+  .ob-cerceve { display: grid; grid-template-columns: 160px minmax(0, 1fr) 160px; gap: 24px; align-items: start; max-width: 1520px; margin: 0 auto; padding: 0 16px; }
+  .ob-orta { min-width: 0; }
+  .ob-ray { display: block; position: sticky; top: 90px; }
+}
+/* Bilgisayarda kutu genişlediği için seviye kartlarının simgesi ve yazıları da büyür (telefon aynı) */
+@media (min-width: 900px) {
+  .ob-alan .ob-seviyeler { gap: 12px; }
+  .ob-alan .ob-seviyeler button { gap: 8px; padding: 18px; }
+  .ob-alan .ob-seviyeler button svg { width: 38px; height: 38px; }
+  .ob-alan .ob-seviyeler b { font-size: 20px; }
+  .ob-alan .ob-seviyeler small { font-size: 15px; }
 }
 .masalar { background: #fff; border: 1px solid var(--cizgi); border-radius: 28px; padding: 20px 18px 16px; }
 .masalar-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
