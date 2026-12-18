@@ -27,6 +27,8 @@ export interface OyunProps {
   };
   /** Sonuç penceresi kapanınca (günün sudokusunda bitmiş tahtanın yerine yeni bulmaca açmak için) */
   sonucKapandi?: () => void;
+  /** Yalnızca görünüş: rakam tuşlarının üstünde gösterilen ek (ör. ana sayfadaki Günün sudokusu bağlantısı) */
+  panelUst?: ReactNode;
 }
 
 type Hamle = { i: number; deger: number; not: number };
@@ -42,7 +44,7 @@ export function Simge({ ad }: { ad: 'geri' | 'sil' | 'not' | 'ipucu' }) {
   return <svg viewBox="0 0 20 20" aria-hidden="true"><path {...ortak} d="M10 2.5a5.5 5.5 0 0 0-3 10.1V15h6v-2.4a5.5 5.5 0 0 0-3-10.1Z" /><path {...ortak} d="M8 17.5h4" /></svg>;
 }
 
-export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, oda, sonucKapandi }: OyunProps) {
+export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, oda, sonucKapandi, panelUst }: OyunProps) {
   const router = useRouter();
   const n = Math.round(Math.sqrt(bulmaca.length)) as Boyut;
   const d = useMemo(() => duzen(n), [n]);
@@ -369,6 +371,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
       </div>
 
       <div className="oyun-panel">
+        {panelUst && <div className="oyun-panel-ust">{panelUst}</div>}
         {oda ? (bitti ? null : <button type="button" className="dugme dugme-gri yeni-oyun" onClick={() => setCikSor(true)}>Oyundan çık</button>) : gunluk
           ? <Link href={oynaYolu(seviye)} className="dugme yeni-oyun">Yeni oyun</Link>
           : <button type="button" className="dugme yeni-oyun" onClick={yeniBulmaca}>Yeni oyun</button>}
