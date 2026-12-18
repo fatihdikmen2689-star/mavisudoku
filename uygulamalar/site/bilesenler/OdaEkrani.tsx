@@ -458,7 +458,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
           <span aria-hidden="true">🔕</span><span className="sohbet-yazi">Sohbet kapalı</span>
         </button>
       ) : (
-        <button type="button" className="oda-hap sohbet-ac" aria-expanded={sohbetAcik} onClick={() => { setSohbetAcik((x) => !x); setBalon(null); }}>
+        <button type="button" className="oda-hap sohbet-ac" title="Sohbet" aria-expanded={sohbetAcik} onClick={() => { setSohbetAcik((x) => !x); setBalon(null); }}>
           <span aria-hidden="true">💬</span><span className="sohbet-yazi">Sohbet</span>{sohbetiKapatanlar.length > 0 && <span className="sohbet-rakip-kapali" title={kapaliNotu} aria-label={kapaliNotu}>🔕</span>}{okunmamis > 0 && <b className="okunmamis" aria-label={`${okunmamis} yeni mesaj`}>{okunmamis}</b>}
         </button>
       )}
