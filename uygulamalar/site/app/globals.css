@@ -1626,3 +1626,13 @@ a.bk:hover { text-decoration: none; transform: translateY(-4px); box-shadow: 0 2
 .kisi-foto { border: 0; padding: 0; font: inherit; cursor: pointer; }
 .kisi-foto:hover { box-shadow: 0 0 0 3px var(--mavi-acik); }
 .kisi-foto:focus-visible { outline: 2px solid var(--mavi); outline-offset: 2px; }
+
+/* Sonuç penceresi: seri ve rozet kutucukları (Bento) */
+.sonuc-kutular { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 14px; text-align: left; }
+.sonuc-kutu { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 16px; background: var(--gri); min-width: 0; }
+.sonuc-seri { background: #FFF4EA; }
+.sonuc-simge { font-size: 22px; line-height: 1; margin-bottom: 4px; }
+.sonuc-kutu b { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.sonuc-kutu span, .sonuc-kutu a { font-size: 13px; color: var(--ikincil); }
+.sonuc-kutu a { color: var(--mavi); font-weight: 600; }
+@media (max-width: 400px) { .diyalog { padding: 32px 20px 24px; } .sonuc-kutu { padding: 10px 12px; } }
