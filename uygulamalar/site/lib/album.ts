@@ -13,6 +13,12 @@ export interface Cikartma { id: string; svg: string }
 export interface AlbumSayfasi { id: SayfaId; kostum: KostumId; renk: string; cikartmalar: Cikartma[] }
 
 /** 64×64 düz çizimler (degrade yok). Sabit içerik, kullanıcı girdisi değil. */
+/**
+ * Albüm şimdilik kapalı (Fatih, 18 Aralık 2026: "gizle"). true yapınca albüm düğmesi,
+ * Çözdün'deki çıkartma ve kostümler geri gelir; kod, metinler ve resimler duruyor.
+ */
+export const ALBUM_ACIK = false;
+
 export const ALBUM: AlbumSayfasi[] = [
   {
     id: 'meyve',

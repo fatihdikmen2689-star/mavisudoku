@@ -20,7 +20,7 @@ import { KubiKose, KubiSevinc, type KubiDurum } from './KubiKose.tsx';
 import { Meyve, meyveAdi, ModSecici, useResimModu } from './Resimler.tsx';
 import { kubiMetni } from '../lib/dil/kubi.ts';
 import { AlbumDugme, AlbumPencere, CikartmaKutusu, useAlbum } from './Album.tsx';
-import { cikartmaKazan, type Kazanim } from '../lib/album.ts';
+import { ALBUM_ACIK, cikartmaKazan, type Kazanim } from '../lib/album.ts';
 import { SEVIYE as SEVIYE_BILGI } from '../lib/seviye.ts';
 import { Amblem, type AmblemTuru } from './Amblem.tsx';
 import { UNVANLAR } from '../lib/unvan.ts';
@@ -206,7 +206,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
     const st = cozulduKaydet({ seviye, sure: sonSure, gunluk, kimlik, puan: puanHesapla(seviye, sonSure, hata, ipucu) });
     setEnIyi(st.enIyi[seviye] ?? null);
     setSt(st);
-    if (!oda && SEVIYE_BILGI[seviye]?.cocuk) setKazanim(cikartmaKazan(kimlik));
+    if (ALBUM_ACIK && !oda && SEVIYE_BILGI[seviye]?.cocuk) setKazanim(cikartmaKazan(kimlik));
     setTimeout(() => diyalog.current?.showModal(), 900);
   }, [seviye, gunluk, kimlik, hata, ipucu, oda, sonucGonder, dil]);
 
@@ -399,7 +399,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   const resim = !!kubi && resimTercih;
   const goster = (v: number, k?: string) => (resim ? <Meyve v={v} className={k} /> : v);
   const kubiDurum: KubiDurum = { n, bitti, hakBitti, duraklat, ipucuAcik: !!(plan && plAdim), hata, kalan, bosSayisi, hamle: gecmis.length + kalan, resim, tanit: !resimDenendi };
-  const albumVar = !!kubi;
+  const albumVar = ALBUM_ACIK && !!kubi;
   const albumAc = (sayfa?: number) => setAlbumAcik({ sayfa });
   const modSecici = kubi ? <div className="kubi-ekler"><ModSecici resim={resim} degistir={setResimTercih} dil={dil} parla={!resimDenendi} />{albumVar && <AlbumDugme durum={album} ac={() => albumAc()} dil={dil} />}</div> : undefined;
   const modSeciciTek = kubi ? <><ModSecici resim={resim} degistir={setResimTercih} tek dil={dil} parla={!resimDenendi} />{albumVar && <AlbumDugme durum={album} ac={() => albumAc()} tek dil={dil} />}</> : undefined;
@@ -522,7 +522,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           <div><dt>{o.puan}</dt><dd style={{ color: 'var(--mavi)' }}>{puan}</dd></div>
         </dl>
         {sunucu?.sira && <p style={{ margin: '-6px 0 10px', fontSize: 17 }}><b>{o.sira(sunucu.sira, sunucu.toplam)[0]}</b>{o.sira(sunucu.sira, sunucu.toplam)[1]}{dil === 'tr' ? <Link href="/sudoku-siralamasi">{sunucu.rumuz}</Link> : sunucu.rumuz}</p>}
-        {kubi && kazanim && <CikartmaKutusu kazanim={kazanim} ac={albumAc} dil={dil} />}
+        {albumVar && kazanim && <CikartmaKutusu kazanim={kazanim} ac={albumAc} dil={dil} />}
         {sunucu?.kazanim?.yeniler.length && dil === 'tr' ? <Kutlama yeniler={sunucu.kazanim.yeniler} /> : null}
         {!oda && dil === 'tr' && <SonucSeri st={st} gunluk={gunluk} rozetGosterildi={!!sunucu?.kazanim?.yeniler.length} hesap={sunucu?.seri} />}
         <p className="kucuk" style={{ marginBottom: 18 }}>{o.hataIpucu(hata, ipucu)}{enIyi != null ? o.enIyi(sureMetni(enIyi)) : ''}</p>
