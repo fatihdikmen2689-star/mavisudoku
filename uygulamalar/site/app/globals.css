@@ -2019,3 +2019,22 @@ body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
   .profil-genis > .pg-unvan .unvan-cubuk { margin-top: 4px; }
 }
 @media (min-width: 900px) { .profil-genis > .pg-kahraman .renk-secici { top: 94px; } }
+
+/* Dil seçici: bilgisayarda üst menüde dünya simgesi, telefonda menünün altında düğmeler */
+.dil-ac { position: relative; }
+.dil-ac summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px 0 9px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--metin); transition: background .2s; -webkit-tap-highlight-color: transparent; }
+.dil-ac summary::-webkit-details-marker { display: none; }
+.dil-ac summary:hover, .dil-ac[open] summary { background: var(--gri); }
+.dil-ac .dunya { color: var(--ikincil); }
+.dil-panel { position: absolute; right: 0; top: calc(100% + 12px); width: 208px; background: #fff; border: 1px solid var(--cizgi); border-radius: 16px; box-shadow: 0 18px 44px rgba(0, 0, 0, .12); padding: 6px; z-index: 60; animation: asagi .25s var(--egri); }
+.dil-baslik { margin: 0; padding: 8px 12px 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ucuncul); display: flex; align-items: center; gap: 6px; }
+.dil-panel a { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; font-size: 14px; color: var(--metin); }
+.dil-panel a:hover { background: var(--gri); text-decoration: none; }
+.dil-panel a[aria-current] { color: var(--mavi); font-weight: 600; }
+.menu-diller { padding: 16px 2px 6px; }
+.menu-diller .dil-baslik { padding: 0 0 10px; }
+.menu-dil-liste { display: flex; flex-wrap: wrap; gap: 8px; }
+.menu-panel a.dil-cip { display: inline-flex; padding: 8px 14px; border: 1px solid var(--cizgi-koyu); border-radius: 999px; font-size: 15px; font-weight: 500; }
+.menu-panel a.dil-cip::after { display: none; }
+.menu-panel a.dil-cip[aria-current] { background: var(--mavi); border-color: var(--mavi); color: #fff; }
+@media (max-width: 1040px) { .dil-ac { display: none; } }

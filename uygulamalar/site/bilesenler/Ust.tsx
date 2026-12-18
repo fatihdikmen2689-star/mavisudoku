@@ -6,6 +6,7 @@ import { arayuz } from '../lib/dil/arayuz.ts';
 import { yol } from '../lib/dil/yollar.ts';
 import type { Dil } from '../lib/dil/ayar.ts';
 import { UstGizle } from './UstGizle.tsx';
+import { DilSecici } from './DilSecici.tsx';
 
 export { Logo };
 
@@ -36,6 +37,7 @@ export function Ust({ dil = 'tr' }: { dil?: Dil }) {
           <Link href={yol(dil, { tur: 'ana' })} className="logo" aria-label={g.logoEtiket}><Logo boyut={22} />MaviSudoku</Link>
           <UstBaglantilar menu={menu} dil={dil} />
           <div className="ust-sag">
+            <DilSecici dil={dil} />
             <MobilMenu menu={menu} dil={dil} />
           </div>
         </div>
@@ -49,6 +51,7 @@ export function Ust({ dil = 'tr' }: { dil?: Dil }) {
         <Link href="/" className="logo" aria-label="MaviSudoku ana sayfa"><Logo boyut={22} />MaviSudoku</Link>
         <UstBaglantilar menu={MENU} />
         <div className="ust-sag">
+          <DilSecici dil="tr" />
           <UstHesap />
           <MobilMenu menu={MENU} />
         </div>

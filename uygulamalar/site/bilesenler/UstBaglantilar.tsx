@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { arayuz } from '../lib/dil/arayuz.ts';
 import type { Dil } from '../lib/dil/ayar.ts';
+import { DilDugmeleri } from './DilSecici.tsx';
 
 /** Ana sayfası taşınan bölümlerin alt sayfaları eski önekte kaldı: /blog/…, /yazdirilabilir/… */
 const ALT_ONEK: Record<string, string> = { '/sudoku-blog': '/blog', '/yazdirilabilir-sudoku': '/yazdirilabilir' };
@@ -39,6 +40,7 @@ export function MobilMenu({ menu, dil = 'tr' }: { menu: [string, string][]; dil?
       <nav className="menu-panel" aria-label={g.mobilMenu}>
         {!menu.some(([, href]) => href === kok) && <Link href={kok} aria-current={yol === kok ? 'page' : undefined}>{g.anaSayfa}</Link>}
         {menu.map(([ad, href]) => <Link key={href} href={href} aria-current={aktifMi(yol, href) ? 'page' : undefined}>{ad}</Link>)}
+        <DilDugmeleri dil={dil} />
       </nav>
     </details>
   );
