@@ -9,7 +9,7 @@ import { bip, titret, sesAcik, sesAyarla, gelisSesi } from '../lib/ses.ts';
 import { ArkadasiniEkle } from './ArkadasiniEkle.tsx';
 import { OdaSohbet } from './OdaSohbet.tsx';
 import { aktifOdaYaz, aktifOdaSil } from '../lib/aktifOda.ts';
-import { KisiAdi } from './Kisi.tsx';
+import { KisiAdi, kisiAc } from './Kisi.tsx';
 
 interface Uye {
   rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean; tepki: string | null;
@@ -465,7 +465,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
     <div className="lobi">
       <header style={{ marginBottom: 28 }}>
         <p className="ust-baslik" style={{ fontSize: 15 }}>{SEVIYE[d.seviye].ad} · {d.kapasite} kişilik oda</p>
-        <h1 className="h1">{baslik}</h1>
+        <h1 className="h1">{!d.uyeyim && !geriSayim && d.eslesme && d.uyeler.some((u) => u.sahip) ? <><KisiAdi rumuz={sahip} /> rakip arıyor.</> : baslik}</h1>
         <p className="alt-metin" style={{ marginTop: 10, maxWidth: 640, fontSize: 19 }}>{alt}</p>
       </header>
 
@@ -518,7 +518,9 @@ export function OdaEkrani({ kod }: { kod: string }) {
             <ul className="lobi-oyuncular">
               {d.uyeler.map((u) => (
                 <li key={u.rumuz}>
-                  <span className="lobi-avatar" style={{ background: u.ben ? 'var(--mavi)' : 'var(--metin)' }}>{u.rumuz.slice(0, 1)}</span>
+                  {u.ben
+                    ? <span className="lobi-avatar" style={{ background: 'var(--mavi)' }}>{u.rumuz.slice(0, 1)}</span>
+                    : <button type="button" className="lobi-avatar kisi-foto" style={{ background: 'var(--metin)' }} onClick={() => kisiAc(u.rumuz)} aria-label={`${u.rumuz}: profil ve seçenekler`}>{u.rumuz.slice(0, 1)}</button>}
                   <span style={{ fontWeight: u.ben ? 600 : 400 }}>{u.ben ? u.rumuz : <KisiAdi rumuz={u.rumuz} />}{u.ben ? ' (sen)' : ''}</span>
                   {u.tepki && <span key={u.tepki + u.rumuz} className="lobi-tepki" aria-label={`${u.rumuz}: ${u.tepki}`}>{u.tepki}</span>}
                   <span className="kucuk" style={{ marginLeft: 'auto' }}>{u.sahip ? 'Kurucu' : u.cevrimici ? 'Hazır' : 'Ayrıldı'}</span>

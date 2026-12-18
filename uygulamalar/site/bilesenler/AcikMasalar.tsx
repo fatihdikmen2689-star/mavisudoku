@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { SEVIYE, type SeviyeId } from '../lib/seviye.ts';
+import { kisiAc } from './Kisi.tsx';
 
 interface Masa { kod: string; seviye: SeviyeId; rumuz: string; beklemeSn: number; benim: boolean }
 
@@ -47,8 +48,18 @@ export function AcikMasalar() {
         <ul>
           {masalar.map((m) => (
             <li key={m.kod} className={m.benim ? 'benim' : ''}>
-              <span className="masalar-avatar" aria-hidden="true">{m.rumuz.slice(0, 1)}</span>
-              <span className="masalar-kim"><b>{m.rumuz}</b><small>{SEVIYE[m.seviye].ad} · {m.benim ? 'senin masan' : bekleme(m.beklemeSn)}</small></span>
+              {m.benim ? (
+                <>
+                  <span className="masalar-avatar" aria-hidden="true">{m.rumuz.slice(0, 1)}</span>
+                  <span className="masalar-kim"><b>{m.rumuz}</b><small>{SEVIYE[m.seviye].ad} · senin masan</small></span>
+                </>
+              ) : (
+                // Fotoğrafa ya da isme dokununca: Profili görüntüle · Mücadeleye davet et · Arkadaş olarak ekle
+                <button type="button" className="masalar-kisi" onClick={() => kisiAc(m.rumuz)} aria-label={`${m.rumuz}: profil ve seçenekler`}>
+                  <span className="masalar-avatar" aria-hidden="true">{m.rumuz.slice(0, 1)}</span>
+                  <span className="masalar-kim"><b>{m.rumuz}</b><small>{SEVIYE[m.seviye].ad} · {bekleme(m.beklemeSn)}</small></span>
+                </button>
+              )}
               {m.benim
                 ? <Link href={`/arkadasinla-sudoku-oyna/${m.kod}`} className="masalar-dugme gri">Masana dön</Link>
                 : <button type="button" className="masalar-dugme" disabled={oturuyor !== null} onClick={() => void otur(m.kod)}>{oturuyor === m.kod ? '…' : 'Otur'}</button>}
