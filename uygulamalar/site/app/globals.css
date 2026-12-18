@@ -1801,6 +1801,8 @@ button.profil-avatar.profil-avatar-cerceve { background: none !important; paddin
   .hata-dugmeler { grid-template-columns: 1fr; }
   .hata-dugmeler .dugme[type='submit'] { order: -1; }
   .hata-dugmeler .dugme-gri { background: none; color: var(--mavi); }
+}
+
 /* ---------- Yönetim paneli (sol menülü düzen) ---------- */
 body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
 .ynt { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; background: #F5F6F8; font-size: 15px; }
