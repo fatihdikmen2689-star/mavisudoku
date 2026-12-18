@@ -1,0 +1,71 @@
+/** Arayüz metinleri: İngilizce */
+import type { Arayuz } from './tr.ts';
+
+export const EN: Arayuz = {
+  genel: {
+    icerigeGec: 'Skip to content', anaSayfa: 'Home', logoEtiket: 'MaviSudoku home', anaMenu: 'Main menu', mobilMenu: 'Mobile menu',
+    menuyuAc: 'Open menu', konum: 'You are here', yukleniyor: 'Loading…', yasal: 'Legal', hakSakli: 'All rights reserved.',
+    instagram: (h) => `MaviSudoku on Instagram (@${h})`, oyna: 'Play ›', dilSec: 'Language',
+  },
+  seviye: {
+    mini4: { ad: 'Mini 4×4', teknik: 'Scanning', sure: 'Kids', aciklama: 'Only 1 to 4. For kids and first-time players.' },
+    mini6: { ad: 'Mini 6×6', teknik: 'Scanning, naked single', sure: 'Kids', aciklama: 'Numbers 1 to 6. The next step after 4×4.' },
+    kolay: { ad: 'Easy', teknik: 'Scanning, naked single', sure: '~6 min', aciklama: 'For beginners. Solvable without notes.' },
+    orta: { ad: 'Medium', teknik: 'Hidden single', sure: '~10 min', aciklama: 'Hidden singles and a few notes.' },
+    zor: { ad: 'Hard', teknik: 'Pointing, naked pair', sure: '~15 min', aciklama: 'You will need candidates and pairs.' },
+    uzman: { ad: 'Expert', teknik: 'Hidden pairs and triples', sure: '~22 min', aciklama: 'For experienced players.' },
+    usta: { ad: 'Master', teknik: 'X-Wing, XY-Wing', sure: '~30 min', aciklama: 'Needs advanced techniques.' },
+    ekstrem: { ad: 'Extreme', teknik: 'Chains and beyond', sure: '40 min +', aciklama: 'The hardest ones, where techniques run out.' },
+  },
+  oyun: {
+    hata: 'Mistakes', puan: 'Score', sure: 'Time', seviye: 'Level', devamEt: 'Resume', duraklat: 'Pause', duraklatildi: 'Paused',
+    cikBaslik: 'Leave the game?', cikMetin: 'If you leave, you go to the bottom of the leaderboard while the others keep playing.',
+    oynamayaDevam: 'Keep playing', evetCik: 'Yes, leave', oyundanCik: 'Leave game',
+    hakBitti: 'Out of mistakes', hakBittiMetin: (n) => `You made ${n} mistakes. Watch a short ad to get 1 more chance, or start the puzzle again.`,
+    reklamAciliyor: 'Opening ad…', reklamIzle: 'Watch ad, +1', bastanBasla: 'Start over',
+    yeniOyun: 'New game', geriAl: 'Undo', sil: 'Erase', not: 'Notes', ipucu: 'Hint', acik: 'ON', kapali: 'OFF',
+    devam: 'Next', yerlestir: (r) => `Place ${r}`, kapat: 'Close', kalan: 'Left',
+    klavye: (n) => `Keyboard: 1–${n} numbers, arrows to move, N notes, H hint, ⌫ erase, Ctrl+Z undo. Your progress is saved on this device.`,
+    cozdun: 'Solved!', sira: (s, t) => [`#${s}`, ` · ${t} players · `] as const,
+    hataIpucu: (h, i) => `${h} mistakes · ${i} hints`, enIyi: (s) => ` · Your best time ${s}`,
+    yeniBulmaca: 'New puzzle', odaSiralamasi: 'Room leaderboard',
+    hucre: (r, c) => `row ${r}, column ${c}`, bos: 'empty', notlar: 'notes', yanlis: 'wrong', tusNot: 'note',
+    gunlukTamam: (ad: string) => `You solved today’s sudoku. Here is a new ${ad} puzzle.`,
+    bulmacaBasligi: (no) => `Sudoku #${no}`,
+  },
+  ipucu: {
+    sonBos: 'Last empty cell', tekAday: 'Naked single', gizliTekli: 'Hidden single', ipucu: 'Hint',
+    birimAdi: ['this row', 'this column', 'this box'], birimYonelme: ['this row', 'this column', 'this box'],
+    son1: (b) => `Let’s look at **${b}**`,
+    son2: (v) => `Only one empty cell is left, and **${v}** is the only number that fits it`,
+    tek1: 'Look at this cell’s **row, column and box**',
+    tek2: (x, v) => `${x} are already there. The **only number that fits here is ${v}**`,
+    gizli1: (y, v) => `Look at ${y}: where can the **${v}** go?`,
+    gizli2: (v) => `Every other empty cell already sees a ${v} in its row, column or box. **${v} can only go here**`,
+    ac: (v) => `This needs an advanced technique. Here is the cell for you: **${v}**`,
+  },
+  canli: { seri: 'Streak', gun: (n) => `${n} ${n === 1 ? 'day' : 'days'}`, puan: 'Score', enIyi: 'Best', sonYedi: 'Last seven days' },
+  siralama: {
+    donem: { gun: 'Today', hafta: 'This week', tum: 'All time' }, haftaOnce: 'Nobody has solved it yet today. Be the first. Until then, here are ', haftaEniyi: 'this week’s best', donemEtiket: 'Period', sen: ' (you)',
+    bulmaca: (n) => `${n} puzzles`, kimseYok: 'Nobody has solved it yet today. Be the first.', sonucYok: 'No results yet.',
+    oyuncu: (n) => `${n} players`, girisYap: 'Sign in', kaydol: 'Sign up', ucretsizKaydol: 'Sign up free', profil: (r) => `Profile: ${r}`,
+  },
+  cerez: {
+    baslik: 'Cookies. ', metin: 'We use the cookies needed to run the site. If you allow it, we show ads based on your interests. ',
+    politika: 'Cookie policy', gerekli: 'Necessary only', tumu: 'Accept all', tercihler: 'Cookie settings',
+  },
+  sss: { baslik: 'Frequently asked questions.', alt: 'The essentials to start playing and solve better.', diger: (n) => `More questions (${n})`, dahaAz: 'Show less', iletisim: 'Contact', nasil: 'How to play sudoku' },
+  pdf: {
+    seviye: 'Level', boyut: 'Size', buyuk: 'Large 9×9', adet: 'Number of puzzles', indir: 'Download PDF', baska: 'Other puzzles',
+    basladi: 'Download started.', a4: 'Made for A4 and US Letter paper. Answers are on the last page.',
+  },
+  reklam: { alan: 'Advertisement space', etiket: 'Advertisement' },
+  tur: { etiket: 'Game type', cocuk: 'Kids', normal: 'Classic', kazik: 'Killer' },
+  menu: { oyna: 'Play', gunluk: 'Daily', kurallar: 'Rules', ogren: 'Strategies', yazdir: 'Print', cocuk: 'Kids' },
+  alt: {
+    not: 'Sudoku is a logic puzzle: you place the numbers 1 to 9 in a 9×9 grid so that no row, column or box repeats a number. On MaviSudoku every puzzle has exactly one solution, everything is free and no account is needed.',
+    oyna: 'Play', ogren: 'Learn', yazdir: 'Print', diller: 'Languages', gunluk: 'Daily sudoku', nasil: 'How to play sudoku', kurallar: 'Sudoku rules',
+    teknikler: 'Sudoku strategies', ipuclari: 'Sudoku tips', pdf: 'Printable sudoku', cocuk: 'Sudoku for kids', gizlilik: 'Privacy', cerezler: 'Cookies',
+    seviyeSudoku: (ad) => `${ad} sudoku`,
+  },
+};

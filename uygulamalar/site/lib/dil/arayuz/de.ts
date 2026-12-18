@@ -1,0 +1,71 @@
+/** Arayüz metinleri: Almanca */
+import type { Arayuz } from './tr.ts';
+
+export const DE: Arayuz = {
+  genel: {
+    icerigeGec: 'Zum Inhalt', anaSayfa: 'Startseite', logoEtiket: 'MaviSudoku Startseite', anaMenu: 'Hauptmenü', mobilMenu: 'Mobiles Menü',
+    menuyuAc: 'Menü öffnen', konum: 'Du bist hier', yukleniyor: 'Wird geladen…', yasal: 'Rechtliches', hakSakli: 'Alle Rechte vorbehalten.',
+    instagram: (h) => `MaviSudoku auf Instagram (@${h})`, oyna: 'Spielen ›', dilSec: 'Sprache',
+  },
+  seviye: {
+    mini4: { ad: 'Mini 4×4', teknik: 'Scannen', sure: 'Kinder', aciklama: 'Nur 1 bis 4. Für Kinder und den allerersten Versuch.' },
+    mini6: { ad: 'Mini 6×6', teknik: 'Scannen, nackter Single', sure: 'Kinder', aciklama: 'Zahlen 1 bis 6. Der nächste Schritt nach 4×4.' },
+    kolay: { ad: 'Leicht', teknik: 'Scannen, nackter Single', sure: '~6 Min.', aciklama: 'Für Anfänger. Lösbar ohne Notizen.' },
+    orta: { ad: 'Mittel', teknik: 'Versteckter Single', sure: '~10 Min.', aciklama: 'Versteckte Singles und ein paar Notizen.' },
+    zor: { ad: 'Schwer', teknik: 'Blockade, nacktes Paar', sure: '~15 Min.', aciklama: 'Kandidaten und Paare sind nötig.' },
+    uzman: { ad: 'Experte', teknik: 'Versteckte Paare und Tripel', sure: '~22 Min.', aciklama: 'Für erfahrene Spieler.' },
+    usta: { ad: 'Meister', teknik: 'X-Wing, XY-Wing', sure: '~30 Min.', aciklama: 'Fortgeschrittene Techniken nötig.' },
+    ekstrem: { ad: 'Extrem', teknik: 'Ketten und mehr', sure: '40 Min. +', aciklama: 'Die schwersten, bei denen Techniken nicht mehr reichen.' },
+  },
+  oyun: {
+    hata: 'Fehler', puan: 'Punkte', sure: 'Zeit', seviye: 'Stufe', devamEt: 'Weiter', duraklat: 'Pause', duraklatildi: 'Pausiert',
+    cikBaslik: 'Spiel verlassen?', cikMetin: 'Wenn du gehst, landest du auf dem letzten Platz, die anderen spielen weiter.',
+    oynamayaDevam: 'Weiterspielen', evetCik: 'Ja, verlassen', oyundanCik: 'Spiel verlassen',
+    hakBitti: 'Keine Fehler mehr übrig', hakBittiMetin: (n) => `Du hast ${n} Fehler gemacht. Sieh dir eine kurze Werbung an, um 1 weitere Chance zu bekommen, oder beginne das Rätsel neu.`,
+    reklamAciliyor: 'Werbung wird geöffnet…', reklamIzle: 'Werbung ansehen, +1', bastanBasla: 'Neu beginnen',
+    yeniOyun: 'Neues Spiel', geriAl: 'Rückgängig', sil: 'Löschen', not: 'Notizen', ipucu: 'Tipp', acik: 'AN', kapali: 'AUS',
+    devam: 'Weiter', yerlestir: (r) => `${r} eintragen`, kapat: 'Schließen', kalan: 'Übrig',
+    klavye: (n) => `Tastatur: 1–${n} Zahlen, Pfeile zum Bewegen, N Notizen, H Tipp, ⌫ löschen, Strg+Z rückgängig. Dein Fortschritt wird auf diesem Gerät gespeichert.`,
+    cozdun: 'Gelöst!', sira: (s, t) => [`${s}.`, ` Platz · ${t} Spieler · `] as const,
+    hataIpucu: (h, i) => `${h} Fehler · ${i} Tipps`, enIyi: (s) => ` · Deine Bestzeit ${s}`,
+    yeniBulmaca: 'Neues Rätsel', odaSiralamasi: 'Rangliste im Raum',
+    hucre: (r, c) => `Zeile ${r}, Spalte ${c}`, bos: 'leer', notlar: 'Notizen', yanlis: 'falsch', tusNot: 'Notiz',
+    gunlukTamam: (ad: string) => `Du hast das Sudoku des Tages gelöst. Hier ist ein neues Rätsel der Stufe ${ad}.`,
+    bulmacaBasligi: (no) => `Sudoku Nr. ${no}`,
+  },
+  ipucu: {
+    sonBos: 'Letztes leeres Feld', tekAday: 'Nackter Single', gizliTekli: 'Versteckter Single', ipucu: 'Tipp',
+    birimAdi: ['diese Zeile', 'diese Spalte', 'diesen Block'], birimYonelme: ['diese Zeile', 'diese Spalte', 'diesen Block'],
+    son1: (b) => `Sehen wir uns **${b}** an`,
+    son2: (v) => `Nur ein Feld ist noch leer, und die **${v}** ist die einzige Zahl, die hineinpasst`,
+    tek1: 'Sieh dir **Zeile, Spalte und Block** dieses Feldes an',
+    tek2: (x, v) => `${x} sind schon vorhanden. Hier **passt nur die ${v}**`,
+    gizli1: (y, v) => `Sieh dir ${y} an: Wo kann die **${v}** stehen?`,
+    gizli2: (v) => `Alle anderen leeren Felder sehen schon eine ${v} in ihrer Zeile, Spalte oder ihrem Block. **Die ${v} kann nur hier stehen**`,
+    ac: (v) => `Hier braucht es eine fortgeschrittene Technik. Wir decken dieses Feld für dich auf: **${v}**`,
+  },
+  canli: { seri: 'Serie', gun: (n) => `${n} ${n === 1 ? 'Tag' : 'Tage'}`, puan: 'Punkte', enIyi: 'Beste', sonYedi: 'Letzte sieben Tage' },
+  siralama: {
+    donem: { gun: 'Heute', hafta: 'Diese Woche', tum: 'Gesamt' }, haftaOnce: 'Heute hat es noch niemand gelöst. Sei der Erste. Bis dahin: ', haftaEniyi: 'die Besten dieser Woche', donemEtiket: 'Zeitraum', sen: ' (du)',
+    bulmaca: (n) => `${n} Rätsel`, kimseYok: 'Heute hat es noch niemand gelöst. Sei der Erste.', sonucYok: 'Noch keine Ergebnisse.',
+    oyuncu: (n) => `${n} Spieler`, girisYap: 'Anmelden', kaydol: 'Registrieren', ucretsizKaydol: 'Kostenlos registrieren', profil: (r) => `Profil: ${r}`,
+  },
+  cerez: {
+    baslik: 'Cookies. ', metin: 'Wir verwenden Cookies, die für den Betrieb der Website nötig sind. Wenn du zustimmst, zeigen wir Werbung passend zu deinen Interessen. ',
+    politika: 'Cookie-Richtlinie', gerekli: 'Nur notwendige', tumu: 'Alle akzeptieren', tercihler: 'Cookie-Einstellungen',
+  },
+  sss: { baslik: 'Häufige Fragen.', alt: 'Das Wichtigste, um loszulegen und besser zu lösen.', diger: (n) => `Weitere Fragen (${n})`, dahaAz: 'Weniger anzeigen', iletisim: 'Kontakt', nasil: 'Wie spielt man Sudoku' },
+  pdf: {
+    seviye: 'Stufe', boyut: 'Größe', buyuk: 'Groß 9×9', adet: 'Anzahl der Rätsel', indir: 'PDF herunterladen', baska: 'Andere Rätsel',
+    basladi: 'Download gestartet.', a4: 'Für A4-Papier gemacht. Die Lösungen stehen auf der letzten Seite.',
+  },
+  reklam: { alan: 'Werbefläche', etiket: 'Anzeige' },
+  tur: { etiket: 'Spielart', cocuk: 'Kinder', normal: 'Klassisch', kazik: 'Killer' },
+  menu: { oyna: 'Spielen', gunluk: 'Täglich', kurallar: 'Regeln', ogren: 'Strategien', yazdir: 'Drucken', cocuk: 'Kinder' },
+  alt: {
+    not: 'Sudoku ist ein Logikrätsel: Du trägst die Zahlen 1 bis 9 so in ein 9×9-Gitter ein, dass sich in keiner Zeile, Spalte und keinem Block eine Zahl wiederholt. Bei MaviSudoku hat jedes Rätsel genau eine Lösung, alles ist kostenlos und ohne Anmeldung.',
+    oyna: 'Spielen', ogren: 'Lernen', yazdir: 'Drucken', diller: 'Sprachen', gunluk: 'Sudoku des Tages', nasil: 'Wie spielt man Sudoku', kurallar: 'Sudoku-Regeln',
+    teknikler: 'Sudoku-Strategien', ipuclari: 'Sudoku-Tipps', pdf: 'Sudoku zum Ausdrucken', cocuk: 'Sudoku für Kinder', gizlilik: 'Datenschutz', cerezler: 'Cookies',
+    seviyeSudoku: (ad) => `Sudoku ${ad.toLowerCase()}`,
+  },
+};
