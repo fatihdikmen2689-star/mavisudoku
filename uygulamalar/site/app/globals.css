@@ -2109,3 +2109,7 @@ body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
 /* Rakip sohbeti kapattı: pencerede not, düğmede küçük işaret */
 .sohbet-not { margin: 6px 0 0; padding: 6px 10px; border-radius: 10px; background: #f1f4f9; color: #5b6b82; font-size: 13px; }
 .sohbet-rakip-kapali { font-size: 12px; margin-left: 2px; opacity: .8; }
+
+/* Madalya rehberinde sıra numarası yok (sira-puan listesinin sayacı kapanır) */
+.muc-rehber li { counter-increment: none; }
+.muc-rehber li::before { content: none; display: none; }

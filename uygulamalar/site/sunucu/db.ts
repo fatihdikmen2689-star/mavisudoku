@@ -279,6 +279,21 @@ async function ac(): Promise<Veritabani> {
       await vt.sorgu(`UPDATE y_oda o SET kazanan = m.oyuncu_id FROM y_mac m WHERE m.kod = o.kod AND m.kazandi AND o.kazanan IS NULL`);
     }
   } catch (e) { console.error('[mac-v1]', e); }
+  // Bir kerelik: geçmiş karşılaşmalardan hak edilmiş madalyalar (galibiyet sayısı, hızlı, hatasız, kalabalık masa)
+  try {
+    const md = await vt.sorgu<{ ad: string }>("INSERT INTO y_surum (ad) VALUES ('madalya_v1') ON CONFLICT DO NOTHING RETURNING ad");
+    if (md.length) {
+      await vt.sorgu(`INSERT INTO y_kazanim (oyuncu_id, kod)
+        SELECT m.oyuncu_id, 'madalya:' || e.ad FROM (SELECT oyuncu_id, count(*) AS g FROM y_mac WHERE kazandi GROUP BY oyuncu_id) m
+        JOIN (VALUES ('bronz', 10), ('gumus', 50), ('altin', 100)) AS e(ad, esik) ON m.g >= e.esik
+        ON CONFLICT DO NOTHING`);
+      await vt.sorgu(`INSERT INTO y_kazanim (oyuncu_id, kod)
+        SELECT DISTINCT oyuncu_id, 'madalya:hizli' FROM y_mac WHERE kazandi AND sure IS NOT NULL AND sure < 300
+        UNION SELECT DISTINCT oyuncu_id, 'madalya:hatasiz' FROM y_mac WHERE kazandi AND sure IS NOT NULL AND hata = 0
+        UNION SELECT DISTINCT oyuncu_id, 'madalya:kalabalik' FROM y_mac WHERE kazandi AND kisi >= 4
+        ON CONFLICT DO NOTHING`);
+    }
+  } catch (e) { console.error('[madalya-v1]', e); }
   // Saklama süreleri (gizlilik metniyle aynı): 2 yıl kullanılmayan oyuncular, 7 günden eski odalar
   try {
     await vt.sorgu("DELETE FROM y_oyuncu WHERE son_gorulme < now() - interval '2 years'");
