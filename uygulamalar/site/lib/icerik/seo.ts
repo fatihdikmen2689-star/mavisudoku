@@ -15,7 +15,7 @@ export function kurumVerisi() {
     '@id': `${site}/#kurum`,
     name: 'MaviSudoku',
     url: site,
-    logo: `${site}/simge/simge-512.png`,
+    logo: `${site}/simge/mavisudoku-512.png`,
     ...(INSTAGRAM ? { sameAs: [`https://www.instagram.com/${INSTAGRAM}/`] } : {}),
   };
 }

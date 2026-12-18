@@ -13,9 +13,9 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#FFFFFF',
     categories: ['games', 'puzzle', 'education'],
     icons: [
-      { src: '/simge/simge-192.png', sizes: '192x192', type: 'image/png' },
-      { src: '/simge/simge-512.png', sizes: '512x512', type: 'image/png' },
-      { src: '/simge/simge-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: '/simge/mavisudoku-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/simge/mavisudoku-512.png', sizes: '512x512', type: 'image/png' },
+      { src: '/simge/mavisudoku-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     shortcuts: [{ name: 'Günün sudokusu', url: '/gunluk-sudoku-oyna' }, { name: 'Kolay bulmaca', url: '/kolay-sudoku-oyna' }],
   };
