@@ -34,8 +34,8 @@ export function OyuncuProfili({ rumuz }: { rumuz: string }) {
   const ara = p.aramizda;
 
   return (
-    <div className="profil">
-      <section className="kart profil-kahraman">
+    <div className="profil oyuncu-genis">
+      <section className="kart profil-kahraman og-kahraman">
         <Avatar rumuz={p.rumuz} renk={p.renk} durum={p.durum} boyut={72} tur={amblemTuru(p.unvan.id, p.siraRozeti?.rozet.id)} />
         <div className="profil-kahraman-metin">
           <h2 className="h3 profil-ad">{p.rumuz}<MadalyaRozeti idler={p.madalyalar.map((m) => m.id)} /></h2>
@@ -58,8 +58,8 @@ export function OyuncuProfili({ rumuz }: { rumuz: string }) {
           {p.iliski === 'engelledin' && <button type="button" className="dugme dugme-gri" onClick={() => kisiAc(p.rumuz)}>Engelledin · yönet</button>}
         </div>
       )}
-      {!benUye && !misafir && <p className="kucuk">Arkadaş eklemek ve davet göndermek için <Link href="/giris?kayit=1">ücretsiz kaydol</Link>.</p>}
-      {mesaj && <p role="status" className="kucuk">{mesaj}</p>}
+      {!benUye && !misafir && <p className="kucuk og-not">Arkadaş eklemek ve davet göndermek için <Link href="/giris?kayit=1">ücretsiz kaydol</Link>.</p>}
+      {mesaj && <p role="status" className="kucuk og-not">{mesaj}</p>}
 
       <dl className="profil-sayilar profil-sayilar-3">
         <div><dt>Toplam puan</dt><dd>{p.puan.toLocaleString('tr-TR')}</dd></div>
@@ -68,7 +68,7 @@ export function OyuncuProfili({ rumuz }: { rumuz: string }) {
       </dl>
 
       {ara && (
-        <section className="kart profil-kart" aria-labelledby="ara-b">
+        <section className="kart profil-kart og-ara" aria-labelledby="ara-b">
           <div className="profil-baslik"><h3 id="ara-b">Aranızdaki mücadeleler</h3><span className="kucuk">{ara.sen + ara.o} maç</span></div>
           <div className="skor-buyuk"><span><small>Sen</small><b>{ara.sen}</b></span><i>–</i><span><small>{p.rumuz}</small><b>{ara.o}</b></span></div>
           <ul className="mac-liste">
@@ -86,7 +86,7 @@ export function OyuncuProfili({ rumuz }: { rumuz: string }) {
       <MadalyaRafi madalyalar={p.madalyalar} mac={p.mac} />
 
       {p.rozetler.length > 0 && (
-        <section className="kart profil-kart" aria-labelledby="rz-b">
+        <section className="kart profil-kart og-rozet" aria-labelledby="rz-b">
           <div className="profil-baslik"><h3 id="rz-b">Kazandığı rozetler</h3><span className="kucuk">{p.rozetler.length}</span></div>
           <ul className="rozet-izgara">
             {p.rozetler.map((r) => <li key={r.id} className="var" title={r.aciklama}><span className="rozet-simge" aria-hidden="true">{r.simge}</span><b>{r.ad}</b></li>)}

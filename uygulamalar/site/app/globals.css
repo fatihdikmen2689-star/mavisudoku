@@ -2349,3 +2349,30 @@ body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
 .mod-tek .mod-meyve { width: 24px; height: 24px; }
 .mod-tek:active { transform: scale(.94); }
 @media print { .mod-secici, .mod-tek { display: none !important; } }
+
+/* Başka oyuncunun profili: bilgisayarda geniş Bento düzeni (içerik aynı; telefon ve dar ekran değişmez) */
+@media (min-width: 900px) {
+  .profil.oyuncu-genis { max-width: none; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 16px; align-items: stretch; }
+  .oyuncu-genis > * { grid-column: span 12; min-width: 0; }
+  .oyuncu-genis > .og-kahraman { grid-column: span 8; order: 1; padding: 28px; gap: 22px; }
+  .oyuncu-genis:not(:has(> .profil-eylemler)) > .og-kahraman { grid-column: span 12; }
+  .oyuncu-genis > .og-kahraman .profil-ad { font-size: 30px; letter-spacing: -.02em; }
+  .oyuncu-genis > .og-kahraman .kisi-avatar, .oyuncu-genis > .og-kahraman .cerceve-avatar { width: 84px !important; height: 84px !important; }
+  .oyuncu-genis > .profil-eylemler { grid-column: span 4; order: 2; flex-direction: column; flex-wrap: nowrap; justify-content: center; gap: 12px; }
+  .oyuncu-genis > .profil-eylemler .dugme { flex: 0 0 auto; width: 100%; }
+  .oyuncu-genis > .og-not { order: 3; margin: -6px 0 0 !important; }
+  .oyuncu-genis > .profil-sayilar { order: 4; gap: 16px; }
+  .oyuncu-genis > .profil-sayilar > div { padding: 22px 24px; border-radius: 24px; }
+  .oyuncu-genis > .profil-sayilar dd { font-size: 30px; margin-top: 6px; }
+  .oyuncu-genis > .og-ara { order: 5; }
+  .oyuncu-genis > .pg-madalya { grid-column: span 6; order: 6; }
+  .oyuncu-genis > .pg-ozel { grid-column: span 6; order: 7; }
+  .oyuncu-genis > .og-rozet { grid-column: span 6; order: 8; }
+  .oyuncu-genis > .profil-gizlilik { order: 9; }
+  .oyuncu-genis > .og-ara, .oyuncu-genis > .og-rozet, .oyuncu-genis > .pg-madalya, .oyuncu-genis > .pg-ozel { border-radius: 28px; padding: 26px 28px; }
+  /* Aranızdaki mücadeleler varsa rozetlerle yan yana; yoksa rozetler madalyaların altına, özel başarılar iki satır boyunca sağda */
+  .oyuncu-genis:has(> .og-rozet) > .og-ara { grid-column: span 6; }
+  .oyuncu-genis:has(> .og-ara) > .og-rozet { order: 5; }
+  .oyuncu-genis:has(> .og-rozet):not(:has(> .og-ara)) > .pg-ozel { grid-row: span 2; }
+  .oyuncu-genis:not(:has(> .pg-madalya)):not(:has(> .og-ara)) > .og-rozet { grid-column: span 12; }
+}
