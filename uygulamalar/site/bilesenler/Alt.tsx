@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { CerezTercihi } from './CerezBandi.tsx';
 import { INSTAGRAM, INSTAGRAM_ADRESI } from '../lib/icerik/seo.ts';
+import { arayuz } from '../lib/dil/arayuz.ts';
+import { yol } from '../lib/dil/yollar.ts';
+import { ACIK_DILLER, DIL, type Dil } from '../lib/dil/ayar.ts';
 
 const SUTUNLAR: [string, [string, string][]][] = [
   ['Oyna', [['Günün sudokusu', '/gunluk-sudoku-oyna'], ['Kolay sudoku', '/kolay-sudoku-oyna'], ['Zor sudoku', '/zor-sudoku-oyna'], ['Kazık sudoku', '/kazik-sudoku-oyna'], ['Arkadaşınla oyna', '/arkadasinla-sudoku-oyna']]],
@@ -9,7 +12,60 @@ const SUTUNLAR: [string, [string, string][]][] = [
   ['MaviSudoku', [['Blog', '/sudoku-blog'], ['Puanlama', '/puanlama'], ['Hakkımızda', '/hakkimizda'], ['İletişim', '/iletisim'], ['Mini sudoku 4×4', '/4x4-sudoku-oyna'], ['Mini sudoku 6×6', '/6x6-sudoku-oyna']]],
 ];
 
-export function Alt() {
+/** Dil bağlantıları: her dilin ana sayfası (alt bilgide, bütün dillerde) */
+function DilBaglantilari({ dil }: { dil: Dil }) {
+  const diller: Dil[] = ['tr', ...ACIK_DILLER];
+  return (
+    <nav aria-label={arayuz(dil).alt.diller} className="alt-diller" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px', marginTop: 28 }}>
+      {diller.map((d) => <Link key={d} href={yol(d, { tur: 'ana' })} hrefLang={DIL[d].hreflang} lang={DIL[d].hreflang} aria-current={d === dil ? 'true' : undefined}>{DIL[d].ad}</Link>)}
+    </nav>
+  );
+}
+
+function DilAlt({ dil }: { dil: Dil }) {
+  const t = arayuz(dil), a = t.alt;
+  const sv = (s: 'kolay' | 'orta' | 'zor' | 'uzman' | 'ekstrem' | 'mini4' | 'mini6'): [string, string] => [s.startsWith('mini') ? `Sudoku ${t.seviye[s].ad.replace('Mini ', '')}` : a.seviyeSudoku(t.seviye[s].ad), yol(dil, { tur: 'seviye', seviye: s })];
+  const sutunlar: [string, [string, string][]][] = [
+    [a.oyna, [[a.gunluk, yol(dil, { tur: 'gunluk' })], sv('kolay'), sv('orta'), sv('zor'), sv('uzman'), sv('ekstrem')]],
+    [a.ogren, [[a.nasil, yol(dil, { tur: 'yazi', id: 'sudoku-nasil-oynanir' })], [a.kurallar, yol(dil, { tur: 'kurallar' })], [a.teknikler, yol(dil, { tur: 'ogren' })], [a.ipuclari, yol(dil, { tur: 'yazi', id: 'sudoku-ipuclari' })]]],
+    [a.yazdir, [[a.pdf, yol(dil, { tur: 'yazdir' })], [a.cocuk, yol(dil, { tur: 'cocuk' })], sv('mini4'), sv('mini6')]],
+  ];
+  return (
+    <footer className="alt">
+      <div className="kap">
+        <p className="alt-not">{a.not}</p>
+        <div className="alt-sutunlar">
+          {sutunlar.map(([bas, baglar]) => (
+            <nav key={bas} aria-label={bas}>
+              <b>{bas}</b>
+              {baglar.map(([ad, href]) => <Link key={href} href={href}>{ad}</Link>)}
+            </nav>
+          ))}
+        </div>
+        <DilBaglantilari dil={dil} />
+        <div className="alt-son">
+          <span className="alt-sol">
+            <span>© {new Date().getFullYear()} MaviSudoku. {t.genel.hakSakli}</span>
+            {INSTAGRAM_ADRESI && (
+              <a href={INSTAGRAM_ADRESI} target="_blank" rel="noopener" className="alt-instagram" aria-label={t.genel.instagram(INSTAGRAM)}>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>
+                <span>@{INSTAGRAM}</span>
+              </a>
+            )}
+          </span>
+          <nav aria-label={t.genel.yasal}>
+            <Link href={yol(dil, { tur: 'gizlilik' })}>{a.gizlilik}</Link>
+            <Link href={yol(dil, { tur: 'cerezler' })}>{a.cerezler}</Link>
+            <CerezTercihi dil={dil} />
+          </nav>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export function Alt({ dil = 'tr' }: { dil?: Dil }) {
+  if (dil !== 'tr') return <DilAlt dil={dil} />;
   return (
     <footer className="alt">
       <div className="kap">
@@ -24,6 +80,7 @@ export function Alt() {
             </nav>
           ))}
         </div>
+        {ACIK_DILLER.length > 0 && <DilBaglantilari dil="tr" />}
         <div className="alt-son">
           <span className="alt-sol">
             <span>© {new Date().getFullYear()} MaviSudoku. Tüm hakları saklıdır.</span>

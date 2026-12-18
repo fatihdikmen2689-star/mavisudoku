@@ -8,10 +8,29 @@ import type { Duzen } from './izgara.ts';
 export interface IpucuAdimi { baslik: string; metin: string; vurgu: number[]; engel?: number[]; hedefGoster?: boolean }
 export interface IpucuPlani { hucre: number; rakam: number; teknik: 'son' | 'tek' | 'gizli' | 'ac'; adimlar: IpucuAdimi[] }
 
-const BIRIM_ADI = ['satırı', 'sütunu', 'kutuyu'] as const;
-const BIRIM_YONELME = ['satıra', 'sütuna', 'kutuya'] as const;
+/** İpucu metinleri; site başka dillerde kendi kalıbını verir (varsayılan Türkçe) */
+export interface IpucuMetinleri {
+  sonBos: string; tekAday: string; gizliTekli: string; ipucu: string;
+  birimAdi: readonly string[]; birimYonelme: readonly string[];
+  son1: (birim: string) => string; son2: (v: number) => string;
+  tek1: string; tek2: (varOlan: string, v: number) => string;
+  gizli1: (yon: string, v: number) => string; gizli2: (v: number) => string;
+  ac: (v: number) => string;
+}
 
-export function ipucuPlani(bulmaca: number[], girilen: number[], cozum: number[], d: Duzen, _secili = -1, rastgele: () => number = Math.random): IpucuPlani | null {
+export const IPUCU_TURKCE: IpucuMetinleri = {
+  sonBos: 'Son Boş Hücre', tekAday: 'Tek Aday', gizliTekli: 'Gizli Tekli', ipucu: 'İpucu',
+  birimAdi: ['satırı', 'sütunu', 'kutuyu'], birimYonelme: ['satıra', 'sütuna', 'kutuya'],
+  son1: (b) => `Haydi **bu ${b}** inceleyelim`,
+  son2: (v) => `Sadece bir boş hücre kaldı ve **${v}**, bu hücreye yerleştirilebilecek tek sayıdır`,
+  tek1: 'Bu hücrenin **satırına, sütununa ve kutusuna** bakalım',
+  tek2: (x, v) => `${x} zaten var. Bu hücreye gelebilecek **tek rakam ${v}**`,
+  gizli1: (y, v) => `Bu ${y} bakalım: **${v}** nereye gelebilir?`,
+  gizli2: (v) => `Diğer boş hücrelerin satırında, sütununda ya da kutusunda zaten ${v} var. **${v} yalnızca bu hücreye** gelebilir`,
+  ac: (v) => `Burada ileri bir teknik gerekiyor. Bu hücreyi senin için açalım: **${v}**`,
+};
+
+export function ipucuPlani(bulmaca: number[], girilen: number[], cozum: number[], d: Duzen, _secili = -1, rastgele: () => number = Math.random, m: IpucuMetinleri = IPUCU_TURKCE): IpucuPlani | null {
   const sec1 = <T,>(a: T[]): T => a[Math.floor(rastgele() * a.length)];
   const n = d.n;
   const deger = bulmaca.map((v, i) => v || (girilen[i] === cozum[i] ? girilen[i] : 0));
@@ -33,8 +52,8 @@ export function ipucuPlani(bulmaca: number[], girilen: number[], cozum: number[]
     return {
       hucre: sec.i, rakam: v, teknik: 'son',
       adimlar: [
-        { baslik: 'Son Boş Hücre', metin: `Haydi **bu ${BIRIM_ADI[t]}** inceleyelim`, vurgu: d.birimler[sec.k] },
-        { baslik: 'Son Boş Hücre', metin: `Sadece bir boş hücre kaldı ve **${v}**, bu hücreye yerleştirilebilecek tek sayıdır`, vurgu: d.birimler[sec.k], hedefGoster: true },
+        { baslik: m.sonBos, metin: m.son1(m.birimAdi[t]), vurgu: d.birimler[sec.k] },
+        { baslik: m.sonBos, metin: m.son2(v), vurgu: d.birimler[sec.k], hedefGoster: true },
       ],
     };
   }
@@ -50,8 +69,8 @@ export function ipucuPlani(bulmaca: number[], girilen: number[], cozum: number[]
       return {
         hucre: i, rakam: a[0], teknik: 'tek',
         adimlar: [
-          { baslik: 'Tek Aday', metin: 'Bu hücrenin **satırına, sütununa ve kutusuna** bakalım', vurgu: [i, ...komsu] },
-          { baslik: 'Tek Aday', metin: `${varOlan.join(', ')} zaten var. Bu hücreye gelebilecek **tek rakam ${a[0]}**`, vurgu: [i, ...komsu.filter((j) => deger[j])], hedefGoster: true },
+          { baslik: m.tekAday, metin: m.tek1, vurgu: [i, ...komsu] },
+          { baslik: m.tekAday, metin: m.tek2(varOlan.join(', '), a[0]), vurgu: [i, ...komsu.filter((j) => deger[j])], hedefGoster: true },
         ],
       };
     }
@@ -77,8 +96,8 @@ export function ipucuPlani(bulmaca: number[], girilen: number[], cozum: number[]
     return {
       hucre: sec.i, rakam: sec.v, teknik: 'gizli',
       adimlar: [
-        { baslik: 'Gizli Tekli', metin: `Bu ${BIRIM_YONELME[t]} bakalım: **${sec.v}** nereye gelebilir?`, vurgu: b, engel: [...engel] },
-        { baslik: 'Gizli Tekli', metin: `Diğer boş hücrelerin satırında, sütununda ya da kutusunda zaten ${sec.v} var. **${sec.v} yalnızca bu hücreye** gelebilir`, vurgu: b, engel: [...engel], hedefGoster: true },
+        { baslik: m.gizliTekli, metin: m.gizli1(m.birimYonelme[t], sec.v), vurgu: b, engel: [...engel] },
+        { baslik: m.gizliTekli, metin: m.gizli2(sec.v), vurgu: b, engel: [...engel], hedefGoster: true },
       ],
     };
   }
@@ -87,7 +106,7 @@ export function ipucuPlani(bulmaca: number[], girilen: number[], cozum: number[]
   const i = sec1(bos);
   return {
     hucre: i, rakam: cozum[i], teknik: 'ac',
-    adimlar: [{ baslik: 'İpucu', metin: `Burada ileri bir teknik gerekiyor. Bu hücreyi senin için açalım: **${cozum[i]}**`, vurgu: [i], hedefGoster: true }],
+    adimlar: [{ baslik: m.ipucu, metin: m.ac(cozum[i]), vurgu: [i], hedefGoster: true }],
   };
 }
 

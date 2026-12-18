@@ -2,6 +2,9 @@
 import Link from 'next/link';
 import { SEVIYE, SEVIYE_SIRASI, oynaYolu } from '../lib/seviye.ts';
 import { ldMetni, yolVerisi } from '../lib/icerik/seo.ts';
+import { arayuz } from '../lib/dil/arayuz.ts';
+import { yol as dilYolu } from '../lib/dil/yollar.ts';
+import type { Dil } from '../lib/dil/ayar.ts';
 
 export function SeviyeListesi() {
   return (
@@ -26,16 +29,18 @@ const KARO: { zemin: string; acik: boolean }[] = [
   { zemin: '#5895E2', acik: false }, { zemin: '#2B7BDC', acik: false }, { zemin: '#0066D6', acik: false }, { zemin: '#0B3F86', acik: false },
 ];
 
-export function SeviyeKarolari() {
+export function SeviyeKarolari({ dil = 'tr' }: { dil?: Dil }) {
+  const t = arayuz(dil);
+  const SEVIYE = t.seviye;
   return (
     <ol className="sv-karolar">
       {SEVIYE_SIRASI.map((s, k) => (
         <li key={s}>
-          <Link href={oynaYolu(s)} className={`sv-karo gorun${KARO[k].acik ? '' : ' koyu'}`} style={{ background: KARO[k].zemin }}>
+          <Link href={dilYolu(dil, { tur: 'seviye', seviye: s })} className={`sv-karo gorun${KARO[k].acik ? '' : ' koyu'}`} style={{ background: KARO[k].zemin }}>
             <span className="sv-karo-ust"><span>0{k + 1}</span><span>{SEVIYE[s].sure}</span></span>
             <b>{SEVIYE[s].ad}</b>
             <span className="sv-karo-alt">{SEVIYE[s].teknik}</span>
-            <span className="sv-karo-ok" aria-hidden="true">Oyna ›</span>
+            <span className="sv-karo-ok" aria-hidden="true">{t.genel.oyna}</span>
           </Link>
         </li>
       ))}
@@ -47,23 +52,24 @@ const soru = (x: { s: string; c: string }) => (
   <details key={x.s}><summary>{x.s}<span className="sss-isaret" aria-hidden="true" /></summary><p>{x.c}</p></details>
 );
 
-export function Sss({ sorular, baslik = 'Sık sorulanlar.', alt = 'Aradığını bulamazsan bize yaz.', ilk = 4 }: { sorular: { s: string; c: string }[]; baslik?: string; alt?: string; ilk?: number }) {
+export function Sss({ sorular, baslik, alt, ilk = 4, dil = 'tr' }: { sorular: { s: string; c: string }[]; baslik?: string; alt?: string; ilk?: number; dil?: Dil }) {
+  const m = arayuz(dil).sss;
   return (
     <section className="bolum" aria-labelledby="sss" style={{ paddingTop: 72, paddingBottom: 72 }}>
       <div className="kap sss-duzen">
         <div className="sss-sol">
-          <h2 id="sss" className="h2">{baslik}</h2>
-          <p className="orta-metin" style={{ marginTop: 12 }}>{alt}</p>
+          <h2 id="sss" className="h2">{baslik ?? m.baslik}</h2>
+          <p className="orta-metin" style={{ marginTop: 12 }}>{alt ?? m.alt}</p>
           <div className="dugmeler" style={{ marginTop: 20, gap: 20 }}>
-            <Link href="/sudoku-taktikleri/sudoku-nasil-oynanir" className="bag">Sudoku nasıl oynanır</Link>
-            <Link href="/iletisim" className="bag">İletişim</Link>
+            <Link href={dilYolu(dil, { tur: 'yazi', id: 'sudoku-nasil-oynanir' })} className="bag">{m.nasil}</Link>
+            {dil === 'tr' && <Link href="/iletisim" className="bag">{m.iletisim}</Link>}
           </div>
         </div>
         <div className="sss">
           {sorular.slice(0, ilk).map(soru)}
           {sorular.length > ilk && (
             <details className="sss-daha">
-              <summary><span className="kapali">Diğer sorular ({sorular.length - ilk})</span><span className="acik">Daha az göster</span></summary>
+              <summary><span className="kapali">{m.diger(sorular.length - ilk)}</span><span className="acik">{m.dahaAz}</span></summary>
               {sorular.slice(ilk).map(soru)}
             </details>
           )}
@@ -74,10 +80,10 @@ export function Sss({ sorular, baslik = 'Sık sorulanlar.', alt = 'Aradığını
 }
 
 /** Sayfa başlığı: içerik yolu, H1 ve açıklama */
-export function SayfaBasi({ yol, baslik, aciklama, ust, children }: { yol: [string, string][]; baslik: React.ReactNode; aciklama?: React.ReactNode; ust?: string; children?: React.ReactNode }) {
+export function SayfaBasi({ yol, baslik, aciklama, ust, children, dil = 'tr' }: { yol: [string, string][]; baslik: React.ReactNode; aciklama?: React.ReactNode; ust?: string; children?: React.ReactNode; dil?: Dil }) {
   return (
     <header className="sayfa-bas">
-      <nav aria-label="Konum" className="ekmek">
+      <nav aria-label={arayuz(dil).genel.konum} className="ekmek">
         {yol.map(([ad, href], k) => (
           <span key={href} style={{ display: 'contents' }}>
             {k > 0 && <span aria-hidden="true">/</span>}

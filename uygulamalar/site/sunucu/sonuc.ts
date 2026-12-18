@@ -41,11 +41,13 @@ export async function sonucKaydet(oyuncuId: string, g: SonucGirdisi): Promise<So
 export interface SiraSatiri { sira: number; rumuz: string; puan: number; sure?: number; cozulen?: number; ben: boolean }
 export type SiralamaTuru = 'gun' | 'hafta' | 'tum';
 
-export async function siralama(tur: SiralamaTuru, oyuncuId: string | null, limit = 20): Promise<{ satirlar: SiraSatiri[]; ben: SiraSatiri | null; toplam: number }> {
+/** gun: günlük sıralamanın günü (bugün ya da dün; başka diller kendi saat dilimlerinde bir gün geride olabilir) */
+export async function siralama(tur: SiralamaTuru, oyuncuId: string | null, limit = 20, gun?: string): Promise<{ satirlar: SiraSatiri[]; ben: SiraSatiri | null; toplam: number }> {
   const vt = await veritabani();
   let alt: string; const p: (string | number)[] = [];
   if (tur === 'gun') {
-    p.push(`gun:${gunAnahtari()}`);
+    const bugun = gunAnahtari(), dun = gunAnahtari(new Date(Date.now() - 86_400_000));
+    p.push(`gun:${gun === dun ? dun : bugun}`);
     alt = `SELECT s.oyuncu_id, o.rumuz, s.puan, s.sure, 1 AS cozulen FROM y_sonuc s JOIN y_oyuncu o ON o.id = s.oyuncu_id WHERE s.kimlik = $1`;
   } else {
     const kosul = tur === 'hafta' ? `WHERE s.olusturma > now() - interval '7 days'` : '';

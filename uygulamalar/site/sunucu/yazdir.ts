@@ -6,7 +6,7 @@ import { bulmacaUret } from '@mavisudoku/motor';
 
 export type CocukBoyut = 4 | 6 | 9;
 /** adet: toplam bulmaca (1–EN_FAZLA_ADET) */
-export interface YazdirAyari { boyut: CocukBoyut; adet: number; tohum: number }
+export interface YazdirAyari { boyut: CocukBoyut; adet: number; tohum: number; dil?: PdfDili }
 export const EN_FAZLA_ADET = 12;
 
 /** Günün tohumu: Türkiye tarihine göre her gün yeni bulmacalar (gün içinde herkese aynı) */
@@ -97,7 +97,7 @@ function izgaraCiz(sayfa: PDFPage, x: number, yUst: number, kenar: number, b: Co
   }
 }
 
-function ustBilgi(sayfa: PDFPage, f: { normal: PDFFont; kalin: PDFFont }, boyut: CocukBoyut | string, baslik: string) {
+function ustBilgi(sayfa: PDFPage, f: { normal: PDFFont; kalin: PDFFont }, boyut: CocukBoyut | string, baslik: string, m: PdfMetni = PDF_METIN.tr) {
   const y = A4.y - KENAR - 18;
   // Logo: açıktan koyuya mavi kareler
   const RENK: [number, number, number][] = [[175, 203, 242], [132, 177, 235], [88, 149, 226], [43, 123, 220], [0, 102, 214]];
@@ -107,7 +107,7 @@ function ustBilgi(sayfa: PDFPage, f: { normal: PDFFont; kalin: PDFFont }, boyut:
     sayfa.drawRectangle({ x: lx + c * 23 * u, y: ly + (2 - r) * 23 * u, width: 20 * u, height: 20 * u, color: rgb(R / 255, G / 255, B / 255) });
   }
   sayfa.drawText('MaviSudoku', { x: KENAR + 22, y, size: 15, font: f.kalin, color: LACIVERT });
-  const sag = typeof boyut === 'string' ? boyut : boyut === 9 ? 'Büyük çocuklar için 9×9 sudoku' : `Çocuklar için ${boyut}×${boyut} sudoku`;
+  const sag = typeof boyut === 'string' ? boyut : boyut === 9 ? m.buyukCocuk : m.cocukBaslik(boyut);
   sayfa.drawText(sag, { x: A4.g - KENAR - f.normal.widthOfTextAtSize(sag, 10.5), y: y + 2, size: 10.5, font: f.normal, color: SOLUK });
   sayfa.drawLine({ start: { x: KENAR, y: y - 12 }, end: { x: A4.g - KENAR, y: y - 12 }, thickness: 0.8, color: INCE });
   sayfa.drawText(baslik, { x: KENAR, y: y - 38, size: 15, font: f.kalin, color: LACIVERT });
@@ -121,6 +121,7 @@ function altBilgi(sayfa: PDFPage, f: { normal: PDFFont }, no: number, toplam: nu
 
 export async function cocukPdf(ayar: YazdirAyari): Promise<Uint8Array> {
   const { boyut } = ayar;
+  const m = PDF_METIN[ayar.dil ?? 'tr'];
   const adet = Math.min(EN_FAZLA_ADET, Math.max(1, Math.floor(ayar.adet) || 1));
   const basina = SAYFA_BASI[boyut];
   const bulmacalar = cocukBulmacalari(boyut, adet, ayar.tohum);
@@ -130,22 +131,22 @@ export async function cocukPdf(ayar: YazdirAyari): Promise<Uint8Array> {
   pdf.registerFontkit(fontkit);
   const ham = fontlar();
   const f = { normal: await pdf.embedFont(ham.normal, { subset: true }), kalin: await pdf.embedFont(ham.kalin, { subset: true }) };
-  pdf.setTitle(`MaviSudoku · Çocuklar için ${boyut}×${boyut} sudoku`);
+  pdf.setTitle(`MaviSudoku · ${m.cocukBaslik(boyut)}`);
   pdf.setAuthor('MaviSudoku');
-  pdf.setSubject('Yazdırılabilir çocuk sudokusu');
-  pdf.setLanguage('tr-TR');
+  pdf.setSubject(m.cocukKonu);
+  pdf.setLanguage(m.yerel);
   pdf.setCreator('mavisudoku.com');
 
   const cevapBasina = boyut === 4 ? 20 : boyut === 6 ? 12 : 6;
   const cevapSayfasi = Math.ceil(bulmacalar.length / cevapBasina);
   const toplam = sayfaSayisi + cevapSayfasi;
-  const rakamlar = boyut === 4 ? '1, 2, 3 ve 4' : boyut === 6 ? '1, 2, 3, 4, 5 ve 6' : '1’den 9’a kadar bütün';
+  const rakamlar = m.rakamlar(boyut);
 
   // Bulmaca sayfaları
   for (let s = 0; s < sayfaSayisi; s++) {
     const sayfa = pdf.addPage([A4.g, A4.y]);
-    ustBilgi(sayfa, f, boyut, 'Adın: ______________________          Tarih: ______________');
-    const talimat = `Her satıra, her sütuna ve kalın çizgili her kutuya ${rakamlar} rakamlarını birer kez yaz.`;
+    ustBilgi(sayfa, f, boyut, m.adTarih, m);
+    const talimat = m.talimatCocuk(rakamlar);
     sayfa.drawText(talimat, { x: KENAR, y: A4.y - KENAR - 78, size: 11, font: f.normal, color: SOLUK, maxWidth: A4.g - 2 * KENAR });
     const sutun = boyut === 9 ? 1 : 2, satir = basina / sutun;
     const alanUst = A4.y - KENAR - 100, alanAlt = 56;
@@ -158,7 +159,7 @@ export async function cocukPdf(ayar: YazdirAyari): Promise<Uint8Array> {
       const cx = KENAR + (j % sutun) * hucreG + hucreG / 2;
       const ust = alanUst - Math.floor(j / sutun) * hucreY - 6;
       const x = cx - kenar / 2;
-      const baslik = `Bulmaca ${idx + 1}`;
+      const baslik = m.bulmaca(idx + 1);
       sayfa.drawText(baslik, { x, y: ust - 12, size: 12, font: f.kalin, color: LACIVERT });
       // Çözünce boyanacak büyük yıldız
       const yx = x + f.kalin.widthOfTextAtSize(baslik, 12) + 14;
@@ -167,14 +168,14 @@ export async function cocukPdf(ayar: YazdirAyari): Promise<Uint8Array> {
       for (let k = 0; k < 3; k++) yildizCiz(sayfa, x + kenar - 40 + k * 15, ust - 8, 6, k < y);
       izgaraCiz(sayfa, x, ust - 22, kenar, b, f, false);
     }
-    altBilgi(sayfa, f, s + 1, toplam, 'mavisudoku.com  ·  Çözünce büyük yıldızı boya  ·  Küçük yıldızlar zorluk  ·  Cevaplar sonda');
+    altBilgi(sayfa, f, s + 1, toplam, m.altCocuk);
   }
 
   // Cevap anahtarı
   for (let s = 0; s < cevapSayfasi; s++) {
     const sayfa = pdf.addPage([A4.g, A4.y]);
-    ustBilgi(sayfa, f, boyut, 'Cevap anahtarı');
-    sayfa.drawText('Mavi rakamlar çocuğun yazması gereken rakamlardır.', { x: KENAR, y: A4.y - KENAR - 78, size: 11, font: f.normal, color: SOLUK });
+    ustBilgi(sayfa, f, boyut, m.cevap, m);
+    sayfa.drawText(m.cevapCocuk, { x: KENAR, y: A4.y - KENAR - 78, size: 11, font: f.normal, color: SOLUK });
     const sutun = boyut === 4 ? 4 : boyut === 6 ? 3 : 2, satir = cevapBasina / sutun;
     const alanUst = A4.y - KENAR - 98, alanAlt = 50;
     const hucreG = (A4.g - 2 * KENAR) / sutun, hucreY = (alanUst - alanAlt) / satir;
@@ -188,7 +189,7 @@ export async function cocukPdf(ayar: YazdirAyari): Promise<Uint8Array> {
       sayfa.drawText(`${idx + 1}`, { x, y: ust - 11, size: 10, font: f.kalin, color: LACIVERT });
       izgaraCiz(sayfa, x, ust - 16, kenar, b, f, true);
     }
-    altBilgi(sayfa, f, sayfaSayisi + s + 1, toplam, 'mavisudoku.com  ·  Daha fazla bulmaca için siteyi ziyaret edin');
+    altBilgi(sayfa, f, sayfaSayisi + s + 1, toplam, m.altCevapCocuk);
   }
   return pdf.save();
 }
@@ -199,6 +200,52 @@ export async function cocukPdf(ayar: YazdirAyari): Promise<Uint8Array> {
 export const PDF_SEVIYELERI = ['kolay', 'orta', 'zor', 'uzman', 'usta'] as const;
 export type PdfSeviye = (typeof PDF_SEVIYELERI)[number];
 export const PDF_SEVIYE_AD: Record<PdfSeviye, string> = { kolay: 'Kolay', orta: 'Orta', zor: 'Zor', uzman: 'Uzman', usta: 'Usta' };
+
+/** PDF metinleri: dil başına */
+interface PdfMetni {
+  yerel: string;
+  cocukBaslik: (b: number) => string; buyukCocuk: string; cocukKonu: string;
+  rakamlar: (b: number) => string; adTarih: string; talimatCocuk: (r: string) => string; bulmaca: (k: number) => string;
+  altCocuk: string; cevap: string; cevapCocuk: string; altCevapCocuk: string;
+  seviyeAd: Record<PdfSeviye, string>; seviyeBaslik: (ad: string) => string; seviyeKonu: (ad: string) => string; sudoku: (ad: string) => string;
+  talimat: string; sure: string; altSeviye: string; cevapSeviye: string; altCevap: string;
+}
+const PDF_METIN: Record<PdfDili, PdfMetni> = {
+  tr: {
+    yerel: 'tr-TR',
+    cocukBaslik: (b) => `Çocuklar için ${b}×${b} sudoku`, buyukCocuk: 'Büyük çocuklar için 9×9 sudoku', cocukKonu: 'Yazdırılabilir çocuk sudokusu',
+    rakamlar: (b) => (b === 4 ? '1, 2, 3 ve 4' : b === 6 ? '1, 2, 3, 4, 5 ve 6' : '1’den 9’a kadar bütün'),
+    adTarih: 'Adın: ______________________          Tarih: ______________',
+    talimatCocuk: (r) => `Her satıra, her sütuna ve kalın çizgili her kutuya ${r} rakamlarını birer kez yaz.`,
+    bulmaca: (k) => `Bulmaca ${k}`,
+    altCocuk: 'mavisudoku.com  ·  Çözünce büyük yıldızı boya  ·  Küçük yıldızlar zorluk  ·  Cevaplar sonda',
+    cevap: 'Cevap anahtarı', cevapCocuk: 'Mavi rakamlar çocuğun yazması gereken rakamlardır.', altCevapCocuk: 'mavisudoku.com  ·  Daha fazla bulmaca için siteyi ziyaret edin',
+    seviyeAd: { kolay: 'Kolay', orta: 'Orta', zor: 'Zor', uzman: 'Uzman', usta: 'Usta' },
+    seviyeBaslik: (ad) => `${ad} sudoku (yazdırılabilir)`, seviyeKonu: (ad) => `${ad} seviye yazdırılabilir sudoku, cevap anahtarlı`, sudoku: (ad) => `${ad} sudoku`,
+    talimat: 'Her satıra, her sütuna ve her 3×3 kutuya 1’den 9’a kadar rakamları birer kez yaz.', sure: 'Süre: ________',
+    altSeviye: 'mavisudoku.com  ·  Ekranda oynamak ve süreni sıralamada görmek için siteyi ziyaret et  ·  Cevaplar sonda',
+    cevapSeviye: 'Mavi rakamlar boş hücrelere gelen rakamlardır.', altCevap: 'mavisudoku.com  ·  Her gün yeni bulmacalar',
+  },
+  es: {
+    yerel: 'es-ES',
+    cocukBaslik: (b) => `Sudoku ${b}×${b} para niños`, buyukCocuk: 'Sudoku 9×9 para niños mayores', cocukKonu: 'Sudoku para niños para imprimir',
+    rakamlar: (b) => (b === 4 ? 'los números 1, 2, 3 y 4' : b === 6 ? 'los números 1, 2, 3, 4, 5 y 6' : 'todos los números del 1 al 9'),
+    adTarih: 'Nombre: ______________________          Fecha: ______________',
+    talimatCocuk: (r) => `Escribe ${r} una sola vez en cada fila, en cada columna y en cada caja de borde grueso.`,
+    bulmaca: (k) => `Sudoku ${k}`,
+    altCocuk: 'mavisudoku.com  ·  Al terminar, colorea la estrella grande  ·  Las estrellas pequeñas indican la dificultad  ·  Soluciones al final',
+    cevap: 'Soluciones', cevapCocuk: 'Los números azules son los que tiene que escribir el niño.', altCevapCocuk: 'mavisudoku.com  ·  Más sudokus en la web',
+    seviyeAd: { kolay: 'Fácil', orta: 'Medio', zor: 'Difícil', uzman: 'Experto', usta: 'Maestro' },
+    seviyeBaslik: (ad) => `Sudoku ${ad.toLowerCase()} para imprimir`, seviyeKonu: (ad) => `Sudoku nivel ${ad.toLowerCase()} para imprimir, con soluciones`, sudoku: (ad) => `Sudoku ${ad.toLowerCase()}`,
+    talimat: 'Escribe los números del 1 al 9 una sola vez en cada fila, en cada columna y en cada caja de 3×3.', sure: 'Tiempo: ________',
+    altSeviye: 'mavisudoku.com  ·  Juega en pantalla y compara tu tiempo en la clasificación  ·  Soluciones al final',
+    cevapSeviye: 'Los números azules son los que van en las casillas vacías.', altCevap: 'mavisudoku.com  ·  Sudokus nuevos cada día',
+  },
+};
+
+export type PdfDili = 'tr' | 'es';
+export const pdfDiliMi = (x: string | null): x is PdfDili => x === 'tr' || x === 'es';
+
 export const pdfSeviyeMi = (s: string | null): s is PdfSeviye => !!s && (PDF_SEVIYELERI as readonly string[]).includes(s);
 export const SEVIYE_PDF_EN_FAZLA = 12;
 
@@ -215,8 +262,9 @@ export function seviyeBulmacalari(seviye: PdfSeviye, adet: number, tohum: number
   return liste.sort((a, b) => b.ipucu - a.ipucu);
 }
 
-export async function seviyePdf(ayar: { seviye: PdfSeviye; adet: number; tohum: number }): Promise<Uint8Array> {
-  const ad = PDF_SEVIYE_AD[ayar.seviye];
+export async function seviyePdf(ayar: { seviye: PdfSeviye; adet: number; tohum: number; dil?: PdfDili }): Promise<Uint8Array> {
+  const m = PDF_METIN[ayar.dil ?? 'tr'];
+  const ad = m.seviyeAd[ayar.seviye];
   const adet = Math.min(SEVIYE_PDF_EN_FAZLA, Math.max(1, Math.floor(ayar.adet) || 1));
   const bulmacalar = seviyeBulmacalari(ayar.seviye, adet, ayar.tohum);
   const basina = 4, cevapBasina = 6;
@@ -228,17 +276,17 @@ export async function seviyePdf(ayar: { seviye: PdfSeviye; adet: number; tohum: 
   pdf.registerFontkit(fontkit);
   const ham = fontlar();
   const f = { normal: await pdf.embedFont(ham.normal, { subset: true }), kalin: await pdf.embedFont(ham.kalin, { subset: true }) };
-  pdf.setTitle(`MaviSudoku · ${ad} sudoku (yazdırılabilir)`);
+  pdf.setTitle(`MaviSudoku · ${m.seviyeBaslik(ad)}`);
   pdf.setAuthor('MaviSudoku');
-  pdf.setSubject(`${ad} seviye yazdırılabilir sudoku, cevap anahtarlı`);
-  pdf.setLanguage('tr-TR');
+  pdf.setSubject(m.seviyeKonu(ad));
+  pdf.setLanguage(m.yerel);
   pdf.setCreator('mavisudoku.com');
-  const sag = `${ad} sudoku · 9×9`;
+  const sag = `${m.sudoku(ad)} · 9×9`;
 
   for (let s = 0; s < sayfaSayisi; s++) {
     const sayfa = pdf.addPage([A4.g, A4.y]);
-    ustBilgi(sayfa, f, sag, `${ad} sudoku`);
-    sayfa.drawText('Her satıra, her sütuna ve her 3×3 kutuya 1’den 9’a kadar rakamları birer kez yaz.', { x: KENAR, y: A4.y - KENAR - 78, size: 10.5, font: f.normal, color: SOLUK, maxWidth: A4.g - 2 * KENAR });
+    ustBilgi(sayfa, f, sag, m.sudoku(ad), m);
+    sayfa.drawText(m.talimat, { x: KENAR, y: A4.y - KENAR - 78, size: 10.5, font: f.normal, color: SOLUK, maxWidth: A4.g - 2 * KENAR });
     const sutun = 2, satir = 2;
     const alanUst = A4.y - KENAR - 100, alanAlt = 56;
     const hucreG = (A4.g - 2 * KENAR) / sutun, hucreY = (alanUst - alanAlt) / satir;
@@ -249,17 +297,17 @@ export async function seviyePdf(ayar: { seviye: PdfSeviye; adet: number; tohum: 
       if (!b) break;
       const x = KENAR + (j % sutun) * hucreG + (hucreG - kenar) / 2;
       const ust = alanUst - Math.floor(j / sutun) * hucreY - 4;
-      sayfa.drawText(`Bulmaca ${idx + 1}`, { x, y: ust - 12, size: 11.5, font: f.kalin, color: LACIVERT });
-      const sure = 'Süre: ________';
+      sayfa.drawText(m.bulmaca(idx + 1), { x, y: ust - 12, size: 11.5, font: f.kalin, color: LACIVERT });
+      const sure = m.sure;
       sayfa.drawText(sure, { x: x + kenar - f.normal.widthOfTextAtSize(sure, 10), y: ust - 12, size: 10, font: f.normal, color: SOLUK });
       izgaraCiz(sayfa, x, ust - 20, kenar, b, f, false);
     }
-    altBilgi(sayfa, f, s + 1, toplam, 'mavisudoku.com  ·  Ekranda oynamak ve süreni sıralamada görmek için siteyi ziyaret et  ·  Cevaplar sonda');
+    altBilgi(sayfa, f, s + 1, toplam, m.altSeviye);
   }
   for (let s = 0; s < cevapSayfasi; s++) {
     const sayfa = pdf.addPage([A4.g, A4.y]);
-    ustBilgi(sayfa, f, sag, 'Cevap anahtarı');
-    sayfa.drawText('Mavi rakamlar boş hücrelere gelen rakamlardır.', { x: KENAR, y: A4.y - KENAR - 78, size: 10.5, font: f.normal, color: SOLUK });
+    ustBilgi(sayfa, f, sag, m.cevap, m);
+    sayfa.drawText(m.cevapSeviye, { x: KENAR, y: A4.y - KENAR - 78, size: 10.5, font: f.normal, color: SOLUK });
     const sutun = 2, satir = 3;
     const alanUst = A4.y - KENAR - 98, alanAlt = 50;
     const hucreG = (A4.g - 2 * KENAR) / sutun, hucreY = (alanUst - alanAlt) / satir;
@@ -273,7 +321,7 @@ export async function seviyePdf(ayar: { seviye: PdfSeviye; adet: number; tohum: 
       sayfa.drawText(`${idx + 1}`, { x, y: ust - 11, size: 10, font: f.kalin, color: LACIVERT });
       izgaraCiz(sayfa, x, ust - 16, kenar, b, f, true);
     }
-    altBilgi(sayfa, f, sayfaSayisi + s + 1, toplam, 'mavisudoku.com  ·  Her gün yeni bulmacalar');
+    altBilgi(sayfa, f, sayfaSayisi + s + 1, toplam, m.altCevap);
   }
   return pdf.save();
 }

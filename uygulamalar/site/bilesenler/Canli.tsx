@@ -3,22 +3,25 @@
 import { useEffect, useState } from 'react';
 import { istatistikOku, type Istatistik } from '../lib/kayit.ts';
 import { sureMetni, gunAnahtari } from '../lib/tarih.ts';
+import { arayuz } from '../lib/dil/arayuz.ts';
+import { DIL, type Dil } from '../lib/dil/ayar.ts';
 
-function kalanSaniye() {
-  const s = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date());
+function kalanSaniye(tz: string) {
+  const s = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date());
   const [h, m, sn] = s.split(':').map(Number);
   return 86400 - (h * 3600 + m * 60 + sn);
 }
 const iki = (x: number) => String(x).padStart(2, '0');
 
-/** Yeni günün bulmacasına kalan süre (TSİ gece yarısı) */
-export function GeriSayim() {
+/** Yeni günün bulmacasına kalan süre (dilin saat diliminde gece yarısı; Türkçe için TSİ) */
+export function GeriSayim({ dil = 'tr' }: { dil?: Dil }) {
+  const tz = DIL[dil].tz;
   const [k, setK] = useState<number | null>(null);
   useEffect(() => {
-    setK(kalanSaniye());
-    const t = setInterval(() => setK(kalanSaniye()), 1000);
+    setK(kalanSaniye(tz));
+    const t = setInterval(() => setK(kalanSaniye(tz)), 1000);
     return () => clearInterval(t);
-  }, []);
+  }, [tz]);
   if (k == null) return <b className="sayi">--:--:--</b>;
   return <b className="sayi" style={{ color: 'var(--metin)', fontWeight: 600 }}>{iki(Math.floor(k / 3600))}:{iki(Math.floor((k % 3600) / 60))}:{iki(k % 60)}</b>;
 }
@@ -30,31 +33,34 @@ function useIstatistik() {
 }
 
 /** Mavi banttaki seri / çözülen / en iyi değerleri */
-export function KisiselDegerler() {
+export function KisiselDegerler({ dil = 'tr' }: { dil?: Dil }) {
   const s = useIstatistik();
+  const c = arayuz(dil).canli;
+  const tz = DIL[dil].tz;
   const enIyi = s ? Object.values(s.enIyi).filter((x): x is number => typeof x === 'number') : [];
-  const seri = s && s.sonGun && (s.sonGun === gunAnahtari() || s.sonGun === new Date(Date.now() - 86400000).toISOString().slice(0, 10)) ? s.seri : 0;
+  const seri = s && s.sonGun && (s.sonGun === gunAnahtari(new Date(), tz) || s.sonGun === gunAnahtari(new Date(Date.now() - 86400000), tz)) ? s.seri : 0;
   return (
     <dl>
-      <div><dt>Seri</dt><dd>{s ? `${seri} gün` : '—'}</dd></div>
-      <div><dt>Puan</dt><dd>{s ? (s.toplamPuan ?? 0).toLocaleString('tr-TR') : '—'}</dd></div>
-      <div><dt>En iyi</dt><dd>{enIyi.length ? sureMetni(Math.min(...enIyi)) : '—'}</dd></div>
+      <div><dt>{c.seri}</dt><dd>{s ? c.gun(seri) : '—'}</dd></div>
+      <div><dt>{c.puan}</dt><dd>{s ? (s.toplamPuan ?? 0).toLocaleString(DIL[dil].yerel) : '—'}</dd></div>
+      <div><dt>{c.enIyi}</dt><dd>{enIyi.length ? sureMetni(Math.min(...enIyi)) : '—'}</dd></div>
     </dl>
   );
 }
 
 /** Son 7 günde çözülen günler */
-export function HaftaTakvimi() {
+export function HaftaTakvimi({ dil = 'tr' }: { dil?: Dil }) {
   const s = useIstatistik();
+  const { tz, yerel } = DIL[dil];
   const gunler = Array.from({ length: 7 }, (_, k) => {
     const t = new Date(Date.now() - (6 - k) * 86400000);
-    const anahtar = gunAnahtari(t);
-    const ad = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', weekday: 'short' }).format(t).slice(0, 2);
+    const anahtar = gunAnahtari(t, tz);
+    const ad = new Intl.DateTimeFormat(yerel, { timeZone: tz, weekday: 'short' }).format(t).slice(0, 2);
     return { anahtar, ad };
   });
   const cozulen = new Set(s?.gunler ?? []);
   return (
-    <div className="takvim suzul" aria-label="Son yedi gün">
+    <div className="takvim suzul" aria-label={arayuz(dil).canli.sonYedi}>
       {gunler.map((g) => <span key={g.anahtar} className={cozulen.has(g.anahtar) ? 'dolu' : ''} title={g.anahtar}>{g.ad}</span>)}
     </div>
   );

@@ -2,6 +2,8 @@
 import type React from 'react';
 import { useEffect, useRef } from 'react';
 import { ADSENSE_ISTEMCI, REKLAM_SLOT, type ReklamYeri } from '../lib/icerik/reklam.ts';
+import { arayuz } from '../lib/dil/arayuz.ts';
+import type { Dil } from '../lib/dil/ayar.ts';
 
 type Bicim = 'yatay' | 'dikey' | 'kare';
 
@@ -10,13 +12,14 @@ type Bicim = 'yatay' | 'dikey' | 'kare';
  * Oyun düğmelerinin yanına konmaz; çocuk sayfalarında (Mini 4×4/6×6, yazdırılabilir, sınıf sayfaları) kullanılmaz.
  * AdSense kimliği girilmediyse geliştirmede gri bir örnek kutu, yayında hiçbir şey görünmez.
  */
-export function Reklam({ yer = 'icerik', bicim = 'yatay', className = '', dis }: { yer?: ReklamYeri; bicim?: Bicim; className?: string; dis?: React.CSSProperties }) {
-  const ic = ReklamIc({ yer, bicim, className });
+export function Reklam({ yer = 'icerik', bicim = 'yatay', className = '', dis, dil = 'tr' }: { yer?: ReklamYeri; bicim?: Bicim; className?: string; dis?: React.CSSProperties; dil?: Dil }) {
+  const ic = ReklamIc({ yer, bicim, className, dil });
   if (!ic) return null;
   return dis ? <div className="reklam-dis" style={dis}>{ic}</div> : ic;
 }
 
-function ReklamIc({ yer, bicim, className }: { yer: ReklamYeri; bicim: Bicim; className: string }) {
+function ReklamIc({ yer, bicim, className, dil }: { yer: ReklamYeri; bicim: Bicim; className: string; dil: Dil }) {
+  const m = arayuz(dil).reklam;
   const slot = REKLAM_SLOT[yer];
   const yuklendi = useRef(false);
   useEffect(() => {
@@ -31,15 +34,15 @@ function ReklamIc({ yer, bicim, className }: { yer: ReklamYeri; bicim: Bicim; cl
   if (!ADSENSE_ISTEMCI || !slot) {
     if (process.env.NODE_ENV === 'production') return null;
     return (
-      <aside className={`reklam reklam-${bicim} ${className}`} aria-label="Reklam alanı">
-        <span className="reklam-etiket">Reklam</span>
-        <div className="reklam-ornek">Reklam alanı · {bicim}</div>
+      <aside className={`reklam reklam-${bicim} ${className}`} aria-label={m.alan}>
+        <span className="reklam-etiket">{m.etiket}</span>
+        <div className="reklam-ornek">{m.alan} · {bicim}</div>
       </aside>
     );
   }
   return (
-    <aside className={`reklam reklam-${bicim} ${className}`} aria-label="Reklam">
-      <span className="reklam-etiket">Reklam</span>
+    <aside className={`reklam reklam-${bicim} ${className}`} aria-label={m.etiket}>
+      <span className="reklam-etiket">{m.etiket}</span>
       <ins className="adsbygoogle" style={{ display: 'block' }} data-ad-client={ADSENSE_ISTEMCI} data-ad-slot={slot}
         data-ad-format={bicim === 'dikey' ? 'vertical' : bicim === 'kare' ? 'rectangle' : 'auto'} data-full-width-responsive="true" />
     </aside>
@@ -47,8 +50,8 @@ function ReklamIc({ yer, bicim, className }: { yer: ReklamYeri; bicim: Bicim; cl
 }
 
 /** Bölümler arasına konan geniş reklam bandı */
-export function ReklamBolumu() {
+export function ReklamBolumu({ dil = 'tr' }: { dil?: Dil }) {
   // Reklam kimliği yoksa yayında bant da gizlenir; yoksa sayfada boş bir aralık kalıyordu
   if ((!ADSENSE_ISTEMCI || !REKLAM_SLOT.icerik) && process.env.NODE_ENV === 'production') return null;
-  return <div className="reklam-bolum"><Reklam yer="icerik" bicim="yatay" /></div>;
+  return <div className="reklam-bolum"><Reklam yer="icerik" bicim="yatay" dil={dil} /></div>;
 }

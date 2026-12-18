@@ -2,13 +2,17 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { reklamOnayiniUygula } from '../lib/icerik/reklam.ts';
+import { arayuz } from '../lib/dil/arayuz.ts';
+import { yol } from '../lib/dil/yollar.ts';
+import type { Dil } from '../lib/dil/ayar.ts';
 
 /**
  * Çerez onay bandı. Seçim "ms_cerez" çerezine yazılır; reklamlar buna göre istenir
  * (seçim yapılana kadar hiç, "gerekli"de kişiselleştirilmemiş). İki seçenek eşit görünürlükte.
  */
-export function CerezBandi() {
+export function CerezBandi({ dil = 'tr' }: { dil?: Dil }) {
   const [goster, setGoster] = useState(false);
+  const m = arayuz(dil).cerez;
   useEffect(() => {
     setGoster(!document.cookie.split('; ').some((c) => c.startsWith('ms_cerez=')));
     const ac = () => setGoster(true);
@@ -23,16 +27,16 @@ export function CerezBandi() {
   if (!goster) return null;
   return (
     <div className="cerez" role="dialog" aria-labelledby="cerez-baslik" aria-live="polite">
-      <p><b id="cerez-baslik" style={{ color: '#1D1D1F' }}>Çerezler. </b>Siteyi çalıştırmak için gerekli çerezleri kullanırız. İzin verirsen reklamları ilgi alanına göre gösteririz. <Link href="/cerezler">Çerez politikası</Link></p>
+      <p><b id="cerez-baslik" style={{ color: '#1D1D1F' }}>{m.baslik}</b>{m.metin}<Link href={yol(dil, { tur: 'cerezler' })}>{m.politika}</Link></p>
       <div className="dugmeler">
-        <button type="button" className="dugme dugme-gri" onClick={() => sec('gerekli')}>Yalnızca gerekli</button>
-        <button type="button" className="dugme dugme-gri" onClick={() => sec('tumu')}>Tümünü kabul et</button>
+        <button type="button" className="dugme dugme-gri" onClick={() => sec('gerekli')}>{m.gerekli}</button>
+        <button type="button" className="dugme dugme-gri" onClick={() => sec('tumu')}>{m.tumu}</button>
       </div>
     </div>
   );
 }
 
 /** Alt bilgideki "Çerez tercihleri": bandı yeniden açar */
-export function CerezTercihi() {
-  return <button type="button" onClick={() => window.dispatchEvent(new Event('ms-cerez-tercih'))}>Çerez tercihleri</button>;
+export function CerezTercihi({ dil = 'tr' }: { dil?: Dil }) {
+  return <button type="button" onClick={() => window.dispatchEvent(new Event('ms-cerez-tercih'))}>{arayuz(dil).cerez.tercihler}</button>;
 }

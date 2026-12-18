@@ -4,36 +4,52 @@ import { TAKTIKLER, REHBERLER } from '../lib/icerik/taktikler.ts';
 import { BLOG_YAZILARI } from '../lib/icerik/blog-yazilari.ts';
 import { PDF_SAYFALARI } from '../lib/icerik/pdf-sayfalari.ts';
 import { SINIFLAR } from '../lib/icerik/siniflar.ts';
+import { ACIK_DILLER } from '../lib/dil/ayar.ts';
+import { acikYazilar, dilYazilari } from '../lib/dil/icerik.ts';
+import { dilAlternatifleri, dilSayfalari, yol, type Sayfa } from '../lib/dil/yollar.ts';
 
 export const revalidate = 86400;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const site = (process.env.SITE_URL ?? 'https://mavisudoku.com').replace(/\/$/, '');
   const simdi = new Date();
-  const s = (yol: string, oncelik: number, siklik: 'daily' | 'weekly' | 'monthly' | 'yearly' = 'weekly') => ({ url: site + yol, lastModified: simdi, changeFrequency: siklik, priority: oncelik });
+  type Siklik = 'daily' | 'weekly' | 'monthly' | 'yearly';
+  const yazilar = acikYazilar();
+  /** hreflang: sayfanın diğer dillerdeki karşılıkları (Google site haritasında da okur) */
+  const diller = (sayfa?: Sayfa) => {
+    const a = sayfa ? dilAlternatifleri(sayfa, yazilar) : {};
+    return Object.keys(a).length ? { alternates: { languages: Object.fromEntries(Object.entries(a).map(([k, v]) => [k, site + v])) } } : {};
+  };
+  const s = (adres: string, oncelik: number, siklik: Siklik = 'weekly', sayfa?: Sayfa) => ({ url: site + adres, lastModified: simdi, changeFrequency: siklik, priority: oncelik, ...diller(sayfa) });
+  const trYazi = (slug: string): Sayfa => (slug === 'cocuklar-icin-sudoku' ? { tur: 'cocuk' } : { tur: 'yazi', id: slug });
+  /** Yabancı dillerin sayfaları; öncelik Türkçe karşılığıyla aynı */
+  const oncelik = (x: Sayfa): [number, Siklik] =>
+    x.tur === 'ana' ? [1, 'daily'] : x.tur === 'seviye' || x.tur === 'gunluk' ? [0.9, 'daily'] : x.tur === 'yazdir' ? [0.8, 'daily'] : x.tur === 'gizlilik' || x.tur === 'cerezler' ? [0.2, 'yearly'] : x.tur === 'yazi' || x.tur === 'cocuk' ? [0.6, 'monthly'] : [0.7, 'monthly'];
+  const yabanci = ACIK_DILLER.flatMap((d) => dilSayfalari(d, dilYazilari(d)).map((x) => s(yol(d, x), ...oncelik(x), x)));
   return [
-    s('/', 1, 'daily'),
-    s('/gunluk-sudoku-oyna', 0.9, 'daily'),
-    ...SEVIYE_SIRASI.map((v) => s(oynaYolu(v), 0.9, 'daily')),
+    s('/', 1, 'daily', { tur: 'ana' }),
+    s('/gunluk-sudoku-oyna', 0.9, 'daily', { tur: 'gunluk' }),
+    ...SEVIYE_SIRASI.map((v) => s(oynaYolu(v), 0.9, 'daily', { tur: 'seviye', seviye: v })),
     s('/sudoku-seviyeleri', 0.7),
     s('/kazik-sudoku-oyna', 0.8, 'daily'),
     s('/sudoku-cozucu', 0.8, 'monthly'),
     s('/sudoku-ornekleri', 0.7, 'daily'),
-    s('/sudoku-kurallari', 0.7, 'monthly'),
-    s('/sudoku-taktikleri', 0.7, 'monthly'),
+    s('/sudoku-kurallari', 0.7, 'monthly', { tur: 'kurallar' }),
+    s('/sudoku-taktikleri', 0.7, 'monthly', { tur: 'ogren' }),
     s('/sudoku-blog', 0.6, 'weekly'),
     s('/arkadasinla-sudoku-oyna', 0.7, 'monthly'),
     s('/sudoku-siralamasi', 0.6, 'daily'),
-    ...[...TAKTIKLER, ...REHBERLER].map((t) => s(`/sudoku-taktikleri/${t.slug}`, 0.6, 'monthly')),
+    ...[...TAKTIKLER, ...REHBERLER].map((t) => s(`/sudoku-taktikleri/${t.slug}`, 0.6, 'monthly', trYazi(t.slug))),
     ...BLOG_YAZILARI.map((y) => s(`/blog/${y.slug}`, 0.6, 'monthly')),
-    s('/yazdirilabilir-sudoku', 0.8, 'daily'),
+    s('/yazdirilabilir-sudoku', 0.8, 'daily', { tur: 'yazdir' }),
     ...PDF_SAYFALARI.map((p) => s(`/yazdirilabilir/${p.slug}`, 0.7, 'daily')),
     ...SINIFLAR.map((x) => s(`/${x.slug}`, 0.7, 'monthly')),
     s('/hakkimizda', 0.3, 'yearly'),
     s('/puanlama', 0.4, 'monthly'),
     s('/iletisim', 0.3, 'yearly'),
-    s('/gizlilik', 0.2, 'yearly'),
-    s('/cerezler', 0.2, 'yearly'),
+    s('/gizlilik', 0.2, 'yearly', { tur: 'gizlilik' }),
+    s('/cerezler', 0.2, 'yearly', { tur: 'cerezler' }),
     s('/kullanim-kosullari', 0.2, 'yearly'),
+    ...yabanci,
   ];
 }
