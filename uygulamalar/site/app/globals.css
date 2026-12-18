@@ -2478,14 +2478,14 @@ body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
    Bilgisayarda Kübi sağ alta sabitlenir (pozdan poza genişliği değişse de yazı alanı aynı kalır),
    düğmeler tek satıra sığacak kadar sıkı; uzun dillerde kart yukarı doğru büyür. */
 .secici-grup + .oyun .yan-kubi { height: auto; min-height: 126px; }
-.yan-kubi .kubi-kose { position: relative; height: auto; min-height: 126px; padding: 10px 108px 10px 16px; align-items: center; }
-.yan-kubi .kubi-kose .kubi-resim { position: absolute; right: 2px; bottom: 0; height: 140px; max-width: 106px; margin: 0; object-fit: contain; object-position: 50% 100%; }
+.yan-kubi .kubi-kose { position: relative; height: auto; min-height: 126px; padding: 10px 100px 10px 16px; align-items: center; }
+.yan-kubi .kubi-kose .kubi-resim { position: absolute; right: 2px; bottom: 0; height: 140px; max-width: 100px; margin: 0; object-fit: contain; object-position: 50% 100%; }
 .yan-kubi .kubi-kose .kubi-balon { flex: 1; min-width: 0; }
 .yan-kubi .kubi-kose .kubi-balon b { font-size: 15px; }
 .yan-kubi .kubi-kose .kubi-balon span { font-size: 12.5px; }
 .yan-kubi .kubi-ekler { gap: 6px; margin-top: 8px; }
 .yan-kubi .kubi-ekler .mod-dugme { height: 34px; gap: 4px; padding: 0 9px 0 7px; font-size: 11px; line-height: 1.1; white-space: normal; text-align: left; }
-.yan-kubi .kubi-ekler .mod-dugme .mod-yazi { max-width: 46px; overflow-wrap: anywhere; }
+.yan-kubi .kubi-ekler .mod-dugme .mod-yazi { max-width: 54px; }
 .yan-kubi .kubi-ekler .mod-demet .mod-meyve { width: 18px; height: 18px; }
 .yan-kubi .kubi-ekler .mod-demet .mod-meyve + .mod-meyve { margin-left: -8px; }
 .yan-kubi .kubi-ekler .album-dugme { height: 34px; gap: 3px; padding: 0 9px 0 7px; }
