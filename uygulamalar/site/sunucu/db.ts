@@ -279,6 +279,17 @@ async function ac(): Promise<Veritabani> {
       await vt.sorgu(`UPDATE y_oda o SET kazanan = m.oyuncu_id FROM y_mac m WHERE m.kod = o.kod AND m.kazandi AND o.kazanan IS NULL`);
     }
   } catch (e) { console.error('[mac-v1]', e); }
+  // Bir kerelik: kazananı belli odalarda "Çık"a basmadan sekmeyi kapatanların eksik kalan yenilgileri yazılır
+  try {
+    const mac2 = await vt.sorgu<{ ad: string }>("INSERT INTO y_surum (ad) VALUES ('mac_v2') ON CONFLICT DO NOTHING RETURNING ad");
+    if (mac2.length) {
+      await vt.sorgu(`INSERT INTO y_mac (kod, oyuncu_id, kazandi, kisi, zaman)
+        SELECT u.kod, u.oyuncu_id, false, (SELECT count(*) FROM y_oda_uye x WHERE x.kod = u.kod), COALESCE(u.ayrildi, u.bitis, u.son_gorulme)
+        FROM y_oda_uye u JOIN y_oda o ON o.kod = u.kod
+        WHERE o.kazanan IS NOT NULL AND u.oyuncu_id <> o.kazanan
+        ON CONFLICT DO NOTHING`);
+    }
+  } catch (e) { console.error('[mac-v2]', e); }
   // Bir kerelik: geçmiş karşılaşmalardan hak edilmiş madalyalar (galibiyet sayısı, hızlı, hatasız, kalabalık masa)
   try {
     const md = await vt.sorgu<{ ad: string }>("INSERT INTO y_surum (ad) VALUES ('madalya_v1') ON CONFLICT DO NOTHING RETURNING ad");

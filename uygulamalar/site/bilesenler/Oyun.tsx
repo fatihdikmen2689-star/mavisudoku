@@ -13,7 +13,7 @@ import { sureMetni } from '../lib/tarih.ts';
 import { kayitOku, kayitYaz, cozulduKaydet, istatistikOku, type OyunKaydi, type Istatistik } from '../lib/kayit.ts';
 import { kaydirIsaretle, isaretliyseKaydir } from '../lib/kaydir.ts';
 import { SonucSeri } from './SonucSeri.tsx';
-import type { SeriOzeti } from '../lib/hesapSeri.ts';
+import { hesapSerisi, type SeriOzeti } from '../lib/hesapSeri.ts';
 import { HataBildirDugme } from './HataBildir.tsx';
 import { MisafirUyarisi } from './MisafirUyarisi.tsx';
 import { KubiKose, KubiSevinc, type KubiDurum } from './KubiKose.tsx';
@@ -132,6 +132,9 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
     return () => { delete kok.dataset.oyunda; };
   }, [yuklendi, bitti, hakBitti]);
   const [kaydedildi, setKaydedildi] = useState(false);
+  // Giriş yapmış oyuncuya tuşların altındaki not sonuçların hesaba kaydedildiğini söyler (yarım oyun yine bu cihazda kalır)
+  const [hesapli, setHesapli] = useState(false);
+  useEffect(() => { if (dil === 'tr') hesapSerisi().then((h) => setHesapli(!!h)); }, [dil]);
 
   /** Sıralama kaydı: oyun bittiği an gönderilir, sonuç penceresine bağlı değildir. Sunucu her bulmacada yalnızca ilk kaydı tutar. */
   const sonucGonder = useCallback((s: { cevap: string; sure: number; hata: number; ipucu: number }) => {
@@ -504,7 +507,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
         </div>
         {dil === 'tr' && <HataBildirDugme cesit="satir" />}
         {kubi ? <div className="yan-kart yan-kubi"><KubiKose durum={kubiDurum} cesit="kose" ek={modSecici} dil={dil} kostum={kostum} /></div> : yanKart && <div className="yan-kart">{yanKart}</div>}
-        <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>{dil === 'tr' ? 'İlerlemen bu cihazda kaydedilir.' : o.klavye(n)}</p>
+        <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>{dil === 'tr' ? (hesapli ? 'Sonuçların hesabına, yarım oyunun bu cihaza kaydedilir.' : 'İlerlemen bu cihazda kaydedilir.') : o.klavye(n)}</p>
         {oda?.yanPanel && <div className="oda-yan-panel">{oda.yanPanel}</div>}
       </div>
 

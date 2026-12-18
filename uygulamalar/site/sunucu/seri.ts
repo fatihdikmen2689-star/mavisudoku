@@ -17,6 +17,10 @@ export interface SeriOzeti {
   gunler: string[];
   /** Hesapta çözülen bulmaca sayısı */
   cozulen: number;
+  /** Hesabın toplam puanı */
+  puan: number;
+  /** Hesapta tamamlanan bulmacaların en iyi süresi (saniye, yoksa null) */
+  enIyi: number | null;
 }
 
 export const gunEkle = (gun: string, k: number) => { const t = new Date(`${gun}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + k); return t.toISOString().slice(0, 10); };
@@ -44,11 +48,11 @@ export async function seriOzeti(oyuncuId: string): Promise<SeriOzeti> {
   const vt = await veritabani();
   const [gunler, [c]] = await Promise.all([
     seriGunleri(oyuncuId),
-    vt.sorgu<{ n: string }>('SELECT count(*) FILTER (WHERE NOT yarim) AS n FROM y_sonuc WHERE oyuncu_id = $1', [oyuncuId]),
+    vt.sorgu<{ n: string; p: string | null; e: number | null }>('SELECT count(*) FILTER (WHERE NOT yarim) AS n, sum(puan) AS p, min(sure) FILTER (WHERE NOT yarim) AS e FROM y_sonuc WHERE oyuncu_id = $1', [oyuncuId]),
   ]);
   const bugun = gunAnahtari();
   const sinir = gunEkle(bugun, -59);
-  return { ...seriHesapla(gunler, bugun), gunler: gunler.filter((g) => g >= sinir), cozulen: Number(c?.n ?? 0) };
+  return { ...seriHesapla(gunler, bugun), gunler: gunler.filter((g) => g >= sinir), cozulen: Number(c?.n ?? 0), puan: Number(c?.p ?? 0), enIyi: c?.e != null ? Number(c.e) : null };
 }
 
 /** Sunucunun doğruladığı bir günlük çözümün günü */

@@ -54,8 +54,9 @@ export async function mucadeleGuncelle(kod: string): Promise<string | null> {
        RETURNING (xmax = 0) AS yeni`, [kod, kazanan, kisi, k.bitis ? k.sure : null, k.bitis ? k.hata : null]);
     if (r.length) await madalyaKontrol(kazanan);
   }
+  // Kazanan belli olunca diğer herkesin karşılaşması kaybedilmiş olarak yazılır (sekmeyi "Çık"a basmadan kapatan da)
   for (const u of guncel) {
-    if (u.oyuncu_id === kazanan || !(u.bitis || u.ayrildi)) continue;
+    if (u.oyuncu_id === kazanan) continue;
     await vt.sorgu('INSERT INTO y_mac (kod, oyuncu_id, kazandi, kisi) VALUES ($1,$2,false,$3) ON CONFLICT DO NOTHING', [kod, u.oyuncu_id, kisi]);
   }
   return kazanan;

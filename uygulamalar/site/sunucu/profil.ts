@@ -96,7 +96,8 @@ export async function profilDetay(oyuncuId: string): Promise<ProfilDetay> {
     takvim, rozetler, seri: { simdi, enUzun, gunler: gunlukGunler.filter((g) => g >= gunEkle(bugun, -6) && g <= bugun) },
     unvan: kz.unvan.id, puan, zamanlar: kz.zamanlar, yeniler: kz.yeniler,
     genelSira: gs ? Number(gs.sira) : null, siraRozeti, madalyalar, mac,
-    oda: { oynanan: Number(oda?.oynanan ?? 0), kazanilan },
+    // Mücadeleler kartı madalya rafıyla aynı kaynaktan (y_mac): iki yerde aynı sayı görünür, eski odalar silinse de sayı düşmez
+    oda: { oynanan: mac.mac, kazanilan: mac.galibiyet },
     son: son.map((x) => ({ seviye: x.seviye, sure: x.sure, puan: x.puan, gunluk: x.gunluk, tarih: new Date(x.olusturma).toISOString() })),
   };
 }

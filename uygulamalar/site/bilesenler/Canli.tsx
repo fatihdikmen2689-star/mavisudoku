@@ -66,7 +66,7 @@ export function GunlukSeriRozeti({ dil = 'tr' }: { dil?: Dil }) {
         <span className="gunluk-karo-alev">{ALEV}</span>
         <span><small>{alt}</small><b>{seri ? g.seri(seri) : g.basla}</b></span>
       </div>
-      <span className="gunluk-karo-seri-hap">{ALEV}{g.hap(seri)}</span>
+      <span className="gunluk-karo-seri-hap">{ALEV}{seri ? g.hap(seri) : g.basla}</span>
     </>
   );
 }
@@ -90,19 +90,21 @@ export function GunlukSayac({ dil = 'tr' }: { dil?: Dil }) {
   );
 }
 
-/** Mavi banttaki seri / çözülen / en iyi değerleri */
+/** Mavi banttaki seri / puan / en iyi değerleri (giriş yapılmışsa üçü de hesaptan, değilse bu cihazdan) */
 export function KisiselDegerler({ dil = 'tr' }: { dil?: Dil }) {
   const s = useIstatistik();
   const h = useHesapSerisi();
   const c = arayuz(dil).canli;
   const tz = DIL[dil].tz;
-  const enIyi = s ? Object.values(s.enIyi).filter((x): x is number => typeof x === 'number') : [];
+  const cihazEnIyi = s ? Object.values(s.enIyi).filter((x): x is number => typeof x === 'number') : [];
+  const enIyi = h ? h.enIyi : cihazEnIyi.length ? Math.min(...cihazEnIyi) : null;
+  const puan = h ? h.puan : s?.toplamPuan ?? 0;
   const seri = h ? h.simdi : s && s.sonGun && (s.sonGun === gunAnahtari(new Date(), tz) || s.sonGun === gunAnahtari(new Date(Date.now() - 86400000), tz)) ? s.seri : 0;
   return (
     <dl>
       <div><dt>{c.seri}</dt><dd>{s ? c.gun(seri) : '—'}</dd></div>
-      <div><dt>{c.puan}</dt><dd>{s ? (s.toplamPuan ?? 0).toLocaleString(DIL[dil].yerel) : '—'}</dd></div>
-      <div><dt>{c.enIyi}</dt><dd>{enIyi.length ? sureMetni(Math.min(...enIyi)) : '—'}</dd></div>
+      <div><dt>{c.puan}</dt><dd>{s ? puan.toLocaleString(DIL[dil].yerel) : '—'}</dd></div>
+      <div><dt>{c.enIyi}</dt><dd>{enIyi != null ? sureMetni(enIyi) : '—'}</dd></div>
     </dl>
   );
 }
