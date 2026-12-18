@@ -39,8 +39,8 @@ export default function Yazdirilabilir() {
           <div className="kart yaz-kart yaz-form yaz-kubi-kart">
             <div className="yaz-kubi" aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/maskot/kubi-wave.webp" alt="" width={78} height={104} />
-              <span>Benimle boya!</span>
+              <img src="/maskot/kubi-joy.webp" alt="" width={120} height={112} />
+              <span>Benimle oyna!</span>
             </div>
             <p className="bk-ust yaz-yesil">Çocuklar için</p>
             <h2 className="h3">4×4, 6×6 ve büyük 9×9</h2>
