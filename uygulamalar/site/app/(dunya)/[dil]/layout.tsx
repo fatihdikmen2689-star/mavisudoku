@@ -26,6 +26,7 @@ export async function generateMetadata({ params }: Parametre): Promise<Metadata>
     applicationName: 'MaviSudoku',
     twitter: { card: 'summary_large_image' },
     formatDetection: { telephone: false },
+    verification: { yandex: 'feb500b482341a15' },
     appleWebApp: { capable: true, title: 'MaviSudoku', statusBarStyle: 'default' },
     ...(ADSENSE_ISTEMCI ? { other: { 'google-adsense-account': ADSENSE_ISTEMCI } } : {}),
     ...(testSunucusu ? { robots: { index: false, follow: false } } : {}),

@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: 'MaviSudoku', locale: 'tr_TR', type: 'website' },
   twitter: { card: 'summary_large_image' },
   formatDetection: { telephone: false },
+  verification: { yandex: 'feb500b482341a15' },
   appleWebApp: { capable: true, title: 'MaviSudoku', statusBarStyle: 'default' },
   ...(ADSENSE_ISTEMCI ? { other: { 'google-adsense-account': ADSENSE_ISTEMCI } } : {}),
   ...(testSunucusu ? { robots: { index: false, follow: false } } : {}),
