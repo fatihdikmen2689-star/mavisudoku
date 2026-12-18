@@ -24,46 +24,53 @@ export function Ogren({ dil, c }: SayfaProps) {
       <div className="kap">
         <SayfaBasi dil={dil} yol={[['MaviSudoku', y(dil, { tur: 'ana' })], [o.h1, y(dil, { tur: 'ogren' })]]} baslik={o.h1} aciklama={o.ozet} />
       </div>
-      <section className="kap" style={{ paddingBottom: 72 }} aria-labelledby="adimlar">
-        <h2 id="adimlar" className="gizli">{o.teknikler}</h2>
-        <ol className="sv-liste" style={{ maxWidth: 820 }}>
+      <section className="kap ogren-bolum" aria-labelledby="adimlar">
+        <h2 id="adimlar" className="ogren-baslik">{o.teknikler}</h2>
+        <ol className="ogren-teknik">
           {teknikler(c).map((id, i) => {
             const t = c.yazilar[id];
             return (
               <li key={id}>
-                <Link href={y(dil, { tur: 'yazi', id })} className="sv">
-                  <span className="sv-no">0{i + 1}</span>
-                  <span className="sv-ad"><b>{t.kisaAd}</b><span>{t.ozet}</span></span>
-                  <span className="sv-sure">{sv[t.seviye].ad}</span>
-                  <span className="sv-ok" aria-hidden="true">›</span>
+                <Link href={y(dil, { tur: 'yazi', id })} className="ogren-kart">
+                  <span className="ogren-no">0{i + 1}</span>
+                  <span className={`ogren-rozet ogren-${t.seviye}`}>{sv[t.seviye].ad}</span>
+                  <b>{t.kisaAd}</b>
+                  <span className="ogren-ozet">{t.ozet}</span>
                 </Link>
               </li>
             );
           })}
         </ol>
       </section>
-      <ReklamBolumu dil={dil} />
-      <section className="bolum bolum-gri" aria-labelledby="rehber">
-        <div className="kap">
-          <h2 id="rehber" className="h2" style={{ marginBottom: 32 }}>{o.rehberBaslik}</h2>
-          <div className="izgara-3">
-            {rehberler(c).map((id) => (
-              <Link key={id} href={y(dil, { tur: 'yazi', id })} className="kart-bag" style={{ background: '#fff', padding: 24, minHeight: 170 }}>
-                <b style={{ fontSize: 19 }}>{c.yazilar[id].kisaAd}</b>
-                <span style={{ marginTop: 8 }}>{c.yazilar[id].ozet}</span>
-              </Link>
-            ))}
-            <Link href={y(dil, { tur: 'cocuk' })} className="kart-bag" style={{ background: '#fff', padding: 24, minHeight: 170 }}>
-              <b style={{ fontSize: 19 }}>{c.cocuk.yazi.kisaAd}</b>
-              <span style={{ marginTop: 8 }}>{c.cocuk.yazi.ozet}</span>
+      <section className="kap ogren-bolum" aria-labelledby="rehber">
+        <h2 id="rehber" className="ogren-baslik">{o.rehberBaslik}</h2>
+        <div className="ogren-rehber">
+          {rehberler(c).map((id) => (
+            <Link key={id} href={y(dil, { tur: 'yazi', id })} className="ogren-rehber-bag">
+              <b>{c.yazilar[id].kisaAd}</b>
+              <span>{c.yazilar[id].ozet}</span>
             </Link>
-            <Link href={y(dil, { tur: 'kurallar' })} className="kart-bag" style={{ background: '#fff', padding: 24, minHeight: 170 }}>
-              <b style={{ fontSize: 19 }}>{o.kurallarKart.b}</b>
-              <span style={{ marginTop: 8 }}>{o.kurallarKart.m}</span>
-            </Link>
-          </div>
+          ))}
+          <Link href={y(dil, { tur: 'cocuk' })} className="ogren-rehber-bag">
+            <b>{c.cocuk.yazi.kisaAd}</b>
+            <span>{c.cocuk.yazi.ozet}</span>
+          </Link>
+          <Link href={y(dil, { tur: 'kurallar' })} className="ogren-rehber-bag">
+            <b>{o.kurallarKart.b}</b>
+            <span>{o.kurallarKart.m}</span>
+          </Link>
         </div>
       </section>
+      <section className="kap ogren-bolum">
+        <div className="ogren-dene">
+          <div>
+            <h2>{o.deneBaslik}</h2>
+            <p>{o.deneMetin}</p>
+          </div>
+          <Link href={y(dil, { tur: 'seviye', seviye: 'kolay' })} className="dugme dugme-beyaz">{o.deneDugme}</Link>
+        </div>
+      </section>
+      <ReklamBolumu dil={dil} />
     </main>
   );
 }

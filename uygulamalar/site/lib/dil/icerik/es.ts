@@ -17,12 +17,16 @@ export const ES_ICERIK: Icerik = {
     h1: 'Sudoku online gratis',
     alt: 'Juega al sudoku sin registro: de fácil a extremo, con un sudoku nuevo cada día.',
     gunlukEtiket: 'Sudoku del día',
-    kisayol: [
-      { ust: 'Cada día uno nuevo', b: 'Sudoku diario', m: 'Todos resuelven el mismo sudoku y entras en la clasificación.', hedef: 'gunluk' },
-      { ust: 'Gratis, en PDF', b: 'Sudoku para imprimir', m: 'Con soluciones, de fácil a maestro y para niños.', hedef: 'yazdir' },
-      { ust: '4×4 y 6×6', b: 'Sudoku para niños', m: 'Cuadrículas pequeñas para aprender jugando, sin anuncios.', hedef: 'cocuk' },
-    ],
-    yeniBulmacaya: 'Nuevo sudoku en',
+    gunlukOyna: 'Juega el sudoku del día',
+    bento: {
+      etiket: 'Más sudokus', herkesAyni: 'el mismo sudoku para todos', yeniOnce: 'Nuevo en ', yeniSonra: '', hemenCoz: 'Resolver ahora',
+      cocukUst: '4×4 y 6×6', cocukBas: 'Sudoku para niños', cocukM: 'Cuadrículas pequeñas para aprender jugando, sin anuncios.', cocukDugme: 'Empezar',
+      zorUst: 'Para expertos', zorBas: 'Sudoku difícil', zorM: 'Experto, Maestro y Extremo: sudokus que exigen técnicas avanzadas.', zorBag: 'Probar ›',
+      siraUst: 'Clasificación',
+      ogrenUst: 'Aprende', ogrenBas: 'Técnicas de sudoku', ornekBas: 'Candidato único', ornekM: 'Si a una caja le falta un solo número, su casilla está clara.', tumYontemler: 'Todas las técnicas ›',
+      yazdirUst: 'Imprimir', yazdirBas: 'Sudoku en PDF', yazdirM: 'Con soluciones, en A4. Para niños, 4×4 y 6×6.', yazdirDugme: 'Crear PDF',
+    },
+    nasilUst: 'Para principiantes',
     nasilBaslik: 'Cómo jugar al sudoku',
     nasilMetin: 'Solo hay una regla: en la cuadrícula de 9×9, cada fila, cada columna y cada caja de 3×3 contiene los números del 1 al 9 una sola vez. No hace falta saber matemáticas ni adivinar; solo lógica.',
     kurallar: [
@@ -179,15 +183,13 @@ export const ES_ICERIK: Icerik = {
     h1: 'Sudoku del día',
     yeniBulmacaya: 'Nuevo sudoku en',
     siraBaslik: 'Clasificación de hoy',
-    seriBaslik: 'Tu racha.',
     seriMetin: 'Cada día que resuelves el sudoku del día tu racha crece. Si te saltas un día, vuelve a empezar.',
     nedirBaslik: '¿Qué es el sudoku del día?',
     nedir: ['Es un único sudoku que todo el mundo resuelve ese día. Cambia cada medianoche (hora de España). Tiene una sola solución y se resuelve sin adivinar, solo con lógica.'],
     gunlerBaslik: '¿Qué dificultad tiene cada día?',
     gunlerMetin: 'Al principio de la semana es más fácil y se complica hacia el fin de semana:',
-    gunSutun: 'Día',
-    seviyeSutun: 'Nivel',
     gunler: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'],
+    seriUst: 'Tu racha', siraUst: 'Clasificación', bugun: 'Hoy', nasilDugme: 'Cómo jugar al sudoku',
     son: 'Si el sudoku de hoy te parece fácil o difícil, abre uno nuevo del nivel que prefieras: [fácil](seviye:kolay), [medio](seviye:orta), [difícil](seviye:zor) o [experto](seviye:uzman).',
   },
 
@@ -221,6 +223,7 @@ export const ES_ICERIK: Icerik = {
     teknikler: 'Técnicas',
     rehberBaslik: 'Guías.',
     kurallarKart: { b: 'Reglas del sudoku', m: 'La regla, un ejemplo y los errores más comunes.' },
+    deneBaslik: 'Ahora pruébalo.', deneMetin: 'Aplica lo que has leído en un sudoku fácil.', deneDugme: 'Jugar un sudoku fácil',
   },
 
   yazilar: ES_YAZILAR,
@@ -237,7 +240,7 @@ export const ES_ICERIK: Icerik = {
   yazdir: {
     baslik: 'Sudoku para imprimir gratis: sudokus en PDF',
     aciklama: 'Descarga sudokus para imprimir gratis en PDF: fácil, medio, difícil, experto y maestro, y sudokus para niños de 4×4 y 6×6. Con soluciones y nuevos cada día.',
-    h1: 'También en papel.',
+    h1: 'Sudokus para imprimir en PDF.',
     ozet: 'Descarga e imprime sudokus en PDF. Gratis y sin registro. Cada sudoku tiene una única solución y las soluciones van al final de cada PDF.',
     cocukUst: 'Para niños',
     cocukBaslik: '4×4, 6×6 y 9×9 grande',
@@ -247,6 +250,7 @@ export const ES_ICERIK: Icerik = {
     seviyeMetin: '4 sudokus por página y espacio para apuntar el tiempo.',
     bugun: 'De los PDF de hoy',
     kolay: '9×9 Fácil',
+    kagit: 'Fácil · Página 1', yenilenir: 'Nuevos cada día',
     bolumler: [
       { baslik: 'Un libro de sudokus gratis en PDF', paragraflar: ['Los sudokus se renuevan cada día y con el botón “Otros sudokus” puedes descargar tantas series distintas como quieras. Llévalos de viaje, a la sala de espera o a clase sin comprar un libro de sudokus. Si te atascas en papel, echa un vistazo a las [técnicas de sudoku](ogren).'] },
       { baslik: 'Para padres y profesores', liste: [
@@ -268,6 +272,6 @@ export const ES_ICERIK: Icerik = {
 
   ...ES_YASAL,
   yasal: { sonGuncelleme: 'Última actualización', icindekiler: 'Índice', diger: 'Otros textos' },
-  bulmaca: { baslik: (no) => `Sudoku n.º ${no}`, aciklama: 'Sudoku online gratis con una única solución.' },
+  bulmaca: { baslik: (no) => `Sudoku n.º ${no}`, aciklama: 'Sudoku online gratis con una única solución.', ekstrem: 'Tiene una única solución, pero las técnicas conocidas no bastan en algún momento: tendrás que construir cadenas de candidatos.' },
   bulunamadi: { h1: 'Esta casilla está vacía.', metin: 'No encontramos la página que buscas. Quizá se ha movido o nunca existió.', ana: 'Inicio', gunluk: 'Sudoku del día' },
 };

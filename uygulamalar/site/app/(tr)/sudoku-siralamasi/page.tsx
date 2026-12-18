@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function Siralama() {
   return (
     <main className="kap" style={{ paddingBottom: 96 }}>
-      <SayfaBasi yol={[['MaviSudoku', '/'], ['Sıralama', '/sudoku-siralamasi']]} baslik="Sıralama."
+      <SayfaBasi yol={[['MaviSudoku', '/'], ['Sıralama', '/sudoku-siralamasi']]} baslik="Sudoku sıralaması."
         aciklama="Hafta ve tüm zamanlar: çözülen bütün bulmacaların toplam puanı. Bugün: günün sudokusunu en yüksek puanla çözenler." />
       <div className="sira-izgara">
         <div className="kart sira-ana"><SiralamaTablosu tur="hafta" sekmeli limit={50} /></div>

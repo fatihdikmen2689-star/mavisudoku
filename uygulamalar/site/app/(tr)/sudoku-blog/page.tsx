@@ -32,7 +32,7 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ k
     <main className="kap-genis" style={{ padding: '64px 28px 96px' }}>
       <header className="blog-bas">
         <div>
-          <h1 className="dev" style={{ fontSize: 'clamp(44px, 6vw, 64px)' }}>Blog.</h1>
+          <h1 className="dev" style={{ fontSize: 'clamp(44px, 6vw, 64px)' }}>Sudoku blogu.</h1>
           <p className="orta-metin" style={{ marginTop: 10 }}>Sudoku üzerine yazılar, teknikler ve ipuçları.</p>
         </div>
         <nav aria-label="Konular" className="seviye-sekme blog-konular">

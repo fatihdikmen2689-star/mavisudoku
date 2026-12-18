@@ -30,6 +30,7 @@ export const ES: Arayuz = {
     hataIpucu: (h, i) => `${h} errores · ${i} pistas`, enIyi: (s) => ` · Tu mejor tiempo ${s}`,
     yeniBulmaca: 'Nuevo sudoku', odaSiralamasi: 'Clasificación de la sala',
     hucre: (r, c) => `fila ${r}, columna ${c}`, bos: 'vacía', notlar: 'notas', yanlis: 'incorrecto', tusNot: 'nota',
+    gunlukTamam: (ad: string) => `Has resuelto el sudoku del día. Te hemos abierto un sudoku nuevo de nivel ${ad}.`,
     bulmacaBasligi: (no) => `Sudoku n.º ${no}`,
   },
   ipucu: {

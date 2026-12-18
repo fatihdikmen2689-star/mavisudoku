@@ -1623,3 +1623,7 @@ a.bk:hover { text-decoration: none; transform: translateY(-4px); box-shadow: 0 2
 
 /* İki seçenekli oyun türü seçici (yabancı dillerde Kazık yok) */
 .segment-tur.n2 a { flex: 1; }
+.bk-oda-izgara { justify-content: center; } .bk-oda-izgara .mini-izgara { width: 96px; }
+.yaz-seviyeler.yaz-uc { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.yaz-uc .yaz-seviye:hover { transform: none; box-shadow: none; }
+@media (max-width: 560px) { .yaz-seviyeler.yaz-uc { grid-template-columns: minmax(0, 1fr); } }

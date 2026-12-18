@@ -9,42 +9,68 @@ import { y, type SayfaProps } from './ortak.ts';
 export function Yazdir({ dil, c }: SayfaProps) {
   const p = c.yazdir;
   const tohum = gununTohumu();
-  const o9 = seviyeBulmacalari('kolay', 1, tohum)[0];
-  const o4 = cocukBulmacalari(4, 1, tohum)[0];
-  const o6 = cocukBulmacalari(6, 1, tohum)[0];
+  const kapak = seviyeBulmacalari('kolay', 4, tohum);
+  const ornekler: [string, { bulmaca: string }[]][] = [
+    [p.kolay, kapak],
+    ['6×6', cocukBulmacalari(6, 4, tohum)],
+    ['4×4', cocukBulmacalari(4, 4, tohum)],
+  ];
+  const kagit = (sinif: string) => (
+    <div className={`yaz-kagit-kap ${sinif}`} aria-hidden="true">
+      <div className="yaz-kagit yaz-kagit-arka" />
+      <div className="yaz-kagit">
+        <div className="yaz-kagit-bas"><span>MaviSudoku</span><span>{p.kagit}</span></div>
+        <div className="yaz-kagit-izgara">
+          {kapak.map((b, i) => <div key={i}><MiniIzgara bulmaca={b.bulmaca} yaziBoyu="7px" /><small>#{i + 1}</small></div>)}
+        </div>
+      </div>
+    </div>
+  );
   return (
     <main>
-      <div className="kap">
+      <div className="kap yaz-bas">
         <SayfaBasi dil={dil} yol={[['MaviSudoku', y(dil, { tur: 'ana' })], [p.baslik.split(':')[0], y(dil, { tur: 'yazdir' })]]} baslik={p.h1} aciklama={p.ozet} />
+        {kagit('yaz-kagit-pc')}
       </div>
-      <section className="kap" style={{ paddingBottom: 24 }}>
-        <div className="izgara-2" style={{ gap: 16 }}>
-          <div className="kart" style={{ padding: 32 }}>
-            <p className="ust-baslik" style={{ fontSize: 15 }}>{p.cocukUst}</p>
+      <section className="kap yaz-ust">
+        <div className="yaz-formlar">
+          <div className="kart yaz-kart yaz-form">
+            <p className="bk-ust yaz-yesil">{p.cocukUst}</p>
             <h2 className="h3">{p.cocukBaslik}</h2>
-            <p className="kucuk" style={{ margin: '8px 0 24px', fontSize: 15 }}>{p.cocukMetin}</p>
+            <p className="kucuk yaz-acik">{p.cocukMetin}</p>
             <PdfFormu gunluk={tohum} secim={{ tur: 'cocuk' }} dil={dil} />
           </div>
-          <div className="kart" style={{ padding: 32 }}>
-            <p className="ust-baslik" style={{ fontSize: 15 }}>{p.seviyeUst}</p>
+          {kagit('yaz-kagit-tel')}
+          <div className="kart yaz-kart yaz-form">
+            <p className="bk-ust">{p.seviyeUst}</p>
             <h2 className="h3">{p.seviyeBaslik}</h2>
-            <p className="kucuk" style={{ margin: '8px 0 24px', fontSize: 15 }}>{p.seviyeMetin}</p>
+            <p className="kucuk yaz-acik">{p.seviyeMetin}</p>
             <PdfFormu gunluk={tohum} secim={{ tur: 'seviye' }} dil={dil} />
           </div>
         </div>
       </section>
-      <section className="kap" style={{ padding: '48px 22px 24px' }}>
-        <h2 className="h3" style={{ marginBottom: 18 }}>{p.bugun}</h2>
-        <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-          {o9 && <figure style={{ margin: 0, width: 240 }}><MiniIzgara bulmaca={o9.bulmaca} /><figcaption className="kucuk" style={{ marginTop: 8 }}>{p.kolay}</figcaption></figure>}
-          {o6 && <figure style={{ margin: 0, width: 190 }}><MiniIzgara bulmaca={o6.bulmaca} /><figcaption className="kucuk" style={{ marginTop: 8 }}>6×6</figcaption></figure>}
-          {o4 && <figure style={{ margin: 0, width: 150 }}><MiniIzgara bulmaca={o4.bulmaca} /><figcaption className="kucuk" style={{ marginTop: 8 }}>4×4</figcaption></figure>}
+      <section className="kap yaz-bugun">
+        <div className="yaz-bugun-bas">
+          <h2 className="h3">{p.bugun}</h2>
+          <span className="kucuk">{p.yenilenir}</span>
         </div>
+        <ul className="yaz-seviyeler yaz-uc">
+          {ornekler.map(([ad, bulmacalar]) => (
+            <li key={ad}>
+              <div className="yaz-seviye">
+                <span className="yaz-mini-kagit" aria-hidden="true">
+                  {bulmacalar.map((b, i) => <MiniIzgara key={i} bulmaca={b.bulmaca} yaziBoyu="4px" />)}
+                </span>
+                <span className="yaz-seviye-metin"><b>{ad}</b></span>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
-      <section className="bolum bolum-gri" style={{ marginTop: 56 }}>
-        <div className="kap-dar makale">
-          {p.bolumler.map((b, i) => <BolumGoster key={i} b={b} dil={dil} />)}
-        </div>
+      <section className="kap yaz-alt">
+        {p.bolumler.map((b, i) => (
+          <div key={i} className="kart yaz-kart makale ilk-bolum"><BolumGoster b={b} dil={dil} /></div>
+        ))}
       </section>
     </main>
   );

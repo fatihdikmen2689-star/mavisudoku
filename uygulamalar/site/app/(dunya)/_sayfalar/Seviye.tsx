@@ -55,7 +55,7 @@ export function Bulmaca({ dil, c, no }: SayfaProps & { no: number }) {
       {!SEVIYE[b.seviye].cocuk && <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 72 }} dil={dil} />}
       <section style={{ marginTop: 64, maxWidth: 760 }}>
         <h1 className="h3">{c.bulmaca.baslik(no)} · {ad}</h1>
-        <p className="orta-metin" style={{ marginTop: 10, fontSize: 17 }}>{c.bulmaca.aciklama}</p>
+        <p className="orta-metin" style={{ marginTop: 10, fontSize: 17 }}>{b.seviye === 'ekstrem' ? c.bulmaca.ekstrem : c.bulmaca.aciklama}</p>
         <p style={{ marginTop: 18 }}><Link href={y(dil, { tur: 'seviye', seviye: b.seviye })} className="bag">{c.seviye[b.seviye].h1}</Link></p>
       </section>
     </main>

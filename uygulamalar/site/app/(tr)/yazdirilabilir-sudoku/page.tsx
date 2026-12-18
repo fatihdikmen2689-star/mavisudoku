@@ -22,7 +22,7 @@ export default function Yazdirilabilir() {
   return (
     <main>
       <div className="kap yaz-bas">
-        <SayfaBasi yol={[['MaviSudoku', '/'], ['Yazdırılabilir sudoku', '/yazdirilabilir-sudoku']]} baslik="Kâğıtta da güzel."
+        <SayfaBasi yol={[['MaviSudoku', '/'], ['Yazdırılabilir sudoku', '/yazdirilabilir-sudoku']]} baslik="Sudoku PDF indir, kâğıtta çöz."
           aciklama="Sudoku PDF’ini indir ve yazdır. Ücretsiz, üyelik gerekmez. Her bulmacanın tek çözümü var; cevap anahtarı her PDF’in sonunda." />
         <div className="yaz-kagit-kap yaz-kagit-pc" aria-hidden="true">
           <div className="yaz-kagit yaz-kagit-arka" />

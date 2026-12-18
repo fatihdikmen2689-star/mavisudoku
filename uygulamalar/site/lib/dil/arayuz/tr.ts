@@ -30,6 +30,7 @@ export const TR = {
     hataIpucu: (h: number, i: number) => `${h} hata · ${i} ipucu`, enIyi: (s: string) => ` · En iyi süren ${s}`,
     yeniBulmaca: 'Yeni bulmaca', odaSiralamasi: 'Oda sıralaması',
     hucre: (r: number, c: number) => `${r}. satır ${c}. sütun`, bos: 'boş', notlar: 'notlar', yanlis: 'yanlış', tusNot: 'not',
+    gunlukTamam: (ad: string) => `Günün sudokusunu çözdün. Yeni bir ${ad} bulmaca açıldı.`,
     bulmacaBasligi: (no: number) => `Bulmaca #${no}`,
   },
   ipucu: {
