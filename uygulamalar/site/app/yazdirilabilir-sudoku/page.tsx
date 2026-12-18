@@ -27,36 +27,40 @@ export default function Yazdirilabilir() {
       </div>
       <section className="kap" style={{ paddingBottom: 24 }}>
         <div className="izgara-2" style={{ gap: 16 }}>
-          <div className="kart" style={{ padding: 32 }}>
-            <p className="ust-baslik" style={{ fontSize: 15 }}>Çocuklar için</p>
+          <div className="kart yaz-kart">
+            <p className="bk-ust yaz-yesil">Çocuklar için</p>
             <h2 className="h3">4×4, 6×6 ve büyük 9×9</h2>
             <p className="kucuk" style={{ margin: '8px 0 24px', fontSize: 15 }}>Ad ve tarih satırı, kolaydan zora sıralı bulmacalar.</p>
             <PdfFormu gunluk={tohum} secim={{ tur: 'cocuk' }} />
           </div>
-          <div className="kart" style={{ padding: 32 }}>
-            <p className="ust-baslik" style={{ fontSize: 15 }}>9×9 · her yaş</p>
+          <div className="kart yaz-kart">
+            <p className="bk-ust">9×9 · her yaş</p>
             <h2 className="h3">Kolay’dan Usta’ya</h2>
             <p className="kucuk" style={{ margin: '8px 0 24px', fontSize: 15 }}>Sayfa başına 4 bulmaca, alanda süre yazacak yer.</p>
             <PdfFormu gunluk={tohum} secim={{ tur: 'seviye' }} />
           </div>
         </div>
       </section>
-      <section className="kap" style={{ padding: '48px 22px 24px' }}>
+      <section className="kap" style={{ paddingTop: 32 }}>
+        <div className="kart yaz-kart yaz-bugun">
         <h2 className="h3" style={{ marginBottom: 18 }}>Bugünün PDF’lerinden</h2>
-        <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+        <div className="yaz-ornek">
           {o9 && <figure style={{ margin: 0, width: 240 }}><MiniIzgara bulmaca={o9.bulmaca} /><figcaption className="kucuk" style={{ marginTop: 8 }}>9×9 Kolay</figcaption></figure>}
           {o6 && <figure style={{ margin: 0, width: 190 }}><MiniIzgara bulmaca={o6.bulmaca} /><figcaption className="kucuk" style={{ marginTop: 8 }}>6×6</figcaption></figure>}
           {o4 && <figure style={{ margin: 0, width: 150 }}><MiniIzgara bulmaca={o4.bulmaca} /><figcaption className="kucuk" style={{ marginTop: 8 }}>4×4</figcaption></figure>}
         </div>
-        <p style={{ marginTop: 28, display: 'flex', gap: 20, flexWrap: 'wrap' }}>
-          {PDF_SAYFALARI.map((x) => <Link key={x.slug} href={`/yazdirilabilir/${x.slug}`} className="bag" style={{ fontSize: 15 }}>{x.ad}</Link>)}
+        <p className="yaz-bag">
+          {PDF_SAYFALARI.map((x) => <Link key={x.slug} href={`/yazdirilabilir/${x.slug}`}>{x.ad}</Link>)}
         </p>
+        </div>
       </section>
-      <section className="bolum bolum-gri" style={{ marginTop: 56 }}>
-        <div className="kap-dar makale">
+      <section className="kap yaz-alt">
+        <div className="kart yaz-kart makale">
           <h2 style={{ marginTop: 0 }}>Sudoku kitabı yerine ücretsiz PDF</h2>
           <p>Bulmacalar her gün yenilenir; “Başka bulmacalar” düğmesiyle istediğin kadar farklı set indirebilirsin. Yolculukta, bekleme salonunda ya da sınıfta çözebileceğin sudokulara kitap almadan ulaşırsın. Kâğıtta takılırsan <Link href="/sudoku-taktikleri/sudoku-cozme-yontemleri">sudoku çözme yöntemlerine</Link> göz at.</p>
-          <h2>Anne babalar ve öğretmenler için</h2>
+        </div>
+        <div className="kart yaz-kart makale">
+          <h2 style={{ marginTop: 0 }}>Anne babalar ve öğretmenler için</h2>
           <ul>
             <li>İlk bulmacada kuralı birlikte söyleyin: “Her satırda, her sütunda ve her kalın kutuda her rakam bir kez.”</li>
             <li>Takıldığında hangi rakamın eksik olduğunu sormak, cevabı söylemekten daha öğreticidir.</li>
