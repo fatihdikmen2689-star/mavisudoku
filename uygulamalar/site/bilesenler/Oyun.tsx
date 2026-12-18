@@ -16,7 +16,6 @@ import { SonucSeri } from './SonucSeri.tsx';
 import type { SeriOzeti } from '../lib/hesapSeri.ts';
 import { HataBildirDugme } from './HataBildir.tsx';
 import { MisafirUyarisi } from './MisafirUyarisi.tsx';
-import { KlavyeKart } from './KlavyeKart.tsx';
 
 export interface OyunProps {
   kimlik: string;
@@ -47,6 +46,8 @@ export interface OyunProps {
   sonucKapandi?: () => void;
   /** Yalnızca görünüş: rakam tuşlarının üstünde gösterilen ek (ör. ana sayfadaki Günün sudokusu bağlantısı) */
   panelUst?: ReactNode;
+  /** Yalnızca görünüş: bilgisayarda seçicilerin yanındaki boşlukta gösterilen kart (telefonda gizli) */
+  yanKart?: ReactNode;
 }
 
 type Hamle = { i: number; deger: number; not: number };
@@ -62,7 +63,7 @@ export function Simge({ ad }: { ad: 'geri' | 'sil' | 'not' | 'ipucu' }) {
   return <svg viewBox="0 0 20 20" aria-hidden="true"><path {...ortak} d="M10 2.5a5.5 5.5 0 0 0-3 10.1V15h6v-2.4a5.5 5.5 0 0 0-3-10.1Z" /><path {...ortak} d="M8 17.5h4" /></svg>;
 }
 
-export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, oda, sonucKapandi, panelUst, dil = 'tr' }: OyunProps) {
+export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, oda, sonucKapandi, panelUst, yanKart, dil = 'tr' }: OyunProps) {
   const router = useRouter();
   const t = arayuz(dil);
   const o = t.oyun;
@@ -452,7 +453,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           {dil === 'tr' && <HataBildirDugme cesit="panel" />}
         </div>
         {dil === 'tr' && <HataBildirDugme cesit="satir" />}
-        {dil === 'tr' && <KlavyeKart n={n} />}
+        {yanKart && <div className="yan-kart">{yanKart}</div>}
         <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>{dil === 'tr' ? 'İlerlemen bu cihazda kaydedilir.' : o.klavye(n)}</p>
         {oda?.yanPanel && <div className="oda-yan-panel">{oda.yanPanel}</div>}
       </div>

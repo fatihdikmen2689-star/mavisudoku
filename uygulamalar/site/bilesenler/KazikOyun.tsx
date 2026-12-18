@@ -1,4 +1,5 @@
 'use client';
+import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Kafes } from '@mavisudoku/motor';
 import { useRouter } from 'next/navigation';
@@ -8,14 +9,13 @@ import { kaydirIsaretle, isaretliyseKaydir } from '../lib/kaydir.ts';
 import { istatistikOku, type Istatistik } from '../lib/kayit.ts';
 import { SonucSeri } from './SonucSeri.tsx';
 import { HataBildirDugme } from './HataBildir.tsx';
-import { KlavyeKart } from './KlavyeKart.tsx';
 
 /** Kazık (killer) sudoku: klasik kurallar + kafes toplamları; kafeste rakam tekrar etmez. İlerleme cihazda saklanır. */
 interface Durum { g: number[]; n: number[]; s: number; bitti: boolean; hata: number }
 
 const bitVar = (m: number, v: number) => (m & (1 << v)) !== 0;
 
-export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye }: { kafesler: Kafes[]; verilen: string; cozum: string; anahtar: string; baslik: string; seviye: 'kolay' | 'zor' }) {
+export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye, yanKart }: { kafesler: Kafes[]; verilen: string; cozum: string; anahtar: string; baslik: string; seviye: 'kolay' | 'zor'; yanKart?: ReactNode }) {
   const router = useRouter();
   const [duraklat, setDuraklat] = useState(false);
   const ver = useMemo(() => [...verilen].map(Number), [verilen]);
@@ -193,7 +193,7 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye }:
           <HataBildirDugme cesit="panel" />
         </div>
         <HataBildirDugme cesit="satir" />
-        <KlavyeKart ipucu={false} />
+        {yanKart && <div className="yan-kart">{yanKart}</div>}
         <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>İlerlemen bu cihazda kaydedilir.</p>
       </div>
 

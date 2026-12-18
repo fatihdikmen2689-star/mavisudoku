@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { GunlukKart } from '../../../bilesenler/GunlukKart.tsx';
 import { KazikOyun } from '../../../bilesenler/KazikOyun.tsx';
 import { OyunTuru } from '../../../bilesenler/OyunTuru.tsx';
 import { KayanSecici } from '../../../bilesenler/KayanSecici.tsx';
@@ -60,7 +61,7 @@ export default async function KazikSudoku({ searchParams }: { searchParams: Prom
             {!gunluk && <Link href={adres(seviye)} className="kucuk">Günün bulmacası</Link>}
           </div>
         </div>
-        <KazikOyun key={`${seviye}:${tohum}`} kafesler={b.kafesler} verilen={b.verilen} cozum={b.cozum} anahtar={`${seviye}:${tohum}`} baslik={gunluk ? 'Günün bulmacası' : `#${tohum}`} seviye={seviye} />
+        <KazikOyun key={`${seviye}:${tohum}`} kafesler={b.kafesler} verilen={b.verilen} cozum={b.cozum} anahtar={`${seviye}:${tohum}`} baslik={gunluk ? 'Günün bulmacası' : `#${tohum}`} seviye={seviye} yanKart={<GunlukKart />} />
       </section>
       <div style={{ marginTop: 72 }}><ReklamBolumu /></div>
       <section className="kap-dar makale" style={{ paddingTop: 24 }}>
