@@ -28,6 +28,7 @@ export function OdaBaslat() {
   const [sekme, setSekme] = useState<Sekme>('kur');
   const [seviye, setSeviye] = useState<SeviyeId>('kolay');
   const [kapasite, setKapasite] = useState(2);
+  const [izlenebilir, setIzlenebilir] = useState(false);
   const [bekle, setBekle] = useState(false);
   const [hata, setHata] = useState('');
 
@@ -69,7 +70,14 @@ export function OdaBaslat() {
             ))}
             <span className="ob-kisi-sayi"><b>{kapasite}</b> kişi</span>
           </div>
-          <button type="button" className="ob-cta" onClick={() => void istek({ seviye, kapasite })} disabled={bekle}>
+          {!SEVIYE[seviye].cocuk && (
+            // Dışarıdan izleme: başta kapalı; açılırsa maç "Şu an oynananlar" listesinde görünür, oyuncular bekleme salonunda kapatabilir
+            <div className="ob-izleme">
+              <span className="ob-izleme-yazi"><b>Maç dışarıdan izlenebilsin</b><small>Başta kapalı. Oyunculardan biri istemezse kimse izleyemez.</small></span>
+              <button type="button" role="switch" aria-checked={izlenebilir} aria-label="Maç dışarıdan izlenebilsin" className="anahtar" onClick={() => setIzlenebilir((x) => !x)}><i /></button>
+            </div>
+          )}
+          <button type="button" className="ob-cta" onClick={() => void istek({ seviye, kapasite, izlenebilir: izlenebilir && !SEVIYE[seviye].cocuk })} disabled={bekle}>
             <span>{bekle ? 'Oda kuruluyor…' : 'Odayı kur'}</span>
             <small>{SEVIYE[seviye].ad} · {kapasite} kişi · bağlantıyı paylaşırsın</small>
             <i aria-hidden="true">→</i>

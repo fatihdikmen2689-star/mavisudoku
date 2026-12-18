@@ -11,15 +11,17 @@ import { OdaSohbet } from './OdaSohbet.tsx';
 import { aktifOdaYaz, aktifOdaSil } from '../lib/aktifOda.ts';
 import { KisiAdi, kisiAc, Avatar } from './Kisi.tsx';
 import { UnvanSatiri, amblemTuru, AMBLEMLER } from './Amblem.tsx';
+import { IzleTahta, yanlisMaskesi, GozSimge } from './IzleTahta.tsx';
 
 interface Uye {
   rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean; tepki: string | null;
-  yarim: boolean; bekleniyorSn: number | null; tahta: string | null;
+  yarim: boolean; bekleniyorSn: number | null; tahta: string | null; izlenmesin: boolean;
   /** Unvan ve İlk 100 rozeti kimliği (sunucu hesaplar) */
   unvan?: string; rozet?: string | null;
 }
 interface Durum {
   kod: string; seviye: SeviyeId; no: number; kapasite: number; sahipBen: boolean; uyeyim: boolean; baslangic: string | null; simdi: string; bosHucre: number; herkesBitti: boolean; kapandi: boolean; izleyici: boolean; aramizda: { ben: number; rakip: number; rakipRumuz: string } | null; sonraki: { kod: string; kuran: string } | null; eslesme: boolean; masaKalanSn: number | null;
+  izleme: { ayar: boolean; acik: boolean; benIstemiyorum: boolean; izleyen: number } | null;
   sohbet: 'serbest' | 'hazir'; mesajlar: { id: number; rumuz: string; metin: string; ben: boolean }[];
   uyeler: Uye[]; rumuz: string | null; bulmaca: { bulmaca: string; cozum: string } | null; hata?: string;
 }
@@ -27,21 +29,6 @@ interface Durum {
 const gonder = (kod: string, govde: object) => fetch(`/api/oda/${kod}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde) }).then((x) => x.json()).catch(() => ({ hata: 'Bağlantı hatası.' }));
 
 const dakikaSn = (sn: number) => `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
-
-/** İzleme: hâlâ çözen oyuncunun tahtası, salt okunur (verilenler koyu, doğrular mavi, yanlışlar kırmızı) */
-function IzleTahta({ tahta, bulmaca, cozum }: { tahta: string; bulmaca: string; cozum: string }) {
-  const n = Math.round(Math.sqrt(bulmaca.length));
-  const [kr, kc] = n === 9 ? [3, 3] : n === 6 ? [2, 3] : [2, 2];
-  return (
-    <div className="izle-tahta" style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }} aria-hidden="true">
-      {[...bulmaca].map((b, i) => {
-        const r = Math.floor(i / n), c = i % n, v = b !== '0' ? b : tahta[i] !== '0' ? tahta[i] : '';
-        const k = b !== '0' ? 'verilen' : !v ? '' : v === cozum[i] ? 'dogru' : 'yanlis';
-        return <span key={i} className={k} style={{ borderRightWidth: c % kc === kc - 1 && c < n - 1 ? 2 : undefined, borderBottomWidth: r % kr === kr - 1 && r < n - 1 ? 2 : undefined }}>{v}</span>;
-      })}
-    </div>
-  );
-}
 
 /** Oda: bekleme salonu → geri sayım → oyun + canlı tablo → sonuç */
 export function OdaEkrani({ kod }: { kod: string }) {
@@ -162,6 +149,9 @@ export function OdaEkrani({ kod }: { kod: string }) {
   };
 
   const katil = async () => { const r = await gonder(kod, { islem: 'katil' }); if (r.hata) setHata(r.hata); void yenile(); };
+  // Dışarıdan izleme: kurucu açar/kapatır; her oyuncu istemezse maç kimseye gösterilmez
+  const izlemeDegistir = async (acik: boolean) => { const r = await gonder(kod, { islem: 'izleme', acik }); if (r.hata) setHata(r.hata); void yenile(); };
+  const izinDegistir = async (acik: boolean) => { await gonder(kod, { islem: 'izin', acik }); void yenile(); };
   const basla = async () => { const r = await gonder(kod, { islem: 'basla' }); if (r.hata) setHata(r.hata); void yenile(); };
   const paylas = async () => {
     const adres = `${location.origin}/arkadasinla-sudoku-oyna/${kod}`;
@@ -346,7 +336,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
           {izlenebilir.map((u) => <button key={u.rumuz} type="button" role="tab" aria-selected={u === izleSecili} onClick={() => setIzlenen(u.rumuz)}>{u.rumuz}</button>)}
         </div>
       )}
-      <IzleTahta tahta={izleSecili.tahta!} bulmaca={d.bulmaca.bulmaca} cozum={d.bulmaca.cozum} />
+      <IzleTahta tahta={izleSecili.tahta!} bulmaca={d.bulmaca.bulmaca} yanlis={yanlisMaskesi(d.bulmaca.bulmaca, d.bulmaca.cozum, izleSecili.tahta!)} />
       <p className="kucuk" style={{ margin: '10px 0 0' }}>Yalnızca izleyebilirsin; tahtaya dokunamazsın. Sohbette sayı ya da yer tarif edemezsin.</p>
     </section>
   ) : null;
@@ -357,6 +347,10 @@ export function OdaEkrani({ kod }: { kod: string }) {
     <span className="oda-hap bekleniyor" role="status">
       <i className="nabiz" />{ikiKisi ? 'Rakip' : bekleyenler[0].rumuz} bekleniyor · {dakikaSn(bekleyenler[0].bekleniyorSn!)}{bekleyenler.length > 1 ? ` (+${bekleyenler.length - 1})` : ''}
     </span>
+  ) : null;
+  // Oyuncular maçı kaç kişinin dışarıdan izlediğini görür
+  const izleyenHap = d.izleme?.acik && d.izleme.izleyen > 0 ? (
+    <span className="oda-hap izleyen-hap" role="status"><GozSimge />{d.izleme.izleyen} kişi izliyor</span>
   ) : null;
   const sohbetDugme = d.uyeyim ? (
     <button type="button" className="oda-hap sohbet-ac" aria-expanded={sohbetAcik} onClick={() => { setSohbetAcik((x) => !x); setBalon(null); }}>
@@ -403,6 +397,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
           <span className="kucuk">Oda</span><b className="sayi" style={{ fontSize: 24, letterSpacing: '.12em' }}>{kod}</b>
           <span className="kucuk">{d.uyeler.length} / {d.kapasite} kişi · {SEVIYE[d.seviye].ad}</span>
           {bekleniyorEtiket}
+          {izleyenHap}
           {sohbetDugme}
           <button type="button" style={{ marginLeft: sohbetDugme ? undefined : 'auto', background: 'none', border: 0, fontSize: 15, color: 'var(--mavi)', cursor: 'pointer' }} aria-pressed={ses} onClick={() => { const y = !ses; setSes(y); sesAyarla(y); if (y) bip(660, 0.1); }}>{ses ? '🔊 Ses açık' : '🔇 Ses kapalı'}</button>
           {balonGoster}
@@ -552,6 +547,36 @@ export function OdaEkrani({ kod }: { kod: string }) {
             )}
           </section>
         </div>
+      )}
+
+      {!geriSayim && d.uyeyim && d.izleme && (
+        <section className="kart lobi-izleme" aria-label="Dışarıdan izleme">
+          <div className="lobi-izleme-ust">
+            <span className="lobi-izleme-simge" aria-hidden="true"><GozSimge /></span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <h2>{d.izleme.ayar ? (d.izleme.acik ? 'Bu maç izlemeye açık' : 'Bu maç izlemeye kapalı') : 'Dışarıdan izleme kapalı'}</h2>
+              <p className="kucuk">
+                {!d.izleme.ayar ? (d.sahipBen ? 'Açarsan maç “Şu an oynananlar” listesinde görünür. İzleyen tahtaya dokunamaz, yazamaz.' : 'Odayı kuran izlemeyi açmadı, maçı kimse dışarıdan göremez.')
+                  : d.izleme.acik ? 'Biri istemezse maç kimseye gösterilmez.' : 'Biri izlenmek istemedi, maç kimseye gösterilmez.'}
+              </p>
+            </div>
+            {d.sahipBen && (
+              <button type="button" role="switch" aria-checked={d.izleme.ayar} aria-label="Maç dışarıdan izlenebilsin" className="anahtar" onClick={() => void izlemeDegistir(!d.izleme!.ayar)}><i /></button>
+            )}
+          </div>
+          {d.izleme.ayar && (
+            <>
+              <ul className="lobi-izleme-liste">
+                {d.uyeler.map((u) => (
+                  <li key={u.rumuz}><span>{u.rumuz}{u.ben ? ' (sen)' : ''}</span><b className={u.izlenmesin ? 'hayir' : 'evet'}>{u.izlenmesin ? 'İstemiyor' : '✓ İzin verdi'}</b></li>
+                ))}
+              </ul>
+              <button type="button" className="dugme dugme-gri lobi-izleme-dugme" onClick={() => void izinDegistir(d.izleme!.benIstemiyorum)}>
+                {d.izleme.benIstemiyorum ? 'İzlenmeme izin ver' : 'İzlenmek istemiyorum'}
+              </button>
+            </>
+          )}
+        </section>
       )}
 
       {!geriSayim && sohbet && <div style={{ marginTop: 16 }}>{sohbet}</div>}

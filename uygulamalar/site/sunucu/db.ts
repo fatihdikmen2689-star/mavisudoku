@@ -81,6 +81,15 @@ ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS tahta TEXT;
 ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS ipucu INT NOT NULL DEFAULT 0;
 ALTER TABLE y_oda ADD COLUMN IF NOT EXISTS kapanis TIMESTAMPTZ;
 ALTER TABLE y_sonuc ADD COLUMN IF NOT EXISTS yarim BOOLEAN NOT NULL DEFAULT false;
+-- Dışarıdan izleme: kurucu açar (başta kapalı), oyunculardan biri istemezse maç kimseye gösterilmez; izleyenler sayılır
+ALTER TABLE y_oda ADD COLUMN IF NOT EXISTS izlenebilir BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS izlenmesin BOOLEAN NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS y_oda_izleyen (
+  kod TEXT NOT NULL REFERENCES y_oda(kod) ON DELETE CASCADE,
+  oyuncu_id TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  son_gorulme TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (kod, oyuncu_id)
+);
 -- Cihaz başına oturum: bir cihazda giriş yapmak diğer cihazlardaki oturumu kapatmaz
 CREATE TABLE IF NOT EXISTS y_oturum (
   ozet TEXT PRIMARY KEY,

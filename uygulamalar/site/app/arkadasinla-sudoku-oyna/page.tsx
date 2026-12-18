@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { AcikOdalar } from '../../bilesenler/OdaGiris.tsx';
 import { OdaBaslat } from '../../bilesenler/OdaBaslat.tsx';
 import { AcikMasalar } from '../../bilesenler/AcikMasalar.tsx';
+import { CanliMaclar } from '../../bilesenler/CanliMaclar.tsx';
 import { SonMucadeleler } from '../../bilesenler/SonMucadeleler.tsx';
 import { Sss } from '../../bilesenler/Bolumler.tsx';
 import { ReklamBolumu } from '../../bilesenler/Reklam.tsx';
@@ -36,7 +37,7 @@ export default function Arkadas() {
         <p className="alt-metin yukari g2">Bir oda kur, arkadaşlarını çağır. İlk bitiren kazanır.</p>
         <AcikOdalar />
       </section>
-      <div className="kap ob-alan" style={{ paddingBottom: 24 }}><OdaBaslat /><AcikMasalar /></div>
+      <div className="kap ob-alan" style={{ paddingBottom: 24 }}><OdaBaslat /><div className="ob-yan"><AcikMasalar /><CanliMaclar /></div></div>
       <SonMucadeleler />
 
       <section className="bolum" aria-labelledby="nasil">
