@@ -19,6 +19,8 @@ import { MisafirUyarisi } from './MisafirUyarisi.tsx';
 import { KubiKose, KubiSevinc, type KubiDurum } from './KubiKose.tsx';
 import { Meyve, meyveAdi, ModSecici, useResimModu } from './Resimler.tsx';
 import { kubiMetni } from '../lib/dil/kubi.ts';
+import { AlbumDugme, AlbumPencere, CikartmaKutusu, useAlbum } from './Album.tsx';
+import { cikartmaKazan, type Kazanim } from '../lib/album.ts';
 import { SEVIYE as SEVIYE_BILGI } from '../lib/seviye.ts';
 import { Amblem, type AmblemTuru } from './Amblem.tsx';
 import { UNVANLAR } from '../lib/unvan.ts';
@@ -119,6 +121,10 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   const oyunKutu = useRef<HTMLDivElement>(null);
   const [st, setSt] = useState<Istatistik | null>(null);
   const [resimTercih, setResimTercih] = useResimModu();
+  // Kübi çıkartma albümü (yalnızca çocuk modu)
+  const album = useAlbum();
+  const [kazanim, setKazanim] = useState<Kazanim | null>(null);
+  const [albumAcik, setAlbumAcik] = useState<{ sayfa?: number } | null>(null);
   // Tür ya da seviye seçilerek gelindiyse tahtaya kaydır (yalnızca görünüş)
   useEffect(() => { isaretliyseKaydir(oyunKutu.current); }, [kimlik]);
   const basladiBildirildi = useRef(false);
@@ -200,8 +206,9 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
     const st = cozulduKaydet({ seviye, sure: sonSure, gunluk, kimlik, puan: puanHesapla(seviye, sonSure, hata, ipucu) });
     setEnIyi(st.enIyi[seviye] ?? null);
     setSt(st);
+    if (!oda && dil === 'tr' && SEVIYE_BILGI[seviye]?.cocuk) setKazanim(cikartmaKazan(kimlik));
     setTimeout(() => diyalog.current?.showModal(), 900);
-  }, [seviye, gunluk, kimlik, hata, ipucu, oda, sonucGonder]);
+  }, [seviye, gunluk, kimlik, hata, ipucu, oda, sonucGonder, dil]);
 
   /** Birim tamamlanınca kısa bir dalga */
   const dalgaBaslat = (i: number, yeniGirilen: number[]) => {
@@ -392,8 +399,11 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   const resim = !!kubi && resimTercih;
   const goster = (v: number, k?: string) => (resim ? <Meyve v={v} className={k} /> : v);
   const kubiDurum: KubiDurum = { n, bitti, hakBitti, duraklat, ipucuAcik: !!(plan && plAdim), hata, kalan, bosSayisi, hamle: gecmis.length + kalan, resim };
-  const modSecici = kubi ? <ModSecici resim={resim} degistir={setResimTercih} dil={dil} /> : undefined;
-  const modSeciciTek = kubi ? <ModSecici resim={resim} degistir={setResimTercih} tek dil={dil} /> : undefined;
+  const albumVar = !!kubi && dil === 'tr';
+  const albumAc = (sayfa?: number) => setAlbumAcik({ sayfa });
+  const modSecici = kubi ? <div className="kubi-ekler"><ModSecici resim={resim} degistir={setResimTercih} dil={dil} />{albumVar && <AlbumDugme durum={album} ac={() => albumAc()} />}</div> : undefined;
+  const modSeciciTek = kubi ? <><ModSecici resim={resim} degistir={setResimTercih} tek dil={dil} />{albumVar && <AlbumDugme durum={album} ac={() => albumAc()} tek />}</> : undefined;
+  const kostum = albumVar ? album?.kostum : null;
 
   const basBilgi = (
     <div className="bilgi-satir">
@@ -417,7 +427,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   return (
     <div className="oyun" ref={oyunKutu}>
       <div className="oyun-tahta">
-        {kubi && <KubiKose durum={kubiDurum} cesit="serit" ek={modSeciciTek} dil={dil} />}
+        {kubi && <KubiKose durum={kubiDurum} cesit="serit" ek={modSeciciTek} dil={dil} kostum={kostum} />}
         {basBilgi}
         <div className={`tahta${duraklat ? ' bulanik' : ''}${resim ? ' resimli' : ''}`} data-n={n} style={{ ['--n' as string]: n }} role="grid" aria-label={`${baslik}, ${SEVIYE[seviye].ad}`}>
           {Array.from({ length: n * n }, (_, i) => (
@@ -497,13 +507,13 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           {dil === 'tr' && <HataBildirDugme cesit="panel" />}
         </div>
         {dil === 'tr' && <HataBildirDugme cesit="satir" />}
-        {kubi ? <div className="yan-kart yan-kubi"><KubiKose durum={kubiDurum} cesit="kose" ek={modSecici} dil={dil} /></div> : yanKart && <div className="yan-kart">{yanKart}</div>}
+        {kubi ? <div className="yan-kart yan-kubi"><KubiKose durum={kubiDurum} cesit="kose" ek={modSecici} dil={dil} kostum={kostum} /></div> : yanKart && <div className="yan-kart">{yanKart}</div>}
         <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>{dil === 'tr' ? 'İlerlemen bu cihazda kaydedilir.' : o.klavye(n)}</p>
         {oda?.yanPanel && <div className="oda-yan-panel">{oda.yanPanel}</div>}
       </div>
 
       <dialog ref={diyalog} className={`diyalog${kubi ? ' diyalog-kubi' : ''}`} aria-labelledby="bitti-baslik" onClose={() => { if (!sayfadanCikiyor.current) sonucKapandi?.(); }}>
-        {kubi && <KubiSevinc />}
+        {kubi && <KubiSevinc kostum={kostum} />}
         <p className="ust-baslik" style={{ marginBottom: 4 }}>{SEVIYE[seviye].ad} · {baslik}</p>
         <p id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>{oda?.sonucBaslik ?? (kubi && dil === 'tr' ? 'Çözdün!' : o.cozdun)}</p>
         <dl>
@@ -512,6 +522,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           <div><dt>{o.puan}</dt><dd style={{ color: 'var(--mavi)' }}>{puan}</dd></div>
         </dl>
         {sunucu?.sira && <p style={{ margin: '-6px 0 10px', fontSize: 17 }}><b>{o.sira(sunucu.sira, sunucu.toplam)[0]}</b>{o.sira(sunucu.sira, sunucu.toplam)[1]}{dil === 'tr' ? <Link href="/sudoku-siralamasi">{sunucu.rumuz}</Link> : sunucu.rumuz}</p>}
+        {kubi && kazanim && <CikartmaKutusu kazanim={kazanim} ac={albumAc} />}
         {sunucu?.kazanim?.yeniler.length && dil === 'tr' ? <Kutlama yeniler={sunucu.kazanim.yeniler} /> : null}
         {!oda && dil === 'tr' && <SonucSeri st={st} gunluk={gunluk} rozetGosterildi={!!sunucu?.kazanim?.yeniler.length} hesap={sunucu?.seri} />}
         <p className="kucuk" style={{ marginBottom: 18 }}>{o.hataIpucu(hata, ipucu)}{enIyi != null ? o.enIyi(sureMetni(enIyi)) : ''}</p>
@@ -530,6 +541,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           </div>
         )}
       </dialog>
+      {albumVar && <AlbumPencere acik={!!albumAcik} sayfa={albumAcik?.sayfa} kapat={() => setAlbumAcik(null)} />}
     </div>
   );
 }

@@ -6,6 +6,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Dil } from '../lib/dil/ayar.ts';
 import { kubiMetni } from '../lib/dil/kubi.ts';
+import type { KostumId } from '../lib/album.ts';
+
+/** Kübi resminin yolu (albümden kazanılan kostümle ya da kostümsüz) */
+const resimYolu = (poz: string, kostum?: KostumId | null) => (kostum ? `/maskot/kubi-${kostum}-${poz}.webp` : `/maskot/kubi-${poz}.webp`);
 
 export type KubiPoz = 'wave' | 'joy' | 'hint' | 'idle' | 'think' | 'oops' | 'sleep' | 'point';
 
@@ -41,12 +45,12 @@ export function kubiSec(d: KubiDurum, olmadi: boolean, dusunuyor: boolean, dil: 
   return { poz: 'idle', bas: m.gidiyorsun, metin: m.bosKaldi(d.kalan) };
 }
 
-export function KubiKose({ durum, cesit, ek, dil = 'tr' }: { durum: KubiDurum; cesit: 'kose' | 'serit'; ek?: ReactNode; dil?: Dil }) {
+export function KubiKose({ durum, cesit, ek, dil = 'tr', kostum }: { durum: KubiDurum; cesit: 'kose' | 'serit'; ek?: ReactNode; dil?: Dil; kostum?: KostumId | null }) {
   const [olmadi, setOlmadi] = useState(false);
   // Pozlar değişince beklemesin diye resimleri önceden yükle
   useEffect(() => {
-    for (const p of POZLAR) { const r = new Image(); r.src = `/maskot/kubi-${p}.webp`; }
-  }, []);
+    for (const p of POZLAR) { const r = new Image(); r.src = resimYolu(p, kostum); }
+  }, [kostum]);
   const [dusunuyor, setDusunuyor] = useState(false);
   const oncekiHata = useRef(durum.hata);
 
@@ -76,15 +80,15 @@ export function KubiKose({ durum, cesit, ek, dil = 'tr' }: { durum: KubiDurum; c
       <div className="kubi-balon"><b aria-hidden="true">{bas}</b><span aria-hidden="true">{metin}</span>{cesit === 'kose' && ek}</div>
       {cesit === 'serit' && ek}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img key={poz} className="kubi-resim" src={`/maskot/kubi-${poz}.webp`} alt="" width={120} height={160} decoding="async" />
+      <img key={`${kostum ?? ''}${poz}`} className={`kubi-resim${kostum ? ' kubi-kostumlu' : ''}`} src={resimYolu(poz, kostum)} alt="" width={120} height={160} decoding="async" />
     </div>
   );
 }
 
 /** Çözdün penceresinde zıplayan sevinçli Kübi */
-export function KubiSevinc() {
+export function KubiSevinc({ kostum }: { kostum?: KostumId | null }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img className="kubi-sevinc" src="/maskot/kubi-joy.webp" alt="" aria-hidden="true" width={154} height={144} decoding="async" />
+    <img className={`kubi-sevinc${kostum ? ' kubi-kostumlu' : ''}`} src={resimYolu('joy', kostum)} alt="" aria-hidden="true" width={154} height={144} decoding="async" />
   );
 }
