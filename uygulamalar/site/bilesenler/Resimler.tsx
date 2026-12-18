@@ -5,8 +5,11 @@
  * Tercih bu cihazda saklanır, varsayılan rakam modudur.
  */
 import { useCallback, useEffect, useState } from 'react';
+import type { Dil } from '../lib/dil/ayar.ts';
+import { kubiMetni } from '../lib/dil/kubi.ts';
 
-export const MEYVE_ADLARI = ['', 'Elma', 'Muz', 'Üzüm', 'Portakal', 'Armut', 'Çilek'];
+/** Meyve adı (ekran okuyucu için), dile göre */
+export const meyveAdi = (v: number, dil: Dil = 'tr'): string => kubiMetni(dil).meyveler[v] ?? String(v);
 
 const ANAHTAR = 'mavisudoku:resim-modu';
 
@@ -103,21 +106,22 @@ const CIZIM: Record<number, React.ReactNode> = {
 };
 
 /** Rakam / resim seçici: iki parçalı küçük anahtar */
-export function ModSecici({ resim, degistir, tek = false }: { resim: boolean; degistir: (v: boolean) => void; tek?: boolean }) {
+export function ModSecici({ resim, degistir, tek = false, dil = 'tr' }: { resim: boolean; degistir: (v: boolean) => void; tek?: boolean; dil?: Dil }) {
+  const m = kubiMetni(dil);
   // Dar şerit (telefon): tek yuvarlak düğme, geçilecek görünümü gösterir
   if (tek) return (
-    <button type="button" className="mod-tek" onClick={() => degistir(!resim)} title={resim ? 'Rakamlarla oyna' : 'Resimlerle oyna'}>
+    <button type="button" className="mod-tek" onClick={() => degistir(!resim)} title={resim ? m.rakamlarlaOyna : m.resimlerleOyna}>
       {resim ? <span className="mod-rakam" aria-hidden="true">123</span> : <Meyve v={1} className="mod-meyve" />}
-      <span className="gizli-metin">{resim ? 'Rakamlarla oyna' : 'Resimlerle oyna'}</span>
+      <span className="gizli-metin">{resim ? m.rakamlarlaOyna : m.resimlerleOyna}</span>
     </button>
   );
   return (
-    <div className="mod-secici" role="group" aria-label="Oyun görünümü">
-      <button type="button" aria-pressed={!resim} onClick={() => degistir(false)} title="Rakamlarla oyna">
-        <span className="mod-rakam" aria-hidden="true">123</span><span className="gizli-metin">Rakamlar</span>
+    <div className="mod-secici" role="group" aria-label={m.gorunum}>
+      <button type="button" aria-pressed={!resim} onClick={() => degistir(false)} title={m.rakamlarlaOyna}>
+        <span className="mod-rakam" aria-hidden="true">123</span><span className="gizli-metin">{m.rakamlar}</span>
       </button>
-      <button type="button" aria-pressed={resim} onClick={() => degistir(true)} title="Resimlerle oyna">
-        <Meyve v={1} className="mod-meyve" /><span className="gizli-metin">Resimler</span>
+      <button type="button" aria-pressed={resim} onClick={() => degistir(true)} title={m.resimlerleOyna}>
+        <Meyve v={1} className="mod-meyve" /><span className="gizli-metin">{m.resimler}</span>
       </button>
     </div>
   );

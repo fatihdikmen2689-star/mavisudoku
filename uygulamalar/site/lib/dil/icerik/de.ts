@@ -244,7 +244,7 @@ export const DE_ICERIK: Icerik = {
     ozet: 'Sudokus als PDF herunterladen und ausdrucken. Kostenlos und ohne Anmeldung. Jedes Rätsel hat genau eine Lösung, die Lösungen stehen am Ende jedes PDFs.',
     cocukUst: 'Für Kinder',
     cocukBaslik: '4×4, 6×6 und 9×9 mit großen Feldern',
-    cocukMetin: 'Mit Zeile für Name und Datum, von leicht nach schwer sortiert.',
+    cocukMetin: 'Mit Zeile für Name und Datum, von leicht nach schwer sortiert, dazu Kübi zum Ausmalen.',
     seviyeUst: '9×9 · für alle Altersstufen',
     seviyeBaslik: 'Von Leicht bis Meister',
     seviyeMetin: '4 Sudokus pro Seite und Platz für deine Zeit.',

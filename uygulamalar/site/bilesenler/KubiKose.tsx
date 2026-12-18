@@ -4,6 +4,8 @@
  * işleyişine dokunmaz. Oyun durumuna göre poz ve kısa bir konuşma balonu seçer.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { Dil } from '../lib/dil/ayar.ts';
+import { kubiMetni } from '../lib/dil/kubi.ts';
 
 export type KubiPoz = 'wave' | 'joy' | 'hint' | 'idle' | 'think' | 'oops' | 'sleep' | 'point';
 
@@ -26,19 +28,20 @@ const OLMADI_MS = 2600;
 const DUSUN_MS = 25000;
 
 /** Durumdan poz ve balon metnini seçer */
-export function kubiSec(d: KubiDurum, olmadi: boolean, dusunuyor: boolean): { poz: KubiPoz; bas: string; metin: string } {
-  if (d.bitti) return { poz: 'joy', bas: 'Harikasın!', metin: 'Bulmacayı çözdün.' };
-  if (d.hakBitti) return { poz: 'oops', bas: 'Olmadı!', metin: 'Bir daha deneyelim mi?' };
-  if (d.duraklat) return { poz: 'sleep', bas: 'Mola verdik.', metin: 'Devam edince uyanırım.' };
-  if (d.ipucuAcik) return { poz: 'hint', bas: 'İpucu zamanı!', metin: 'Mavi kutulara bak.' };
-  if (olmadi) return { poz: 'oops', bas: 'Hımm, o olmadı.', metin: 'Bir daha dene!' };
-  if (d.kalan >= d.bosSayisi) return { poz: 'wave', bas: 'Merhaba, ben Kübi!', metin: d.resim ? 'Her satıra, sütuna ve kutuya her meyveden bir tane koy.' : `Her satıra, sütuna ve kutuya 1–${d.n} birer kez yaz.` };
-  if (dusunuyor) return { poz: 'think', bas: 'Biraz düşünelim…', metin: d.resim ? 'Hangi kutuya tek meyve sığıyor?' : 'Hangi kutuya tek rakam sığıyor?' };
-  if (d.kalan <= 3) return { poz: 'point', bas: 'Az kaldı!', metin: `${d.kalan} kutu kaldı.` };
-  return { poz: 'idle', bas: 'Süper gidiyorsun!', metin: `${d.kalan} boş kutu kaldı.` };
+export function kubiSec(d: KubiDurum, olmadi: boolean, dusunuyor: boolean, dil: Dil = 'tr'): { poz: KubiPoz; bas: string; metin: string } {
+  const m = kubiMetni(dil);
+  if (d.bitti) return { poz: 'joy', bas: m.bitti[0], metin: m.bitti[1] };
+  if (d.hakBitti) return { poz: 'oops', bas: m.hakBitti[0], metin: m.hakBitti[1] };
+  if (d.duraklat) return { poz: 'sleep', bas: m.mola[0], metin: m.mola[1] };
+  if (d.ipucuAcik) return { poz: 'hint', bas: m.ipucu[0], metin: m.ipucu[1] };
+  if (olmadi) return { poz: 'oops', bas: m.olmadi[0], metin: m.olmadi[1] };
+  if (d.kalan >= d.bosSayisi) return { poz: 'wave', bas: m.merhaba, metin: d.resim ? m.kuralResim : m.kuralRakam(d.n) };
+  if (dusunuyor) return { poz: 'think', bas: m.dusun, metin: d.resim ? m.dusunResim : m.dusunRakam };
+  if (d.kalan <= 3) return { poz: 'point', bas: m.azKaldi, metin: m.kaldi(d.kalan) };
+  return { poz: 'idle', bas: m.gidiyorsun, metin: m.bosKaldi(d.kalan) };
 }
 
-export function KubiKose({ durum, cesit, ek }: { durum: KubiDurum; cesit: 'kose' | 'serit'; ek?: ReactNode }) {
+export function KubiKose({ durum, cesit, ek, dil = 'tr' }: { durum: KubiDurum; cesit: 'kose' | 'serit'; ek?: ReactNode; dil?: Dil }) {
   const [olmadi, setOlmadi] = useState(false);
   // Pozlar değişince beklemesin diye resimleri önceden yükle
   useEffect(() => {
@@ -67,7 +70,7 @@ export function KubiKose({ durum, cesit, ek }: { durum: KubiDurum; cesit: 'kose'
     return () => clearTimeout(z);
   }, [durum.hamle, bekle]);
 
-  const { poz, bas, metin } = kubiSec(durum, olmadi, dusunuyor);
+  const { poz, bas, metin } = kubiSec(durum, olmadi, dusunuyor, dil);
   return (
     <div className={`kubi kubi-${cesit}`} data-poz={poz}>
       <div className="kubi-balon"><b aria-hidden="true">{bas}</b><span aria-hidden="true">{metin}</span>{cesit === 'kose' && ek}</div>

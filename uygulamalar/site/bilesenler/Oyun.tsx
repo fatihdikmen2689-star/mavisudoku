@@ -17,7 +17,8 @@ import type { SeriOzeti } from '../lib/hesapSeri.ts';
 import { HataBildirDugme } from './HataBildir.tsx';
 import { MisafirUyarisi } from './MisafirUyarisi.tsx';
 import { KubiKose, KubiSevinc, type KubiDurum } from './KubiKose.tsx';
-import { Meyve, MEYVE_ADLARI, ModSecici, useResimModu } from './Resimler.tsx';
+import { Meyve, meyveAdi, ModSecici, useResimModu } from './Resimler.tsx';
+import { kubiMetni } from '../lib/dil/kubi.ts';
 import { SEVIYE as SEVIYE_BILGI } from '../lib/seviye.ts';
 import { Amblem, type AmblemTuru } from './Amblem.tsx';
 import { UNVANLAR } from '../lib/unvan.ts';
@@ -373,7 +374,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
     const v = deger(i);
     const yerAd = o.hucre(d.satirOf[i] + 1, d.sutunOf[i] + 1);
     if (!v) return `${yerAd}, ${o.bos}${notlar[i] ? `, ${o.notlar} ${rakamlar(n).filter((x) => bitVar(notlar[i], x)).join(' ')}` : ''}`;
-    return `${yerAd}, ${resim ? MEYVE_ADLARI[v] : v}${bas[i] ? '' : dogruMu(i) ? '' : `, ${o.yanlis}`}`;
+    return `${yerAd}, ${resim ? meyveAdi(v, dil) : v}${bas[i] ? '' : dogruMu(i) ? '' : `, ${o.yanlis}`}`;
   };
 
   const hataMetni = `${hata} / ${hataHakki}`;
@@ -381,14 +382,14 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   const bosSayisi = bas.filter((v) => !v).length || 1;
   const puan = bitti ? puanHesapla(seviye, sure, hata, ipucu) : Math.round(puanHesapla(seviye, sure, hata, ipucu) * (bosSayisi - kalan) / bosSayisi);
   const notRakamlari = n === 9 ? rakamlar(9) : rakamlar(n);
-  // Robot Kübi: yalnızca Türkçe çocuk modunda (Mini 4×4 / 6×6), odalarda yok
-  const kubi = dil === 'tr' && !oda && SEVIYE_BILGI[seviye]?.cocuk;
+  // Robot Kübi: bütün dillerde çocuk modunda (Mini 4×4 / 6×6), odalarda yok
+  const kubi = !oda && SEVIYE_BILGI[seviye]?.cocuk;
   // Resim modu: yalnızca çocuk modunda, rakamlar yerine meyveler (oyun yine rakamlarla işler)
   const resim = !!kubi && resimTercih;
   const goster = (v: number, k?: string) => (resim ? <Meyve v={v} className={k} /> : v);
   const kubiDurum: KubiDurum = { n, bitti, hakBitti, duraklat, ipucuAcik: !!(plan && plAdim), hata, kalan, bosSayisi, hamle: gecmis.length + kalan, resim };
-  const modSecici = kubi ? <ModSecici resim={resim} degistir={setResimTercih} /> : undefined;
-  const modSeciciTek = kubi ? <ModSecici resim={resim} degistir={setResimTercih} tek /> : undefined;
+  const modSecici = kubi ? <ModSecici resim={resim} degistir={setResimTercih} dil={dil} /> : undefined;
+  const modSeciciTek = kubi ? <ModSecici resim={resim} degistir={setResimTercih} tek dil={dil} /> : undefined;
 
   const basBilgi = (
     <div className="bilgi-satir">
@@ -412,7 +413,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   return (
     <div className={`oyun${oda && bitti ? ' oyun-oda-bitti' : ''}`} ref={oyunKutu}>
       <div className="oyun-tahta">
-        {kubi && <KubiKose durum={kubiDurum} cesit="serit" ek={modSeciciTek} />}
+        {kubi && <KubiKose durum={kubiDurum} cesit="serit" ek={modSeciciTek} dil={dil} />}
         {basBilgi}
         <div className={`tahta${duraklat ? ' bulanik' : ''}${resim ? ' resimli' : ''}`} data-n={n} style={{ ['--n' as string]: n }} role="grid" aria-label={`${baslik}, ${SEVIYE[seviye].ad}`}>
           {Array.from({ length: n * n }, (_, i) => (
@@ -473,14 +474,14 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
             <b className="bas">{plAdim.baslik}</b>
             <p>{kalinParcala(plAdim.metin).map((p, k) => (p.kalin ? <strong key={k}>{p.metin}</strong> : <span key={k}>{p.metin}</span>))}</p>
             <div className="dugmeler">
-              <button type="button" className="dugme" onClick={ipucuIlerle}>{adim < plan.adimlar.length - 1 ? o.devam : resim ? <span className="yerlestir-resim">Yerleştir <Meyve v={plan.rakam} /></span> : o.yerlestir(plan.rakam)}</button>
+              <button type="button" className="dugme" onClick={ipucuIlerle}>{adim < plan.adimlar.length - 1 ? o.devam : resim ? <span className="yerlestir-resim">{kubiMetni(dil).yerlestir} <Meyve v={plan.rakam} /></span> : o.yerlestir(plan.rakam)}</button>
               <button type="button" className="dugme dugme-gri" onClick={() => setPlan(null)}>{o.kapat}</button>
             </div>
           </div>
         ) : (
           <div className="tuslar" data-n={n}>
             {rakamlar(n).map((v) => (
-              <button key={v} type="button" className="tus" onClick={() => yaz(v)} disabled={adet[v] >= n || bitti} aria-label={`${resim ? MEYVE_ADLARI[v] : v}${notModu ? ` ${o.tusNot}` : ''}`}>
+              <button key={v} type="button" className="tus" onClick={() => yaz(v)} disabled={adet[v] >= n || bitti} aria-label={`${resim ? meyveAdi(v, dil) : v}${notModu ? ` ${o.tusNot}` : ''}`}>
                 {adet[v] >= n ? <span className="tus-tamam" aria-hidden="true">✓</span> : goster(v, 'meyve tus-meyve')}<small aria-hidden="true">{n - adet[v] > 0 ? n - adet[v] : ''}</small>
               </button>
             ))}
@@ -492,7 +493,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           {dil === 'tr' && <HataBildirDugme cesit="panel" />}
         </div>
         {dil === 'tr' && <HataBildirDugme cesit="satir" />}
-        {kubi ? <div className="yan-kart yan-kubi"><KubiKose durum={kubiDurum} cesit="kose" ek={modSecici} /></div> : yanKart && <div className="yan-kart">{yanKart}</div>}
+        {kubi ? <div className="yan-kart yan-kubi"><KubiKose durum={kubiDurum} cesit="kose" ek={modSecici} dil={dil} /></div> : yanKart && <div className="yan-kart">{yanKart}</div>}
         <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>{dil === 'tr' ? 'İlerlemen bu cihazda kaydedilir.' : o.klavye(n)}</p>
         {oda?.yanPanel && <div className="oda-yan-panel">{oda.yanPanel}</div>}
       </div>
@@ -500,7 +501,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
       {!oda && <dialog ref={diyalog} className={`diyalog${kubi ? ' diyalog-kubi' : ''}`} aria-labelledby="bitti-baslik" onClose={() => { if (!sayfadanCikiyor.current) sonucKapandi?.(); }}>
         {kubi && <KubiSevinc />}
         <p className="ust-baslik" style={{ marginBottom: 4 }}>{SEVIYE[seviye].ad} · {baslik}</p>
-        <p id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>{kubi ? 'Çözdün!' : o.cozdun}</p>
+        <p id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>{kubi && dil === 'tr' ? 'Çözdün!' : o.cozdun}</p>
         <dl>
           <div><dt>{o.sure}</dt><dd>{sureMetni(sure)}</dd></div>
           <div><dt>{o.seviye}</dt><dd style={{ fontSize: 18 }}>{SEVIYE[seviye].ad}</dd></div>

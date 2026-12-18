@@ -244,7 +244,7 @@ export const IT_ICERIK: Icerik = {
     ozet: 'Scarica e stampa sudoku in PDF. Gratis e senza registrazione. Ogni sudoku ha una sola soluzione e le soluzioni sono alla fine di ogni PDF.',
     cocukUst: 'Per bambini',
     cocukBaslik: '4×4, 6×6 e 9×9 a caratteri grandi',
-    cocukMetin: 'Con uno spazio per nome e data, ordinati dal più facile al più difficile.',
+    cocukMetin: 'Con uno spazio per nome e data, dal più facile al più difficile, e la pagina da colorare di Kübi.',
     seviyeUst: '9×9 · tutte le età',
     seviyeBaslik: 'Da Facile a Maestro',
     seviyeMetin: '4 sudoku per pagina e spazio per scrivere il tempo.',

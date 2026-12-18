@@ -3,6 +3,7 @@ import { MiniIzgara } from '../../../bilesenler/MiniIzgara.tsx';
 import { PdfFormu } from '../../../bilesenler/PdfFormu.tsx';
 import { SayfaBasi } from '../../../bilesenler/Bolumler.tsx';
 import { BolumGoster } from '../../../bilesenler/DilMetin.tsx';
+import { kubiMetni } from '../../../lib/dil/kubi.ts';
 import { y, type SayfaProps } from './ortak.ts';
 
 /** Çocuklara da yönelik sayfa: reklam yok */
@@ -34,7 +35,12 @@ export function Yazdir({ dil, c }: SayfaProps) {
       </div>
       <section className="kap yaz-ust">
         <div className="yaz-formlar">
-          <div className="kart yaz-kart yaz-form">
+          <div className="kart yaz-kart yaz-form yaz-kubi-kart">
+            <div className="yaz-kubi" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/maskot/kubi-wave.webp" alt="" width={84} height={112} />
+              <span>{kubiMetni(dil).benimleOyna}</span>
+            </div>
             <p className="bk-ust yaz-yesil">{p.cocukUst}</p>
             <h2 className="h3">{p.cocukBaslik}</h2>
             <p className="kucuk yaz-acik">{p.cocukMetin}</p>

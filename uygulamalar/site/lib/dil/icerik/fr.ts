@@ -244,7 +244,7 @@ export const FR_ICERIK: Icerik = {
     ozet: 'Téléchargez et imprimez des sudokus en PDF. Gratuit et sans inscription. Chaque grille a une solution unique et les solutions sont à la fin de chaque PDF.',
     cocukUst: 'Pour les enfants',
     cocukBaslik: '4×4, 6×6 et 9×9 à grandes cases',
-    cocukMetin: 'Avec une ligne pour le nom et la date, de la plus facile à la plus difficile.',
+    cocukMetin: 'Avec une ligne pour le nom et la date, de la plus facile à la plus difficile, et Kübi à colorier.',
     seviyeUst: '9×9 · tous âges',
     seviyeBaslik: 'De Facile à Maître',
     seviyeMetin: '4 grilles par page et de la place pour noter votre temps.',
