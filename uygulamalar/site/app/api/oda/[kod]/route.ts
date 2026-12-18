@@ -1,5 +1,5 @@
 import { mevcutOyuncu, oyuncuyuGetirYaDaAc } from '../../../../sunucu/oyuncu.ts';
-import { odaDurumu, katil, kapat, baslat, ilerleme, bitir, teslim, cik, rovans, tepkiVer, mesajGonder, kodMu, izlemeAyarla, izinDegistir, sohbetAyarla } from '../../../../sunucu/oda.ts';
+import { odaDurumu, katil, kapat, baslat, ilerleme, bitir, teslim, cik, rovans, tepkiVer, mesajGonder, kodMu, izlemeAyarla, izinDegistir, sohbetAyarla, ayarDegistir } from '../../../../sunucu/oda.ts';
 import { numaraliBulmaca } from '../../../../sunucu/bulmaca.ts';
 import { profilDetay } from '../../../../sunucu/profil.ts';
 import { odayaDavet } from '../../../../sunucu/arkadas.ts';
@@ -20,7 +20,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ kod: strin
 export async function POST(istek: Request, { params }: { params: Promise<{ kod: string }> }) {
   const kod = (await params).kod.toUpperCase();
   if (!kodMu(kod)) return Response.json({ hata: 'Geçersiz kod.' }, { status: 404 });
-  const g = await istek.json().catch(() => ({})) as { islem?: string; dolu?: number; hata?: number; ipucu?: number; cevap?: string; emoji?: string; metin?: string; tahta?: unknown; rumuz?: string; acik?: unknown };
+  const g = await istek.json().catch(() => ({})) as { islem?: string; dolu?: number; hata?: number; ipucu?: number; cevap?: string; emoji?: string; metin?: string; tahta?: unknown; rumuz?: string; acik?: unknown; seviye?: string; kapasite?: number };
   const o = await oyuncuyuGetirYaDaAc();
   let sorun: string | null = null;
   if (g.islem === 'rovans') {
@@ -44,6 +44,7 @@ export async function POST(istek: Request, { params }: { params: Promise<{ kod: 
   else if (g.islem === 'izleme') sorun = await izlemeAyarla(kod, o.id, g.acik === true);
   else if (g.islem === 'izin') await izinDegistir(kod, o.id, g.acik !== true);
   else if (g.islem === 'sohbet') await sohbetAyarla(kod, o.id, g.acik !== true);
+  else if (g.islem === 'ayar') sorun = await ayarDegistir(kod, o.id, String(g.seviye ?? ''), Number(g.kapasite) || 2);
   else if (g.islem === 'bitti') {
     sorun = await bitir(kod, o.id, String(g.cevap ?? ''), Number(g.hata) || 0, Number(g.ipucu) || 0);
     // Oda galibiyeti gibi kazanımlar hemen kaydedilir; profilde "Yeni" olarak görünür

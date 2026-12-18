@@ -9,7 +9,7 @@ const HAZIR = ['Merhaba! 👋', 'Hazırım', 'İyi şanslar! 🍀', 'Hadi başla
  *  sohbetiKapat verilirse başlıkta "Sohbeti kapat" düğmesi çıkar: bu odada yeni mesaj bildirimi ve sayısı gelmez.
  *  gonderildi verilirse mesaj gidince çağrılır (oyun sırasındaki açılır pencere kendiliğinden kapanır).
  *  izleyici: bitirmiş oyuncu, diğerleri hâlâ çözüyor; sayı ve yer tarifi sunucuda engellenir, burada hatırlatılır. */
-export function OdaSohbet({ kod, mesajlar, mod, yazabilir, yenile, kapat, izleyici = false, sinif = '', sohbetiKapat, not, gonderildi }: { kod: string; mesajlar: Mesaj[]; mod: 'serbest' | 'hazir'; yazabilir: boolean; yenile: () => void; kapat?: () => void; izleyici?: boolean; sinif?: string; sohbetiKapat?: () => void; not?: string; gonderildi?: () => void }) {
+export function OdaSohbet({ kod, mesajlar, mod, yazabilir, yenile, kapat, izleyici = false, sinif = '', sohbetiKapat, not, gonderildi, baslikNot }: { kod: string; mesajlar: Mesaj[]; mod: 'serbest' | 'hazir'; yazabilir: boolean; yenile: () => void; kapat?: () => void; izleyici?: boolean; sinif?: string; sohbetiKapat?: () => void; not?: string; gonderildi?: () => void; baslikNot?: string }) {
   const [metin, setMetin] = useState('');
   const [hata, setHata] = useState('');
   const [bekle, setBekle] = useState(false);
@@ -32,8 +32,8 @@ export function OdaSohbet({ kod, mesajlar, mod, yazabilir, yenile, kapat, izleyi
     <section className={`kart sohbet ${sinif}`} aria-labelledby={`sohbet-${kod}${kapat ? '-p' : ''}`}>
       <div className="sohbet-ust">
         <h2 id={`sohbet-${kod}${kapat ? '-p' : ''}`} style={{ fontSize: 19, fontWeight: 600 }}>Sohbet</h2>
-        <span className="kucuk">{izleyici ? 'Diğerleri çözüyor · sayı ya da yer tarif edilemez' : mod === 'hazir' ? 'Bu odada hazır mesajlar' : 'Nazik ol · numara ve bağlantı paylaşılmaz'}</span>
-        {sohbetiKapat && <button type="button" className="sohbet-bildirim" onClick={sohbetiKapat} title="Bu odada yeni mesaj bildirimi ve sayısı gelmez. Sohbet düğmesine dokunup yeniden açabilirsin.">🔕 Sohbeti kapat</button>}
+        <span className="kucuk">{baslikNot ?? (izleyici ? 'Diğerleri çözüyor · sayı ya da yer tarif edilemez' : mod === 'hazir' ? 'Bu odada hazır mesajlar' : 'Nazik ol · numara ve bağlantı paylaşılmaz')}</span>
+        {sohbetiKapat && <button type="button" className="sohbet-bildirim" onClick={sohbetiKapat} title="Bu odada yeni mesaj bildirimi ve sayısı gelmez. Sohbet düğmesine dokunup yeniden açabilirsin.">Sohbeti kapat</button>}
         {kapat && <button type="button" className="sohbet-kapat" onClick={kapat} aria-label="Pencereyi kapat">✕</button>}
       </div>
       <div className="sohbet-liste" ref={liste} aria-live="polite">
@@ -58,6 +58,7 @@ export function OdaSohbet({ kod, mesajlar, mod, yazabilir, yenile, kapat, izleyi
               <button type="submit" className="dugme" disabled={bekle || !metin.trim()}>Gönder</button>
             </form>
           )}
+          {gonderildi && <p className="kucuk sohbet-ipucu">Gönderince pencere kendiliğinden kapanır</p>}
           {hata && <p className="kucuk" role="alert" style={{ color: 'var(--kirmizi)', margin: '8px 0 0' }}>{hata}</p>}
         </>
       ) : <p className="kucuk" style={{ margin: '10px 0 0' }}>Oyun sürerken sohbet kapalı. Bitirince yazabilirsin.</p>}

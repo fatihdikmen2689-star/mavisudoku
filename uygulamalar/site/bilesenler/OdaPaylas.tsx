@@ -22,8 +22,11 @@ export function OdaPaylas({ kod, metin }: { kod: string; metin: string }) {
   };
   return (
     <>
-      <button type="button" className="dugme dugme-gri" onClick={paylas} disabled={bekle}>{bekle ? 'Hazırlanıyor…' : 'Sonucu paylaş'}</button>
-      <a className="dugme dugme-gri" href={`https://wa.me/?text=${encodeURIComponent(`${metin} https://mavisudoku.com/arkadasinla-sudoku-oyna`)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <button type="button" className="dugme oda-beyaz" onClick={paylas} disabled={bekle}>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13" /></svg>
+        {bekle ? 'Hazırlanıyor…' : <><span className="oda-genis">Sonucu paylaş</span><span className="oda-dar">Paylaş</span></>}
+      </button>
+      <a className="dugme dugme-wp" href={`https://wa.me/?text=${encodeURIComponent(`${metin} https://mavisudoku.com/arkadasinla-sudoku-oyna`)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
     </>
   );
 }

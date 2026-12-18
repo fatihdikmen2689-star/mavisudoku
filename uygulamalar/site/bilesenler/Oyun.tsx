@@ -35,7 +35,7 @@ export interface OyunProps {
   gunluk?: boolean;
   /** Arayüz dili (varsayılan Türkçe) */
   dil?: Dil;
-  /** Arkadaş odası: sonuç odaya gider, ilerleme bildirilir */
+  /** Arkadaş odası: sonuç odaya gider, ilerleme bildirilir. Odada bitiş penceresi açılmaz: sonucu oda ekranı tahtanın yanında gösterir */
   oda?: {
     /** Tahta her değiştiğinde (izleyenler için güncel tahta, rakip bitirince kısmi puan için) */
     ilerleme: (d: { dolu: number; hata: number; ipucu: number; tahta: string }) => void; bitti: (d: { cevap: string; hata: number; ipucu: number }) => void;
@@ -49,12 +49,8 @@ export interface OyunProps {
     cikSeritte?: boolean;
     /** Rakam tuşlarının altında açılan oda sohbeti: tahtayı ve tuşları hiç örtmez */
     yanPanel?: ReactNode;
-    /** Bitiş penceresinde gösterilen oda sıralaması (canlı güncellenir) */
-    siralama: ReactNode;
     /** Oyunun başladığı an (cihaz saatiyle, ms). Verilirse süre herkes için bu andan sayılır ve duraklatılamaz */
     baslangic?: number;
-    /** Bitiş penceresinin başlığı (ör. "Kazandın!"); verilmezse "Çözdün!" */
-    sonucBaslik?: string;
   };
   /** Sonuç penceresi kapanınca (günün sudokusunda bitmiş tahtanın yerine yeni bulmaca açmak için) */
   sonucKapandi?: () => void;
@@ -207,7 +203,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
     setEnIyi(st.enIyi[seviye] ?? null);
     setSt(st);
     if (ALBUM_ACIK && !oda && SEVIYE_BILGI[seviye]?.cocuk) setKazanim(cikartmaKazan(kimlik));
-    setTimeout(() => diyalog.current?.showModal(), 900);
+    if (!oda) setTimeout(() => diyalog.current?.showModal(), 900);
   }, [seviye, gunluk, kimlik, hata, ipucu, oda, sonucGonder, dil]);
 
   /** Birim tamamlanınca kısa bir dalga */
@@ -425,7 +421,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   );
 
   return (
-    <div className="oyun" ref={oyunKutu}>
+    <div className={`oyun${oda && bitti ? ' oyun-oda-bitti' : ''}`} ref={oyunKutu}>
       <div className="oyun-tahta">
         {kubi && <KubiKose durum={kubiDurum} cesit="serit" ek={modSeciciTek} dil={dil} kostum={kostum} />}
         {basBilgi}
@@ -512,10 +508,10 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
         {oda?.yanPanel && <div className="oda-yan-panel">{oda.yanPanel}</div>}
       </div>
 
-      <dialog ref={diyalog} className={`diyalog${kubi ? ' diyalog-kubi' : ''}`} aria-labelledby="bitti-baslik" onClose={() => { if (!sayfadanCikiyor.current) sonucKapandi?.(); }}>
+      {!oda && <dialog ref={diyalog} className={`diyalog${kubi ? ' diyalog-kubi' : ''}`} aria-labelledby="bitti-baslik" onClose={() => { if (!sayfadanCikiyor.current) sonucKapandi?.(); }}>
         {kubi && <KubiSevinc kostum={kostum} />}
         <p className="ust-baslik" style={{ marginBottom: 4 }}>{SEVIYE[seviye].ad} · {baslik}</p>
-        <p id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>{oda?.sonucBaslik ?? (kubi && dil === 'tr' ? 'Çözdün!' : o.cozdun)}</p>
+        <p id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>{kubi && dil === 'tr' ? 'Çözdün!' : o.cozdun}</p>
         <dl>
           <div><dt>{o.sure}</dt><dd>{sureMetni(sure)}</dd></div>
           <div><dt>{o.seviye}</dt><dd style={{ fontSize: 18 }}>{SEVIYE[seviye].ad}</dd></div>
@@ -524,23 +520,14 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
         {sunucu?.sira && <p style={{ margin: '-6px 0 10px', fontSize: 17 }}><b>{o.sira(sunucu.sira, sunucu.toplam)[0]}</b>{o.sira(sunucu.sira, sunucu.toplam)[1]}{dil === 'tr' ? <Link href="/sudoku-siralamasi">{sunucu.rumuz}</Link> : sunucu.rumuz}</p>}
         {albumVar && kazanim && <CikartmaKutusu kazanim={kazanim} ac={albumAc} dil={dil} />}
         {sunucu?.kazanim?.yeniler.length && dil === 'tr' ? <Kutlama yeniler={sunucu.kazanim.yeniler} /> : null}
-        {!oda && dil === 'tr' && <SonucSeri st={st} gunluk={gunluk} rozetGosterildi={!!sunucu?.kazanim?.yeniler.length} hesap={sunucu?.seri} />}
+        {dil === 'tr' && <SonucSeri st={st} gunluk={gunluk} rozetGosterildi={!!sunucu?.kazanim?.yeniler.length} hesap={sunucu?.seri} />}
         <p className="kucuk" style={{ marginBottom: 18 }}>{o.hataIpucu(hata, ipucu)}{enIyi != null ? o.enIyi(sureMetni(enIyi)) : ''}</p>
-        {dil === 'tr' && <MisafirUyarisi acik={bitti && (!!oda || !!sunucu)} gecikme={oda ? 1500 : 0} />}
-        {oda ? (
-          <>
-            <div className="diyalog-siralama" aria-label={o.odaSiralamasi}>{oda.siralama}</div>
-            <div className="dugmeler">
-              <button type="button" className="bag" onClick={() => diyalog.current?.close()}>{o.kapat}</button>
-            </div>
-          </>
-        ) : (
-          <div className="dugmeler">
-            <button type="button" className="dugme" autoFocus onClick={() => { yeniBulmaca(); diyalog.current?.close(); }}>{dil === 'tr' ? `Sıradaki: ${SEVIYE[seviye].ad} ›` : o.yeniBulmaca}</button>
-            <button type="button" className="dugme dugme-gri" onClick={() => diyalog.current?.close()}>{o.kapat}</button>
-          </div>
-        )}
-      </dialog>
+        {dil === 'tr' && <MisafirUyarisi acik={bitti && !!sunucu} />}
+        <div className="dugmeler">
+          <button type="button" className="dugme" autoFocus onClick={() => { yeniBulmaca(); diyalog.current?.close(); }}>{dil === 'tr' ? `Sıradaki: ${SEVIYE[seviye].ad} ›` : o.yeniBulmaca}</button>
+          <button type="button" className="dugme dugme-gri" onClick={() => diyalog.current?.close()}>{o.kapat}</button>
+        </div>
+      </dialog>}
       {albumVar && <AlbumPencere acik={!!albumAcik} sayfa={albumAcik?.sayfa} kapat={() => setAlbumAcik(null)} dil={dil} />}
     </div>
   );
