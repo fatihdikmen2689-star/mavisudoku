@@ -4,6 +4,10 @@ import type { Kafes } from '@mavisudoku/motor';
 import { useRouter } from 'next/navigation';
 import { sureMetni } from '../lib/tarih.ts';
 import { Simge } from './Oyun.tsx';
+import { kaydirIsaretle, isaretliyseKaydir } from '../lib/kaydir.ts';
+import { istatistikOku, type Istatistik } from '../lib/kayit.ts';
+import { SonucSeri } from './SonucSeri.tsx';
+import { HataBildirDugme } from './HataBildir.tsx';
 
 /** Kazık (killer) sudoku: klasik kurallar + kafes toplamları; kafeste rakam tekrar etmez. İlerleme cihazda saklanır. */
 interface Durum { g: number[]; n: number[]; s: number; bitti: boolean; hata: number }
@@ -28,6 +32,10 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye }:
   const [gecmis, setGecmis] = useState<Durum[]>([]);
   const yuklendi = useRef(false);
   const diyalog = useRef<HTMLDialogElement>(null);
+  const oyunKutu = useRef<HTMLDivElement>(null);
+  const [st, setSt] = useState<Istatistik | null>(null);
+  // Tür ya da seviye seçilerek gelindiyse tahtaya kaydır (yalnızca görünüş)
+  useEffect(() => { isaretliyseKaydir(oyunKutu.current); setSt(istatistikOku()); }, [anahtar]);
   const depo = `ms:kazik:${anahtar}`;
 
   useEffect(() => {
@@ -113,11 +121,12 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye }:
   }, [d.g, coz]);
   const yeniOyun = () => {
     const t = Math.floor(Math.random() * 2 ** 31) + 1;
+    kaydirIsaretle();
     router.push(`/kazik-sudoku-oyna?${new URLSearchParams({ ...(seviye === 'kolay' ? { seviye } : {}), b: String(t) })}`);
   };
 
   return (
-    <div className="oyun">
+    <div className="oyun" ref={oyunKutu}>
       <div className="oyun-tahta">
         <div className="bilgi-satir">
           <span className="bilgi-hata"><em>Hata</em> <b>{d.hata}</b></span>
@@ -180,7 +189,9 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye }:
         <button type="button" className="dugme yeni-oyun" onClick={yeniOyun}>Yeni oyun</button>
         <div className="panel-alt">
           <span>Kalan <b>{kalan}</b></span>
+          <HataBildirDugme cesit="panel" />
         </div>
+        <HataBildirDugme cesit="satir" />
         <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>Klavye: 1–9 rakam, oklar hareket, N not, ⌫ sil, Ctrl+Z geri al. İlerlemen bu cihazda kaydedilir.</p>
       </div>
 
@@ -192,8 +203,9 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye }:
           <div><dt>Hata</dt><dd>{d.hata}</dd></div>
           <div><dt>Kafes</dt><dd>{kafesler.length}</dd></div>
         </dl>
+        <SonucSeri st={st} gunluk={false} rozetGosterildi={false} kendinSor />
         <div className="dugmeler">
-          <button type="button" className="dugme" onClick={() => { diyalog.current?.close(); yeniOyun(); }}>Yeni oyun</button>
+          <button type="button" className="dugme" autoFocus onClick={() => { diyalog.current?.close(); yeniOyun(); }}>Sıradaki: Kazık {seviye === 'kolay' ? 'Kolay' : 'Zor'} ›</button>
           <button type="button" className="dugme dugme-gri" onClick={() => diyalog.current?.close()}>Kapat</button>
         </div>
       </dialog>

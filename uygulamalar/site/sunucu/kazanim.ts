@@ -90,3 +90,27 @@ export async function siraRozetim(oyuncuId: string): Promise<{ sira: number; roz
   const rozet = siraRozeti(x?.sira);
   return x && rozet ? { sira: Number(x.sira), rozet } : null;
 }
+
+/** Sık yenilenen ekranlar (masalar, oda) için unvan ve İlk 100 rozeti kimlikleri; oyuncu başına 60 sn bellekte tutulur */
+const AMBLEM_SURE = 60_000;
+const amblemBellek = new Map<string, { t: number; v: { unvan: string; rozet: string | null } }>();
+export async function amblemBilgileri(idler: string[]): Promise<Map<string, { unvan: string; rozet: string | null }>> {
+  const simdi = Date.now();
+  const sonuc = new Map<string, { unvan: string; rozet: string | null }>();
+  const eksik: string[] = [];
+  for (const id of new Set(idler)) {
+    const b = amblemBellek.get(id);
+    if (b && simdi - b.t < AMBLEM_SURE) sonuc.set(id, b.v); else eksik.push(id);
+  }
+  if (eksik.length) {
+    const m = await oyuncuRozetleri(eksik);
+    if (amblemBellek.size > 5000) amblemBellek.clear();
+    for (const id of eksik) {
+      const r = m.get(id);
+      const v = { unvan: r?.unvan.id ?? 'caylak', rozet: r?.rozet?.id ?? null };
+      amblemBellek.set(id, { t: simdi, v });
+      sonuc.set(id, v);
+    }
+  }
+  return sonuc;
+}

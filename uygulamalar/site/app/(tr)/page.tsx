@@ -51,9 +51,10 @@ export default function AnaSayfa() {
             <h1 id="ana-baslik" className="ana-h1">Sudoku oyna</h1>
             <p className="ana-alt">Ücretsiz online sudoku (su doku). Kolaydan ekstreme, her gün yeni bulmaca, üyelik gerekmez.</p>
           </div>
+          <Link href="/gunluk-sudoku-oyna" className="ana-gunluk"><span className="nabiz" />Günün sudokusu<span className="ana-gunluk-ek"> #{gun.no} · {SEVIYE[gun.seviye].ad}</span><b>›</b></Link>
         </header>
         <SeviyeSekmesi aktif="kolay" />
-        <Oyun key={b.kimlik} kimlik={b.kimlik} baslik={b.baslik} seviye="kolay" bulmaca={b.bulmaca} cozum={b.cozum} panelUst={<Link href="/gunluk-sudoku-oyna" className="ana-gunluk"><span className="nabiz" />Günün sudokusunu oyna<span className="ana-gunluk-ek"> #{gun.no} · {SEVIYE[gun.seviye].ad}</span><b>›</b></Link>} />
+        <Oyun key={b.kimlik} kimlik={b.kimlik} baslik={b.baslik} seviye="kolay" bulmaca={b.bulmaca} cozum={b.cozum} />
       </section>
 
       {/* 2. Bento: günlük, arkadaş, kazık, sıralama, öğren, yazdır */}

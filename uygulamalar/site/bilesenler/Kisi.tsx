@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { KisiOzeti, Durum } from '../sunucu/arkadas.ts';
+import { CerceveliAvatar, UnvanSatiri, amblemTuru, type AmblemTuru } from './Amblem.tsx';
 
 export const DURUM_AD: Record<Durum, string> = { cevrimici: 'çevrimiçi', oyunda: 'oyunda', cevrimdisi: 'çevrimdışı' };
 export const profilYolu = (rumuz: string) => `/oyuncu/${encodeURIComponent(rumuz)}`;
@@ -24,7 +25,9 @@ export async function arkadasIslem(islem: string, rumuz: string, ek: Record<stri
   return r;
 }
 
-export function Avatar({ rumuz, renk, durum, boyut = 44 }: { rumuz: string; renk: string; durum?: Durum; boyut?: number }) {
+/** Profil fotoğrafı. tur verilirse unvan/İlk 100 çerçevesi ve amblemiyle çizilir (durum noktası sağ üstte). */
+export function Avatar({ rumuz, renk, durum, boyut = 44, tur }: { rumuz: string; renk: string; durum?: Durum; boyut?: number; tur?: AmblemTuru }) {
+  if (tur) return <CerceveliAvatar harf={rumuz.slice(0, 1).toLocaleUpperCase('tr')} renk={renk} tur={tur} boyut={boyut} durum={durum} />;
   return (
     <i className="kisi-avatar" style={{ background: renk, width: boyut, height: boyut, fontSize: boyut * 0.42 }} aria-hidden="true">
       {rumuz.slice(0, 1).toLocaleUpperCase('tr')}
@@ -69,7 +72,8 @@ export function KisiMenusu() {
   };
 
   const ben = k?.iliski === 'ben';
-  const altSatir = k && [`${k.unvan.simge} ${k.unvan.ad}`, k.rozet && `${k.rozet.simge} ${k.rozet.ad}`, k.durum && DURUM_AD[k.durum]].filter(Boolean).join(' · ');
+  const kTur = k ? amblemTuru(k.unvan.id, k.rozet?.id) : 'caylak';
+  const altSatir = k && <UnvanSatiri tur={kTur} yazi={[k.rozet?.ad, k.unvan.ad, k.durum && DURUM_AD[k.durum]].filter(Boolean).join(' · ')} />;
   const kayitIste = !ben && k && !benUye;
   const karsiMisafir = !ben && k && !k.uye;
 
@@ -81,7 +85,7 @@ export function KisiMenusu() {
         {k && (
           <>
             <div className="kisi-ust">
-              <Avatar rumuz={k.rumuz} renk={k.renk} durum={k.durum} boyut={56} />
+              <Avatar rumuz={k.rumuz} renk={k.renk} durum={k.durum} boyut={56} tur={kTur} />
               <div style={{ minWidth: 0 }}>
                 <b className="kisi-ad">{k.rumuz}</b>
                 <span className="kucuk">{altSatir}</span>

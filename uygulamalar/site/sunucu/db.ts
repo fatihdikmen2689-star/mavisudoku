@@ -81,6 +81,15 @@ ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS tahta TEXT;
 ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS ipucu INT NOT NULL DEFAULT 0;
 ALTER TABLE y_oda ADD COLUMN IF NOT EXISTS kapanis TIMESTAMPTZ;
 ALTER TABLE y_sonuc ADD COLUMN IF NOT EXISTS yarim BOOLEAN NOT NULL DEFAULT false;
+-- Dışarıdan izleme: kurucu açar (başta kapalı), oyunculardan biri istemezse maç kimseye gösterilmez; izleyenler sayılır
+ALTER TABLE y_oda ADD COLUMN IF NOT EXISTS izlenebilir BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS izlenmesin BOOLEAN NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS y_oda_izleyen (
+  kod TEXT NOT NULL REFERENCES y_oda(kod) ON DELETE CASCADE,
+  oyuncu_id TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  son_gorulme TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (kod, oyuncu_id)
+);
 -- Cihaz başına oturum: bir cihazda giriş yapmak diğer cihazlardaki oturumu kapatmaz
 CREATE TABLE IF NOT EXISTS y_oturum (
   ozet TEXT PRIMARY KEY,
@@ -149,9 +158,28 @@ CREATE TABLE IF NOT EXISTS y_sikayet (
   neden TEXT NOT NULL,
   zaman TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- Yönetim panelinde incelenen şikâyet kapatılır (silinmez, yeniden açılabilir)
+ALTER TABLE y_sikayet ADD COLUMN IF NOT EXISTS kapandi TIMESTAMPTZ;
 -- Çevrimiçi göstergesi için son hareket (yalnızca arkadaşlara gösterilir)
 ALTER TABLE y_oyuncu ADD COLUMN IF NOT EXISTS aktif TIMESTAMPTZ;
 ALTER TABLE y_oyuncu ADD COLUMN IF NOT EXISTS oyunda TIMESTAMPTZ;
+-- Hesaba bağlı günlük seri: doğrulanmış günlük çözüm günleri ve giriş yapılan cihazdan gelen günler
+CREATE TABLE IF NOT EXISTS y_seri_gun (
+  oyuncu_id TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  gun TEXT NOT NULL,
+  olusturma TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (oyuncu_id, gun)
+);
+-- Kullanıcıların gönderdiği hata bildirimleri (anonim: oyuncu kimliği ve IP tutulmaz)
+CREATE TABLE IF NOT EXISTS y_hata (
+  id BIGSERIAL PRIMARY KEY,
+  tur TEXT NOT NULL,
+  metin TEXT NOT NULL,
+  sayfa TEXT NOT NULL,
+  cihaz TEXT NOT NULL,
+  zaman TIMESTAMPTZ NOT NULL DEFAULT now(),
+  kapandi TIMESTAMPTZ
+);
 `;
 
 // Tek bağlantı: Next.js sunucusunun bütün parçaları aynı havuzu kullanır

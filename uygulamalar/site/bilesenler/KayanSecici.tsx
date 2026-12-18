@@ -1,5 +1,6 @@
 'use client';
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { kaydirIsaretle } from '../lib/kaydir.ts';
 
 /**
  * Apple tarzı bölmeli seçici: seçili bağlantının arkasında kayan bir zemin.
@@ -33,7 +34,7 @@ export function KayanSecici({ ad, etiket, sinif = '', children }: { ad: string; 
     return () => g.disconnect();
   }, [ad]);
   return (
-    <nav ref={ref} aria-label={etiket} className={`kayan ${sinif}${stil ? ' hazir' : ''}`}>
+    <nav ref={ref} aria-label={etiket} className={`kayan ${sinif}${stil ? ' hazir' : ''}`} onClickCapture={(e) => { if ((e.target as HTMLElement).closest('a')) kaydirIsaretle(); }}>
       {children}
       <span className="kayan-zemin" aria-hidden="true" style={stil ?? undefined} />
     </nav>

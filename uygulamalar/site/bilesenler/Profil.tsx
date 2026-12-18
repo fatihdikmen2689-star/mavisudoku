@@ -2,13 +2,14 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { SEVIYE } from '../lib/seviye.ts';
-import { sureMetni } from '../lib/tarih.ts';
+import { sureMetni, gunAnahtari } from '../lib/tarih.ts';
 import type { SeviyeId } from '@mavisudoku/motor';
 import { istatistikOku } from '../lib/kayit.ts';
 import type { ProfilDetay } from '../sunucu/profil.ts';
 import { UNVANLAR, unvanBul, unvanIlerleme, unvanSirasi } from '../lib/unvan.ts';
 import { useArkadaslar, GelenIstekler } from './Arkadaslar.tsx';
 import { Avatar, kisiAc, profilYolu } from './Kisi.tsx';
+import { Amblem, CerceveliAvatar, amblemTuru } from './Amblem.tsx';
 
 const RENKLER = ['#0066D6', '#5B5FE0', '#0E9F8A', '#E0782B', '#D6336C', '#1D1D1F'];
 const AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
@@ -52,7 +53,10 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
   const o = ben.oyuncu;
   const dt = ben.detay;
   // Seri sunucudan gelir (her cihazda aynı); bu cihazdaki kayıt daha uzunsa onu gösteririz
-  const seri = Math.max(dt?.seri.simdi ?? 0, istatistikOku().seri);
+  // (Hesapta cihaz günleri de sayılır; burada yalnızca bugün ya da dün süren cihaz serisine bakılır)
+  const yerel = istatistikOku();
+  const yerelSeri = yerel.sonGun === gunAnahtari() || yerel.sonGun === gunAnahtari(new Date(Date.now() - 86400000)) ? yerel.seri : 0;
+  const seri = Math.max(dt?.seri.simdi ?? 0, yerelSeri);
 
   if (!o) {
     return (
@@ -91,7 +95,7 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
     <div className="profil">
       <section className="kart profil-kahraman">
         <div className="profil-avatar-kap">
-          <button type="button" className="profil-avatar" style={{ background: dt?.renk }} onClick={() => setRenkAc((x) => !x)} aria-label="Profil rengini değiştir" aria-expanded={renkAc}>{o.rumuz.slice(0, 1).toLocaleUpperCase('tr')}<span className="profil-avatar-kalem" aria-hidden="true">✎</span></button>
+          <button type="button" className="profil-avatar profil-avatar-cerceve" onClick={() => setRenkAc((x) => !x)} aria-label="Profil rengini değiştir" aria-expanded={renkAc}><CerceveliAvatar harf={o.rumuz.slice(0, 1).toLocaleUpperCase('tr')} renk={dt?.renk ?? '#0066D6'} tur={amblemTuru(unvan.id, dt?.siraRozeti?.rozet.id)} boyut={72} /><span className="profil-avatar-kalem" aria-hidden="true">✎</span></button>
           {renkAc && (
             <div className="renk-secici" role="group" aria-label="Profil rengi">
               {RENKLER.map((rk) => <button key={rk} type="button" style={{ background: rk }} aria-label={`Renk ${rk}`} aria-pressed={dt?.renk === rk} onClick={() => void renkSec(rk)} />)}
@@ -108,8 +112,8 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
           <div className="profil-kahraman-metin">
             <h2 className="h3 profil-ad">{o.rumuz}</h2>
             <div className="profil-haplar">
-              <span className="hap" style={{ background: unvan.renk }}>{unvan.simge} {unvan.ad}</span>
-              {dt?.siraRozeti && <span className="hap hap-acik">{dt.siraRozeti.rozet.simge} {dt.siraRozeti.rozet.ad} · #{dt.siraRozeti.sira}</span>}
+              <span className="hap" style={{ background: unvan.renk, paddingLeft: 7 }}><Amblem tur={amblemTuru(unvan.id)} boyut={16} />{unvan.ad}</span>
+              {dt?.siraRozeti && <span className="hap hap-acik" style={{ paddingLeft: 7 }}><Amblem tur={amblemTuru(null, dt.siraRozeti.rozet.id)} boyut={16} />{dt.siraRozeti.rozet.ad} · #{dt.siraRozeti.sira}</span>}
             </div>
             <p className="kucuk">
               {uyelikT ? `${UZUN_AY[uyelikT.getMonth()]} ${uyelikT.getFullYear()}'ten beri oyuncu · ` : ''}
@@ -124,7 +128,7 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
         {ilerle.sonraki ? (
           <>
             <p className="profil-etiket turuncu">Sonraki unvan</p>
-            <p className="profil-sonraki">{ilerle.sonraki.simge} {ilerle.sonraki.ad}&apos;ye {ilerle.kalan.toLocaleString('tr-TR')} puan</p>
+            <p className="profil-sonraki"><Amblem tur={amblemTuru(ilerle.sonraki.id)} boyut={20} /> {ilerle.sonraki.ad}&apos;ye {ilerle.kalan.toLocaleString('tr-TR')} puan</p>
             <p className="kucuk">Senin ortalamanla yaklaşık {kacBulmaca} bulmaca daha.</p>
             <div className="unvan-cubuk" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(ilerle.oran * 100)} aria-label="Sonraki unvana ilerleme"><i style={{ width: `${Math.max(3, ilerle.oran * 100)}%` }} /></div>
             <div className="unvan-uclar kucuk"><span>{unvan.ad} · {kisaPuan(unvan.esik)}</span><span>{kisaPuan(ilerle.sonraki.esik)} · {ilerle.sonraki.ad}</span></div>
@@ -132,7 +136,7 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
         ) : (
           <>
             <p className="profil-etiket turuncu">En yüksek unvan</p>
-            <p className="profil-sonraki">👑 Efsanesin. Bu unvan hiç gitmez.</p>
+            <p className="profil-sonraki"><Amblem tur="efsane" boyut={20} /> Efsanesin. Bu unvan hiç gitmez.</p>
           </>
         )}
       </section>
@@ -144,7 +148,7 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
 
       <dl className="profil-sayilar profil-sayilar-2">
         <div><dt>Toplam puan</dt><dd>{puan.toLocaleString('tr-TR')}</dd><small>Tüm zamanlar</small></div>
-        <div><dt>Genel sıra</dt><dd className="mavi-yazi">{dt?.genelSira ? `#${dt.genelSira}` : '–'}</dd><small>{dt?.siraRozeti ? `${dt.siraRozeti.rozet.simge} ${dt.siraRozeti.rozet.ad}` : dt?.genelSira ? 'İlk 100 için puan topla' : 'Bir bulmaca çöz'}</small></div>
+        <div><dt>Genel sıra</dt><dd className="mavi-yazi">{dt?.genelSira ? `#${dt.genelSira}` : '–'}</dd><small>{dt?.siraRozeti ? <><Amblem tur={amblemTuru(null, dt.siraRozeti.rozet.id)} boyut={13} /> {dt.siraRozeti.rozet.ad}</> : dt?.genelSira ? 'İlk 100 için puan topla' : 'Bir bulmaca çöz'}</small></div>
         <div><dt>Çözülen</dt><dd>{cozulen.toLocaleString('tr-TR')}</dd><small>bulmaca</small></div>
         <div><dt>{enCok ? 'En iyi süre' : 'Günlük seri'}</dt><dd>{enCok ? sureMetni(enCok.enIyi) : `${seri} gün`}</dd><small>{enCok ? SEVIYE[enCok.seviye]?.ad : 'Günün sudokusu'}</small></div>
       </dl>
@@ -172,7 +176,7 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
             const s = unvanSirasi(u.id) - unvanSirasi(unvan.id);
             return (
               <li key={u.id} className={s < 0 ? 'gecti' : s === 0 ? 'simdi' : 'gelecek'}>
-                <span className="unvan-daire" aria-hidden="true">{u.simge}</span>
+                <span className="unvan-daire" aria-hidden="true"><Amblem tur={amblemTuru(u.id)} boyut={26} /></span>
                 <b>{u.ad}</b><small>{u.esik ? kisaPuan(u.esik) : '0'}</small>
               </li>
             );
@@ -287,7 +291,7 @@ function ArkadaslarKarti() {
       {v.arkadaslar.length > 0 ? (
         <ul className="arkadas-yuvarlak">
           {v.arkadaslar.slice(0, 5).map((a) => (
-            <li key={a.rumuz}><button type="button" onClick={() => kisiAc(a.rumuz)}><Avatar rumuz={a.rumuz} renk={a.renk} durum={a.durum} boyut={52} /><span>{a.rumuz}</span></button></li>
+            <li key={a.rumuz}><button type="button" onClick={() => kisiAc(a.rumuz)}><Avatar rumuz={a.rumuz} renk={a.renk} durum={a.durum} boyut={52} tur={amblemTuru(a.unvan?.id, a.rozet?.id)} /><span>{a.rumuz}</span></button></li>
           ))}
         </ul>
       ) : (

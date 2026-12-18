@@ -5,12 +5,12 @@ import { olay } from '../../../sunucu/olay.ts';
 import { seviyeMi } from '../../../lib/seviye.ts';
 
 export async function POST(istek: Request) {
-  const g = await istek.json().catch(() => ({})) as { seviye?: unknown; kapasite?: unknown; eslesme?: unknown };
+  const g = await istek.json().catch(() => ({})) as { seviye?: unknown; kapasite?: unknown; eslesme?: unknown; izlenebilir?: unknown };
   const seviye = seviyeMi(g.seviye) ? g.seviye : 'kolay';
   const o = await oyuncuyuGetirYaDaAc();
   if (g.eslesme === true) { await olay('oda', seviye); return Response.json({ kod: await rakipBul(o.id, seviye) }); }
   await olay('oda', seviye);
-  return Response.json({ kod: await odaKur(o.id, seviye, Number(g.kapasite) || 2) });
+  return Response.json({ kod: await odaKur(o.id, seviye, Number(g.kapasite) || 2, o.id, g.izlenebilir === true) });
 }
 
 /** Şu an açık odalar ve içlerindeki oyuncular (son 2 dakikada görülen) */

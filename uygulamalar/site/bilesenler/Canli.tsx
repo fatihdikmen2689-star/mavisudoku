@@ -1,7 +1,8 @@
 'use client';
-/** Sayfadaki küçük canlı parçalar: gece yarısına geri sayım, bu cihazdaki seri ve süreler */
+/** Sayfadaki küçük canlı parçalar: gece yarısına geri sayım, seri (giriş yapılmışsa hesaptan, değilse bu cihazdan) ve süreler */
 import { useEffect, useState } from 'react';
 import { istatistikOku, type Istatistik } from '../lib/kayit.ts';
+import { hesapSerisi, type SeriOzeti } from '../lib/hesapSeri.ts';
 import { sureMetni, gunAnahtari } from '../lib/tarih.ts';
 import { arayuz } from '../lib/dil/arayuz.ts';
 import { DIL, type Dil } from '../lib/dil/ayar.ts';
@@ -32,13 +33,21 @@ function useIstatistik() {
   return s;
 }
 
+/** Giriş yapmış oyuncunun hesaptaki serisi (misafirde null) */
+function useHesapSerisi() {
+  const [h, setH] = useState<SeriOzeti | null>(null);
+  useEffect(() => { hesapSerisi().then(setH); }, []);
+  return h;
+}
+
 /** Mavi banttaki seri / çözülen / en iyi değerleri */
 export function KisiselDegerler({ dil = 'tr' }: { dil?: Dil }) {
   const s = useIstatistik();
+  const h = useHesapSerisi();
   const c = arayuz(dil).canli;
   const tz = DIL[dil].tz;
   const enIyi = s ? Object.values(s.enIyi).filter((x): x is number => typeof x === 'number') : [];
-  const seri = s && s.sonGun && (s.sonGun === gunAnahtari(new Date(), tz) || s.sonGun === gunAnahtari(new Date(Date.now() - 86400000), tz)) ? s.seri : 0;
+  const seri = h ? h.simdi : s && s.sonGun && (s.sonGun === gunAnahtari(new Date(), tz) || s.sonGun === gunAnahtari(new Date(Date.now() - 86400000), tz)) ? s.seri : 0;
   return (
     <dl>
       <div><dt>{c.seri}</dt><dd>{s ? c.gun(seri) : '—'}</dd></div>
@@ -51,6 +60,7 @@ export function KisiselDegerler({ dil = 'tr' }: { dil?: Dil }) {
 /** Son 7 günde çözülen günler */
 export function HaftaTakvimi({ dil = 'tr' }: { dil?: Dil }) {
   const s = useIstatistik();
+  const h = useHesapSerisi();
   const { tz, yerel } = DIL[dil];
   const gunler = Array.from({ length: 7 }, (_, k) => {
     const t = new Date(Date.now() - (6 - k) * 86400000);
@@ -58,7 +68,7 @@ export function HaftaTakvimi({ dil = 'tr' }: { dil?: Dil }) {
     const ad = new Intl.DateTimeFormat(yerel, { timeZone: tz, weekday: 'short' }).format(t).slice(0, 2);
     return { anahtar, ad };
   });
-  const cozulen = new Set(s?.gunler ?? []);
+  const cozulen = new Set([...(s?.gunler ?? []), ...(h?.gunler ?? [])]);
   return (
     <div className="takvim suzul" aria-label={arayuz(dil).canli.sonYedi}>
       {gunler.map((g) => <span key={g.anahtar} className={cozulen.has(g.anahtar) ? 'dolu' : ''} title={g.anahtar}>{g.ad}</span>)}

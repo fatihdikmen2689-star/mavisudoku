@@ -14,7 +14,7 @@ import { RENKLER, profilDetay } from './profil.ts';
 
 export type Iliski = 'ben' | 'yok' | 'arkadas' | 'gonderildi' | 'geldi' | 'engelledin';
 export interface Kisi { id: string; rumuz: string; renk: string; uye: boolean }
-export interface KisiOzeti { rumuz: string; renk: string; unvan: { ad: string; simge: string; renk: string }; rozet: { ad: string; simge: string } | null; uye: boolean; iliski: Iliski; durum?: Durum }
+export interface KisiOzeti { rumuz: string; renk: string; unvan: { id: string; ad: string; simge: string; renk: string }; rozet: { id: string; ad: string; simge: string } | null; uye: boolean; iliski: Iliski; durum?: Durum }
 
 const renkSec = (r: string | null | undefined) => (r && (RENKLER as readonly string[]).includes(r) ? r : RENKLER[0]);
 export type Durum = 'cevrimici' | 'oyunda' | 'cevrimdisi';
@@ -238,7 +238,7 @@ export async function rakiplerim(ben: string): Promise<{ rumuz: string; renk: st
 }
 
 const sira = (d: Durum) => ({ cevrimici: 0, oyunda: 1, cevrimdisi: 2 })[d];
-export interface ArkadasSatiri { rumuz: string; renk: string; unvan: { ad: string; simge: string }; durum: Durum; sonGorulme: string | null; sen: number; o: number }
+export interface ArkadasSatiri { rumuz: string; renk: string; unvan: { id: string; ad: string; simge: string }; rozet: { id: string; ad: string } | null; durum: Durum; sonGorulme: string | null; sen: number; o: number }
 
 export async function arkadaslarim(ben: string): Promise<{ arkadaslar: ArkadasSatiri[]; gelen: { rumuz: string; renk: string }[]; giden: { rumuz: string; renk: string }[] }> {
   const vt = await veritabani();
@@ -256,8 +256,9 @@ export async function arkadaslarim(ben: string): Promise<{ arkadaslar: ArkadasSa
   const skor = new Map(skorlar);
   const arkadaslar = dost.map((x) => {
     const u = rozet?.get(x.id)?.unvan ?? unvanBul(0);
+    const sr = rozet?.get(x.id)?.rozet ?? null;
     const s = skor.get(x.id);
-    return { rumuz: x.rumuz, renk: renkSec(x.renk), unvan: { ad: u.ad, simge: u.simge }, durum: x.oyuncu, sonGorulme: x.aktif ? new Date(x.aktif).toISOString() : null, sen: s?.sen ?? 0, o: s?.o ?? 0 };
+    return { rumuz: x.rumuz, renk: renkSec(x.renk), unvan: { id: u.id, ad: u.ad, simge: u.simge }, rozet: sr ? { id: sr.id, ad: sr.ad } : null, durum: x.oyuncu, sonGorulme: x.aktif ? new Date(x.aktif).toISOString() : null, sen: s?.sen ?? 0, o: s?.o ?? 0 };
   }).sort((p, q) => sira(p.durum) - sira(q.durum) || (q.sen + q.o) - (p.sen + p.o));
   return {
     arkadaslar,
@@ -291,7 +292,7 @@ export async function kisiOzeti(ben: string | null, rumuz: string): Promise<Kisi
   const [rz, il] = await Promise.all([oyuncuRozetleri([k.id]).catch(() => null), iliski(ben, k.id)]);
   const u = rz?.get(k.id)?.unvan ?? unvanBul(0);
   const sr = rz?.get(k.id)?.rozet ?? null;
-  const oz: KisiOzeti = { rumuz: k.rumuz, renk: k.renk, unvan: { ad: u.ad, simge: u.simge, renk: u.renk }, rozet: sr ? { ad: sr.ad, simge: sr.simge } : null, uye: k.uye, iliski: il };
+  const oz: KisiOzeti = { rumuz: k.rumuz, renk: k.renk, unvan: { id: u.id, ad: u.ad, simge: u.simge, renk: u.renk }, rozet: sr ? { id: sr.id, ad: sr.ad, simge: sr.simge } : null, uye: k.uye, iliski: il };
   if (il === 'arkadas') {
     const [c] = await (await veritabani()).sorgu<{ d: Durum }>(`SELECT ${DURUM('o')} AS d FROM y_oyuncu o WHERE id = $1`, [k.id]);
     oz.durum = c?.d ?? 'cevrimdisi';

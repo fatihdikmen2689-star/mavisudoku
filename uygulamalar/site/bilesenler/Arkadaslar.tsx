@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { ArkadasSatiri, Iliski } from '../sunucu/arkadas.ts';
 import { Avatar, DURUM_AD, arkadasIslem, kisiAc } from './Kisi.tsx';
+import { UnvanSatiri, amblemTuru } from './Amblem.tsx';
 
 export interface ArkadasVerisi {
   arkadaslar: ArkadasSatiri[];
@@ -37,10 +38,10 @@ export function ArkadasSatirlari({ liste, adet }: { liste: ArkadasSatiri[]; adet
       {liste.slice(0, adet).map((a) => (
         <li key={a.rumuz}>
           <button type="button" className="arkadas-kisi" onClick={() => kisiAc(a.rumuz)}>
-            <Avatar rumuz={a.rumuz} renk={a.renk} durum={a.durum} />
+            <Avatar rumuz={a.rumuz} renk={a.renk} durum={a.durum} tur={amblemTuru(a.unvan.id, a.rozet?.id)} />
             <span className="arkadas-metin">
               <b>{a.rumuz}{a.durum !== 'cevrimdisi' && <em className={`durum-yazi ${a.durum}`}>{DURUM_AD[a.durum]}</em>}</b>
-              <small>{a.unvan.simge} {a.unvan.ad} · {a.sen + a.o > 0 ? `sen ${a.sen} – ${a.o}` : a.durum === 'cevrimdisi' ? (sonGorulme(a.sonGorulme) ?? 'henüz yarışmadınız') : 'henüz yarışmadınız'}</small>
+              <small><UnvanSatiri tur={amblemTuru(a.unvan.id, a.rozet?.id)} boyut={13} yazi={`${a.rozet?.ad ?? a.unvan.ad} · ${a.sen + a.o > 0 ? `sen ${a.sen} – ${a.o}` : a.durum === 'cevrimdisi' ? (sonGorulme(a.sonGorulme) ?? 'henüz yarışmadınız') : 'henüz yarışmadınız'}`} /></small>
             </span>
           </button>
           {a.durum === 'oyunda'

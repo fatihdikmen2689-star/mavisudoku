@@ -4,12 +4,11 @@ import Link from 'next/link';
 import { sureMetni } from '../lib/tarih.ts';
 import { arayuz } from '../lib/dil/arayuz.ts';
 import { DIL, type Dil } from '../lib/dil/ayar.ts';
-import { UNVANLAR } from '../lib/unvan.ts';
 import { Bildirimler } from './Bildirimler.tsx';
-import { KisiAdi } from './Kisi.tsx';
+import { KisiAdi, Avatar } from './Kisi.tsx';
+import { UnvanSatiri, amblemTuru } from './Amblem.tsx';
 
-interface Satir { sira: number; rumuz: string; puan: number; sure?: number; cozulen?: number; ben: boolean; unvan?: string; rozet?: { simge: string; ad: string } }
-const unvanSimge = (ad?: string) => UNVANLAR.find((u) => u.ad === ad && u.id !== 'caylak')?.simge;
+interface Satir { sira: number; rumuz: string; puan: number; sure?: number; cozulen?: number; ben: boolean; unvan?: string; rozet?: { simge: string; ad: string }; unvanId?: string; rozetId?: string; renk?: string }
 type Tur = 'gun' | 'hafta' | 'tum';
 
 /** Sıralama tablosu (sunucudan canlı) */
@@ -39,17 +38,24 @@ export function SiralamaTablosu({ tur: ilk = 'gun', limit = 10, sekmeli = false,
     return () => { iptal = true; };
   }, [tur, limit, sekmeli, gun]);
   const soluk = koyu ? '#A1A1A6' : 'var(--ikincil)';
-  const satir = (s: Satir) => (
-    <li key={`${s.sira}-${s.rumuz}`} style={{ display: 'grid', gridTemplateColumns: '36px 1fr auto auto', gap: 12, alignItems: 'center', padding: '11px 10px', borderRadius: 10, background: s.ben ? (koyu ? '#1C2A44' : 'var(--mavi-acik)') : 'transparent', fontSize: 15 }}>
-      <span className="sayi" style={{ color: soluk }}>{s.sira}</span>
-      <span style={{ fontWeight: s.ben ? 600 : 400, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-        {s.ben ? s.rumuz : <KisiAdi rumuz={s.rumuz} />}{s.ben ? m.sen : ''}
-        {(s.rozet || unvanSimge(s.unvan)) && <span className="sira-rozet" title={[s.rozet?.ad, s.unvan].filter(Boolean).join(' · ')}>{s.rozet?.simge}{unvanSimge(s.unvan)}</span>}
-      </span>
-      <span className="sayi" style={{ color: soluk, fontSize: 14 }}>{s.sure != null ? sureMetni(s.sure) : s.cozulen != null ? m.bulmaca(s.cozulen) : ''}</span>
-      <span className="sayi" style={{ fontWeight: 600, minWidth: 48, textAlign: 'right' }}>{s.puan.toLocaleString(yerel)}</span>
-    </li>
-  );
+  const satir = (s: Satir) => {
+    const tur = amblemTuru(s.unvanId, s.rozetId);
+    const etiket = s.rozet?.ad ?? s.unvan;
+    return (
+      <li key={`${s.sira}-${s.rumuz}`} className="sira-satir" title={[s.rozet?.ad, s.unvan].filter(Boolean).join(' · ') || undefined} style={{ background: s.ben ? (koyu ? '#1C2A44' : 'var(--mavi-acik)') : 'transparent' }}>
+        <span className="sayi" style={{ color: soluk }}>{s.sira}</span>
+        <Avatar rumuz={s.rumuz} renk={s.renk ?? '#0066D6'} tur={tur} boyut={36} />
+        <span className="sira-ad">
+          <span style={{ fontWeight: s.ben ? 600 : 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.ben ? s.rumuz : <KisiAdi rumuz={s.rumuz} />}{s.ben ? m.sen : ''}</span>
+          {etiket && <UnvanSatiri tur={tur} yazi={etiket} boyut={13} className="sira-unvan" />}
+        </span>
+        <span className="sira-sag">
+          <span className="sayi sira-ek" style={{ color: soluk }}>{s.sure != null ? sureMetni(s.sure) : s.cozulen != null ? m.bulmaca(s.cozulen) : ''}</span>
+          <span className="sayi sira-satir-puan">{s.puan.toLocaleString(yerel)}</span>
+        </span>
+      </li>
+    );
+  };
   return (
     <div>
       {sekmeli && (

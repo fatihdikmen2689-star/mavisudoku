@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CerezTercihi } from './CerezBandi.tsx';
+import { HataBildirDugme } from './HataBildir.tsx';
 import { INSTAGRAM, INSTAGRAM_ADRESI } from '../lib/icerik/seo.ts';
 import { arayuz } from '../lib/dil/arayuz.ts';
 import { yol } from '../lib/dil/yollar.ts';
@@ -96,6 +97,7 @@ export function Alt({ dil = 'tr' }: { dil?: Dil }) {
             <Link href="/cerezler">Çerezler</Link>
             <Link href="/kullanim-kosullari">Kullanım koşulları</Link>
             <CerezTercihi />
+            <HataBildirDugme cesit="alt" />
           </nav>
         </div>
       </div>
