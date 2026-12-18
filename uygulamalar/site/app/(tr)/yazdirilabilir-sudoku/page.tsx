@@ -36,10 +36,15 @@ export default function Yazdirilabilir() {
       </div>
       <section className="kap yaz-ust">
         <div className="yaz-formlar">
-          <div className="kart yaz-kart yaz-form">
+          <div className="kart yaz-kart yaz-form yaz-kubi-kart">
+            <div className="yaz-kubi" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/maskot/kubi-wave.webp" alt="" width={78} height={104} />
+              <span>Benimle boya!</span>
+            </div>
             <p className="bk-ust yaz-yesil">Çocuklar için</p>
             <h2 className="h3">4×4, 6×6 ve büyük 9×9</h2>
-            <p className="kucuk yaz-acik">Ad ve tarih satırı, kolaydan zora sıralı bulmacalar.</p>
+            <p className="kucuk yaz-acik">Ad satırı, sıralı bulmacalar ve Kübi’nin boyama sayfası.</p>
             <PdfFormu gunluk={tohum} secim={{ tur: 'cocuk' }} />
           </div>
           <div className="yaz-kagit-kap yaz-kagit-tel" aria-hidden="true">

@@ -16,6 +16,8 @@ import { SonucSeri } from './SonucSeri.tsx';
 import type { SeriOzeti } from '../lib/hesapSeri.ts';
 import { HataBildirDugme } from './HataBildir.tsx';
 import { MisafirUyarisi } from './MisafirUyarisi.tsx';
+import { KubiKose, KubiSevinc, type KubiDurum } from './KubiKose.tsx';
+import { SEVIYE as SEVIYE_BILGI } from '../lib/seviye.ts';
 
 export interface OyunProps {
   kimlik: string;
@@ -375,6 +377,9 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   const bosSayisi = bas.filter((v) => !v).length || 1;
   const puan = bitti ? puanHesapla(seviye, sure, hata, ipucu) : Math.round(puanHesapla(seviye, sure, hata, ipucu) * (bosSayisi - kalan) / bosSayisi);
   const notRakamlari = n === 9 ? rakamlar(9) : rakamlar(n);
+  // Robot Kübi: yalnızca Türkçe çocuk modunda (Mini 4×4 / 6×6), odalarda yok
+  const kubi = dil === 'tr' && !oda && SEVIYE_BILGI[seviye]?.cocuk;
+  const kubiDurum: KubiDurum = { n, bitti, hakBitti, duraklat, ipucuAcik: !!(plan && plAdim), hata, kalan, bosSayisi, hamle: gecmis.length + kalan };
 
   const basBilgi = (
     <div className="bilgi-satir">
@@ -398,6 +403,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   return (
     <div className="oyun" ref={oyunKutu}>
       <div className="oyun-tahta">
+        {kubi && <KubiKose durum={kubiDurum} cesit="serit" />}
         {basBilgi}
         <div className={`tahta${duraklat ? ' bulanik' : ''}`} data-n={n} style={{ ['--n' as string]: n }} role="grid" aria-label={`${baslik}, ${SEVIYE[seviye].ad}`}>
           {Array.from({ length: n * n }, (_, i) => (
@@ -477,14 +483,15 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           {dil === 'tr' && <HataBildirDugme cesit="panel" />}
         </div>
         {dil === 'tr' && <HataBildirDugme cesit="satir" />}
-        {yanKart && <div className="yan-kart">{yanKart}</div>}
+        {kubi ? <div className="yan-kart yan-kubi"><KubiKose durum={kubiDurum} cesit="kose" /></div> : yanKart && <div className="yan-kart">{yanKart}</div>}
         <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>{dil === 'tr' ? 'İlerlemen bu cihazda kaydedilir.' : o.klavye(n)}</p>
         {oda?.yanPanel && <div className="oda-yan-panel">{oda.yanPanel}</div>}
       </div>
 
-      <dialog ref={diyalog} className="diyalog" aria-labelledby="bitti-baslik" onClose={sonucKapandi}>
+      <dialog ref={diyalog} className={`diyalog${kubi ? ' diyalog-kubi' : ''}`} aria-labelledby="bitti-baslik" onClose={sonucKapandi}>
+        {kubi && <KubiSevinc />}
         <p className="ust-baslik" style={{ marginBottom: 4 }}>{SEVIYE[seviye].ad} · {baslik}</p>
-        <p id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>{oda?.sonucBaslik ?? o.cozdun}</p>
+        <p id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>{oda?.sonucBaslik ?? (kubi ? 'Çözdün!' : o.cozdun)}</p>
         <dl>
           <div><dt>{o.sure}</dt><dd>{sureMetni(sure)}</dd></div>
           <div><dt>{o.seviye}</dt><dd style={{ fontSize: 18 }}>{SEVIYE[seviye].ad}</dd></div>

@@ -2190,3 +2190,46 @@ body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
   .lobi-davet-metin, .lobi-davet .lobi-baglanti { margin-right: 0; }
   .lobi-davet-kod { font-size: 48px; }
 }
+
+/* ---------- Robot Kübi: çocuk modunun maskotu (yalnızca Mini 4×4 / 6×6 ve çocuk yazdırma) ---------- */
+.kubi { display: flex; align-items: flex-end; color: var(--metin); }
+.kubi-balon { display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.3; }
+.kubi-balon b { font-size: 16px; font-weight: 600; }
+.kubi-balon span { font-size: 13px; color: var(--ikincil); }
+.kubi-resim { display: block; width: auto; flex: none; animation: kubi-gir .45s var(--egri) both; transform-origin: 50% 100%; }
+@keyframes kubi-gir { from { opacity: 0; transform: translateY(8px) scale(.92); } to { opacity: 1; transform: none; } }
+.kubi[data-poz='oops'] .kubi-resim { animation: kubi-gir .45s var(--egri) both, kubi-salla .5s .45s ease-in-out 1; }
+@keyframes kubi-salla { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+/* Bilgisayar: tuşların üstündeki köşe (Günün sudokusu kartının yerinde) */
+.kubi-kose { height: 100%; gap: 10px; padding: 0 6px 0 18px; border-radius: 20px; background: var(--mavi-acik); box-sizing: border-box; overflow: visible; }
+.kubi-kose .kubi-balon { flex: 1; align-self: center; }
+.kubi-kose .kubi-resim { height: 146px; margin-top: -26px; }
+/* Telefon: tahtanın üstünde ince şerit */
+.kubi-serit { display: none; }
+@media (max-width: 900px) {
+  .kubi-serit { display: flex; gap: 10px; height: 64px; margin-bottom: 10px; padding: 0 16px 0 4px; border-radius: 18px; background: var(--mavi-acik); }
+  .kubi-serit .kubi-resim { order: -1; height: 76px; margin-top: -12px; }
+  .kubi-serit .kubi-balon { align-self: center; }
+  .kubi-serit .kubi-balon b { font-size: 15px; }
+  .kubi-serit .kubi-balon span { font-size: 12.5px; }
+}
+/* Çözdün penceresi: sevinçten zıplayan Kübi */
+.diyalog-kubi { padding-top: 24px; }
+.kubi-sevinc { display: block; height: 128px; width: auto; margin: 0 auto 6px; animation: kubi-zipla .7s var(--egri) both; }
+@keyframes kubi-zipla { 0% { opacity: 0; transform: translateY(24px) scale(.8); } 60% { opacity: 1; transform: translateY(-8px) scale(1.04); } 100% { transform: none; } }
+/* Yazdır: çocuk kartında küçük, hafifçe sallanan Kübi */
+.yaz-kubi-kart { position: relative; }
+.yaz-kubi-kart .h3, .yaz-kubi-kart .yaz-acik { padding-right: 112px; }
+.yaz-kubi { position: absolute; top: 14px; right: 22px; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+.yaz-kubi img { display: block; height: 104px; width: auto; transform-origin: 50% 100%; animation: kubi-oyna 3.2s ease-in-out infinite; }
+.yaz-kubi span { padding: 4px 10px; border-radius: 999px; background: var(--mavi-acik); color: var(--mavi); font-size: 12px; font-weight: 600; white-space: nowrap; }
+@keyframes kubi-oyna { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-5px) rotate(-3deg); } 50% { transform: translateY(0) rotate(0); } 75% { transform: translateY(-5px) rotate(3deg); } }
+@media (max-width: 760px) {
+  .yaz-kubi { top: 12px; right: 14px; }
+  .yaz-kubi img { height: 84px; }
+  .yaz-kubi-kart .h3, .yaz-kubi-kart .yaz-acik { padding-right: 92px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kubi-resim, .kubi[data-poz='oops'] .kubi-resim, .kubi-sevinc, .yaz-kubi img { animation: none; }
+}
+@media print { .kubi, .kubi-sevinc, .yaz-kubi { display: none !important; } }

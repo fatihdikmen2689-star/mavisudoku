@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PDFDocument, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
+import { PDFDocument, rgb, pushGraphicsState, popGraphicsState, setTextRenderingMode, TextRenderingMode, setLineWidth, setStrokingRgbColor, LineCapStyle, type PDFFont, type PDFPage, type PDFImage } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { bulmacaUret } from '@mavisudoku/motor';
 
@@ -37,6 +37,104 @@ function fontlar() {
     };
   }
   return fontOnbellek;
+}
+
+// ---------------------------------------------------------------------------
+// Robot Kübi: çocuk PDF'inin maskotu (Türkçe PDF'te). Görseller sunucu/maskot/ altında.
+const ACIK_ZEMIN = rgb(234 / 255, 242 / 255, 253 / 255);
+let kubiOnbellek: Record<'wave' | 'joy' | 'point', Buffer> | null = null;
+function kubiResimleri() {
+  if (!kubiOnbellek) {
+    const klasor = join(process.cwd(), 'sunucu', 'maskot');
+    const oku = (p: string) => readFileSync(/*turbopackIgnore: true*/ join(klasor, `kubi-${p}.png`));
+    kubiOnbellek = { wave: oku('wave'), joy: oku('joy'), point: oku('point') };
+  }
+  return kubiOnbellek;
+}
+
+/** PDF koordinatlarıyla (y yukarı) yol: drawSvgPath'in ters y eksenine çevirir */
+const nk = (x: number, y: number) => `${x.toFixed(2)} ${(-y).toFixed(2)}`;
+function yuvarlakDortgen(x: number, y: number, g: number, h: number, r: number): string {
+  return `M${nk(x + r, y)} L${nk(x + g - r, y)} Q${nk(x + g, y)} ${nk(x + g, y + r)} L${nk(x + g, y + h - r)} Q${nk(x + g, y + h)} ${nk(x + g - r, y + h)} `
+    + `L${nk(x + r, y + h)} Q${nk(x, y + h)} ${nk(x, y + h - r)} L${nk(x, y + r)} Q${nk(x, y)} ${nk(x + r, y)} Z`;
+}
+function cerceve(sayfa: PDFPage, x: number, y: number, g: number, h: number, r: number, kalinlik: number, dolgu = false) {
+  sayfa.drawSvgPath(yuvarlakDortgen(x, y, g, h, r), { x: 0, y: 0, borderColor: LACIVERT, borderWidth: kalinlik, color: dolgu ? rgb(1, 1, 1) : undefined });
+}
+
+/** Konuşma balonu: açık mavi yuvarlak kutu ve yanında küçük kuyruk */
+function balon(sayfa: PDFPage, x: number, y: number, g: number, h: number, kuyrukY: number, kuyrukSol = true) {
+  sayfa.drawSvgPath(yuvarlakDortgen(x, y, g, h, 14), { x: 0, y: 0, color: ACIK_ZEMIN });
+  const k = kuyrukSol
+    ? `M${nk(x + 1, kuyrukY + 9)} L${nk(x - 12, kuyrukY - 2)} L${nk(x + 1, kuyrukY - 7)} Z`
+    : `M${nk(x + g - 1, kuyrukY + 9)} L${nk(x + g + 12, kuyrukY - 2)} L${nk(x + g - 1, kuyrukY - 7)} Z`;
+  sayfa.drawSvgPath(k, { x: 0, y: 0, color: ACIK_ZEMIN });
+}
+
+function sar(yazi: string, font: PDFFont, boy: number, genislik: number): string[] {
+  const satirlar: string[] = [];
+  let simdiki = '';
+  for (const k of yazi.split(' ')) {
+    const dene = simdiki ? `${simdiki} ${k}` : k;
+    if (font.widthOfTextAtSize(dene, boy) <= genislik || !simdiki) simdiki = dene;
+    else { satirlar.push(simdiki); simdiki = k; }
+  }
+  if (simdiki) satirlar.push(simdiki);
+  return satirlar;
+}
+
+/** Boyama sayfası: çizgilerle Robot Kübi, kenarlarda yıldızlar ve rakamlar */
+function kubiBoyama(sayfa: PDFPage, f: { kalin: PDFFont }) {
+  const cx = A4.g / 2;
+  const cizgi = (x0: number, y0: number, x1: number, y1: number, k = 3) => sayfa.drawLine({ start: { x: x0, y: y0 }, end: { x: x1, y: y1 }, thickness: k, color: LACIVERT, lineCap: LineCapStyle.Round });
+  const daire = (x: number, y: number, r: number, k = 3) => sayfa.drawCircle({ x, y, size: r, borderColor: LACIVERT, borderWidth: k, color: rgb(1, 1, 1) });
+  const egri = (d: string, k = 3) => sayfa.drawSvgPath(d, { x: 0, y: 0, borderColor: LACIVERT, borderWidth: k });
+  // ayaklar
+  for (const s of [-1, 1]) {
+    cerceve(sayfa, cx + s * 52 - 34, 96, 68, 34, 12, 3);
+    cizgi(cx + s * 52 - 9, 130, cx + s * 52 - 9, 152); cizgi(cx + s * 52 + 9, 130, cx + s * 52 + 9, 152);
+  }
+  // kollar (gövdenin arkasında)
+  for (const s of [-1, 1]) {
+    egri(`M${nk(cx + s * 100, 300)} C${nk(cx + s * 150, 280)} ${nk(cx + s * 160, 230)} ${nk(cx + s * 150, 198)}`);
+    egri(`M${nk(cx + s * 100, 286)} C${nk(cx + s * 134, 270)} ${nk(cx + s * 140, 232)} ${nk(cx + s * 132, 204)}`);
+    daire(cx + s * 142, 184, 24);
+  }
+  // gövde ve logodaki 3×3 kareler
+  cerceve(sayfa, cx - 102, 150, 204, 170, 40, 3.2, true);
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) cerceve(sayfa, cx - 51 + k * 36, 256 - r * 36, 30, 30, 7, 2.4);
+  // boyun, kulaklar, kafa
+  cerceve(sayfa, cx - 26, 318, 52, 22, 8, 2.6);
+  for (const s of [-1, 1]) cerceve(sayfa, cx + s * 142 - 16, 418, 32, 64, 14, 3, true);
+  cerceve(sayfa, cx - 138, 338, 276, 236, 64, 3.4, true);
+  // gözler
+  for (const s of [-1, 1]) {
+    const ex = cx + s * 56;
+    sayfa.drawEllipse({ x: ex, y: 484, xScale: 30, yScale: 36, borderColor: LACIVERT, borderWidth: 3, color: rgb(1, 1, 1) });
+    sayfa.drawEllipse({ x: ex, y: 479, xScale: 19, yScale: 24, color: LACIVERT });
+    sayfa.drawCircle({ x: ex - 7, y: 491, size: 6.5, color: rgb(1, 1, 1) });
+    sayfa.drawCircle({ x: ex + 7, y: 467, size: 3, color: rgb(1, 1, 1) });
+  }
+  // yanaklar ve gülümseme
+  for (const s of [-1, 1]) sayfa.drawEllipse({ x: cx + s * 100, y: 428, xScale: 18, yScale: 10, borderColor: LACIVERT, borderWidth: 2 });
+  egri(`M${nk(cx - 34, 418)} C${nk(cx - 20, 396)} ${nk(cx + 20, 396)} ${nk(cx + 34, 418)}`, 4);
+  // anten
+  cizgi(cx, 574, cx, 618); daire(cx, 632, 16);
+  // kenarlarda boyanacak yıldızlar
+  for (const [x, y, r] of [[cx - 210, 610, 22], [cx + 215, 560, 16], [cx - 220, 250, 14], [cx + 225, 300, 20]]) {
+    const n: string[] = [];
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * 0.45 : r;
+      n.push(`${i ? 'L' : 'M'}${nk(x + Math.cos(a) * q, y - Math.sin(a) * q)}`);
+    }
+    egri(n.join(' ') + 'Z', 2.4);
+  }
+  // içi boş büyük rakamlar
+  sayfa.pushOperators(pushGraphicsState(), setTextRenderingMode(TextRenderingMode.Outline), setLineWidth(1.6), setStrokingRgbColor(29 / 255, 29 / 255, 31 / 255));
+  for (const [t, x, y, b] of [['1', cx - 200, 430, 46], ['2', cx + 190, 440, 40], ['3', cx - 175, 150, 38], ['4', cx + 190, 170, 44]] as const) {
+    sayfa.drawText(t, { x: x - f.kalin.widthOfTextAtSize(t, b) / 2, y, size: b, font: f.kalin, color: rgb(1, 1, 1) });
+  }
+  sayfa.pushOperators(setTextRenderingMode(TextRenderingMode.Fill), popGraphicsState());
 }
 
 export interface CocukBulmaca { bulmaca: string; cozum: string; ipucu: number }
@@ -139,7 +237,14 @@ export async function cocukPdf(ayar: YazdirAyari): Promise<Uint8Array> {
 
   const cevapBasina = boyut === 4 ? 20 : boyut === 6 ? 12 : 6;
   const cevapSayfasi = Math.ceil(bulmacalar.length / cevapBasina);
-  const toplam = sayfaSayisi + cevapSayfasi;
+  // Robot Kübi yalnızca Türkçe PDF'te: üstte talimat balonu, cevaplarda sevinç, sonda boyama sayfası
+  const kubili = (ayar.dil ?? 'tr') === 'tr';
+  const toplam = sayfaSayisi + cevapSayfasi + (kubili ? 1 : 0);
+  let kubi: Record<'wave' | 'joy' | 'point', PDFImage> | null = null;
+  if (kubili) {
+    const r = kubiResimleri();
+    kubi = { wave: await pdf.embedPng(r.wave), joy: await pdf.embedPng(r.joy), point: await pdf.embedPng(r.point) };
+  }
   const rakamlar = m.rakamlar(boyut);
 
   // Bulmaca sayfaları
@@ -147,9 +252,25 @@ export async function cocukPdf(ayar: YazdirAyari): Promise<Uint8Array> {
     const sayfa = pdf.addPage([A4.g, A4.y]);
     ustBilgi(sayfa, f, boyut, m.adTarih, m);
     const talimat = m.talimatCocuk(rakamlar);
-    sayfa.drawText(talimat, { x: KENAR, y: A4.y - KENAR - 78, size: 11, font: f.normal, color: SOLUK, maxWidth: A4.g - 2 * KENAR });
+    let alanUst = A4.y - KENAR - 100;
+    if (kubi) {
+      // Kübi solda el sallar (ilk sayfa) ya da gösterir; talimat onun konuşma balonunda
+      const altKenar = A4.y - KENAR - 172;
+      const resim = s === 0 ? kubi.wave : kubi.point;
+      const kh = 106, kg = (kh * resim.width) / resim.height;
+      sayfa.drawImage(resim, { x: KENAR - 4, y: altKenar, width: kg, height: kh });
+      const bx = KENAR + kg + 14;
+      const satirlar = sar(talimat, f.normal, 11, A4.g - KENAR - bx - 28);
+      const bh = 30 + 15 * satirlar.length + 6, by = altKenar + 20;
+      balon(sayfa, bx, by, A4.g - KENAR - bx, bh, by + bh - 30);
+      sayfa.drawText(s === 0 ? 'Merhaba, ben Kübi!' : 'Hadi, sıradaki bulmaca!', { x: bx + 16, y: by + bh - 24, size: 13, font: f.kalin, color: MAVI });
+      satirlar.forEach((l, i) => sayfa.drawText(l, { x: bx + 16, y: by + bh - 42 - 15 * i, size: 11, font: f.normal, color: LACIVERT }));
+      alanUst = altKenar - 8;
+    } else {
+      sayfa.drawText(talimat, { x: KENAR, y: A4.y - KENAR - 78, size: 11, font: f.normal, color: SOLUK, maxWidth: A4.g - 2 * KENAR });
+    }
     const sutun = boyut === 9 ? 1 : 2, satir = basina / sutun;
-    const alanUst = A4.y - KENAR - 100, alanAlt = 56;
+    const alanAlt = 56;
     const hucreG = (A4.g - 2 * KENAR) / sutun, hucreY = (alanUst - alanAlt) / satir;
     const kenar = Math.min(hucreG - 40, hucreY - 44);
     for (let j = 0; j < basina; j++) {
@@ -180,6 +301,7 @@ export async function cocukPdf(ayar: YazdirAyari): Promise<Uint8Array> {
     const alanUst = A4.y - KENAR - 98, alanAlt = 50;
     const hucreG = (A4.g - 2 * KENAR) / sutun, hucreY = (alanUst - alanAlt) / satir;
     const kenar = Math.min(hucreG - 26, hucreY - 26);
+    let dip = A4.y;
     for (let j = 0; j < cevapBasina; j++) {
       const idx = s * cevapBasina + j;
       const b = bulmacalar[idx];
@@ -188,8 +310,28 @@ export async function cocukPdf(ayar: YazdirAyari): Promise<Uint8Array> {
       const ust = alanUst - Math.floor(j / sutun) * hucreY;
       sayfa.drawText(`${idx + 1}`, { x, y: ust - 11, size: 10, font: f.kalin, color: LACIVERT });
       izgaraCiz(sayfa, x, ust - 16, kenar, b, f, true);
+      dip = Math.min(dip, ust - 16 - kenar);
+    }
+    // Boş kalan alt köşede sevinçli Kübi (yer yoksa çizilmez)
+    const kh = Math.min(170, dip - 90);
+    if (kubi && kh >= 80) {
+      const kg = (kh * kubi.joy.width) / kubi.joy.height, kx = A4.g - KENAR - kg;
+      sayfa.drawImage(kubi.joy, { x: kx, y: 62, width: kg, height: kh });
+      const yazi = 'Aferin! Kaç yıldız boyadın?';
+      const bg = f.kalin.widthOfTextAtSize(yazi, 13) + 32, bby = 62 + kh * 0.62;
+      balon(sayfa, kx - bg - 4, bby, bg, 34, bby + 17, false);
+      sayfa.drawText(yazi, { x: kx - bg + 12, y: bby + 12, size: 13, font: f.kalin, color: MAVI });
     }
     altBilgi(sayfa, f, sayfaSayisi + s + 1, toplam, m.altCevapCocuk);
+  }
+
+  // Son sayfa: Kübi'yi boya
+  if (kubi) {
+    const sayfa = pdf.addPage([A4.g, A4.y]);
+    ustBilgi(sayfa, f, boyut, 'Kübi’yi boya!', m);
+    sayfa.drawText('Bulmacaları bitirdin mi? Şimdi Kübi’ye istediğin renkleri ver.', { x: KENAR, y: A4.y - KENAR - 78, size: 11, font: f.normal, color: SOLUK });
+    kubiBoyama(sayfa, f);
+    altBilgi(sayfa, f, toplam, toplam, 'mavisudoku.com  ·  Kübi ile her gün yeni bulmacalar');
   }
   return pdf.save();
 }

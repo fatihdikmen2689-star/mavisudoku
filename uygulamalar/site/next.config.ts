@@ -8,7 +8,7 @@ const ayar: NextConfig = {
   serverExternalPackages: ['pg', '@electric-sql/pglite', 'pdf-lib', '@pdf-lib/fontkit', 'nodemailer'],
   poweredByHeader: false,
   outputFileTracingRoot: join(burasi, '..', '..'),
-  outputFileTracingIncludes: { '/**': ['./sunucu/yazitipi/**'] },
+  outputFileTracingIncludes: { '/**': ['./sunucu/yazitipi/**', './sunucu/maskot/**'] },
   /** Eski sitenin Google'da kayıtlı adresleri ve www → asıl alan adı (kalıcı yönlendirme) */
   async redirects() {
     return [
