@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { DURUM_CEREZ, googleSub, siteKoku } from '../../../../sunucu/google.ts';
+import { DURUM_CEREZ, googleKimlik, siteKoku } from '../../../../sunucu/google.ts';
 import { googleIleGir } from '../../../../sunucu/oyuncu.ts';
 
 export async function GET(istek: Request) {
@@ -12,7 +12,8 @@ export async function GET(istek: Request) {
   if (!durum || durum !== p.get('state') || !p.get('code')) { console.warn('[google] durum', durum ? 'uyusmuyor' : 'cerez-yok', istek.headers.get('x-forwarded-host') ?? istek.headers.get('host')); redirect('/giris?google=genel'); }
   let tamam = false;
   try {
-    await googleIleGir(await googleSub(p.get('code')!, siteKoku(istek)));
+    const { sub, ad } = await googleKimlik(p.get('code')!, siteKoku(istek));
+    await googleIleGir(sub, ad);
     tamam = true;
   } catch (e) { console.warn('[google] hata', e instanceof Error ? e.message : e); }
   redirect(tamam ? '/profil' : '/giris?google=genel');

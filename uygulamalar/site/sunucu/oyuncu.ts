@@ -22,6 +22,16 @@ export function rumuzSorunu(r: string): string | null {
   return null;
 }
 
+/** Otomatik verilen rumuz mu (ör. MaviKare123): kullanıcı kendisi seçmediyse Google adıyla değiştirilebilir */
+const OTOMATIK_RUMUZ = new RegExp(`^(${SIFATLAR.join('|')})(${ADLAR.join('|')})\\d{2,3}$`, 'u');
+export const otomatikRumuzMu = (r: string) => OTOMATIK_RUMUZ.test(r);
+
+/** Google adından rumuz tabanı: boşluk ve izin verilmeyen işaretler atılır, en çok 16 karakter (sonuna sayı eklenebilsin) */
+export function adanRumuz(ad: string | null | undefined): string | null {
+  const t = String(ad ?? '').normalize('NFC').replace(/[^\p{L}\p{N}_.-]/gu, '').slice(0, 16);
+  return rumuzSorunu(t) ? null : t;
+}
+
 export const cerezAyari = { httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 400 * 86400 };
 
 /** Çerezdeki oyuncu (yoksa null) */
@@ -67,8 +77,10 @@ export async function oyuncuyuGetirYaDaAc(): Promise<Oyuncu> {
   return (await mevcutOyuncu()) ?? oyuncuAc();
 }
 
-/** Google kimliğiyle giriş: bağlı oyuncu varsa ona geçilir, yoksa mevcut oyuncuya bağlanır */
-export async function googleIleGir(sub: string): Promise<Oyuncu> {
+/** Google kimliğiyle giriş: bağlı oyuncu varsa ona geçilir, yoksa mevcut oyuncuya bağlanır.
+ *  İlk bağlanışta rumuz kendiliğinden verilmişse (kullanıcı seçmemişse) Google adından yeni rumuz yapılır;
+ *  alınmışsa sonuna sayı eklenir. Kullanıcı daha sonra profilden istediği gibi değiştirebilir. */
+export async function googleIleGir(sub: string, ad?: string | null): Promise<Oyuncu> {
   const vt = await veritabani();
   const [bagli] = await vt.sorgu<{ id: string; rumuz: string }>('SELECT id, rumuz FROM y_oyuncu WHERE google_sub = $1', [sub]);
   if (bagli) {
@@ -78,6 +90,16 @@ export async function googleIleGir(sub: string): Promise<Oyuncu> {
   }
   const o = await oyuncuyuGetirYaDaAc();
   await vt.sorgu('UPDATE y_oyuncu SET google_sub = $2 WHERE id = $1', [o.id, sub]);
+  const taban = adanRumuz(ad);
+  if (taban && otomatikRumuzMu(o.rumuz)) {
+    for (let k = 0; k < 12; k++) {
+      const rumuz = k === 0 ? taban : `${taban}${randomInt(10, k < 6 ? 100 : 10000)}`;
+      try {
+        const r = await vt.sorgu('UPDATE y_oyuncu SET rumuz = $2 WHERE id = $1 AND NOT EXISTS (SELECT 1 FROM y_oyuncu WHERE lower(rumuz) = lower($2) AND id <> $1) RETURNING id', [o.id, rumuz]);
+        if (r.length) { o.rumuz = rumuz; break; }
+      } catch { /* aynı anda başkası aldıysa sıradaki adayı dene */ }
+    }
+  }
   return { ...o, google: true };
 }
 

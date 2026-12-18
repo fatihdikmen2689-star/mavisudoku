@@ -187,16 +187,7 @@ export async function odaDurumu(kod: string, oyuncu: string | null): Promise<Oda
      FROM y_oda o WHERE o.kod = $1`, [kod]);
   if (!oda || !seviyeMi(oda.seviye)) return null;
   if (oyuncu) await vt.sorgu('UPDATE y_oda_uye SET son_gorulme = now() WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu]);
-  // Oyun başlamadan kurucu 20 sn'dir görünmüyorsa başlatma yetkisi odadaki en eski çevrimiçi oyuncuya geçer
-  if (!oda.baslangic) {
-    const yeni = await vt.sorgu<{ oyuncu_id: string }>(
-      `UPDATE y_oda SET sahip = (SELECT u.oyuncu_id FROM y_oda_uye u WHERE u.kod = $1 AND u.oyuncu_id <> $2 AND u.son_gorulme > now() - interval '15 seconds' ORDER BY u.katilma LIMIT 1)
-       WHERE kod = $1 AND sahip = $2 AND baslangic IS NULL
-         AND NOT EXISTS (SELECT 1 FROM y_oda_uye k WHERE k.kod = $1 AND k.oyuncu_id = $2 AND k.son_gorulme > now() - interval '20 seconds')
-         AND EXISTS (SELECT 1 FROM y_oda_uye u WHERE u.kod = $1 AND u.oyuncu_id <> $2 AND u.son_gorulme > now() - interval '15 seconds')
-       RETURNING sahip AS oyuncu_id`, [kod, oda.sahip]);
-    if (yeni.length) oda.sahip = yeni[0].oyuncu_id;
-  }
+  // Başlatma yetkisi her zaman odayı kurandadır; kurucu bir süre görünmese de (ör. daveti paylaşırken) başkasına geçmez
   const uyeler = await vt.sorgu<{ oyuncu_id: string; rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; bitis: Date | null; ayrildi: Date | null; canli: boolean; kopuk: boolean; tepki: string | null }>(
     `SELECT u.oyuncu_id, o.rumuz, u.dolu, u.hata, u.sure, u.puan, u.bitis, u.ayrildi, CASE WHEN u.tepki_zaman > now() - interval '4 seconds' THEN u.tepki END AS tepki, (u.son_gorulme > now() - interval '15 seconds') AS canli, (u.son_gorulme < now() - interval '2 minutes') AS kopuk
      FROM y_oda_uye u JOIN y_oyuncu o ON o.id = u.oyuncu_id WHERE u.kod = $1 ORDER BY u.bitis ASC NULLS LAST, (u.ayrildi IS NOT NULL), u.dolu DESC, o.rumuz`, [kod]);
