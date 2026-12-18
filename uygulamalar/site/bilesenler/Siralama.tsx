@@ -12,12 +12,24 @@ const AD: Record<Tur, string> = { hafta: 'Bu hafta', tum: 'Tüm zamanlar', gun: 
 export function SiralamaTablosu({ tur: ilk = 'gun', limit = 10, sekmeli = false, koyu = false }: { tur?: Tur; limit?: number; sekmeli?: boolean; koyu?: boolean }) {
   const [tur, setTur] = useState<Tur>(ilk);
   const [v, setV] = useState<{ satirlar: Satir[]; ben: Satir | null; toplam: number } | null>(null);
+  /** Bugün henüz kimse çözmediyse (sekmesiz tabloda) gösterilen haftanın ilk 3'ü */
+  const [haftalik, setHaftalik] = useState<Satir[]>([]);
   useEffect(() => {
     let iptal = false;
     setV(null);
-    fetch(`/api/siralama?tur=${tur}&limit=${limit}`, { cache: 'no-store' }).then((x) => x.json()).then((x) => { if (!iptal) setV(x); }).catch(() => { if (!iptal) setV({ satirlar: [], ben: null, toplam: 0 }); });
+    setHaftalik([]);
+    const getir = (t: Tur, l: number) => fetch(`/api/siralama?tur=${t}&limit=${l}`, { cache: 'no-store' }).then((x) => x.json());
+    getir(tur, limit)
+      .then((x) => {
+        if (iptal) return;
+        if (tur === 'gun' && !sekmeli && !x.satirlar?.length) {
+          return getir('hafta', 3).then((h) => { if (!iptal) setHaftalik((h.satirlar ?? []).slice(0, 3).map((s: Satir) => ({ ...s, ben: false }))); }).catch(() => {}).finally(() => { if (!iptal) setV(x); });
+        }
+        setV(x);
+      })
+      .catch(() => { if (!iptal) setV({ satirlar: [], ben: null, toplam: 0 }); });
     return () => { iptal = true; };
-  }, [tur, limit]);
+  }, [tur, limit, sekmeli]);
   const soluk = koyu ? '#A1A1A6' : 'var(--ikincil)';
   const satir = (s: Satir) => (
     <li key={`${s.sira}-${s.rumuz}`} style={{ display: 'grid', gridTemplateColumns: '36px 1fr auto auto', gap: 12, alignItems: 'center', padding: '11px 10px', borderRadius: 10, background: s.ben ? (koyu ? '#1C2A44' : 'var(--mavi-acik)') : 'transparent', fontSize: 15 }}>
@@ -35,12 +47,16 @@ export function SiralamaTablosu({ tur: ilk = 'gun', limit = 10, sekmeli = false,
         </nav>
       )}
       {!v ? <p style={{ color: soluk, padding: '12px 10px' }}>Yükleniyor…</p>
+        : !v.satirlar.length && haftalik.length ? <>
+            <p style={{ color: soluk, padding: '4px 10px 10px', fontSize: 15 }}>Bugün henüz kimse çözmedi, ilk sen ol. O zamana kadar <b style={{ color: koyu ? '#fff' : 'var(--metin)', fontWeight: 600 }}>bu haftanın en iyileri</b>:</p>
+            <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>{haftalik.map(satir)}</ol>
+          </>
         : !v.satirlar.length ? <p style={{ color: soluk, padding: '12px 10px' }}>{tur === 'gun' ? 'Bugün henüz kimse çözmedi. İlk sen ol.' : 'Henüz sonuç yok.'}</p>
         : <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {v.satirlar.map(satir)}
             {v.ben && !v.satirlar.some((s) => s.ben) && <><li aria-hidden="true" style={{ textAlign: 'center', color: soluk }}>···</li>{satir(v.ben)}</>}
           </ol>}
-      {v && v.toplam > 0 && <p style={{ color: soluk, fontSize: 13, padding: '10px 10px 0' }}>{v.toplam.toLocaleString('tr-TR')} oyuncu</p>}
+      {v && v.toplam > 0 && v.satirlar.length > 0 && <p style={{ color: soluk, fontSize: 13, padding: '10px 10px 0' }}>{v.toplam.toLocaleString('tr-TR')} oyuncu</p>}
     </div>
   );
 }
