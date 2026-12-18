@@ -149,6 +149,8 @@ CREATE TABLE IF NOT EXISTS y_sikayet (
   neden TEXT NOT NULL,
   zaman TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- Yönetim panelinde incelenen şikâyet kapatılır (silinmez, yeniden açılabilir)
+ALTER TABLE y_sikayet ADD COLUMN IF NOT EXISTS kapandi TIMESTAMPTZ;
 -- Çevrimiçi göstergesi için son hareket (yalnızca arkadaşlara gösterilir)
 ALTER TABLE y_oyuncu ADD COLUMN IF NOT EXISTS aktif TIMESTAMPTZ;
 ALTER TABLE y_oyuncu ADD COLUMN IF NOT EXISTS oyunda TIMESTAMPTZ;
