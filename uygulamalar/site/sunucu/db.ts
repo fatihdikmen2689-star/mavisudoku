@@ -76,6 +76,11 @@ ALTER TABLE y_oda ADD COLUMN IF NOT EXISTS eslesme BOOLEAN NOT NULL DEFAULT fals
 ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS katilma TIMESTAMPTZ NOT NULL DEFAULT now();
 ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS tepki TEXT;
 ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS tepki_zaman TIMESTAMPTZ;
+-- Oyun sırası: izleme için oyuncunun güncel tahtası ve kullandığı ipucu, oyunun kapandığı an, yarıda bırakılan oyunun kısmi puanı
+ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS tahta TEXT;
+ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS ipucu INT NOT NULL DEFAULT 0;
+ALTER TABLE y_oda ADD COLUMN IF NOT EXISTS kapanis TIMESTAMPTZ;
+ALTER TABLE y_sonuc ADD COLUMN IF NOT EXISTS yarim BOOLEAN NOT NULL DEFAULT false;
 -- Cihaz başına oturum: bir cihazda giriş yapmak diğer cihazlardaki oturumu kapatmaz
 CREATE TABLE IF NOT EXISTS y_oturum (
   ozet TEXT PRIMARY KEY,

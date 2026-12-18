@@ -33,3 +33,25 @@ export function filtrele(metin: string): FiltreSonucu {
   if (kelimeler.some((k) => HAFIF_KELIMELER.has(k))) return 'hafif';
   return 'temiz';
 }
+
+/**
+ * Kopya süzgeci: bulmacayı bitiren (ya da bırakan) oyuncu, diğerleri oynarken sohbette sayı ya da yer tarif edemez.
+ * Rakam, sıra sayısı ("üçüncü"), sayı adı ("yedi"), yön/yer sözcüğü ("sol", "satır", "köşe") ve ok işaretleri yakalanır.
+ * "Bir" tek başına serbesttir ("bir dakika"), "sağ ol" teşekkür sayılır.
+ */
+const SAYI_ADLARI = new Set(['iki', 'uc', 'dort', 'bes', 'alti', 'yedi', 'sekiz', 'dokuz',
+  'birinci', 'ikinci', 'ucuncu', 'dorduncu', 'besinci', 'altinci', 'yedinci', 'sekizinci', 'dokuzuncu',
+  'birde', 'ikide', 'ucte', 'dortte', 'beste', 'altida', 'yedide', 'sekizde', 'dokuzda',
+  'ikiyi', 'ucu', 'dordu', 'besi', 'altiyi', 'yediyi', 'sekizi', 'dokuzu', 'ikili', 'uclu', 'dortlu', 'besli', 'altili', 'yedili', 'sekizli', 'dokuzlu']);
+const YON_KELIMELER = new Set(['sol', 'sola', 'solda', 'soldaki', 'soldan', 'solundaki', 'solunda',
+  'sag', 'saga', 'sagda', 'sagdaki', 'sagdan', 'sagindaki', 'saginda',
+  'ust', 'uste', 'ustte', 'ustteki', 'usten', 'ustten', 'ustunde', 'ustundeki', 'alt', 'alta', 'altta', 'alttaki', 'alttan', 'altinda', 'altindaki',
+  'orta', 'ortada', 'ortadaki', 'ortadan', 'ortaya', 'dikey', 'yatay']);
+const YON_KOKLER = ['satir', 'sutun', 'kutu', 'kose', 'capraz', 'hucre', 'yukari', 'asagi', 'kolon'];
+
+export function kopyaMi(metin: string): boolean {
+  if (/[1-9]/.test(metin)) return true;
+  if (/[\u2190-\u21FF\u2B05-\u2B07\u27A1\u2934\u2935\u25B2-\u25BC]/u.test(metin)) return true;
+  const kelimeler = sadelestir(metin).replace(/\bsag\s+ol/g, 'sagol').split(/[^a-z]+/).filter(Boolean);
+  return kelimeler.some((k) => SAYI_ADLARI.has(k) || YON_KELIMELER.has(k) || YON_KOKLER.some((r) => k.startsWith(r)));
+}

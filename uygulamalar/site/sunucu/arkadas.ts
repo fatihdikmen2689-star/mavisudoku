@@ -295,7 +295,7 @@ export async function acikProfil(ben: string | null, rumuz: string): Promise<Aci
   const vt = await veritabani();
   const [[o], [c], d, ara] = await Promise.all([
     vt.sorgu<{ olusturma: Date }>('SELECT olusturma FROM y_oyuncu WHERE id = $1', [k.id]),
-    vt.sorgu<{ n: string }>('SELECT count(*) AS n FROM y_sonuc WHERE oyuncu_id = $1', [k.id]),
+    vt.sorgu<{ n: string }>('SELECT count(*) AS n FROM y_sonuc WHERE oyuncu_id = $1 AND NOT yarim', [k.id]),
     profilDetay(k.id),
     ben && ben !== k.id ? aramizdaki(ben, k.id) : Promise.resolve(null),
   ]);

@@ -34,8 +34,8 @@ export async function profilDetay(oyuncuId: string): Promise<ProfilDetay> {
   const bas = gunEkle(bugun, -83); // 12 hafta
   const [[oy], takvimHam, son, gunlukGunler, [oda], [ozel]] = await Promise.all([
     vt.sorgu<{ renk: string | null }>('SELECT renk FROM y_oyuncu WHERE id = $1', [oyuncuId]),
-    vt.sorgu<{ gun: string; n: string }>('SELECT gun, count(*) AS n FROM y_sonuc WHERE oyuncu_id = $1 AND gun >= $2 GROUP BY gun', [oyuncuId, bas]),
-    vt.sorgu<{ seviye: SeviyeId; sure: number; puan: number; gunluk: boolean; olusturma: Date }>('SELECT seviye, sure, puan, gunluk, olusturma FROM y_sonuc WHERE oyuncu_id = $1 ORDER BY olusturma DESC LIMIT 8', [oyuncuId]),
+    vt.sorgu<{ gun: string; n: string }>('SELECT gun, count(*) AS n FROM y_sonuc WHERE oyuncu_id = $1 AND gun >= $2 AND NOT yarim GROUP BY gun', [oyuncuId, bas]),
+    vt.sorgu<{ seviye: SeviyeId; sure: number; puan: number; gunluk: boolean; olusturma: Date }>('SELECT seviye, sure, puan, gunluk, olusturma FROM y_sonuc WHERE oyuncu_id = $1 AND NOT yarim ORDER BY olusturma DESC LIMIT 8', [oyuncuId]),
     vt.sorgu<{ gun: string }>('SELECT DISTINCT gun FROM y_sonuc WHERE oyuncu_id = $1 AND gunluk ORDER BY gun', [oyuncuId]),
     vt.sorgu<{ oynanan: string; kazanilan: string }>(
       `WITH odalar AS (SELECT u.kod FROM y_oda_uye u JOIN y_oda o ON o.kod = u.kod WHERE o.baslangic IS NOT NULL
@@ -43,12 +43,12 @@ export async function profilDetay(oyuncuId: string): Promise<ProfilDetay> {
             kazanan AS (SELECT DISTINCT ON (u.kod) u.kod, u.oyuncu_id FROM y_oda_uye u JOIN odalar USING (kod) WHERE u.bitis IS NOT NULL ORDER BY u.kod, u.bitis)
        SELECT (SELECT count(*) FROM odalar) AS oynanan, (SELECT count(*) FROM kazanan WHERE oyuncu_id = $1) AS kazanilan`, [oyuncuId]),
     vt.sorgu<{ toplam: string; puan: string | null; kusursuz: string; zor: string; simsek: string; ipucusuz_zor: string; hizli_uzman: string; ekstrem: string }>(
-      `SELECT count(*) AS toplam, sum(puan) AS puan, count(*) FILTER (WHERE hata = 0 AND ipucu = 0) AS kusursuz,
-         count(*) FILTER (WHERE seviye IN ('uzman', 'usta', 'ekstrem')) AS zor,
-         count(*) FILTER (WHERE seviye = 'kolay' AND sure < 180) AS simsek,
-         count(*) FILTER (WHERE seviye IN ('zor', 'uzman', 'usta', 'ekstrem') AND ipucu = 0) AS ipucusuz_zor,
-         count(*) FILTER (WHERE seviye = 'uzman' AND sure < 600) AS hizli_uzman,
-         count(*) FILTER (WHERE seviye = 'ekstrem') AS ekstrem
+      `SELECT count(*) FILTER (WHERE NOT yarim) AS toplam, sum(puan) AS puan, count(*) FILTER (WHERE NOT yarim AND hata = 0 AND ipucu = 0) AS kusursuz,
+         count(*) FILTER (WHERE NOT yarim AND seviye IN ('uzman', 'usta', 'ekstrem')) AS zor,
+         count(*) FILTER (WHERE NOT yarim AND seviye = 'kolay' AND sure < 180) AS simsek,
+         count(*) FILTER (WHERE NOT yarim AND seviye IN ('zor', 'uzman', 'usta', 'ekstrem') AND ipucu = 0) AS ipucusuz_zor,
+         count(*) FILTER (WHERE NOT yarim AND seviye = 'uzman' AND sure < 600) AS hizli_uzman,
+         count(*) FILTER (WHERE NOT yarim AND seviye = 'ekstrem') AS ekstrem
        FROM y_sonuc WHERE oyuncu_id = $1`, [oyuncuId]),
   ]);
 

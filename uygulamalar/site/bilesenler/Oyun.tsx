@@ -20,9 +20,16 @@ export interface OyunProps {
   gunluk?: boolean;
   /** Arkadaş odası: sonuç odaya gider, ilerleme bildirilir */
   oda?: {
-    ilerleme: (d: { dolu: number; hata: number }) => void; bitti: (d: { cevap: string; hata: number; ipucu: number }) => void;
+    /** Tahta her değiştiğinde (izleyenler için güncel tahta, rakip bitirince kısmi puan için) */
+    ilerleme: (d: { dolu: number; hata: number; ipucu: number; tahta: string }) => void; bitti: (d: { cevap: string; hata: number; ipucu: number }) => void;
     /** "Oyundan çık" onaylanınca */
     cik: () => void;
+    /** "Oyundan çık" sorusundaki açıklama (rakip bitirdiyse kısmi puan yazılır) */
+    cikMetni?: string;
+    /** Tahtanın üstünde gösterilecek oda penceresi (ör. "Rakip bitirdi"); açıkken tahtaya yazılamaz */
+    perde?: ReactNode;
+    /** Rakam tuşlarının altında açılan oda sohbeti: tahtayı ve tuşları hiç örtmez */
+    yanPanel?: ReactNode;
     /** Bitiş penceresinde gösterilen oda sıralaması (canlı güncellenir) */
     siralama: ReactNode;
   };
@@ -153,7 +160,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   };
 
   const yaz = useCallback((v: number, i = secili, ipucuyla = false) => {
-    if (i < 0 || bitti || duraklat || hakBitti || bas[i]) return;
+    if (i < 0 || bitti || duraklat || hakBitti || odaPerdeRef.current || bas[i]) return;
     if (!basladiBildirildi.current && !girilen.some(Boolean)) { basladiBildirildi.current = true; fetch('/api/olay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tur: 'basla', seviye }), keepalive: true }).catch(() => {}); }
     if (girilen[i] === coz[i]) return; // doğru rakam kilitli
     if (notModu && !ipucuyla) {
@@ -181,7 +188,6 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
       dalgaBaslat(i, yeniGirilen);
       const kalanYeni = bas.reduce((t, b, k) => t + (b || yeniGirilen[k] === coz[k] ? 0 : 1), 0);
       if (kalanYeni === 0) bitir(sure, bas.map((b, k) => b || yeniGirilen[k]).join(''));
-      else oda?.ilerleme({ dolu: bas.length - kalanYeni - bas.filter(Boolean).length, hata });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [secili, bitti, duraklat, hakBitti, bas, girilen, coz, notModu, notlar, d, hata, hataHakki, sure, bitir]);
@@ -242,10 +248,21 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
     yaz(p.rakam, p.hucre, true);
   };
 
+  // Arkadaş odası: tahta, hata ya da ipucu değişince odaya bildirilir (istemci seyreltir, son hâl her zaman gider)
+  const odaIlerleme = oda?.ilerleme;
+  useEffect(() => {
+    if (!odaIlerleme || !yuklendi || bitti) return;
+    odaIlerleme({ dolu: bas.filter((v) => !v).length - kalan, hata, ipucu, tahta: bas.map((b, i) => b || girilen[i]).join('') });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [girilen, hata, ipucu, yuklendi]);
+  const odaPerdeRef = useRef(false);
+  odaPerdeRef.current = !!oda?.perde && !bitti;
+
   // Klavye
   useEffect(() => {
     const tus = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (odaPerdeRef.current) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); geriAl(); return; }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const v = Number(e.key);
@@ -358,13 +375,14 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
         {cikSor && oda && !bitti && (
           <div className="perde" role="alertdialog" aria-labelledby="cik-baslik">
             <p className="h3" id="cik-baslik">Oyundan çıkılsın mı?</p>
-            <p className="orta-metin" style={{ fontSize: 17, maxWidth: 340 }}>Çıkarsan sıralamada en sona yazılırsın, diğerleri oynamaya devam eder.</p>
+            <p className="orta-metin" style={{ fontSize: 17, maxWidth: 340 }}>{oda.cikMetni ?? 'Çıkarsan sıralamada en sona yazılırsın, diğerleri oynamaya devam eder.'}</p>
             <div className="dugmeler" style={{ justifyContent: 'center', gap: 12 }}>
               <button type="button" className="dugme" onClick={() => setCikSor(false)}>Oynamaya devam et</button>
               <button type="button" className="dugme dugme-gri" onClick={oda.cik}>Evet, çık</button>
             </div>
           </div>
         )}
+        {oda?.perde && !bitti && !cikSor && <div className="perde oda-perde">{oda.perde}</div>}
         {hakBitti && !bitti && (
           <div className="perde" role="alertdialog" aria-labelledby="hak-baslik">
             <p className="h3" id="hak-baslik">Hata hakkın bitti</p>
@@ -413,6 +431,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           <span>Kalan <b>{kalan}</b></span>
         </div>
         <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>Klavye: 1–{n} rakam, oklar hareket, N not, H ipucu, ⌫ sil, Ctrl+Z geri al. İlerlemen bu cihazda kaydedilir.</p>
+        {oda?.yanPanel && <div className="oda-yan-panel">{oda.yanPanel}</div>}
       </div>
 
       <dialog ref={diyalog} className="diyalog" aria-labelledby="bitti-baslik" onClose={sonucKapandi}>

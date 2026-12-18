@@ -1,5 +1,5 @@
 import { mevcutOyuncu, oyuncuyuGetirYaDaAc } from '../../../../sunucu/oyuncu.ts';
-import { odaDurumu, katil, baslat, ilerleme, bitir, cik, rovans, tepkiVer, mesajGonder, kodMu } from '../../../../sunucu/oda.ts';
+import { odaDurumu, katil, baslat, ilerleme, bitir, teslim, cik, rovans, tepkiVer, mesajGonder, kodMu } from '../../../../sunucu/oda.ts';
 import { numaraliBulmaca } from '../../../../sunucu/bulmaca.ts';
 import { profilDetay } from '../../../../sunucu/profil.ts';
 
@@ -19,16 +19,21 @@ export async function GET(_: Request, { params }: { params: Promise<{ kod: strin
 export async function POST(istek: Request, { params }: { params: Promise<{ kod: string }> }) {
   const kod = (await params).kod.toUpperCase();
   if (!kodMu(kod)) return Response.json({ hata: 'Geçersiz kod.' }, { status: 404 });
-  const g = await istek.json().catch(() => ({})) as { islem?: string; dolu?: number; hata?: number; ipucu?: number; cevap?: string; emoji?: string; metin?: string };
+  const g = await istek.json().catch(() => ({})) as { islem?: string; dolu?: number; hata?: number; ipucu?: number; cevap?: string; emoji?: string; metin?: string; tahta?: unknown };
   const o = await oyuncuyuGetirYaDaAc();
   let sorun: string | null = null;
   if (g.islem === 'rovans') {
     const r = await rovans(kod, o.id);
     return r.hata ? Response.json({ hata: r.hata }, { status: 400 }) : Response.json({ kod: r.kod });
   }
+  if (g.islem === 'teslim') {
+    // İki kişilik odada rakip bitirdikten sonra "Bitir, puanımı al": o ana kadarki doğru hücrelerin puanı
+    const r = await teslim(kod, o.id, g.tahta, Number(g.hata) || 0, Number(g.ipucu) || 0);
+    return r.hata ? Response.json({ hata: r.hata }, { status: 400 }) : Response.json({ puan: r.puan ?? 0 });
+  }
   if (g.islem === 'katil') sorun = await katil(kod, o.id);
   else if (g.islem === 'basla') sorun = await baslat(kod, o.id);
-  else if (g.islem === 'ilerleme') await ilerleme(kod, o.id, Number(g.dolu) || 0, Number(g.hata) || 0);
+  else if (g.islem === 'ilerleme') await ilerleme(kod, o.id, Number(g.dolu) || 0, Number(g.hata) || 0, Number(g.ipucu) || 0, g.tahta);
   else if (g.islem === 'cik') await cik(kod, o.id);
   else if (g.islem === 'mesaj') sorun = await mesajGonder(kod, o.id, String(g.metin ?? ''));
   else if (g.islem === 'tepki') await tepkiVer(kod, o.id, String(g.emoji ?? ''));

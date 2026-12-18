@@ -1477,3 +1477,48 @@ a.bk:hover { text-decoration: none; transform: translateY(-4px); box-shadow: 0 2
 .tasima-bilgi b { display: block; font-size: 16px; letter-spacing: -.01em; }
 .tasima-bilgi p { margin: 2px 0 0; font-size: 14px; color: var(--ikincil); line-height: 1.4; }
 .tasima-bilgi button { background: none; border: 0; font-size: 22px; line-height: 1; color: #86868B; cursor: pointer; padding: 2px 4px; }
+
+/* Oda oyunu: sohbet balonu ve penceresi, rakip bekleniyor, izleme, aranızdaki skor (tahta ve tuş düzenine dokunmaz) */
+.oda-hap { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--cizgi); background: #fff; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 14px; color: var(--metin); white-space: nowrap; }
+.oda-hap.sohbet-ac { margin-left: auto; cursor: pointer; color: var(--mavi); }
+.oda-hap.sohbet-ac[aria-expanded="true"] { background: var(--mavi-acik); border-color: var(--mavi-vurgu); }
+.oda-hap.bekleniyor { background: #FFF6E5; border-color: #F5D9A6; color: #8A5A00; }
+.oda-hap .nabiz { width: 8px; height: 8px; border-radius: 50%; background: #E08A00; display: inline-block; }
+.okunmamis { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--kirmizi); color: #fff; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+.sohbet-kapat { margin-left: auto; border: 0; background: var(--gri); border-radius: 50%; width: 32px; height: 32px; font-size: 14px; cursor: pointer; color: var(--metin); }
+.izle-dugme { border: 1px solid var(--mavi-vurgu); background: var(--mavi-acik); color: var(--mavi); border-radius: 999px; padding: 2px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.izle-kart { padding: 22px 24px; }
+.izle-secim { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.izle-secim button { border: 1px solid var(--cizgi); background: #fff; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.izle-secim button[aria-selected="true"] { background: var(--metin); color: #fff; border-color: var(--metin); }
+.izle-tahta { display: grid; margin-top: 12px; aspect-ratio: 1; max-width: 300px; border: 2px solid var(--metin); border-radius: 8px; overflow: hidden; }
+.izle-tahta span { display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--cizgi-koyu); border-bottom: 1px solid var(--cizgi-koyu); border-color: var(--cizgi-koyu); font-size: 15px; font-variant-numeric: tabular-nums; aspect-ratio: 1; }
+.izle-tahta span[style*="border-right-width"] { border-right-color: var(--metin); }
+.izle-tahta span[style*="border-bottom-width"] { border-bottom-color: var(--metin); }
+.izle-tahta .verilen { color: var(--metin); font-weight: 600; }
+.izle-tahta .dogru { color: var(--mavi); }
+.izle-tahta .yanlis { color: var(--kirmizi); background: #FDECEE; }
+.aramizda { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 8px 0 6px; padding: 10px 14px; border-radius: 14px; background: var(--mavi-acik); font-size: 17px; }
+.aramizda .kucuk { margin-right: auto; }
+.aramizda b { font-weight: 600; }
+.bekleniyor { color: #8A5A00; }
+@media (max-width: 560px) { .oda-hap .sohbet-yazi { display: none; } }
+/* Oda sohbeti tahtayı ve rakam tuşlarını hiç örtmez: bildirim oda satırının üstünde durur, sohbet tuşların altında açılır */
+.oda-satir { position: relative; }
+.sohbet-balon { position: absolute; z-index: 5; top: -4px; left: 0; right: 0; display: flex; align-items: center; gap: 4px; max-width: 100%; border-radius: 18px; background: rgba(29, 29, 31, .94); box-shadow: 0 8px 24px rgba(0, 0, 0, .16); padding: 0 4px 0 0; animation: asagi .35s var(--egri); }
+.sohbet-balon-ac { flex: 1; min-width: 0; border: 0; background: none; color: #fff; font: inherit; font-size: 15px; text-align: left; padding: 9px 14px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sohbet-balon-ac b { font-weight: 600; margin-right: 4px; color: #9CC4FF; }
+.sohbet-balon-kapat { flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; font-size: 13px; cursor: pointer; }
+.oda-yan-panel { order: 6; }
+.oda-sohbet-yan { padding: 16px; }
+.oda-sohbet-yan .sohbet-liste { height: 200px; background: var(--gri); }
+.sohbet-bildirim { margin-left: auto; border: 1px solid var(--cizgi); background: #fff; border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 13px; color: var(--metin); cursor: pointer; white-space: nowrap; }
+.sohbet-bildirim + .sohbet-kapat { margin-left: 0; }
+@media (max-width: 900px) {
+  .oda-sohbet-yan .sohbet-liste { height: 30vh; }
+}
+.oda-sohbet-yan .sohbet-ust { align-items: center; }
+.oda-sohbet-yan .sohbet-ust > .kucuk { order: 5; flex-basis: 100%; }
+
+.izle-canli{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:13px;font-weight:600;color:#D70015;vertical-align:middle}
+.izle-canli::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}

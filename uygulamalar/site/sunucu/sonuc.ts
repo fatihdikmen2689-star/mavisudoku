@@ -50,7 +50,7 @@ export async function siralama(tur: SiralamaTuru, oyuncuId: string | null, limit
     alt = `SELECT s.oyuncu_id, o.rumuz, s.puan, s.sure, 1 AS cozulen FROM y_sonuc s JOIN y_oyuncu o ON o.id = s.oyuncu_id WHERE s.kimlik = $1`;
   } else {
     const kosul = tur === 'hafta' ? `WHERE s.olusturma > now() - interval '7 days'` : '';
-    alt = `SELECT s.oyuncu_id, o.rumuz, sum(s.puan)::int AS puan, NULL::int AS sure, count(*)::int AS cozulen FROM y_sonuc s JOIN y_oyuncu o ON o.id = s.oyuncu_id ${kosul} GROUP BY s.oyuncu_id, o.rumuz`;
+    alt = `SELECT s.oyuncu_id, o.rumuz, sum(s.puan)::int AS puan, NULL::int AS sure, (count(*) FILTER (WHERE NOT s.yarim))::int AS cozulen FROM y_sonuc s JOIN y_oyuncu o ON o.id = s.oyuncu_id ${kosul} GROUP BY s.oyuncu_id, o.rumuz`;
   }
   const sirali = `SELECT *, row_number() OVER (ORDER BY puan DESC, sure ASC NULLS LAST, rumuz) AS sira FROM (${alt}) t`;
   const idler = new Map<SiraSatiri, string>();
@@ -70,7 +70,7 @@ export async function siralama(tur: SiralamaTuru, oyuncuId: string | null, limit
 
 export async function oyuncuOzeti(oyuncuId: string) {
   const vt = await veritabani();
-  const [o] = await vt.sorgu<{ cozulen: string; puan: string | null }>('SELECT count(*) AS cozulen, sum(puan) AS puan FROM y_sonuc WHERE oyuncu_id = $1', [oyuncuId]);
-  const seviyeler = await vt.sorgu<{ seviye: SeviyeId; n: string; en_iyi: number }>('SELECT seviye, count(*) AS n, min(sure) AS en_iyi FROM y_sonuc WHERE oyuncu_id = $1 GROUP BY seviye', [oyuncuId]);
+  const [o] = await vt.sorgu<{ cozulen: string; puan: string | null }>('SELECT count(*) FILTER (WHERE NOT yarim) AS cozulen, sum(puan) AS puan FROM y_sonuc WHERE oyuncu_id = $1', [oyuncuId]);
+  const seviyeler = await vt.sorgu<{ seviye: SeviyeId; n: string; en_iyi: number }>('SELECT seviye, count(*) AS n, min(sure) AS en_iyi FROM y_sonuc WHERE oyuncu_id = $1 AND NOT yarim GROUP BY seviye', [oyuncuId]);
   return { cozulen: Number(o?.cozulen ?? 0), puan: Number(o?.puan ?? 0), seviyeler: seviyeler.map((s) => ({ seviye: s.seviye, cozulen: Number(s.n), enIyi: Number(s.en_iyi) })) };
 }

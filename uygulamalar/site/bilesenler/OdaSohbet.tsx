@@ -4,8 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 interface Mesaj { id: number; rumuz: string; metin: string; ben: boolean }
 const HAZIR = ['Merhaba! 👋', 'Hazırım', 'İyi şanslar! 🍀', 'Hadi başlayalım', 'Bir dakika bekleyin', 'Tebrikler! 🎉', 'Güzel yarıştı', 'Rövanş? 🔁'];
 
-/** Oda sohbeti: mesaj listesi, hazır mesajlar, (izin varsa) serbest yazı ve sessize alma */
-export function OdaSohbet({ kod, mesajlar, mod, yazabilir, yenile }: { kod: string; mesajlar: Mesaj[]; mod: 'serbest' | 'hazir'; yazabilir: boolean; yenile: () => void }) {
+/** Oda sohbeti: mesaj listesi, hazır mesajlar, (izin varsa) serbest yazı ve sessize alma.
+ *  kapat verilirse başlıkta kapatma düğmesi çıkar (oyun sırasında açılır sohbet penceresi).
+ *  bildirim verilirse başlıkta yeni mesaj bildirimini açıp kapatan düğme çıkar.
+ *  izleyici: bitirmiş oyuncu, diğerleri hâlâ çözüyor; sayı ve yer tarifi sunucuda engellenir, burada hatırlatılır. */
+export function OdaSohbet({ kod, mesajlar, mod, yazabilir, yenile, kapat, izleyici = false, sinif = '', bildirim }: { kod: string; mesajlar: Mesaj[]; mod: 'serbest' | 'hazir'; yazabilir: boolean; yenile: () => void; kapat?: () => void; izleyici?: boolean; sinif?: string; bildirim?: { acik: boolean; degistir: () => void } }) {
   const [metin, setMetin] = useState('');
   const [hata, setHata] = useState('');
   const [bekle, setBekle] = useState(false);
@@ -25,10 +28,12 @@ export function OdaSohbet({ kod, mesajlar, mod, yazabilir, yenile }: { kod: stri
   };
 
   return (
-    <section className="kart sohbet" aria-labelledby={`sohbet-${kod}`}>
+    <section className={`kart sohbet ${sinif}`} aria-labelledby={`sohbet-${kod}${kapat ? '-p' : ''}`}>
       <div className="sohbet-ust">
-        <h2 id={`sohbet-${kod}`} style={{ fontSize: 19, fontWeight: 600 }}>Sohbet</h2>
-        <span className="kucuk">{mod === 'hazir' ? 'Bu odada hazır mesajlar' : 'Nazik ol · numara ve bağlantı paylaşılmaz'}</span>
+        <h2 id={`sohbet-${kod}${kapat ? '-p' : ''}`} style={{ fontSize: 19, fontWeight: 600 }}>Sohbet</h2>
+        <span className="kucuk">{izleyici ? 'Diğerleri çözüyor · sayı ya da yer tarif edilemez' : mod === 'hazir' ? 'Bu odada hazır mesajlar' : 'Nazik ol · numara ve bağlantı paylaşılmaz'}</span>
+        {bildirim && <button type="button" className="sohbet-bildirim" aria-pressed={!bildirim.acik} onClick={bildirim.degistir} title={bildirim.acik ? 'Oyun sırasında yeni mesaj gelince üstte kısa bir bildirim çıkar' : 'Yeni mesajlar yalnızca sohbet düğmesinde sayı olarak görünür'}>{bildirim.acik ? '🔔 Bildirim açık' : '🔕 Bildirim kapalı'}</button>}
+        {kapat && <button type="button" className="sohbet-kapat" onClick={kapat} aria-label="Sohbeti kapat">✕</button>}
       </div>
       <div className="sohbet-liste" ref={liste} aria-live="polite">
         {gorunen.length === 0 && <p className="kucuk" style={{ margin: 'auto', textAlign: 'center' }}>Henüz mesaj yok. İlk selamı sen ver.</p>}
