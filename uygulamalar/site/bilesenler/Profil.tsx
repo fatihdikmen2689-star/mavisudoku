@@ -153,15 +153,7 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
         <div><dt>{enCok ? 'En iyi süre' : 'Günlük seri'}</dt><dd>{enCok ? sureMetni(enCok.enIyi) : `${seri} gün`}</dd><small>{enCok ? SEVIYE[enCok.seviye]?.ad : 'Günün sudokusu'}</small></div>
       </dl>
 
-      {dt && (
-        <section className="kart profil-takvim" aria-labelledby="takvim-b">
-          <div className="profil-baslik"><h3 id="takvim-b">🔥 Serin: {seri} gün</h3><span className="kucuk">{dt.seri.enUzun > seri ? `En uzun ${dt.seri.enUzun} gün · ` : ''}{dt.takvim.reduce((t, g) => t + g.n, 0)} bulmaca</span></div>
-          <div className="ptakvim" role="img" aria-label={`Son 12 haftada ${dt.takvim.filter((g) => g.n > 0).length} gün oynadın`}>
-            {dt.takvim.map((g) => <i key={g.gun} title={`${g.gun}: ${g.n} bulmaca`} className={`t${Math.min(4, g.n)}`} />)}
-          </div>
-          <div className="ptakvim-anahtar kucuk"><span>Az</span>{[0, 1, 2, 3, 4].map((k) => <i key={k} className={`t${k}`} />)}<span>Çok</span></div>
-        </section>
-      )}
+      {dt && <SeriKarti seri={seri} enUzun={dt.seri.enUzun} gunler={[...dt.seri.gunler, ...yerel.gunler]} />}
 
       {dt && <Mucadeleler oda={dt.oda} />}
 
@@ -301,6 +293,56 @@ function ArkadaslarKarti() {
         <Link href="/arkadaslar" className="dugme dugme-cizgi">+ Arkadaş ekle</Link>
         <Link href="/arkadaslar" className="dugme dugme-cizgi">Mücadeleye davet et</Link>
       </div>
+    </section>
+  );
+}
+
+/** Profildeki "Serin" kartı: son 7 gün, bir hafta hedefi ve günün sudokusuna geçiş */
+function SeriKarti({ seri, enUzun, gunler }: { seri: number; enUzun: number; gunler: string[] }) {
+  const cozulen = new Set(gunler);
+  const bugun = gunAnahtari();
+  const gunAdi = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', weekday: 'short' });
+  const hafta = Array.from({ length: 7 }, (_, k) => {
+    const t = new Date(Date.now() - (6 - k) * 86400000);
+    const anahtar = gunAnahtari(t);
+    return { anahtar, ad: k === 6 ? 'Bugün' : gunAdi.format(t).replace('.', ''), dolu: cozulen.has(anahtar) };
+  });
+  const bugunTamam = cozulen.has(bugun);
+  const enUzunGun = Math.max(enUzun, seri);
+  const hedef = Math.min(seri, 7);
+  const rozetVar = enUzun >= 7;
+  return (
+    <section className="kart seri-karti" aria-labelledby="seri-b">
+      <div className="profil-baslik">
+        <h3 id="seri-b"><span aria-hidden="true">🔥</span> {seri ? `Serin: ${seri} gün` : 'Serin yok'}</h3>
+        {enUzunGun > 0 && <span className="kucuk">En uzun {enUzunGun} gün</span>}
+      </div>
+      <ol className="seri-hafta" aria-label={`Son yedi günde ${hafta.filter((g) => g.dolu).length} gün günün sudokusunu çözdün`}>
+        {hafta.map((g, k) => (
+          <li key={g.anahtar} className={`${g.dolu ? 'dolu' : ''}${k === 6 ? ' bugun' : ''}`} title={g.anahtar}>
+            <i aria-hidden="true">{g.dolu && <svg viewBox="0 0 16 16" width="16" height="16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>}</i>
+            <span>{g.ad}</span>
+          </li>
+        ))}
+      </ol>
+      {seri > 0 && (
+        <div className="seri-hedef">
+          <div className="seri-hedef-yazi">
+            <span><span aria-hidden="true">🏅</span> {seri >= 7 ? `Bir hafta tamam, ${seri} gün üst üste` : rozetVar ? `Yeni bir haftaya ${7 - seri} gün kaldı` : `Bir hafta rozetine ${7 - seri} gün kaldı`}</span>
+            <span className="kucuk">{hedef} / 7</span>
+          </div>
+          <div className="seri-cubuk" role="progressbar" aria-valuemin={0} aria-valuemax={7} aria-valuenow={hedef}><i style={{ width: `${(hedef / 7) * 100}%` }} /></div>
+        </div>
+      )}
+      {seri === 0 && <p className="seri-davet">Günün sudokusunu her gün çöz, serin büyüsün.</p>}
+      {bugunTamam ? (
+        <p className="seri-tamam"><span aria-hidden="true">✓</span> Bugün tamam. Yarın yeni bulmaca gelir.</p>
+      ) : (
+        <>
+          <Link href="/gunluk-sudoku-oyna" className="dugme seri-dugme">{seri ? 'Günün sudokusunu çöz' : 'Seriye bugün başla'}</Link>
+          {seri > 0 && <p className="seri-not kucuk">Bugün çözersen serin {seri + 1} gün olur.</p>}
+        </>
+      )}
     </section>
   );
 }

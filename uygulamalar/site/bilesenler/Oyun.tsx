@@ -16,6 +16,7 @@ import { SonucSeri } from './SonucSeri.tsx';
 import type { SeriOzeti } from '../lib/hesapSeri.ts';
 import { HataBildirDugme } from './HataBildir.tsx';
 import { MisafirUyarisi } from './MisafirUyarisi.tsx';
+import { KlavyeKart } from './KlavyeKart.tsx';
 
 export interface OyunProps {
   kimlik: string;
@@ -451,7 +452,8 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           {dil === 'tr' && <HataBildirDugme cesit="panel" />}
         </div>
         {dil === 'tr' && <HataBildirDugme cesit="satir" />}
-        <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>{o.klavye(n)}</p>
+        {dil === 'tr' && <KlavyeKart n={n} />}
+        <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>{dil === 'tr' ? 'İlerlemen bu cihazda kaydedilir.' : o.klavye(n)}</p>
         {oda?.yanPanel && <div className="oda-yan-panel">{oda.yanPanel}</div>}
       </div>
 
