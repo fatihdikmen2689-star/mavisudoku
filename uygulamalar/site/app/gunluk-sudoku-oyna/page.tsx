@@ -22,8 +22,8 @@ export default function Gunluk() {
   const anahtar = gunAnahtari();
   const b = gununBulmacasi(anahtar);
   return (
-    <main className="kap-genis oyun-sayfa" style={{ paddingTop: 40 }}>
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, flexWrap: 'wrap', marginBottom: 28 }}>
+    <main className="kap-genis oyun-sayfa gunluk-sayfa">
+      <header className="gunluk-bas" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, flexWrap: 'wrap', marginBottom: 28 }}>
         <div>
           <p className="ust-baslik" style={{ fontSize: 15, marginBottom: 0, textTransform: 'capitalize' }}>{uzunTarih(anahtar)} · {SEVIYE[b.seviye].ad} · #{b.no}</p>
           <h1 className="h1" style={{ marginTop: 6 }}>Günün sudokusu</h1>
