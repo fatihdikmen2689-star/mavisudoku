@@ -2033,8 +2033,9 @@ body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
 .dil-panel a[aria-current] { color: var(--mavi); font-weight: 600; }
 .menu-diller { padding: 16px 2px 6px; }
 .menu-diller .dil-baslik { padding: 0 0 10px; }
-.menu-dil-liste { display: flex; flex-wrap: wrap; gap: 8px; }
-.menu-panel a.dil-cip { display: inline-flex; padding: 8px 14px; border: 1px solid var(--cizgi-koyu); border-radius: 999px; font-size: 15px; font-weight: 500; }
+.menu-dil-liste { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; row-gap: 2px; }
+.menu-panel a.dil-cip { display: inline-flex; align-items: center; justify-content: flex-start; gap: 7px; padding: 7px 0; border: 0; border-radius: 0; background: none; font-size: 15px; font-weight: 500; color: var(--metin); }
 .menu-panel a.dil-cip::after { display: none; }
-.menu-panel a.dil-cip[aria-current] { background: var(--mavi); border-color: var(--mavi); color: #fff; }
+.menu-panel a.dil-cip[aria-current] { color: var(--mavi); font-weight: 600; }
+.menu-panel a.dil-cip[aria-current]::after { display: block; content: ''; width: 9px; height: 4.5px; border: 0; border-left: 2px solid var(--mavi); border-bottom: 2px solid var(--mavi); transform: rotate(-45deg); margin: -3px 0 0; }
 @media (max-width: 1040px) { .dil-ac { display: none; } }
