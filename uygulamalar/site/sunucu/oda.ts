@@ -11,8 +11,7 @@ import { filtrele, kopyaMi } from './filtre.ts';
 import { SEVIYE } from '../lib/seviye.ts';
 import { amblemBilgileri } from './kazanim.ts';
 import { RENKLER } from './profil.ts';
-import { mucadeleGuncelle, madalyalarim } from './mucadele.ts';
-import { seriOzeti } from './seri.ts';
+import { mucadeleGuncelle } from './mucadele.ts';
 const renkSec = (r: string | null | undefined) => (r && (RENKLER as readonly string[]).includes(r) ? r : RENKLER[0]);
 
 const HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
@@ -322,8 +321,8 @@ export async function acikMasalar(oyuncu: string | null, adet = 8, gizle: string
     renk: renkSec(m.renk), unvan: amb?.get(m.sahip)?.unvan ?? 'caylak', rozet: amb?.get(m.sahip)?.rozet ?? null }));
 }
 
-export const TEPKILER = ['👋', '👏', '🔥', '😮', '😅', '😂', '💪', '😎', '🍀'] as const;
-/** Hızlı emoji tepkisi: bekleme salonunda ve oyun sırasında (birkaç saniye görünür) */
+export const TEPKILER = ['👋', '🔥', '😅', '💪', '😎', '🍀'] as const;
+/** Bekleme salonunda hızlı emoji tepkisi (birkaç saniye görünür) */
 export async function tepkiVer(kod: string, oyuncu: string, emoji: string): Promise<void> {
   if (!(TEPKILER as readonly string[]).includes(emoji)) return;
   const vt = await veritabani();
@@ -394,11 +393,9 @@ export interface OdaDurumu {
   kazananBen: boolean;
   /** Ben kazandıysam bu karşılaşmayla gelen madalya kimlikleri (lib/madalya.ts) */
   yeniMadalyalar: string[];
-  /** Oyun başladıysa bana ait ilerleme: kazanılmış madalya kimlikleri, günlük seri (gün), haftanın oda şampiyonlarındaki yerim */
-  benim: { madalyalar: string[]; seri: number; haftaSira: number | null } | null;
   /** Ben bitirdim (ya da bıraktım) ve hâlâ çözen var: diğerlerinin tahtasını izleyebilirim, sohbette kopya süzgeci var */
   izleyici: boolean;
-  /** İki kişilik odada oyun başlayınca: bu iki kişinin bütün oda karşılaşmalarındaki galibiyet sayıları (profil ile aynı hesap) */
+  /** İki kişilik odada oyun bitince: bu iki kişinin bütün oda karşılaşmalarındaki galibiyet sayıları (profil ile aynı hesap) */
   aramizda: { ben: number; rakip: number; rakipRumuz: string } | null;
   /** Sohbet: serbest yazı ya da yalnızca hazır mesajlar; son 50 mesaj */
   sohbet: 'serbest' | 'hazir';
@@ -417,8 +414,6 @@ export interface OdaDurumu {
     kazandi: boolean;
     /** Avatar: profil rengi, unvan ve İlk 100 rozeti kimliği (sunucu hesaplar) */
     renk: string; unvan: string; rozet: string | null;
-    /** Bütün oda karşılaşmalarındaki galibiyet sayısı (oyun başlamadıysa null) */
-    galibiyet: number | null;
     /** "Rakip bitirdi" sorusunda Bitir'e bastı: puan o ana kadarki kısmi puandır */
     yarim: boolean;
     /** Bağlantısı koptu, 2 dakika dolmadı: dönmesi için kalan saniye ("Rakip bekleniyor") */
@@ -430,55 +425,6 @@ export interface OdaDurumu {
     /** Bu odada sohbeti kapattı: mesajları görmüyor */
     sohbetKapali: boolean;
   }[];
-}
-
-/** Bu haftanın oda şampiyonları sıralamasında oyuncunun yeri (haftaninSampiyonlari ile aynı hesap); listede yoksa null */
-export async function haftalikSiram(oyuncu: string): Promise<number | null> {
-  const vt = await veritabani();
-  const [r] = await vt.sorgu<{ sira: string }>(
-    `WITH hafta AS (SELECT (date_trunc('week', now() AT TIME ZONE 'Europe/Istanbul') AT TIME ZONE 'Europe/Istanbul') AS bas),
-     odalar AS (SELECT o.kod, o.kazanan FROM y_oda o JOIN y_oda_uye u ON u.kod = o.kod, hafta
-                WHERE o.baslangic >= hafta.bas AND o.kazanan IS NOT NULL GROUP BY o.kod, o.kazanan HAVING count(*) >= 2),
-     t AS (SELECT u.oyuncu_id, y.rumuz, count(*) FILTER (WHERE d.kazanan = u.oyuncu_id) AS g, count(DISTINCT u.kod) AS oda
-           FROM y_oda_uye u JOIN odalar d USING (kod) JOIN y_oyuncu y ON y.id = u.oyuncu_id
-           GROUP BY u.oyuncu_id, y.rumuz HAVING count(*) FILTER (WHERE d.kazanan = u.oyuncu_id) > 0),
-     s AS (SELECT oyuncu_id, row_number() OVER (ORDER BY g DESC, oda ASC, rumuz) AS sira FROM t)
-     SELECT sira FROM s WHERE oyuncu_id = $1`, [oyuncu]);
-  return r ? Number(r.sira) : null;
-}
-
-/** Oda ekranındaki özet: oyuncuların karşılaşma galibiyetleri (profildeki ile aynı), iki kişilik odada aranızdaki skor ve
- *  bana ait ilerleme (madalyalar, günlük seri, haftanın oda şampiyonlarındaki yerim). Oda 2 sn'de bir yenilendiği için
- *  60 sn bellekten gelir; kazanan ya da kapanış değişince anahtar değişir, yeniden hesaplanır. */
-interface OdaOzeti {
-  galibiyet: Record<string, number>;
-  aramizda: { sen: number; o: number } | null;
-  benim: { madalyalar: string[]; seri: number; haftaSira: number | null } | null;
-}
-const OZET_SURE = 60_000;
-const ozetBellek = new Map<string, { t: number; v: OdaOzeti }>();
-async function odaOzeti(anahtar: string, idler: string[], ben: string | null, rakip: string | null): Promise<OdaOzeti> {
-  const b = ozetBellek.get(anahtar);
-  if (b && Date.now() - b.t < OZET_SURE) return b.v;
-  const vt = await veritabani();
-  const yer = idler.map((_, i) => '$' + (i + 1)).join(',');
-  const [g, ara, mad, seri, hafta] = await Promise.all([
-    idler.length
-      ? vt.sorgu<{ oyuncu_id: string; g: string }>(`SELECT oyuncu_id, count(*) FILTER (WHERE kazandi) AS g FROM y_mac WHERE oyuncu_id IN (${yer}) GROUP BY oyuncu_id`, idler)
-      : Promise.resolve([] as { oyuncu_id: string; g: string }[]),
-    ben && rakip ? aramizdaki(ben, rakip).catch((e: unknown) => { console.error('[aramizda]', e); return null; }) : Promise.resolve(null),
-    ben ? madalyalarim(ben).catch(() => [] as { id: string; zaman: string }[]) : Promise.resolve([] as { id: string; zaman: string }[]),
-    ben ? seriOzeti(ben).then((x) => x.simdi).catch(() => 0) : Promise.resolve(0),
-    ben ? haftalikSiram(ben).catch(() => null) : Promise.resolve(null),
-  ]);
-  const v: OdaOzeti = {
-    galibiyet: Object.fromEntries(idler.map((id) => [id, Number(g.find((x) => x.oyuncu_id === id)?.g ?? 0)])),
-    aramizda: ara ? { sen: ara.sen, o: ara.o } : null,
-    benim: ben ? { madalyalar: mad.map((m) => m.id), seri, haftaSira: hafta } : null,
-  };
-  if (ozetBellek.size > 2000) ozetBellek.clear();
-  ozetBellek.set(anahtar, { t: Date.now(), v });
-  return v;
 }
 
 export async function odaDurumu(kod: string, oyuncu: string | null): Promise<OdaDurumu | null> {
@@ -545,15 +491,12 @@ export async function odaDurumu(kod: string, oyuncu: string | null): Promise<Oda
      WHERE m.kod = $1 AND NOT EXISTS (SELECT 1 FROM y_engel e WHERE e.engelleyen = $2 AND e.engellenen = m.oyuncu_id)
      ORDER BY m.id DESC LIMIT 50) x ORDER BY id`, [kod, oyuncu ?? '']);
   const herkesBitti = !!kapanis || (!!oda.baslangic && uyeler.length > 0 && uyeler.every((u) => u.bitis || u.ayrildi || u.kopuk));
+  let aramizda: OdaDurumu['aramizda'] = null;
   const rakip = uyeler.find((u) => u.oyuncu_id !== oyuncu);
-  const ikili = !!benUye && !!rakip && uyeler.length === 2;
-  // Oyun başladıysa özet (galibiyetler, aranızdaki skor, ilerlemem); hata olursa oda yine gelir
-  const ozet = oda.baslangic
-    ? await odaOzeti(`${kod}|${oyuncu ?? ''}|${kazanan ?? ''}|${kapanis ? 1 : 0}|${uyeler.map((u) => u.oyuncu_id).join(',')}`,
-      uyeler.map((u) => u.oyuncu_id), benUye ? benUye.oyuncu_id : null, ikili && rakip ? rakip.oyuncu_id : null)
-      .catch((e: unknown) => { console.error('[oda-ozet]', e); return null; })
-    : null;
-  const aramizda: OdaDurumu['aramizda'] = ikili && rakip && ozet?.aramizda ? { ben: ozet.aramizda.sen, rakip: ozet.aramizda.o, rakipRumuz: rakip.rumuz } : null;
+  if (herkesBitti && benUye && rakip && uyeler.length === 2) {
+    const s = await aramizdaki(benUye.oyuncu_id, rakip.oyuncu_id).catch((e: unknown) => { console.error('[aramizda]', e); return null; });
+    if (s) aramizda = { ben: s.sen, rakip: s.o, rakipRumuz: rakip.rumuz };
+  }
   const b = numaraliBulmaca(oda.no);
   // Kazanana bu karşılaşmayla gelen madalyalar (sonuç penceresinde gösterilir)
   const yeniMadalyalar = kazanan && kazanan === oyuncu && oda.baslangic
@@ -580,7 +523,6 @@ export async function odaDurumu(kod: string, oyuncu: string | null): Promise<Oda
     kazanan: uyeler.find((u) => u.oyuncu_id === kazanan)?.rumuz ?? null,
     kazananBen: !!kazanan && kazanan === oyuncu,
     yeniMadalyalar,
-    benim: ozet?.benim ?? null,
     izleyici,
     uyeler: uyeler.map((u) => {
       const a = amb?.get(u.oyuncu_id);
@@ -589,7 +531,6 @@ export async function odaDurumu(kod: string, oyuncu: string | null): Promise<Oda
         rumuz: u.rumuz, dolu: u.dolu, hata: u.hata, sure: u.sure, puan: u.puan, ben: u.oyuncu_id === oyuncu, sahip: u.oyuncu_id === oda.sahip, cevrimici: u.canli, ayrildi: !u.bitis && !!u.ayrildi, tepki: u.tepki,
         kazandi: !!kazanan && u.oyuncu_id === kazanan,
         renk: renkSec(u.renk), unvan: a?.unvan ?? 'caylak', rozet: a?.rozet ?? null,
-        galibiyet: ozet?.galibiyet[u.oyuncu_id] ?? null,
         yarim: !u.bitis && !!u.ayrildi && u.puan != null,
         bekleniyorSn: oda.baslangic && !kapanis && cozuyor && !u.canli && !u.kopuk ? Math.max(0, Math.ceil(120 - Number(u.gecen))) : null,
         // İzlenen tahtayı yalnızca bitirmiş oyuncu görür; beni engelleyen oyuncunun tahtası gösterilmez

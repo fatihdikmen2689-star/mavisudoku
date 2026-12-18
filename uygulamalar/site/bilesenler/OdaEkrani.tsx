@@ -12,9 +12,8 @@ import { aktifOdaYaz, aktifOdaSil } from '../lib/aktifOda.ts';
 import { KisiAdi, kisiAc, Avatar } from './Kisi.tsx';
 import { UnvanSatiri, amblemTuru, AMBLEMLER } from './Amblem.tsx';
 import { IzleTahta, yanlisMaskesi, GozSimge } from './IzleTahta.tsx';
-import { madalyaBul, sonrakiMadalya } from '../lib/madalya.ts';
+import { madalyaBul } from '../lib/madalya.ts';
 import { qrYol } from '../lib/qr.ts';
-import { MisafirUyarisi } from './MisafirUyarisi.tsx';
 
 interface Uye {
   rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean; tepki: string | null;
@@ -23,8 +22,6 @@ interface Uye {
   unvan?: string; rozet?: string | null;
   /** Karşılaşmanın kazananı (bitirmeden de olabilir: rakipleri oyundan çıktı) */
   kazandi?: boolean;
-  /** Bütün oda karşılaşmalarındaki galibiyet sayısı (oyun başlayınca gelir) */
-  galibiyet?: number | null;
 }
 interface Durum {
   kod: string; seviye: SeviyeId; no: number; kapasite: number; sahipBen: boolean; uyeyim: boolean; baslangic: string | null; simdi: string; bosHucre: number; herkesBitti: boolean; kapandi: boolean; izleyici: boolean; aramizda: { ben: number; rakip: number; rakipRumuz: string } | null; sonraki: { kod: string; kuran: string } | null; eslesme: boolean; masaKalanSn: number | null;
@@ -35,17 +32,11 @@ interface Durum {
   kazanan?: string | null; kazananBen?: boolean;
   /** Bu karşılaşmayla kazandığım madalyalar */
   yeniMadalyalar?: string[];
-  /** Oyun başlayınca bana ait ilerleme: kazanılmış madalyalar, günlük seri, haftanın oda şampiyonlarındaki yerim */
-  benim?: { madalyalar: string[]; seri: number; haftaSira: number | null } | null;
 }
 
 const gonder = (kod: string, govde: object) => fetch(`/api/oda/${kod}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde) }).then((x) => x.json()).catch(() => ({ hata: 'Bağlantı hatası.' }));
 
 const dakikaSn = (sn: number) => `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
-const saatSn = (sn: number) => `${String(Math.floor(sn / 60)).padStart(2, '0')}:${String(sn % 60).padStart(2, '0')}`;
-/** Oyun sırasında gönderilebilen tepkiler (sunucudaki TEPKILER listesinde olmalı) */
-const OYUN_TEPKI = ['👏', '🔥', '😮', '😂', '💪', '🍀'];
-const MADALYA_SIRA = ['🥇', '🥈', '🥉'];
 
 /** Oda: bekleme salonu → geri sayım → oyun + canlı tablo → sonuç */
 export function OdaEkrani({ kod }: { kod: string }) {
@@ -217,8 +208,9 @@ export function OdaEkrani({ kod }: { kod: string }) {
 
   // İzleme: bitirmiş oyuncu, hâlâ çözenlerden birinin tahtasını seçer
   const [izlenen, setIzlenen] = useState<string | null>(null);
-  const izleAc = (rumuz: string) => {
+  const izleAc = (rumuz: string, e: { currentTarget: HTMLElement }) => {
     setIzlenen(rumuz);
+    e.currentTarget.closest('dialog')?.close();
     setTimeout(() => document.getElementById('oda-izle')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
   };
 
@@ -308,43 +300,6 @@ export function OdaEkrani({ kod }: { kod: string }) {
     bitti: ({ cevap, hata: h, ipucu }: { cevap: string; hata: number; ipucu: number }) => { void gonder(kod, { islem: 'bitti', cevap, hata: h, ipucu }).then(() => yenile()); },
   }), [kod, yenile]);
 
-  // Bitiş anında, sonuç kartı ekranda değilse (telefon) ona kaydır; sayfa yeniden açılınca kaydırmaz
-  const sonucModuHam = !!d && (d.herkesBitti || d.uyeler.some((u) => u.ben && u.sure != null));
-  const oncekiSonuc = useRef<boolean | null>(null);
-  useEffect(() => {
-    if (!d?.baslangic) return;
-    const once = oncekiSonuc.current;
-    oncekiSonuc.current = sonucModuHam;
-    if (once !== false || !sonucModuHam) return;
-    const t = setTimeout(() => {
-      const el = document.getElementById('oda-sonuc');
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      if (r.top > window.innerHeight - 120 || r.bottom < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 900);
-    return () => clearTimeout(t);
-  }, [sonucModuHam, d?.baslangic]);
-
-  // Sonuçta "X ile arkadaş ol": iki taraf da üyeyse ve henüz arkadaş değilsek; dokununca kişi menüsü açılır
-  const [arkadasOl, setArkadasOl] = useState<string | null>(null);
-  const rakipAnahtar = d ? d.uyeler.filter((u) => !u.ben).map((u) => u.rumuz).join(',') : '';
-  useEffect(() => {
-    if (!sonucModuHam || !rakipAnahtar) return;
-    let iptal = false;
-    const bak = async () => {
-      for (const r of rakipAnahtar.split(',').slice(0, 4)) {
-        const x = await fetch(`/api/arkadas?kisi=${encodeURIComponent(r)}`, { cache: 'no-store' }).then((y) => y.json()).catch(() => null) as { benUye?: boolean; kisi?: { uye: boolean; iliski: string } } | null;
-        if (iptal) return;
-        if (x?.benUye && x.kisi?.uye && x.kisi.iliski === 'yok') { setArkadasOl(r); return; }
-      }
-      if (!iptal) setArkadasOl(null);
-    };
-    void bak();
-    const degisti = () => void bak();
-    window.addEventListener('ms:kisi-degisti', degisti);
-    return () => { iptal = true; window.removeEventListener('ms:kisi-degisti', degisti); };
-  }, [sonucModuHam, rakipAnahtar]);
-
   if (hata && !d) return <div className="kart" style={{ padding: 32 }}><p style={{ fontSize: 19 }}>{hata}</p><p style={{ marginTop: 16 }}><Link href="/arkadasinla-sudoku-oyna" className="bag">Yeni oda kur</Link></p></div>;
   if (!d) return <p className="kucuk">Oda yükleniyor…</p>;
 
@@ -353,46 +308,35 @@ export function OdaEkrani({ kod }: { kod: string }) {
   const basladi = baslangic !== null && kalanSn !== null && kalanSn <= 0;
   const bitenler = d.uyeler.filter((u) => u.sure != null);
   const benBittim = d.uyeler.some((u) => u.ben && u.sure != null);
-  const sonucModu = sonucModuHam;
 
-  const yuzde = (u: Uye) => Math.min(100, Math.round((u.dolu / d.bosHucre) * 100));
-  // Canlı sıralama: profil (dokununca kişi menüsü), unvan ve şampiyonluk rozeti, galibiyet sayısı, günlük serim, tepki ve ilerleme
-  const siralama = (
-    <ol className="oda-sira">
-      {d.uyeler.map((u, k) => {
-        const unvanTur = amblemTuru(u.unvan, null);
-        const rozetTur = u.rozet ? amblemTuru(null, u.rozet) : null;
-        const durum = u.kazandi && u.sure == null ? `kazandı, ${d.uyeler.length > 2 ? 'rakipleri' : 'rakibi'} çıktı`
-          : u.yarim ? 'bitirmeden puanını aldı'
-          : u.ayrildi ? 'oyundan çıktı'
-          : u.bekleniyorSn != null ? `bekleniyor ${dakikaSn(u.bekleniyorSn)}`
-          : !u.cevrimici && u.sure == null && basladi ? (d.herkesBitti ? 'bağlantısı koptu' : 'bağlantısı koptu, çıktı sayıldı') : '';
-        const alt = [u.galibiyet != null ? `${u.galibiyet} oda galibiyeti` : '', basladi && !u.ayrildi ? `${u.hata} hata` : '', u.sahip ? 'kurucu' : '', durum].filter(Boolean).join(' · ');
-        const sag = u.sure != null ? `${sureMetni(u.sure)} · ${u.puan} p` : u.kazandi && !d.herkesBitti ? `%${yuzde(u)}` : u.kazandi ? 'kazandı' : u.yarim ? `${u.puan} p` : u.ayrildi ? '—' : d.herkesBitti ? 'bitirmedi' : basladi ? `%${yuzde(u)}` : 'hazır';
-        const foto = <Avatar rumuz={u.rumuz} renk={u.ben ? '#0066D6' : '#1D1D1F'} tur={amblemTuru(u.unvan, u.rozet)} boyut={44} durum={u.cevrimici && !u.ayrildi ? 'cevrimici' : undefined} />;
-        return (
-          <li key={u.rumuz} className={`oda-sira-satir${u.ben ? ' ben' : ''}${u.ayrildi ? ' cikti' : ''}`}>
-            <span className="oda-sira-no sayi">{(u.sure != null || u.kazandi) && k < 3 ? MADALYA_SIRA[k] : `${k + 1}.`}</span>
-            {u.ben ? <span className="oda-sira-foto">{foto}</span>
-              : <button type="button" className="kisi-foto oda-sira-foto" onClick={() => kisiAc(u.rumuz)} aria-label={`${u.rumuz}: profil ve seçenekler`}>{foto}</button>}
-            <span className="oda-sira-ad">
-              <span className="oda-sira-ust">
-                <b>{u.ben ? `${u.rumuz} (sen)` : <KisiAdi rumuz={u.rumuz} />}</b>
-                <UnvanSatiri tur={unvanTur} boyut={13} className="oda-cip" />
-                {rozetTur && <UnvanSatiri tur={rozetTur} boyut={13} className="oda-cip" />}
-                {u.ben && !!d.benim?.seri && <span className="oda-seri" title="Günlük seri">🔥 {d.benim.seri} gün</span>}
-                {u.tepki && <span key={u.tepki} className="oda-sira-tepki" aria-label={`${u.rumuz}: ${u.tepki}`}>{u.tepki}</span>}
+  const tablo = (
+    <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+      {d.uyeler.map((u, k) => (
+        <li key={u.rumuz} style={{ padding: '12px 0', borderBottom: '1px solid var(--cizgi)', opacity: u.ayrildi ? 0.55 : 1 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 15 }}>
+            <span className="oda-kisi" style={{ fontWeight: u.ben ? 600 : 400 }}>
+              <span className="sayi" style={{ display: 'inline-block', minWidth: 26, flex: 'none' }}>{(u.sure != null || u.kazandi) && k < 3 ? ['🥇', '🥈', '🥉'][k] : `${k + 1}.`}</span>
+              <Avatar rumuz={u.rumuz} renk={u.ben ? '#0066D6' : '#1D1D1F'} tur={amblemTuru(u.unvan, u.rozet)} boyut={32} />
+              <span className="oda-kisi-ad">
+                <span>
+                  {u.ben ? u.rumuz : <KisiAdi rumuz={u.rumuz} />}{u.ben ? ' (sen)' : ''}{u.sahip ? ' · kurucu' : ''}
+                  {u.kazandi && u.sure == null ? <span className="kucuk"> · kazandı, {d.uyeler.length > 2 ? 'rakipleri' : 'rakibi'} çıktı</span>
+                    : u.yarim ? <span className="kucuk"> · bitirmeden puanını aldı</span>
+                    : u.ayrildi ? <span className="kucuk"> · oyundan çıktı</span>
+                    : u.bekleniyorSn != null ? <span className="kucuk bekleniyor"> · bekleniyor {dakikaSn(u.bekleniyorSn)}</span>
+                    : !u.cevrimici && u.sure == null && <span className="kucuk"> · {d.herkesBitti ? 'bağlantısı koptu' : 'bağlantısı koptu, çıktı sayıldı'}</span>}
+                </span>
+                <UnvanSatiri tur={amblemTuru(u.unvan, u.rozet)} boyut={13} />
               </span>
-              {alt && <span className="kucuk oda-sira-alt">{alt}</span>}
             </span>
-            {basladi && !u.ayrildi && u.sure == null && !d.herkesBitti && <span className="oda-sira-cubuk" aria-hidden="true"><i style={{ width: `${yuzde(u)}%` }} /></span>}
-            <span className="oda-sira-sag sayi">
-              {d.izleyici && u.tahta && <button type="button" className="izle-dugme" onClick={() => izleAc(u.rumuz)}>İzle</button>}
-              {sag}
+            <span className="sayi" style={{ color: 'var(--ikincil)', display: 'flex', alignItems: 'baseline', gap: 10 }}>
+              {d.izleyici && u.tahta && <button type="button" className="izle-dugme" onClick={(e) => izleAc(u.rumuz, e)}>İzle</button>}
+              {u.sure != null ? `${sureMetni(u.sure)} · ${u.puan} p` : u.kazandi && !d.herkesBitti ? `kazandı · %${Math.round((u.dolu / d.bosHucre) * 100)}` : u.kazandi ? 'kazandı' : u.yarim ? `${u.puan} p` : u.ayrildi ? '—' : d.herkesBitti ? 'bitirmedi' : basladi ? `%${Math.round((u.dolu / d.bosHucre) * 100)}` : 'hazır'}
             </span>
-          </li>
-        );
-      })}
+          </div>
+          {basladi && !u.ayrildi && <div style={{ marginTop: 6, height: 4, borderRadius: 2, background: 'var(--cizgi)' }}><div style={{ width: `${Math.min(100, (u.dolu / d.bosHucre) * 100)}%`, height: '100%', borderRadius: 2, background: u.ben ? 'var(--mavi)' : 'var(--metin)', transition: 'width .5s' }} /></div>}
+        </li>
+      ))}
     </ol>
   );
 
@@ -410,7 +354,6 @@ export function OdaEkrani({ kod }: { kod: string }) {
         {rovansBekle ? 'Açılıyor…' : d.sonraki ? `Rövanşa katıl · ${d.sonraki.kuran} kurdu` : 'Rövanş: aynı ekiple tekrar'}
       </button>
       <OdaPaylas kod={kod} metin={paylasMetni} />
-      {arkadasOl && <button type="button" className="dugme dugme-gri" onClick={() => kisiAc(arkadasOl)}>{arkadasOl} ile arkadaş ol</button>}
       {rovansHata && <p className="kucuk" role="alert" style={{ color: 'var(--kirmizi)', flexBasis: '100%' }}>{rovansHata}</p>}
     </div>
   ) : null;
@@ -474,6 +417,8 @@ export function OdaEkrani({ kod }: { kod: string }) {
     perde: rakipPerde ?? kalanPerde,
     cikSeritte: true,
     baslangic: baslangic ?? undefined,
+    sonucBaslik: d.kazananBen ? 'Kazandın!' : undefined,
+    siralama: <><p style={{ fontWeight: 600, margin: '4px 0 2px' }}>{tabloBaslik}</p>{madalyaKutusu}{kapanisNotu}{aramizdaSatiri}{tablo}{sonucEylem}</>,
   };
 
   // İzleme kartı: bitirdim, hâlâ çözen var
@@ -543,7 +488,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
         <h2 style={{ fontSize: 17, fontWeight: 600 }}>{tabloBaslik}</h2>
         {kapanisNotu}
         {aramizdaSatiri}
-        {siralama}
+        {tablo}
         {sonucEylem}
         <p style={{ marginTop: 16 }}><Link href="/arkadasinla-sudoku-oyna" className="bag">Yeni oda kur</Link></p>
       </section>
@@ -553,157 +498,53 @@ export function OdaEkrani({ kod }: { kod: string }) {
     );
   }
 
-  // Oyun sürerken: tahta ve rakam tuşları olduğu gibi kalır, yanlarına hiçbir şey gelmez.
-  // Üstte iki satırlık maç başlığı (oda, ortak süre, sohbet, ses, çık / aranızdaki skor, izleyenler, tepkiler),
-  // bitirince sonuç kartı tahtanın üstünde; altta canlı sıralama ve bu maçın hedefleri.
+  // Oyun sürerken: üstte oda şeridi (sohbet düğmesinin altında açılır pencere), tahta, altta canlı sıralama
   if (basladi && d.uyeyim && d.bulmaca) {
     const ortakSn = baslangic !== null ? Math.max(0, Math.floor((simdi - baslangic) / 1000)) : 0;
-    const kazananUye = d.uyeler.find((u) => u.rumuz === kazananAd);
-    const sonSure = ben?.sure ?? kazananUye?.sure ?? null;
-    const saat = sonucModu ? (sonSure != null ? saatSn(sonSure) : '--:--') : saatSn(ortakSn);
-    const saatAlt = !sonucModu ? null : d.herkesBitti ? 'Maç bitti' : benBittim ? 'Bitirdin · diğerleri çözüyor' : 'Maç bitti';
-    const gelenTepkiler = d.uyeler.filter((u) => !u.ben && u.tepki);
-    const tepkiSatiri = d.uyeler.length >= 2 && !d.herkesBitti;
-    const ustAlt = !!(d.aramizda || izleyenHap || tepkiSatiri);
-
-    // Bu maçın hedefleri: madalyalar ve özel başarılar (yalnızca en az iki kişilik odada sayılır)
-    const benim = d.benim;
-    const galibiyetim = ben?.galibiyet ?? null;
-    const siradaki = galibiyetim != null ? sonrakiMadalya(galibiyetim) : null;
-    const var_ = (id: string) => !!benim?.madalyalar.includes(id);
-    const hedefler = benim && ben && d.uyeler.length >= 2 && !sonucModu ? [
-      siradaki && galibiyetim != null ? { id: 'galibiyet', simge: siradaki.madalya.simge, ad: `${siradaki.madalya.ad} madalya`, alt: `Kazanırsan ${galibiyetim + 1} / ${siradaki.madalya.esik}`, oran: (galibiyetim + 1) / (siradaki.madalya.esik ?? 1), tamam: false } : null,
-      { id: 'hatasiz', simge: '🎯', ad: 'Hatasız galibiyet', alt: var_('hatasiz') ? 'Kazanılmış' : ben.hata > 0 ? `${ben.hata} hata yaptın, bu maçta yok` : 'Hiç hata yapmadan kazan', tamam: var_('hatasiz'), oran: null },
-      { id: 'hizli', simge: '⚡', ad: 'Hızlı galibiyet', alt: var_('hizli') ? 'Kazanılmış' : ortakSn >= 300 ? '5 dakika geçti, bu maçta yok' : `${dakikaSn(300 - ortakSn)} içinde bitirip kazan`, tamam: var_('hizli'), oran: null },
-      { id: 'kalabalik', simge: '👥', ad: 'Kalabalık masa', alt: var_('kalabalik') ? 'Kazanılmış' : d.uyeler.length >= 4 ? 'Birinci olursan kazanırsın' : '4+ kişilik odada birinci ol', tamam: var_('kalabalik'), oran: null },
-    ].filter((x): x is NonNullable<typeof x> => !!x) : [];
-
-    // Sonuç: kazandıklarım ve ilerlemem (gerçek veriden; olmayan gösterilmez)
-    const kazanimlar = benim ? [
-      ...yeniMadalyalar.map((m) => ({ id: m.id, simge: m.simge, ad: m.ad, alt: 'Yeni madalya, profiline eklendi', vurgu: true, oran: null as number | null })),
-      ...(siradaki && galibiyetim != null ? [{ id: 'ilerleme', simge: siradaki.madalya.simge, ad: `${siradaki.madalya.ad} madalyaya ${siradaki.kalan}`, alt: `${galibiyetim} / ${siradaki.madalya.esik} galibiyet`, vurgu: false, oran: galibiyetim / (siradaki.madalya.esik ?? 1) }] : []),
-      ...(benim.haftaSira ? [{ id: 'hafta', simge: '🏆', ad: `Bu hafta ${benim.haftaSira}. sıradasın`, alt: 'Haftanın oda şampiyonlarında', vurgu: false, oran: null }] : []),
-      ...(benim.seri > 0 ? [{ id: 'seri', simge: '🔥', ad: `Günlük seri ${benim.seri} gün`, alt: 'Günün sudokusunu çözdükçe sürer', vurgu: false, oran: null }] : []),
-    ] : [];
-
-    const sonucBuyuk = d.herkesBitti ? (kazananAd ? (kazananBen ? 'Kazandın! 🏆' : `${kazananAd} kazandı`) : 'Oyun bitti')
-      : kazananBen ? (bitenler[0]?.ben ? 'İlk sen bitirdin 🏁' : 'Kazandın! 🏆')
-      : benSira > 0 ? `${benSira}. bitirdin` : 'Oyun bitti';
-    const sonucKart = sonucModu ? (
-      <section className="oda-sonuc2" id="oda-sonuc" aria-labelledby="oda-sonuc-bas">
-        <p className="oda-sonuc2-ust"><b>Sonuç</b> · {d.herkesBitti ? 'Herkes bitirdi' : 'Diğerleri hâlâ çözüyor, sıralama canlı'}</p>
-        <div className="oda-sonuc2-bas">
-          <h2 id="oda-sonuc-bas">{sonucBuyuk}</h2>
-          {ben?.sure != null && <span className="kucuk">{sureMetni(ben.sure)} · {ben.puan} puan · {ben.hata ? `${ben.hata} hata` : 'hatasız'}</span>}
-        </div>
-        <ol className="oda-podyum">
-          {d.uyeler.map((u, k) => (
-            <li key={u.rumuz} className={u.ben ? 'ben' : ''} style={{ opacity: u.ayrildi ? 0.6 : 1 }}>
-              {u.ben ? <span className="oda-sira-foto"><Avatar rumuz={u.rumuz} renk="#0066D6" tur={amblemTuru(u.unvan, u.rozet)} boyut={44} /></span>
-                : <button type="button" className="kisi-foto oda-sira-foto" onClick={() => kisiAc(u.rumuz)} aria-label={`${u.rumuz}: profil ve seçenekler`}><Avatar rumuz={u.rumuz} renk="#1D1D1F" tur={amblemTuru(u.unvan, u.rozet)} boyut={44} /></button>}
-              <span className="oda-podyum-ad">
-                <b>{(u.sure != null || u.kazandi) && k < 3 ? `${MADALYA_SIRA[k]} ` : `${k + 1}. `}{u.rumuz}{u.ben ? ' (sen)' : ''}</b>
-                <span className="kucuk sayi">
-                  {u.sure != null ? `${sureMetni(u.sure)} · ${u.puan} p` : u.kazandi ? 'kazandı' : u.yarim ? `${u.puan} p · bitirmeden` : u.ayrildi ? 'oyundan çıktı' : d.herkesBitti ? 'bitirmedi' : `çözüyor · %${yuzde(u)}`}
-                </span>
-              </span>
-              {d.izleyici && u.tahta && <button type="button" className="izle-dugme" onClick={() => izleAc(u.rumuz)}>İzle</button>}
-            </li>
-          ))}
-        </ol>
-        {kapanisNotu}
-        {kazanimlar.length > 0 && (
-          <>
-            <h3 className="oda-sonuc2-alt">{yeniMadalyalar.length ? 'Bu maçta kazandıkların' : 'İlerlemen'}</h3>
-            <ul className="oda-kazanim">
-              {kazanimlar.map((x) => (
-                <li key={x.id} className={x.vurgu ? 'vurgu' : ''}>
-                  <b><span aria-hidden="true">{x.simge}</span> {x.ad}</b>
-                  {x.oran != null && <span className="oda-hedef-cubuk" aria-hidden="true"><i style={{ width: `${Math.min(100, Math.round(x.oran * 100))}%` }} /></span>}
-                  <span className="kucuk">{x.alt}</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        {sonucEylem}
-        <MisafirUyarisi acik={benBittim} gecikme={1500} />
-        <p className="oda-sonuc2-bag">
-          <Link href="/arkadasinla-sudoku-oyna" className="bag">Yeni oda kur</Link>
-          <Link href="/arkadasinla-sudoku-oyna#mucadele-b" className="bag">Haftalık sıralamayı gör</Link>
-          {!sohbetKapali && <button type="button" className="oda-sonuc2-sohbet" onClick={sohbetiKapat}>Sohbeti kapat</button>}
-        </p>
-      </section>
-    ) : null;
+    const ortakSure = `${String(Math.floor(ortakSn / 60)).padStart(2, '0')}:${String(ortakSn % 60).padStart(2, '0')}`;
+    const rakipler = d.uyeler.filter((u) => !u.ben);
     return (
-      <div className={sonucModu ? 'oda-sonuclu' : undefined}>
-        <header className="oda-mac">
-          <div className="oda-serit">
-            <div className="oda-mac-kod">
-              <span className="oda-mac-etiket">Oda</span>
-              <b className="sayi">{kod}</b>
-              <span className="kucuk">{SEVIYE[d.seviye].ad} · {d.uyeler.length} kişi</span>
-            </div>
-            <div className="oda-mac-sure" aria-label={sonucModu ? `Süre ${saat}` : `Ortak süre ${saat}`}>
-              <b className="sayi">{saat}</b>
-              <span className="kucuk">{saatAlt ?? <><i className="canli-nokta" aria-hidden="true" /> Canlı · ortak süre</>}</span>
-            </div>
-            {bekleniyorEtiket}
-            <span className="oda-serit-ara" />
-            {sohbetDugme && <span className="oda-sohbet-yer">{sohbetDugme}{balonGoster}{sohbetPencere}</span>}
-            <button type="button" className="oda-hap oda-ses" aria-pressed={ses} aria-label={ses ? 'Sesi kapat' : 'Sesi aç'} title={ses ? 'Ses açık' : 'Ses kapalı'} onClick={() => { const y = !ses; setSes(y); sesAyarla(y); if (y) bip(660, 0.1); }}>{ses ? '🔊' : '🔇'}</button>
-            {benOynuyorum ? (
-              <button type="button" className="oda-cik" onClick={() => { setSohbetAcik(false); setBalon(null); window.dispatchEvent(new Event('oda-cik-sor')); }} aria-label="Oyundan çık">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></svg>
-                <span className="oda-cik-yazi">Oyundan çık</span>
-              </button>
-            ) : (
-              <Link href="/arkadasinla-sudoku-oyna" className="oda-cik" aria-label="Odadan çık">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></svg>
-                <span className="oda-cik-yazi">Odadan çık</span>
-              </Link>
-            )}
-          </div>
-          {ustAlt && (
-            <div className="oda-mac-alt">
-              {d.aramizda && <span className="oda-mac-skor">{d.aramizda.rakipRumuz} ile aranızda <b className="sayi">{d.aramizda.ben} – {d.aramizda.rakip}</b></span>}
-              {izleyenHap}
-              <span className="oda-serit-ara" />
-              {tepkiSatiri && (
-                <span className="oda-mac-tepki" aria-label="Tepki gönder">
-                  {gelenTepkiler.map((u) => <span key={u.rumuz + u.tepki} className="oda-gelen-tepki" role="status">{u.rumuz} {u.tepki}</span>)}
-                  <span className="kucuk">Tepki</span>
-                  {OYUN_TEPKI.map((e) => <button key={e} type="button" onClick={() => void tepki(e)} aria-label={`${e} gönder`}>{e}</button>)}
-                </span>
-              )}
-            </div>
+      <div>
+        <div className="oda-serit">
+          <div className="oda-serit-kod"><span className="kucuk">Oda</span><b className="sayi">{kod}</b></div>
+          <span className="oda-hap genis">{SEVIYE[d.seviye].ad} · {d.uyeler.length}/{d.kapasite} kişi</span>
+          {d.herkesBitti
+            ? <span className="oda-hap genis" style={{ color: 'var(--yesil)' }}>Herkes bitirdi</span>
+            : <span className="oda-hap genis" aria-label={`Ortak süre ${ortakSure}`}><i className="canli-nokta" aria-hidden="true" />Canlı · ortak süre <b className="sayi">{ortakSure}</b></span>}
+          {bekleniyorEtiket}
+          {izleyenHap}
+          <span className="oda-mini-liste">
+            {rakipler.map((u) => (
+              <span key={u.rumuz} className="oda-mini" style={{ opacity: u.ayrildi ? 0.5 : 1 }} title={u.rumuz}>
+                <Avatar rumuz={u.rumuz} renk="#1D1D1F" tur={amblemTuru(u.unvan, u.rozet)} boyut={24} />
+                <span className="sayi">{u.sure != null ? '✓' : u.ayrildi ? '—' : `%${Math.round((u.dolu / d.bosHucre) * 100)}`}</span>
+              </span>
+            ))}
+          </span>
+          <span className="oda-serit-ara" />
+          {sohbetDugme && <span className="oda-sohbet-yer">{sohbetDugme}{balonGoster}{sohbetPencere}</span>}
+          <button type="button" className="oda-hap oda-ses" aria-pressed={ses} aria-label={ses ? 'Sesi kapat' : 'Sesi aç'} title={ses ? 'Ses açık' : 'Ses kapalı'} onClick={() => { const y = !ses; setSes(y); sesAyarla(y); if (y) bip(660, 0.1); }}>{ses ? '🔊' : '🔇'}</button>
+          {benOynuyorum && (
+            <button type="button" className="oda-cik" onClick={() => { setSohbetAcik(false); setBalon(null); window.dispatchEvent(new Event('oda-cik-sor')); }} aria-label="Oyundan çık">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></svg>
+              <span className="oda-cik-yazi">Oyundan çık</span>
+            </button>
           )}
-        </header>
+        </div>
         {bildiri && <div key={bildiri.id} className="oda-toast oda-bildiri" role="status">{bildiri.metin}</div>}
-        {sonucKart}
         <Oyun key={`oda:${kod}`} kimlik={`oda:${kod}`} baslik={`Oda ${kod}`} seviye={d.seviye} bulmaca={d.bulmaca.bulmaca} cozum={d.bulmaca.cozum} oda={odaProp} />
-        {izleKart && <div className="oda-alt-oyun">{izleKart}</div>}
-        {!sonucModu && (
-          <section className="oda-sira2" aria-labelledby="oda-siralama">
-            <h2 id="oda-siralama">{tabloBaslik}</h2>
-            {madalyaKutusu}
-            {siralama}
-          </section>
-        )}
-        {hedefler.length > 0 && (
-          <section className="oda-hedef" aria-labelledby="oda-hedef-bas">
-            <h2 id="oda-hedef-bas">Bu maçın hedefleri</h2>
-            <ul>
-              {hedefler.map((h) => (
-                <li key={h.id} className={h.tamam ? 'tamam' : ''}>
-                  <b><span aria-hidden="true">{h.simge}</span> {h.ad}</b>
-                  <span className="kucuk">{h.tamam ? '✓ ' : ''}{h.alt}</span>
-                  {h.oran != null && <span className="oda-hedef-cubuk" aria-hidden="true"><i style={{ width: `${Math.min(100, Math.round(h.oran * 100))}%` }} /></span>}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <div className="oda-alt-izgara oda-alt-oyun">
+        {izleKart}
+        <section className={`kart oda-sira-kart${izleKart ? '' : ' iki-sutun'}`} aria-label="Canlı sıralama">
+          <h2 id="oda-siralama" style={{ fontSize: 19, fontWeight: 600 }}>{tabloBaslik}</h2>
+          {madalyaKutusu}
+          {kapanisNotu}
+          {aramizdaSatiri}
+          {tablo}
+          {sonucEylem}
+          {benBittim && <p style={{ marginTop: 16 }}><Link href="/arkadasinla-sudoku-oyna" className="bag">Yeni oda kur</Link></p>}
+        </section>
+        </div>
       </div>
     );
   }
