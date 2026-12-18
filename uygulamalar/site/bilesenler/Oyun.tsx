@@ -18,6 +18,8 @@ import { HataBildirDugme } from './HataBildir.tsx';
 import { MisafirUyarisi } from './MisafirUyarisi.tsx';
 import { KubiKose, KubiSevinc, type KubiDurum } from './KubiKose.tsx';
 import { SEVIYE as SEVIYE_BILGI } from '../lib/seviye.ts';
+import { Amblem, type AmblemTuru } from './Amblem.tsx';
+import { UNVANLAR } from '../lib/unvan.ts';
 
 export interface OyunProps {
   kimlik: string;
@@ -526,14 +528,34 @@ function Kutlama({ yeniler }: { yeniler: { kod: string; tur: 'unvan' | 'rozet'; 
   const rozetler = yeniler.filter((y) => y.tur === 'rozet');
   const ana = unvan ?? rozetler[0];
   const diger = rozetler.filter((r) => r !== ana);
+  const digerSatir = diger.length > 0 && <span>Bir de {diger.map((d) => `${d.simge} ${d.ad}`).join(', ')} rozeti</span>;
+  if (unvan) {
+    // Yeni unvan: ortada, ışıltılı amblem; kutu unvanın rengini alır
+    const bilgi = UNVANLAR.find((u) => u.id === unvan.kod.slice(6));
+    return (
+      <div className="kutlama kutlama-unvan" role="status" style={{ ['--u' as string]: bilgi?.renk ?? '#0066D6' }}>
+        <span className="kutlama-amblem" aria-hidden="true">
+          <i className="kutlama-isilti" /><i className="kutlama-isilti" /><i className="kutlama-isilti" /><i className="kutlama-isilti" />
+          <Amblem tur={unvan.kod.slice(6) as AmblemTuru} boyut={56} />
+        </span>
+        <div className="kutlama-metin">
+          <small>YENİ UNVAN</small>
+          <b>{`Artık ${unvan.ad}sın`}</b>
+          {bilgi && bilgi.esik > 0 && <span>{bilgi.esik.toLocaleString('tr-TR')} puanı geçtin</span>}
+          {digerSatir}
+        </div>
+        <Link href="/profil" className="kutlama-bag">Profilde gör ›</Link>
+      </div>
+    );
+  }
   return (
-    <div className={`kutlama ${unvan ? 'kutlama-unvan' : ''}`} role="status">
+    <div className="kutlama" role="status">
       <span className="kutlama-simge" aria-hidden="true">{ana.simge}</span>
       <div className="kutlama-metin">
-        <small>{unvan ? 'YENİ UNVAN' : 'YENİ ROZET'}</small>
-        <b>{unvan ? `Artık ${unvan.ad}sın` : ana.ad}</b>
-        {!unvan && ana.aciklama && <span>{ana.aciklama}</span>}
-        {diger.length > 0 && <span>Bir de {diger.map((d) => `${d.simge} ${d.ad}`).join(', ')} rozeti</span>}
+        <small>YENİ ROZET</small>
+        <b>{ana.ad}</b>
+        {ana.aciklama && <span>{ana.aciklama}</span>}
+        {digerSatir}
       </div>
       <Link href="/profil" className="kutlama-bag">Profilde gör ›</Link>
     </div>

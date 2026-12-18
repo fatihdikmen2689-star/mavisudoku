@@ -1352,7 +1352,20 @@ a.bk:hover { text-decoration: none; transform: translateY(-4px); box-shadow: 0 2
 
 /* Oyun sonu kutlaması */
 .kutlama { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; background: #F3F0FF; text-align: left; animation: yaylan .55s cubic-bezier(.2, .8, .2, 1); }
-.kutlama-unvan { background: linear-gradient(135deg, #EEF3FC, #F3EEFF); }
+.kutlama-unvan { flex-direction: column; gap: 4px; padding: 22px 18px 18px; text-align: center; background: color-mix(in srgb, var(--u) 9%, #fff); border: 1px solid color-mix(in srgb, var(--u) 18%, #fff); }
+.kutlama-unvan .kutlama-metin { align-items: center; }
+.kutlama-unvan .kutlama-metin small { color: var(--u); margin-top: 10px; }
+.kutlama-unvan .kutlama-metin b { font-size: 21px; letter-spacing: -.01em; }
+.kutlama-unvan .kutlama-bag { width: auto !important; text-align: center !important; margin-top: 8px; }
+.kutlama-amblem { position: relative; display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--u) 18%, #fff), 0 0 0 13px color-mix(in srgb, var(--u) 9%, #fff), 0 0 0 14px color-mix(in srgb, var(--u) 13%, #fff); }
+.kutlama-amblem .amblem { animation: yaylan .7s cubic-bezier(.2, .8, .2, 1); }
+.kutlama-isilti { position: absolute; width: 12px; height: 12px; background: color-mix(in srgb, var(--u) 55%, #fff); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: isilti 2.4s ease-in-out infinite; }
+.kutlama-isilti:nth-child(1) { left: -34px; top: -4px; width: 14px; height: 14px; }
+.kutlama-isilti:nth-child(2) { right: -30px; top: 6px; width: 10px; height: 10px; background: #B39BF2; animation-delay: .6s; }
+.kutlama-isilti:nth-child(3) { right: -38px; bottom: 0; animation-delay: 1.2s; }
+.kutlama-isilti:nth-child(4) { left: -26px; bottom: -6px; width: 9px; height: 9px; background: #B39BF2; animation-delay: 1.8s; }
+@keyframes isilti { 0%, 100% { opacity: .35; transform: scale(.75); } 50% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .kutlama-isilti, .kutlama-amblem .amblem { animation: none; } }
 .kutlama-simge { flex: none; font-size: 32px; }
 .kutlama-metin { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .kutlama-metin small { font-size: 11px; font-weight: 700; letter-spacing: .06em; color: #5B5FE0; }
