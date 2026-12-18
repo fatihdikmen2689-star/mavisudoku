@@ -35,7 +35,7 @@ export default async function BulmacaSayfasi({ params }: { params: Promise<{ id:
       {!cocuk && <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 72 }} />}
       <section style={{ marginTop: 64, maxWidth: 760 }}>
         <h1 className="h3">{SEVIYE[b.seviye].ad} sudoku · {b.baslik}</h1>
-        <p className="orta-metin" style={{ marginTop: 10, fontSize: 17 }}>Bu bulmacanın bağlantısını paylaşırsan arkadaşın da aynı bulmacayı çözer. Tek bir çözümü vardır ve tahmin gerektirmez.</p>
+        <p className="orta-metin" style={{ marginTop: 10, fontSize: 17 }}>Bu bulmacanın bağlantısını paylaşırsan arkadaşın da aynı bulmacayı çözer. {b.seviye === 'ekstrem' ? 'Tek bir çözümü vardır; bilinen teknikler bir noktada yetmez, aday zincirleri kurman gerekir.' : 'Tek bir çözümü vardır ve tahmin gerektirmez.'}</p>
         <p style={{ marginTop: 18 }}><Link href={oynaYolu(b.seviye)} className="bag">{SEVIYE[b.seviye].ad} sudoku sayfası</Link></p>
       </section>
     </main>

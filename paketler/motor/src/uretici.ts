@@ -82,8 +82,11 @@ function hedefIpucu(seviye: SeviyeId, rng: () => number): number | undefined {
 /**
  * İstenen seviyede bir bulmaca bulana kadar tohum tohum dener.
  * Döndürdüğü bulmacanın tohumu kayıtlıdır; aynı tohumla tekrar üretilebilir.
+ * Deneme sınırı 4000: Uzman seviyesine yalnızca yaklaşık her 100 denemede bir bulmaca düşer ve eski 400
+ * sınırı bulmacaların ~%2'sinde boş dönüyordu (sayfa hatası). Denemeler sırayla yapıldığı için sınırı
+ * büyütmek daha önce bulunan hiçbir bulmacayı değiştirmez.
  */
-export function bulmacaUret(seviye: SeviyeId, baslangicTohum: number, enFazlaDeneme = 400): Bulmaca | null {
+export function bulmacaUret(seviye: SeviyeId, baslangicTohum: number, enFazlaDeneme = 4000): Bulmaca | null {
   const boyut: Boyut = seviye === 'mini4' ? 4 : seviye === 'mini6' ? 6 : 9;
   for (let k = 0; k < enFazlaDeneme; k++) {
     const tohum = (baslangicTohum + k * 7919) >>> 0;

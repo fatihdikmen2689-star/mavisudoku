@@ -147,3 +147,15 @@ test('doğrulama: doğru çözüm kabul, hileler reddedilir', () => {
   assert.equal(cozumuDogrula(KLASIK, c.join('')).hata, 'cakisma');
   assert.equal(cozumuDogrula(KLASIK, '123').hata, 'boyut-uyusmuyor');
 });
+
+test('uzman üretimi boş dönmez (eski 400 deneme sınırının tükendiği tohumlar)', () => {
+  // 2027-03-14 günün sudokusu tohumu ve rastgele seçilmiş eski hatalı tohumlar
+  let h = 2166136261;
+  for (const c of 'gunluk:2027-03-14') { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  const tohum = h >>> 0;
+  assert.equal(bulmacaUret('uzman', tohum, 400), null);
+  const b = bulmacaUret('uzman', tohum);
+  assert.ok(b);
+  assert.equal(b.seviye, 'uzman');
+  assert.equal(tekCozumluMu(metindenIzgara(b.bulmaca)), true);
+});
