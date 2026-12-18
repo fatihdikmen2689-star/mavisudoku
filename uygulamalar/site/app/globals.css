@@ -989,20 +989,26 @@ button.profil-avatar { border: 0; cursor: pointer; position: relative; transitio
   .ob-orta { min-width: 0; }
   .ob-ray { display: block; position: sticky; top: 90px; }
 }
-/* Bilgisayarda kutu genişlediği için seviye kartlarının simgesi ve yazıları da büyür (telefon aynı) */
-/* Bilgisayarda oda kur kutusu kompakt: 8 seviye tek sırada, kişi seçimi ile izleme anahtarı yan yana */
+/* Bilgisayarda oda kur kutusu kompakt: seviyeler 4'lü iki sıra alçak kart (simge solda), kişi seçimi ile izleme anahtarı yan yana */
 @media (min-width: 900px) {
   .ob-alan .ob-govde { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; row-gap: 14px; }
   .ob-alan .ob-govde > * { grid-column: 1 / -1; }
   .ob-alan .ob-seviyeler + .ob-adim, .ob-alan .ob-kisiler { grid-column: 1; }
   .ob-alan .ob-kisiler { flex-wrap: nowrap; margin-bottom: 0; }
   .ob-alan .ob-izleme { grid-column: 2; grid-row: 3 / span 2; margin: 0; align-self: stretch; }
+  .ob-alan .ob-izleme-yazi b { white-space: nowrap; }
   .ob-alan .ob-izleme-yazi small { font-size: 12.5px; }
-  .ob-alan .ob-seviyeler { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; margin-bottom: 0; }
-  .ob-alan .ob-seviyeler button { gap: 4px; padding: 12px 10px; border-radius: 16px; }
-  .ob-alan .ob-seviyeler button svg { width: 30px; height: 30px; margin-bottom: 6px; }
-  .ob-alan .ob-seviyeler b { font-size: 15.5px; white-space: nowrap; }
-  .ob-alan .ob-seviyeler small { font-size: 12.5px; white-space: nowrap; }
+  .ob-alan .ob-seviyeler { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 0; }
+  .ob-alan .ob-seviyeler button { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; row-gap: 1px; align-items: center; padding: 12px 14px; border-radius: 16px; }
+  .ob-alan .ob-seviyeler button svg { grid-row: span 2; width: 30px; height: 30px; }
+  .ob-alan .ob-seviyeler b { font-size: 18px; white-space: nowrap; }
+  .ob-alan .ob-seviyeler small { font-size: 13.5px; white-space: nowrap; }
+}
+/* Dar dizüstünde (yan reklamlar açıkken orta alan daralır) kişi düğmeleri biraz küçülür, izleme kutusu sıkışmaz */
+@media (min-width: 900px) and (max-width: 1365px) {
+  .ob-alan .ob-kisiler { gap: 5px; }
+  .ob-alan .ob-kisiler button { width: 40px; height: 40px; flex: none; }
+  .ob-alan .ob-kisiler button svg { width: 19px; height: 19px; }
 }
 .masalar { background: #fff; border: 1px solid var(--cizgi); border-radius: 28px; padding: 20px 18px 16px; }
 .masalar-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
