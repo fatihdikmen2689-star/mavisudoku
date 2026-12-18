@@ -943,3 +943,16 @@ button.profil-avatar { border: 0; cursor: pointer; position: relative; transitio
   .ob-sekmeler button { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { .ob-sekme-golge, .ob-govde { transition: none; animation: none; } }
+
+/* Arkadaşla oynarken sayfadan çıkana "Karşılaşmaya Dön" şeridi (üst menünün altında, akışta) */
+.karsilasma-don { background: var(--mavi-acik); border-bottom: 1px solid var(--mavi-vurgu); }
+.karsilasma-don-ic { max-width: 1180px; margin: 0 auto; padding: 10px 22px; display: flex; align-items: center; gap: 12px; }
+.karsilasma-don-ic > i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--mavi); }
+.karsilasma-don-ic p { flex: 1; min-width: 0; margin: 0; font-size: 15px; line-height: 1.35; }
+.karsilasma-don-sure { color: var(--ikincil); font-size: 13px; }
+.karsilasma-don-ic .dugme { flex: none; }
+@media (max-width: 560px) {
+  .karsilasma-don-ic { padding: 8px 16px; gap: 10px; }
+  .karsilasma-don-ic p { font-size: 14px; }
+  .karsilasma-don-sure { display: block; }
+}

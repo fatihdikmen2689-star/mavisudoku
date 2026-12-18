@@ -229,6 +229,21 @@ export async function odaDurumu(kod: string, oyuncu: string | null): Promise<Oda
   };
 }
 
+/** Oyuncunun sürmekte olan oda maçı: oyun başlamış, oyuncu bitirmemiş, "Oyundan çık"a basmamış ve son 2 dakika içinde
+ *  odada görülmüş. 2 dakikayı geçen oyuncu odaDurumu'nda oyunu yarıda bırakmış sayılır, o yüzden şerit de o an kaybolur.
+ *  kalanSn: bu süreye kalan saniye. Son görülmeyi güncellemez (başka sayfada gezinmek odada olmak sayılmaz). */
+export async function aktifKarsilasma(oyuncu: string): Promise<{ kod: string; seviye: SeviyeId; kalanSn: number } | null> {
+  const vt = await veritabani();
+  const [r] = await vt.sorgu<{ kod: string; seviye: string; kalan: string }>(
+    `SELECT u.kod, o.seviye, EXTRACT(EPOCH FROM (u.son_gorulme + interval '2 minutes' - now())) AS kalan
+     FROM y_oda_uye u JOIN y_oda o ON o.kod = u.kod
+     WHERE u.oyuncu_id = $1 AND o.baslangic IS NOT NULL AND o.baslangic > now() - interval '3 hours'
+       AND u.bitis IS NULL AND u.ayrildi IS NULL AND u.son_gorulme > now() - interval '2 minutes'
+     ORDER BY o.baslangic DESC LIMIT 1`, [oyuncu]);
+  if (!r || !seviyeMi(r.seviye)) return null;
+  return { kod: r.kod, seviye: r.seviye, kalanSn: Math.max(0, Math.floor(Number(r.kalan))) };
+}
+
 export interface Mucadele {
   kod: string; seviye: SeviyeId; kisi: number; bitti: boolean; dakikaOnce: number;
   /** Bitirenler, bitiriş sırasıyla (ilki kazanan); en çok 3 */

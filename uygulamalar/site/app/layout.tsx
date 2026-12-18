@@ -5,6 +5,7 @@ import { Ust } from '../bilesenler/Ust.tsx';
 import { Alt } from '../bilesenler/Alt.tsx';
 import { CerezBandi } from '../bilesenler/CerezBandi.tsx';
 import { Olcum } from '../bilesenler/Olcum.tsx';
+import { KarsilasmayaDon } from '../bilesenler/KarsilasmayaDon.tsx';
 import { ADSENSE_ISTEMCI, ANALYTICS_KIMLIK, ONAY_BETIGI } from '../lib/icerik/reklam.ts';
 
 const site = process.env.SITE_URL ?? 'https://mavisudoku.com';
@@ -38,6 +39,7 @@ export default function KokDuzen({ children }: { children: React.ReactNode }) {
       <body>
         <a href="#icerik" className="atla">İçeriğe geç</a>
         <Ust />
+        <KarsilasmayaDon />
         <div id="icerik">{children}</div>
         <Alt />
         <CerezBandi />

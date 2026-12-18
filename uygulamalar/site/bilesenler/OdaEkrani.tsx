@@ -7,6 +7,7 @@ import { sureMetni } from '../lib/tarih.ts';
 import { OdaPaylas } from './OdaPaylas.tsx';
 import { bip, titret, sesAcik, sesAyarla } from '../lib/ses.ts';
 import { OdaSohbet } from './OdaSohbet.tsx';
+import { aktifOdaYaz, aktifOdaSil } from '../lib/aktifOda.ts';
 
 interface Uye { rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean; tepki: string | null }
 interface Durum {
@@ -63,6 +64,12 @@ export function OdaEkrani({ kod }: { kod: string }) {
     if (oncekiKisi.current !== null && d.uyeler.length > oncekiKisi.current && !d.baslangic) { bip(880, 0.1); titret(60); }
     oncekiKisi.current = d.uyeler.length;
   }, [d]);
+  // "Karşılaşmaya Dön" şeridi için ipucu: oyun başladı ve ben hâlâ oynuyorum. Bitirince ya da çıkınca silinir.
+  useEffect(() => {
+    if (!d?.uyeyim || !d.baslangic) return;
+    const ben = d.uyeler.find((u) => u.ben);
+    if (!ben || ben.sure != null || ben.ayrildi || d.herkesBitti) aktifOdaSil(kod); else aktifOdaYaz(kod);
+  }, [d, kod]);
   const tepki = async (emoji: string) => { await gonder(kod, { islem: 'tepki', emoji }); void yenile(); };
 
   const katil = async () => { const r = await gonder(kod, { islem: 'katil' }); if (r.hata) setHata(r.hata); void yenile(); };
@@ -97,6 +104,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
   }, [kod]);
   const cik = useCallback(async () => {
     setCikiliyor(true);
+    aktifOdaSil(kod);
     await gonder(kod, { islem: 'cik' });
     window.location.assign('/arkadasinla-sudoku-oyna');
   }, [kod]);
