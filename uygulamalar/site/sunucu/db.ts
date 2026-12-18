@@ -163,6 +163,13 @@ ALTER TABLE y_sikayet ADD COLUMN IF NOT EXISTS kapandi TIMESTAMPTZ;
 -- Çevrimiçi göstergesi için son hareket (yalnızca arkadaşlara gösterilir)
 ALTER TABLE y_oyuncu ADD COLUMN IF NOT EXISTS aktif TIMESTAMPTZ;
 ALTER TABLE y_oyuncu ADD COLUMN IF NOT EXISTS oyunda TIMESTAMPTZ;
+-- Hesaba bağlı günlük seri: doğrulanmış günlük çözüm günleri ve giriş yapılan cihazdan gelen günler
+CREATE TABLE IF NOT EXISTS y_seri_gun (
+  oyuncu_id TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  gun TEXT NOT NULL,
+  olusturma TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (oyuncu_id, gun)
+);
 `;
 
 // Tek bağlantı: Next.js sunucusunun bütün parçaları aynı havuzu kullanır

@@ -10,6 +10,7 @@ import { sureMetni } from '../lib/tarih.ts';
 import { kayitOku, kayitYaz, cozulduKaydet, istatistikOku, type OyunKaydi, type Istatistik } from '../lib/kayit.ts';
 import { kaydirIsaretle, isaretliyseKaydir } from '../lib/kaydir.ts';
 import { SonucSeri } from './SonucSeri.tsx';
+import type { SeriOzeti } from '../lib/hesapSeri.ts';
 import { MisafirUyarisi } from './MisafirUyarisi.tsx';
 
 export interface OyunProps {
@@ -90,7 +91,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   // Tür ya da seviye seçilerek gelindiyse tahtaya kaydır (yalnızca görünüş)
   useEffect(() => { isaretliyseKaydir(oyunKutu.current); }, [kimlik]);
   const basladiBildirildi = useRef(false);
-  const [sunucu, setSunucu] = useState<{ sira: number | null; toplam: number; rumuz: string; puan: number; kazanim?: { unvan: string; puan: number; yeniler: { kod: string; tur: 'unvan' | 'rozet'; ad: string; simge: string; aciklama?: string }[] } | null } | null>(null);
+  const [sunucu, setSunucu] = useState<{ sira: number | null; toplam: number; rumuz: string; puan: number; kazanim?: { unvan: string; puan: number; yeniler: { kod: string; tur: 'unvan' | 'rozet'; ad: string; simge: string; aciklama?: string }[] } | null; seri?: SeriOzeti | null } | null>(null);
   // Arkadaşlara "oyunda" görünmek için: zil yoklaması bu işareti okur
   useEffect(() => {
     const kok = document.documentElement;
@@ -101,7 +102,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
 
   /** Sıralama kaydı: oyun bittiği an gönderilir, sonuç penceresine bağlı değildir. Sunucu her bulmacada yalnızca ilk kaydı tutar. */
   const sonucGonder = useCallback((s: { cevap: string; sure: number; hata: number; ipucu: number }) => {
-    fetch('/api/sonuc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kimlik, ...s }), keepalive: true })
+    fetch('/api/sonuc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kimlik, ...s, gunler: istatistikOku().gunler }), keepalive: true })
       .then(async (x) => {
         if (x.ok) { setSunucu(await x.json()); setKaydedildi(true); }
         else if (x.status < 500) setKaydedildi(true); // geçersiz istek: tekrar denemenin anlamı yok
@@ -453,7 +454,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
         </dl>
         {sunucu?.sira && <p style={{ margin: '-6px 0 10px', fontSize: 17 }}><b>{sunucu.sira}.</b> sıradasın · {sunucu.toplam} kişi · <Link href="/sudoku-siralamasi">{sunucu.rumuz}</Link></p>}
         {sunucu?.kazanim?.yeniler.length ? <Kutlama yeniler={sunucu.kazanim.yeniler} /> : null}
-        {!oda && <SonucSeri st={st} gunluk={gunluk} rozetGosterildi={!!sunucu?.kazanim?.yeniler.length} />}
+        {!oda && <SonucSeri st={st} gunluk={gunluk} rozetGosterildi={!!sunucu?.kazanim?.yeniler.length} hesap={sunucu?.seri} />}
         <p className="kucuk" style={{ marginBottom: 18 }}>{hata} hata · {ipucu} ipucu{enIyi != null ? ` · En iyi süren ${sureMetni(enIyi)}` : ''}</p>
         <MisafirUyarisi acik={bitti && (!!oda || !!sunucu)} gecikme={oda ? 1500 : 0} />
         {oda ? (

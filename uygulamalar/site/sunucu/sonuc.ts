@@ -6,6 +6,7 @@ import { gunAnahtari } from '../lib/tarih.ts';
 import { puanHesapla } from '../lib/puan.ts';
 import { oyuncuRozetleri } from './kazanim.ts';
 import { RENKLER } from './profil.ts';
+import { seriGunuYaz } from './seri.ts';
 const renkSec = (r: string | null | undefined) => (r && (RENKLER as readonly string[]).includes(r) ? r : RENKLER[0]);
 
 /** "gun:2026-12-12" (bugün ya da dün) veya "no:318" */
@@ -34,6 +35,8 @@ export async function sonucKaydet(oyuncuId: string, g: SonucGirdisi): Promise<So
   const gunluk = g.kimlik.startsWith('gun:');
   const r = siralamada ? await vt.sorgu('INSERT INTO y_sonuc (oyuncu_id, kimlik, seviye, gunluk, gun, sure, hata, ipucu, puan) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (oyuncu_id, kimlik) DO NOTHING RETURNING id',
     [oyuncuId, g.kimlik, b.seviye, gunluk, gunAnahtari(), sure, hata, ipucu, puan]) : [];
+  // Doğru çözülen günlük bulmaca seriye sayılır (sıralamaya girmeyecek kadar hızlı olsa da)
+  if (gunluk) await seriGunuYaz(oyuncuId).catch((e) => console.error('[seri]', e));
   const [benim] = await vt.sorgu<{ puan: number; sure: number }>('SELECT puan, sure FROM y_sonuc WHERE oyuncu_id = $1 AND kimlik = $2', [oyuncuId, g.kimlik]);
   const [say] = await vt.sorgu<{ toplam: string; once: string }>(
     'SELECT count(*) AS toplam, count(*) FILTER (WHERE puan > $2 OR (puan = $2 AND sure < $3)) AS once FROM y_sonuc WHERE kimlik = $1',

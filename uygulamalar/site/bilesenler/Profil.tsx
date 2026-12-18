@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { SEVIYE } from '../lib/seviye.ts';
-import { sureMetni } from '../lib/tarih.ts';
+import { sureMetni, gunAnahtari } from '../lib/tarih.ts';
 import type { SeviyeId } from '@mavisudoku/motor';
 import { istatistikOku } from '../lib/kayit.ts';
 import type { ProfilDetay } from '../sunucu/profil.ts';
@@ -53,7 +53,10 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
   const o = ben.oyuncu;
   const dt = ben.detay;
   // Seri sunucudan gelir (her cihazda aynı); bu cihazdaki kayıt daha uzunsa onu gösteririz
-  const seri = Math.max(dt?.seri.simdi ?? 0, istatistikOku().seri);
+  // (Hesapta cihaz günleri de sayılır; burada yalnızca bugün ya da dün süren cihaz serisine bakılır)
+  const yerel = istatistikOku();
+  const yerelSeri = yerel.sonGun === gunAnahtari() || yerel.sonGun === gunAnahtari(new Date(Date.now() - 86400000)) ? yerel.seri : 0;
+  const seri = Math.max(dt?.seri.simdi ?? 0, yerelSeri);
 
   if (!o) {
     return (

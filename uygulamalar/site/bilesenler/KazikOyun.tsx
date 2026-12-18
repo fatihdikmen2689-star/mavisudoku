@@ -200,7 +200,7 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye }:
           <div><dt>Hata</dt><dd>{d.hata}</dd></div>
           <div><dt>Kafes</dt><dd>{kafesler.length}</dd></div>
         </dl>
-        <SonucSeri st={st} gunluk={false} rozetGosterildi={false} />
+        <SonucSeri st={st} gunluk={false} rozetGosterildi={false} kendinSor />
         <div className="dugmeler">
           <button type="button" className="dugme" autoFocus onClick={() => { diyalog.current?.close(); yeniOyun(); }}>Sıradaki: Kazık {seviye === 'kolay' ? 'Kolay' : 'Zor'} ›</button>
           <button type="button" className="dugme dugme-gri" onClick={() => diyalog.current?.close()}>Kapat</button>

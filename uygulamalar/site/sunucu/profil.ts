@@ -4,6 +4,7 @@ import { veritabani } from './db.ts';
 import { gunAnahtari } from '../lib/tarih.ts';
 import { kazanimlariIsle, siraRozetim, type YeniKazanim } from './kazanim.ts';
 import type { SiraRozeti } from '../lib/unvan.ts';
+import { seriGunleri, seriHesapla } from './seri.ts';
 
 export const RENKLER = ['#0066D6', '#5B5FE0', '#0E9F8A', '#E0782B', '#D6336C', '#1D1D1F'] as const;
 
@@ -36,7 +37,7 @@ export async function profilDetay(oyuncuId: string): Promise<ProfilDetay> {
     vt.sorgu<{ renk: string | null }>('SELECT renk FROM y_oyuncu WHERE id = $1', [oyuncuId]),
     vt.sorgu<{ gun: string; n: string }>('SELECT gun, count(*) AS n FROM y_sonuc WHERE oyuncu_id = $1 AND gun >= $2 AND NOT yarim GROUP BY gun', [oyuncuId, bas]),
     vt.sorgu<{ seviye: SeviyeId; sure: number; puan: number; gunluk: boolean; olusturma: Date }>('SELECT seviye, sure, puan, gunluk, olusturma FROM y_sonuc WHERE oyuncu_id = $1 AND NOT yarim ORDER BY olusturma DESC LIMIT 8', [oyuncuId]),
-    vt.sorgu<{ gun: string }>('SELECT DISTINCT gun FROM y_sonuc WHERE oyuncu_id = $1 AND gunluk ORDER BY gun', [oyuncuId]),
+    seriGunleri(oyuncuId),
     vt.sorgu<{ oynanan: string; kazanilan: string }>(
       `WITH odalar AS (SELECT u.kod FROM y_oda_uye u JOIN y_oda o ON o.kod = u.kod WHERE o.baslangic IS NOT NULL
                         AND u.kod IN (SELECT kod FROM y_oda_uye WHERE oyuncu_id = $1) GROUP BY u.kod HAVING count(*) >= 2),
@@ -53,9 +54,8 @@ export async function profilDetay(oyuncuId: string): Promise<ProfilDetay> {
   ]);
 
   // Günlük seri: art arda günlerde çözülen günün sudokusu (bugün ya da dün biten seri sayılır)
-  let enUzun = 0, sure = 0, onceki = '';
-  for (const { gun } of gunlukGunler) { sure = onceki && gunEkle(onceki, 1) === gun ? sure + 1 : 1; enUzun = Math.max(enUzun, sure); onceki = gun; }
-  const simdi = onceki === bugun || onceki === gunEkle(bugun, -1) ? sure : 0;
+  // Günler: sunucudaki günlük sonuçlar + hesaba eklenen seri günleri (bkz. seri.ts)
+  const { simdi, enUzun } = seriHesapla(gunlukGunler, bugun);
 
   const harita = new Map(takvimHam.map((t) => [t.gun, Number(t.n)]));
   const takvim = Array.from({ length: 84 }, (_, i) => { const gun = gunEkle(bas, i); return { gun, n: harita.get(gun) ?? 0 }; });

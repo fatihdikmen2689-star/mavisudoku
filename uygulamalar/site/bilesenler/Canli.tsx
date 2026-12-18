@@ -1,7 +1,8 @@
 'use client';
-/** Sayfadaki küçük canlı parçalar: gece yarısına geri sayım, bu cihazdaki seri ve süreler */
+/** Sayfadaki küçük canlı parçalar: gece yarısına geri sayım, seri (giriş yapılmışsa hesaptan, değilse bu cihazdan) ve süreler */
 import { useEffect, useState } from 'react';
 import { istatistikOku, type Istatistik } from '../lib/kayit.ts';
+import { hesapSerisi, type SeriOzeti } from '../lib/hesapSeri.ts';
 import { sureMetni, gunAnahtari } from '../lib/tarih.ts';
 
 function kalanSaniye() {
@@ -29,11 +30,19 @@ function useIstatistik() {
   return s;
 }
 
+/** Giriş yapmış oyuncunun hesaptaki serisi (misafirde null) */
+function useHesapSerisi() {
+  const [h, setH] = useState<SeriOzeti | null>(null);
+  useEffect(() => { hesapSerisi().then(setH); }, []);
+  return h;
+}
+
 /** Mavi banttaki seri / çözülen / en iyi değerleri */
 export function KisiselDegerler() {
   const s = useIstatistik();
+  const h = useHesapSerisi();
   const enIyi = s ? Object.values(s.enIyi).filter((x): x is number => typeof x === 'number') : [];
-  const seri = s && s.sonGun && (s.sonGun === gunAnahtari() || s.sonGun === new Date(Date.now() - 86400000).toISOString().slice(0, 10)) ? s.seri : 0;
+  const seri = h ? h.simdi : s && s.sonGun && (s.sonGun === gunAnahtari() || s.sonGun === gunAnahtari(new Date(Date.now() - 86400000))) ? s.seri : 0;
   return (
     <dl>
       <div><dt>Seri</dt><dd>{s ? `${seri} gün` : '—'}</dd></div>
@@ -46,13 +55,14 @@ export function KisiselDegerler() {
 /** Son 7 günde çözülen günler */
 export function HaftaTakvimi() {
   const s = useIstatistik();
+  const h = useHesapSerisi();
   const gunler = Array.from({ length: 7 }, (_, k) => {
     const t = new Date(Date.now() - (6 - k) * 86400000);
     const anahtar = gunAnahtari(t);
     const ad = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', weekday: 'short' }).format(t).slice(0, 2);
     return { anahtar, ad };
   });
-  const cozulen = new Set(s?.gunler ?? []);
+  const cozulen = new Set([...(s?.gunler ?? []), ...(h?.gunler ?? [])]);
   return (
     <div className="takvim suzul" aria-label="Son yedi gün">
       {gunler.map((g) => <span key={g.anahtar} className={cozulen.has(g.anahtar) ? 'dolu' : ''} title={g.anahtar}>{g.ad}</span>)}
