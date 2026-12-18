@@ -8,6 +8,7 @@ import { Sss } from '../../../bilesenler/Bolumler.tsx';
 import { ReklamBolumu } from '../../../bilesenler/Reklam.tsx';
 import { SeviyeSekmesi } from '../../../bilesenler/SeviyeSekmesi.tsx';
 import { SeviyeOyun } from '../../../bilesenler/SeviyeOyun.tsx';
+import { GunlukKart } from '../../../bilesenler/GunlukKart.tsx';
 import { TaktikSekil } from '../../../bilesenler/TaktikSekil.tsx';
 import { SiralamaTablosu } from '../../../bilesenler/Siralama.tsx';
 import { Logo } from '../../../bilesenler/Logo.tsx';
@@ -37,15 +38,15 @@ export function Ana({ dil, c }: SayfaProps) {
   return (
     <main>
       <section className="kap-genis oyun-sayfa ana-oyun" aria-labelledby="ana-baslik">
-        <header className="ana-bas">
+        <header className={`ana-bas${a.h1.length > 12 ? ' ana-bas-uzun' : ''}`}>
           <div>
             <h1 id="ana-baslik" className="ana-h1">{a.h1}</h1>
             <p className="ana-alt">{a.alt}</p>
           </div>
+          <Link href={y(dil, { tur: 'gunluk' })} className="ana-gunluk"><span className="nabiz" />{a.gunlukEtiket}<span className="ana-gunluk-ek"> #{gun.no} · {sv[gun.seviye].ad}</span><b>›</b></Link>
         </header>
         <SeviyeSekmesi aktif="kolay" dil={dil} />
-        <SeviyeOyun key={b.kimlik} ilk={b} dil={dil}
-          panelUst={<Link href={y(dil, { tur: 'gunluk' })} className="ana-gunluk"><span className="nabiz" />{a.gunlukOyna}<span className="ana-gunluk-ek"> #{gun.no} · {sv[gun.seviye].ad}</span><b>›</b></Link>} />
+        <SeviyeOyun key={b.kimlik} ilk={b} dil={dil} yanKart={<GunlukKart dil={dil} />} />
       </section>
 
       <section className="kap-genis bento-kap" aria-label={k.etiket}>

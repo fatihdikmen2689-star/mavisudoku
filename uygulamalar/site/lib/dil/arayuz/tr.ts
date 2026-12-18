@@ -45,6 +45,11 @@ export const TR = {
     ac: (v: number) => `Burada ileri bir teknik gerekiyor. Bu hücreyi senin için açalım: **${v}**`,
   },
   canli: { seri: 'Seri', gun: (n: number) => `${n} gün`, puan: 'Puan', enIyi: 'En iyi', sonYedi: 'Son yedi gün' },
+  gunlukBas: {
+    bugunTamam: 'Bugün tamam', bugunCoz: 'Bugün çöz', cozOlsun: (n: number) => `Bugün çöz, ${n} olsun`, seri: (n: number) => `${n} gün seri`, basla: 'Seriye başla', hap: (n: number) => `${n} gün`,
+    sure: (sa: number, dk: number) => (sa > 0 ? `${sa} sa${dk ? ` ${dk} dk` : ''}` : `${dk} dk`), kalanEtiket: 'Yeni bulmacaya kalan süre', yeniBulmacaya: 'Yeni bulmacaya',
+    kartUst: 'Günün sudokusu', kartSlogan: 'Her gün yeni bir bulmaca.', kartDugme: 'Hemen çöz ›',
+  },
   siralama: {
     donem: { gun: 'Bugün', hafta: 'Bu hafta', tum: 'Tüm zamanlar' }, haftaOnce: 'Bugün henüz kimse çözmedi, ilk sen ol. O zamana kadar ', haftaEniyi: 'bu haftanın en iyileri', donemEtiket: 'Sıralama dönemi', sen: ' (sen)',
     bulmaca: (n: number) => `${n} bulmaca`, kimseYok: 'Bugün henüz kimse çözmedi. İlk sen ol.', sonucYok: 'Henüz sonuç yok.',
@@ -56,6 +61,7 @@ export const TR = {
   },
   sss: { baslik: 'Sık sorulanlar.', alt: 'Aradığını bulamazsan bize yaz.', diger: (n: number) => `Diğer sorular (${n})`, dahaAz: 'Daha az göster', iletisim: 'İletişim', nasil: 'Sudoku nasıl oynanır' },
   pdf: {
+    bugunSet: '8 bulmaca · 2 sayfa', kisaIndir: 'İndir',
     seviye: 'Seviye', boyut: 'Boyut', buyuk: 'Büyük 9×9', adet: 'Bulmaca sayısı', indir: 'PDF’i indir', baska: 'Başka bulmacalar',
     basladi: 'İndirme başladı.', a4: 'A4 kâğıda göre hazırlandı. Cevap anahtarı son sayfada.',
   },

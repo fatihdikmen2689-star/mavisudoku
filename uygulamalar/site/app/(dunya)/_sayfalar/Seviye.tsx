@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { SeviyeId } from '@mavisudoku/motor';
 import { SeviyeOyun } from '../../../bilesenler/SeviyeOyun.tsx';
+import { GunlukKart } from '../../../bilesenler/GunlukKart.tsx';
 import { Reklam } from '../../../bilesenler/Reklam.tsx';
 import { SeviyeSekmesi } from '../../../bilesenler/SeviyeSekmesi.tsx';
 import { BolumGoster, Metin, hedefYolu } from '../../../bilesenler/DilMetin.tsx';
@@ -18,7 +19,7 @@ export function Seviye({ dil, c, seviye }: SayfaProps & { seviye: SeviyeId }) {
   return (
     <main className="kap-genis oyun-sayfa">
       <SeviyeSekmesi aktif={seviye} dil={dil} />
-      <SeviyeOyun key={b.kimlik} ilk={b} dil={dil} />
+      <SeviyeOyun key={b.kimlik} ilk={b} dil={dil} yanKart={<GunlukKart dil={dil} />} />
 
       {reklamli && <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 72 }} dil={dil} />}
 

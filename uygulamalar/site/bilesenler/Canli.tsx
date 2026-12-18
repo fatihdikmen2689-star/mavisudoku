@@ -27,7 +27,7 @@ export function GeriSayim({ dil = 'tr', kisa = false }: { dil?: Dil; kisa?: bool
     // Saniyesiz, okunaklı: "5 sa 12 dk" / "31 dk"
     if (k == null) return <b className="sayi">--</b>;
     const dk = Math.max(1, Math.ceil(k / 60)); const sa = Math.floor(dk / 60); const kalanDk = dk % 60;
-    return <b className="sayi">{sa > 0 ? `${sa} sa${kalanDk ? ` ${kalanDk} dk` : ''}` : `${kalanDk} dk`}</b>;
+    return <b className="sayi">{arayuz(dil).gunlukBas.sure(sa, kalanDk)}</b>;
   }
   if (k == null) return <b className="sayi">--:--:--</b>;
   return <b className="sayi" style={{ color: 'var(--metin)', fontWeight: 600 }}>{iki(Math.floor(k / 3600))}:{iki(Math.floor((k % 3600) / 60))}:{iki(k % 60)}</b>;
@@ -49,39 +49,43 @@ function useHesapSerisi() {
 const ALEV = <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.6 2.2c.5 3.3-1.9 4.8-1.9 7.3 0 1.3.9 2.3 2.1 2.3 1.5 0 2.3-1.2 2.1-2.9 2.1 1.6 3.3 4 3.3 6.3A6.2 6.2 0 0 1 12 21.4 6.2 6.2 0 0 1 5.8 15c0-4.7 4.6-7.4 6.8-12.8z" /></svg>;
 
 /** Günün sudokusu başlığındaki seri (bilgisayarda kutu, telefonda küçük hap). Yalnızca okur. */
-export function GunlukSeriRozeti() {
+export function GunlukSeriRozeti({ dil = 'tr' }: { dil?: Dil }) {
+  const g = arayuz(dil).gunlukBas;
   const s = useIstatistik();
   const h = useHesapSerisi();
   if (!s) return <div className="gunluk-karo-seri gunluk-karo-bekle" aria-hidden="true" />;
-  const bugun = gunAnahtari(new Date()), dun = gunAnahtari(new Date(Date.now() - 86400000));
+  const tz = DIL[dil].tz;
+  const bugun = gunAnahtari(new Date(), tz), dun = gunAnahtari(new Date(Date.now() - 86400000), tz);
   const sonGun = h ? h.sonGun : s.sonGun;
   const seri = h ? h.simdi : s.sonGun && (s.sonGun === bugun || s.sonGun === dun) ? s.seri : 0;
   const bugunTamam = sonGun === bugun;
-  const alt = bugunTamam ? 'Bugün tamam' : seri ? `Bugün çöz, ${seri + 1} olsun` : 'Bugün çöz';
+  const alt = bugunTamam ? g.bugunTamam : seri ? g.cozOlsun(seri + 1) : g.bugunCoz;
   return (
     <>
       <div className="gunluk-karo-seri">
         <span className="gunluk-karo-alev">{ALEV}</span>
-        <span><small>{alt}</small><b>{seri ? `${seri} gün seri` : 'Seriye başla'}</b></span>
+        <span><small>{alt}</small><b>{seri ? g.seri(seri) : g.basla}</b></span>
       </div>
-      <span className="gunluk-karo-seri-hap">{ALEV}{`${seri} gün`}</span>
+      <span className="gunluk-karo-seri-hap">{ALEV}{g.hap(seri)}</span>
     </>
   );
 }
 
 /** Günün sudokusu başlığındaki sayaç: kalan süre ve günün ilerleme çubuğu (telefonda hap içi dolar) */
-export function GunlukSayac() {
+export function GunlukSayac({ dil = 'tr' }: { dil?: Dil }) {
+  const g = arayuz(dil).gunlukBas;
+  const tz = DIL[dil].tz;
   const [k, setK] = useState<number | null>(null);
   useEffect(() => {
-    setK(kalanSaniye(DIL.tr.tz));
-    const t = setInterval(() => setK(kalanSaniye(DIL.tr.tz)), 30000);
+    setK(kalanSaniye(tz));
+    const t = setInterval(() => setK(kalanSaniye(tz)), 30000);
     return () => clearInterval(t);
-  }, []);
+  }, [tz]);
   const dolu = k == null ? '0%' : `${Math.round(((86400 - k) / 86400) * 1000) / 10}%`;
   return (
-    <p className="gunluk-karo-sayac" aria-label="Yeni bulmacaya kalan süre" style={{ '--dolu': dolu } as CSSProperties}>
+    <p className="gunluk-karo-sayac" aria-label={g.kalanEtiket} style={{ '--dolu': dolu } as CSSProperties}>
       <span className="gunluk-saat" aria-hidden="true" />
-      <span><small>Yeni bulmacaya</small><GeriSayim kisa /><span className="gunluk-karo-cubuk" aria-hidden="true"><i /></span></span>
+      <span><small>{g.yeniBulmacaya}</small><GeriSayim kisa dil={dil} /><span className="gunluk-karo-cubuk" aria-hidden="true"><i /></span></span>
     </p>
   );
 }

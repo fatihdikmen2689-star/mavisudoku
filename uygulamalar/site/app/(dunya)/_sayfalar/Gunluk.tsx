@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { GunlukOyun } from '../../../bilesenler/GunlukOyun.tsx';
 import { Reklam } from '../../../bilesenler/Reklam.tsx';
-import { GeriSayim, KisiselDegerler, HaftaTakvimi } from '../../../bilesenler/Canli.tsx';
+import { KisiselDegerler, HaftaTakvimi, GunlukSeriRozeti, GunlukSayac } from '../../../bilesenler/Canli.tsx';
 import { SiralamaTablosu } from '../../../bilesenler/Siralama.tsx';
 import { Metin } from '../../../bilesenler/DilMetin.tsx';
 import { gununBulmacasi, gununSonrakiBulmacasi } from '../../../sunucu/bulmaca.ts';
@@ -22,14 +22,26 @@ export function Gunluk({ dil, c }: SayfaProps) {
   const hafta = haftaninSeviyeleri();
   // Pazartesi 0 ... Pazar 6 (gün anahtarı dilin ülkesinin tarihidir)
   const bugunSira = (new Date(`${anahtar}T12:00:00Z`).getUTCDay() + 6) % 7;
+  // Takvim karosu için gün, kısa ay ve gün adı (dilin ülkesinin tarihi, dilin kendi yazımıyla)
+  const yerel = DIL[dil].yerel;
+  const tarihUtc = new Date(`${anahtar}T12:00:00Z`);
+  const gunSayi = tarihUtc.getUTCDate();
+  const ayKisa = new Intl.DateTimeFormat(yerel, { timeZone: 'UTC', month: 'short' }).format(tarihUtc).replace('.', '').toLocaleUpperCase(yerel);
+  const buyukHarf = (x: string) => x.charAt(0).toLocaleUpperCase(yerel) + x.slice(1);
+  const gunAdi = buyukHarf(new Intl.DateTimeFormat(yerel, { timeZone: 'UTC', weekday: 'long' }).format(tarihUtc));
+  // Karonun dar üst satırı için kısa gün adı (Donnerstag, quarta-feira gibi uzun adlar sığmaz)
+  const gunKisa = buyukHarf(new Intl.DateTimeFormat(yerel, { timeZone: 'UTC', weekday: 'short' }).format(tarihUtc).replace('.', ''));
   return (
     <main className="kap-genis oyun-sayfa gunluk-sayfa">
-      <header className="gunluk-bas" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, flexWrap: 'wrap', marginBottom: 28 }}>
-        <div>
-          <p className="ust-baslik gunluk-ust" style={{ fontSize: 15, marginBottom: 0 }}>{uzunTarih(anahtar, DIL[dil].yerel)} · {sv[b.seviye].ad} · #{b.no}</p>
-          <h1 className="h1" style={{ marginTop: 6 }}>{g.h1}</h1>
+      <header className={`gunluk-karo-bas${g.h1.length > 14 ? ' gunluk-karo-uzun' : ''}`}>
+        <div className="gunluk-karo-sol">
+          <div className="gunluk-karo" aria-hidden="true"><span className="gunluk-karo-gun">{gunKisa}</span><b>{gunSayi}</b><span className="gunluk-karo-ay">{ayKisa}</span></div>
+          <div>
+            <h1 className="h1">{g.h1}</h1>
+            <p className="gunluk-karo-alt"><span className="gizli">{uzunTarih(anahtar, yerel)} · </span><span className="gunluk-karo-gunadi" aria-hidden="true">{gunAdi} · </span><span className="gunluk-karo-zor">{sv[b.seviye].ad}</span> · <span className="gunluk-karo-no">#{b.no}</span></p>
+          </div>
         </div>
-        <p className="kucuk gunluk-sayac" style={{ fontSize: 15 }}><span className="gunluk-saat" aria-hidden="true" />{g.yeniBulmacaya} <GeriSayim dil={dil} /></p>
+        <div className="gunluk-karo-sag"><GunlukSeriRozeti dil={dil} /><GunlukSayac dil={dil} /></div>
       </header>
       <GunlukOyun key={b.kimlik} gunun={b} sonraki={gununSonrakiBulmacasi(anahtar)} dil={dil} />
 

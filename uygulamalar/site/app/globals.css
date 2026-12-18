@@ -719,6 +719,12 @@ p { margin: 0; }
   .ana-gunluk { width: auto; padding: 7px 12px; font-size: 13px; }
   .ana-gunluk b { font-size: 15px; }
 }
+/* Başlığı Türkçeden uzun dillerde (Free online sudoku …) telefonda başlık tek satır, Günün sudokusu hapı altında */
+@media (max-width: 560px) {
+  .ana-bas-uzun { flex-wrap: wrap; gap: 6px; }
+  .ana-bas-uzun .ana-h1 { font-size: 24px; white-space: nowrap; }
+}
+.ana-bas-uzun .ana-gunluk { white-space: nowrap; }
 @media (max-width: 900px) {
   .ana-oyun .oyun-tahta > .tahta { width: min(100%, max(235px, calc(100dvh - 405px))); }
 }
@@ -1466,6 +1472,8 @@ a.bk:hover { text-decoration: none; transform: translateY(-4px); box-shadow: 0 2
 .gunluk-karo-sayac .gunluk-saat { color: var(--mavi); width: 18px; height: 18px; }
 .gunluk-karo-bas .h1 { white-space: nowrap; }
 .gunluk-karo-sag { display: flex; align-items: center; gap: 10px; flex: none; }
+/* Başlığı Türkçeden uzun dillerde (Sudoku des Tages, Sudoku del giorno) bilgisayarda seri kutusuna binmesin */
+@media (min-width: 901px) { .gunluk-karo-uzun .h1 { font-size: 32px; } }
 .gunluk-karo-seri { flex: none; display: flex; align-items: center; gap: 10px; background: #FFF4EA; border-radius: 18px; padding: 11px 16px 11px 11px; white-space: nowrap; }
 .gunluk-karo-bekle { width: 200px; height: 58px; visibility: hidden; }
 .gunluk-karo-alev { width: 36px; height: 36px; border-radius: 12px; flex: none; display: flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(160deg, #FF9F43, #F06A10); box-shadow: 0 4px 10px rgba(240, 106, 16, .25); }
@@ -1690,6 +1698,8 @@ a.bk:hover { text-decoration: none; transform: translateY(-4px); box-shadow: 0 2
 .yaz-form .secenek-grup { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #E8E8ED; }
 .yaz-form .secenek-grup span { background: transparent; padding: 8px 20px; }
 .yaz-form .secenek-grup input:checked + span { background: #fff; color: var(--metin); font-weight: 600; box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
+html:not([lang="tr"]) .yaz-form .secenek-grup { flex-wrap: nowrap; max-width: 100%; }
+html:not([lang="tr"]) .yaz-form .secenek-grup span { padding: 8px 12px; white-space: nowrap; }
 .yaz-form .dugme { padding: 13px 28px; font-size: 16px; }
 .yaz-form .dugme-gri { background: #fff; border: 1px solid var(--cizgi); }
 
@@ -1726,9 +1736,12 @@ a.bk:hover { text-decoration: none; transform: translateY(-4px); box-shadow: 0 2
   .yaz-seviye-metin { flex: 1 1 auto; }
   .yaz-indir { margin: 0; padding: 7px 16px; border-radius: 999px; background: #fff; }
   .yaz-indir::after { content: ''; }
+  html:not([lang="tr"]) .yaz-form .secenek-grup span { padding: 9px 2px; font-size: 14px; }
+  html:not([lang="tr"]) .yaz-indir { padding: 7px 12px; font-size: 14px; white-space: nowrap; }
 }
 @media (max-width: 560px) {
   .yaz-bugun-bas .h3 { white-space: nowrap; font-size: 24px; }
+  html:not([lang="tr"]) .yaz-bugun-bas { flex-wrap: wrap; row-gap: 2px; }
 }
 
 /* İki seçenekli oyun türü seçici (yabancı dillerde Kazık yok) */

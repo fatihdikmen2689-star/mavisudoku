@@ -1,18 +1,25 @@
 import Link from 'next/link';
 import { gununBulmacasi } from '../sunucu/bulmaca.ts';
 import { SEVIYE } from '../lib/seviye.ts';
+import { gunAnahtari } from '../lib/tarih.ts';
+import { arayuz } from '../lib/dil/arayuz.ts';
+import { DIL, type Dil } from '../lib/dil/ayar.ts';
+import { yol } from '../lib/dil/yollar.ts';
 import { MiniIzgara } from './MiniIzgara.tsx';
 
-/** Bilgisayarda rakam tuşlarının üstündeki boşlukta Günün sudokusu kartı. Telefonda gizli (orada başlığın altındaki bağlantı var). */
-export function GunlukKart() {
-  const gun = gununBulmacasi();
+/** Bilgisayarda rakam tuşlarının üstündeki boşlukta Günün sudokusu kartı. Telefonda gizli (orada başlığın altındaki bağlantı var). Her dilde aynı kart. */
+export function GunlukKart({ dil = 'tr' }: { dil?: Dil }) {
+  const tr = dil === 'tr';
+  const gun = tr ? gununBulmacasi() : gununBulmacasi(gunAnahtari(new Date(), DIL[dil].tz));
+  const g = arayuz(dil).gunlukBas;
+  const seviyeAdi = tr ? SEVIYE[gun.seviye].ad : arayuz(dil).seviye[gun.seviye].ad;
   return (
-    <Link href="/gunluk-sudoku-oyna" className="gunluk-kart">
+    <Link href={tr ? '/gunluk-sudoku-oyna' : yol(dil, { tur: 'gunluk' })} className="gunluk-kart">
       <span className="gunluk-kart-yazi">
-        <span className="gunluk-kart-ust"><span className="nabiz" />Günün sudokusu</span>
-        <b className="gunluk-kart-bas">#{gun.no} · {SEVIYE[gun.seviye].ad}</b>
-        <span className="gunluk-kart-m">Her gün yeni bir bulmaca.</span>
-        <span className="gunluk-kart-dugme">Hemen çöz ›</span>
+        <span className="gunluk-kart-ust"><span className="nabiz" />{g.kartUst}</span>
+        <b className="gunluk-kart-bas">#{gun.no} · {seviyeAdi}</b>
+        <span className="gunluk-kart-m">{g.kartSlogan}</span>
+        <span className="gunluk-kart-dugme">{g.kartDugme}</span>
       </span>
       <span className="gunluk-kart-izgara" aria-hidden="true"><MiniIzgara bulmaca={gun.bulmaca} yaziBoyu="6px" /></span>
     </Link>

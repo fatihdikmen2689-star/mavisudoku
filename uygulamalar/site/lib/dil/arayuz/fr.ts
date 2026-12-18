@@ -45,6 +45,11 @@ export const FR: Arayuz = {
     ac: (v) => `Il faut ici une technique avancée. Nous vous révélons cette case : **${v}**`,
   },
   canli: { seri: 'Série', gun: (n) => `${n} ${n === 1 ? 'jour' : 'jours'}`, puan: 'Points', enIyi: 'Record', sonYedi: 'Sept derniers jours' },
+  gunlukBas: {
+    bugunTamam: 'Fait aujourd’hui', bugunCoz: 'À résoudre aujourd’hui', cozOlsun: (n) => `Résolvez-le pour atteindre ${n}`, seri: (n) => `Série de ${n} ${n === 1 ? 'jour' : 'jours'}`, basla: 'Lancez votre série', hap: (n) => `${n} ${n === 1 ? 'jour' : 'jours'}`,
+    sure: (sa, dk) => (sa > 0 ? `${sa} h${dk ? ` ${dk} min` : ''}` : `${dk} min`), kalanEtiket: 'Temps avant la prochaine grille', yeniBulmacaya: 'Nouvelle grille dans',
+    kartUst: 'Sudoku du jour', kartSlogan: 'Une nouvelle grille chaque jour.', kartDugme: 'Résoudre ›',
+  },
   siralama: {
     donem: { gun: 'Aujourd’hui', hafta: 'Cette semaine', tum: 'Depuis toujours' }, haftaOnce: 'Personne ne l’a encore résolu aujourd’hui. Soyez le premier. En attendant, voici ', haftaEniyi: 'les meilleurs de la semaine', donemEtiket: 'Période', sen: ' (vous)',
     bulmaca: (n) => `${n} grilles`, kimseYok: 'Personne ne l’a encore résolu aujourd’hui. Soyez le premier.', sonucYok: 'Pas encore de résultats.',
@@ -56,6 +61,7 @@ export const FR: Arayuz = {
   },
   sss: { baslik: 'Questions fréquentes.', alt: 'L’essentiel pour commencer à jouer et mieux résoudre.', diger: (n) => `Autres questions (${n})`, dahaAz: 'Afficher moins', iletisim: 'Contact', nasil: 'Comment jouer au sudoku' },
   pdf: {
+    bugunSet: '8 grilles · 2 pages', kisaIndir: 'Télécharger',
     seviye: 'Niveau', boyut: 'Taille', buyuk: 'Grand 9×9', adet: 'Nombre de grilles', indir: 'Télécharger le PDF', baska: 'Autres grilles',
     basladi: 'Téléchargement lancé.', a4: 'Prévu pour le papier A4. Les solutions sont en dernière page.',
   },

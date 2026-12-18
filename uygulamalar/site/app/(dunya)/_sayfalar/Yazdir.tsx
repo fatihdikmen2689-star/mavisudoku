@@ -1,4 +1,8 @@
-import { cocukBulmacalari, gununTohumu, seviyeBulmacalari } from '../../../sunucu/yazdir.ts';
+import { gununTohumu, seviyeBulmacalari } from '../../../sunucu/yazdir.ts';
+import { arayuz } from '../../../lib/dil/arayuz.ts';
+
+/** Türkçe sayfadaki gibi: bugünün beş seviye PDF'i, her biri doğrudan indirilir */
+const PDF_SEVIYELERI = ['kolay', 'orta', 'zor', 'uzman', 'usta'] as const;
 import { MiniIzgara } from '../../../bilesenler/MiniIzgara.tsx';
 import { PdfFormu } from '../../../bilesenler/PdfFormu.tsx';
 import { SayfaBasi } from '../../../bilesenler/Bolumler.tsx';
@@ -11,11 +15,7 @@ export function Yazdir({ dil, c }: SayfaProps) {
   const p = c.yazdir;
   const tohum = gununTohumu();
   const kapak = seviyeBulmacalari('kolay', 4, tohum);
-  const ornekler: [string, { bulmaca: string }[]][] = [
-    [p.kolay, kapak],
-    ['6×6', cocukBulmacalari(6, 4, tohum)],
-    ['4×4', cocukBulmacalari(4, 4, tohum)],
-  ];
+  const a = arayuz(dil);
   const kagit = (sinif: string) => (
     <div className={`yaz-kagit-kap ${sinif}`} aria-hidden="true">
       <div className="yaz-kagit yaz-kagit-arka" />
@@ -60,15 +60,19 @@ export function Yazdir({ dil, c }: SayfaProps) {
           <h2 className="h3">{p.bugun}</h2>
           <span className="kucuk">{p.yenilenir}</span>
         </div>
-        <ul className="yaz-seviyeler yaz-uc">
-          {ornekler.map(([ad, bulmacalar]) => (
-            <li key={ad}>
-              <div className="yaz-seviye">
+        <ul className="yaz-seviyeler">
+          {PDF_SEVIYELERI.map((sv) => (
+            <li key={sv}>
+              <a href={`/api/yazdir?${new URLSearchParams({ seviye: sv, adet: '8', tohum: String(tohum), dil })}`} className="yaz-seviye" rel="nofollow">
                 <span className="yaz-mini-kagit" aria-hidden="true">
-                  {bulmacalar.map((b, i) => <MiniIzgara key={i} bulmaca={b.bulmaca} yaziBoyu="4px" />)}
+                  {seviyeBulmacalari(sv, 4, tohum).map((b, i) => <MiniIzgara key={i} bulmaca={b.bulmaca} yaziBoyu="4px" />)}
                 </span>
-                <span className="yaz-seviye-metin"><b>{ad}</b></span>
-              </div>
+                <span className="yaz-seviye-metin">
+                  <b>{a.seviye[sv].ad}</b>
+                  <span className="kucuk">{a.pdf.bugunSet}</span>
+                </span>
+                <span className="yaz-indir">{a.pdf.kisaIndir}</span>
+              </a>
             </li>
           ))}
         </ul>

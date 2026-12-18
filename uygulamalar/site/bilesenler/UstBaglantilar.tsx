@@ -3,16 +3,23 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { arayuz } from '../lib/dil/arayuz.ts';
-import type { Dil } from '../lib/dil/ayar.ts';
+import type { Dil, YabanciDil } from '../lib/dil/ayar.ts';
+import { sayfaBul } from '../lib/dil/yollar.ts';
 import { DilDugmeleri } from './DilSecici.tsx';
 
 /** Ana sayfası taşınan bölümlerin alt sayfaları eski önekte kaldı: /blog/…, /yazdirilabilir/… */
 const ALT_ONEK: Record<string, string> = { '/sudoku-blog': '/blog', '/yazdirilabilir-sudoku': '/yazdirilabilir' };
 /** "Oyna" (/) ana sayfada ve seviye/kazık oyun sayfalarında seçili görünür */
 const oyunSayfasi = (yol: string) => yol === '/' || yol.startsWith('/bulmaca/') || (/^\/[a-z0-9-]+-sudoku-oyna$/.test(yol) && yol !== '/gunluk-sudoku-oyna' && yol !== '/arkadasinla-sudoku-oyna');
-/** Yabancı dil kökü (/es …) yalnız kendi adresinde seçili */
+/** Yabancı dil kökü (/es …) Türkçedeki "Oyna" gibi: kendi adresinde ve o dilin seviye/bulmaca oyun sayfalarında seçili */
 const dilKoku = (href: string) => /^\/[a-z]{2}$/.test(href);
-const aktifMi = (yol: string, href: string) => href === '/' ? oyunSayfasi(yol) : dilKoku(href) ? yol === href : yol === href || yol.startsWith(href + '/') || (href in ALT_ONEK && yol.startsWith(ALT_ONEK[href] + '/'));
+const yabanciOyun = (yol: string, href: string) => {
+  if (yol === href) return true;
+  if (!yol.startsWith(href + '/')) return false;
+  const s = sayfaBul(href.slice(1) as YabanciDil, yol.slice(href.length + 1).split('/'));
+  return s?.tur === 'seviye' || s?.tur === 'bulmaca';
+};
+const aktifMi = (yol: string, href: string) => href === '/' ? oyunSayfasi(yol) : dilKoku(href) ? yabanciOyun(yol, href) : yol === href || yol.startsWith(href + '/') || (href in ALT_ONEK && yol.startsWith(ALT_ONEK[href] + '/'));
 
 export function UstBaglantilar({ menu, dil = 'tr' }: { menu: [string, string][]; dil?: Dil }) {
   const yol = usePathname() ?? '/';

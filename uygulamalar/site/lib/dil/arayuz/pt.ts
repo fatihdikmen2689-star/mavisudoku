@@ -45,6 +45,11 @@ export const PT: Arayuz = {
     ac: (v) => `Aqui é preciso uma técnica avançada. Vamos revelar esta casa para você: **${v}**`,
   },
   canli: { seri: 'Sequência', gun: (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`, puan: 'Pontos', enIyi: 'Recorde', sonYedi: 'Últimos sete dias' },
+  gunlukBas: {
+    bugunTamam: 'Hoje concluído', bugunCoz: 'Resolva hoje', cozOlsun: (n) => `Resolva hoje para chegar a ${n}`, seri: (n) => `Sequência de ${n} ${n === 1 ? 'dia' : 'dias'}`, basla: 'Comece sua sequência', hap: (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`,
+    sure: (sa, dk) => (sa > 0 ? `${sa} h${dk ? ` ${dk} min` : ''}` : `${dk} min`), kalanEtiket: 'Tempo até o próximo sudoku', yeniBulmacaya: 'Novo sudoku em',
+    kartUst: 'Sudoku do dia', kartSlogan: 'Um sudoku novo todo dia.', kartDugme: 'Resolver agora ›',
+  },
   siralama: {
     donem: { gun: 'Hoje', hafta: 'Esta semana', tum: 'Geral' }, haftaOnce: 'Ninguém resolveu ainda hoje. Seja o primeiro. Enquanto isso, veja ', haftaEniyi: 'os melhores da semana', donemEtiket: 'Período', sen: ' (você)',
     bulmaca: (n) => `${n} sudokus`, kimseYok: 'Ninguém resolveu ainda hoje. Seja o primeiro.', sonucYok: 'Ainda não há resultados.',
@@ -56,6 +61,7 @@ export const PT: Arayuz = {
   },
   sss: { baslik: 'Perguntas frequentes.', alt: 'O essencial para começar a jogar e resolver melhor.', diger: (n) => `Mais perguntas (${n})`, dahaAz: 'Mostrar menos', iletisim: 'Contato', nasil: 'Como jogar sudoku' },
   pdf: {
+    bugunSet: '8 sudokus · 2 páginas', kisaIndir: 'Baixar',
     seviye: 'Nível', boyut: 'Tamanho', buyuk: 'Grande 9×9', adet: 'Quantidade de sudokus', indir: 'Baixar PDF', baska: 'Outros sudokus',
     basladi: 'Download iniciado.', a4: 'Feito para papel A4. As respostas estão na última página.',
   },

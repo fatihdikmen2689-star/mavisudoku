@@ -45,6 +45,11 @@ export const EN: Arayuz = {
     ac: (v) => `This needs an advanced technique. Here is the cell for you: **${v}**`,
   },
   canli: { seri: 'Streak', gun: (n) => `${n} ${n === 1 ? 'day' : 'days'}`, puan: 'Score', enIyi: 'Best', sonYedi: 'Last seven days' },
+  gunlukBas: {
+    bugunTamam: 'Done for today', bugunCoz: 'Solve today', cozOlsun: (n) => `Solve today to make it ${n}`, seri: (n) => `${n}-day streak`, basla: 'Start a streak', hap: (n) => `${n} ${n === 1 ? 'day' : 'days'}`,
+    sure: (sa, dk) => (sa > 0 ? `${sa} h${dk ? ` ${dk} min` : ''}` : `${dk} min`), kalanEtiket: 'Time until the next puzzle', yeniBulmacaya: 'Next puzzle in',
+    kartUst: 'Daily sudoku', kartSlogan: 'A new puzzle every day.', kartDugme: 'Solve now ›',
+  },
   siralama: {
     donem: { gun: 'Today', hafta: 'This week', tum: 'All time' }, haftaOnce: 'Nobody has solved it yet today. Be the first. Until then, here are ', haftaEniyi: 'this week’s best', donemEtiket: 'Period', sen: ' (you)',
     bulmaca: (n) => `${n} puzzles`, kimseYok: 'Nobody has solved it yet today. Be the first.', sonucYok: 'No results yet.',
@@ -56,6 +61,7 @@ export const EN: Arayuz = {
   },
   sss: { baslik: 'Frequently asked questions.', alt: 'The essentials to start playing and solve better.', diger: (n) => `More questions (${n})`, dahaAz: 'Show less', iletisim: 'Contact', nasil: 'How to play sudoku' },
   pdf: {
+    bugunSet: '8 puzzles · 2 pages', kisaIndir: 'Download',
     seviye: 'Level', boyut: 'Size', buyuk: 'Large 9×9', adet: 'Number of puzzles', indir: 'Download PDF', baska: 'Other puzzles',
     basladi: 'Download started.', a4: 'Made for A4 and US Letter paper. Answers are on the last page.',
   },
