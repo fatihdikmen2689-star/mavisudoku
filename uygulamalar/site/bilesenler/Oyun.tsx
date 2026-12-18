@@ -295,15 +295,17 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
     <div className="bilgi-satir">
       <span className="bilgi-hata"><svg className="bilgi-simge" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.1 10 17 10 17Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg><em>Hata</em> <b>{hataMetni}</b></span>
       <span className="bilgi-puan"><em>Puan</em> <b>{puan}</b></span>
-      <span className="bilgi-sure"><em className="bilgi-seviye">{SEVIYE[seviye].ad} ·</em><em className="bilgi-sure-ad">Süre</em> <b aria-live="off">{sureMetni(sure)}</b>
-        {!bitti && (
-          <button type="button" className="durdur" onClick={() => setDuraklat((x) => !x)} aria-label={duraklat ? 'Devam et' : 'Duraklat'}>
-            {duraklat
-              ? <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5l8 5-8 5z" fill="currentColor" /></svg>
-              : <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5v10M13 5v10" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>}
-          </button>
-        )}
-      </span>
+      {bitti ? (
+        <span className="bilgi-sure"><em className="bilgi-seviye">{SEVIYE[seviye].ad} ·</em><em className="bilgi-sure-ad">Süre</em> <b aria-live="off">{sureMetni(sure)}</b></span>
+      ) : (
+        /* Süre kutusunun tamamı duraklat düğmesi: mavi zemin, beyaz simge ve süre */
+        <button type="button" className="bilgi-sure durdur-kutu" onClick={() => setDuraklat((x) => !x)} aria-label={duraklat ? 'Devam et' : 'Duraklat'} aria-pressed={duraklat}>
+          {duraklat
+            ? <svg className="durdur-simge" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor" /></svg>
+            : <svg className="durdur-simge" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>}
+          <em className="bilgi-seviye">{SEVIYE[seviye].ad} ·</em><em className="bilgi-sure-ad">Süre</em> <b aria-live="off">{sureMetni(sure)}</b>
+        </button>
+      )}
     </div>
   );
 

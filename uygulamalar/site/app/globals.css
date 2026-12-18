@@ -315,6 +315,12 @@ p { margin: 0; }
 .durdur { margin-left: 8px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--gri); color: var(--ikincil); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
 .durdur svg { width: 14px; height: 14px; }
 .durdur:hover { background: #E8E8ED; color: var(--metin); }
+/* Oyun ekranı: süre kutusu = duraklat düğmesi (mavi) */
+.durdur-kutu { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--mavi); color: #fff; font: inherit; font-size: 15px; cursor: pointer; transition: background .2s; -webkit-tap-highlight-color: transparent; }
+.durdur-kutu:hover { background: var(--mavi-koyu); }
+.durdur-kutu:focus-visible { outline: 2px solid var(--mavi); outline-offset: 2px; }
+.bilgi-satir .durdur-kutu em, .bilgi-satir .durdur-kutu b { color: #fff; }
+.durdur-simge { width: 14px; height: 14px; flex: 0 0 14px; }
 .tahta { --n: 9; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(var(--n), minmax(0, 1fr)); width: 100%; aspect-ratio: 1; border: 2px solid var(--metin); border-radius: 12px; overflow: hidden; background: #fff; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .hucre { position: relative; border: 0; border-right: 1px solid var(--cizgi-koyu); border-bottom: 1px solid var(--cizgi-koyu); background: #fff; padding: 0; display: flex; align-items: center; justify-content: center; font-size: clamp(19px, 5.4vw, 29px); font-weight: 400; color: var(--metin); cursor: pointer; transition: background .15s; -webkit-tap-highlight-color: transparent; }
 .tahta[data-n='6'] .hucre { font-size: clamp(22px, 6.6vw, 34px); }
@@ -399,6 +405,9 @@ p { margin: 0; }
   .bilgi-puan em { display: inline; }
   .bilgi-simge { display: block; width: 18px; height: 18px; color: var(--ikincil); }
   .bilgi-satir b { margin-left: 2px; }
+  .bilgi-satir > .durdur-kutu { height: 40px; padding: 0 14px; gap: 6px; justify-content: center; background: var(--mavi); }
+  .bilgi-satir .durdur-kutu .bilgi-seviye { color: #fff; }
+  .durdur-simge { margin-right: 2px; }
   .hucre { font-size: clamp(22px, 7vw, 34px); }
   .tahta[data-n='6'] .hucre { font-size: clamp(26px, 9vw, 40px); }
   .tahta[data-n='4'] .hucre { font-size: clamp(30px, 11vw, 48px); }
