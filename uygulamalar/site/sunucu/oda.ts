@@ -346,10 +346,13 @@ export async function mesajGonder(kod: string, oyuncu: string, ham: string): Pro
   if (!oda) return 'Oda bulunamadı.';
   const [uye] = await vt.sorgu('SELECT 1 FROM y_oda_uye WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu]);
   if (!uye) return 'Yazmak için odada olmalısın.';
+  const [sus] = await vt.sorgu('SELECT 1 FROM y_oyuncu WHERE id = $1 AND susturma > now()', [oyuncu]);
+  if (sus) return 'Sohbette yazman bir süreliğine kapatıldı. Oynamaya devam edebilirsin.';
   const metin = ham.replace(/\s+/g, ' ').trim().slice(0, MESAJ_UZUNLUK);
   if (!metin) return null;
   if (sohbetModu(oda) === 'hazir' && !(HAZIR_MESAJLAR as readonly string[]).includes(metin)) return 'Bu odada yalnızca hazır mesajlar gönderilebilir.';
   const f = filtrele(metin);
+  if (f !== 'temiz') await vt.sorgu('INSERT INTO y_filtre (kod, oyuncu_id, tur) VALUES ($1,$2,$3)', [kod, oyuncu, f]).catch(() => {});
   if (f === 'iletisim') return 'Güvenliğin için bağlantı, telefon numarası ya da e-posta paylaşılamaz.';
   if (f !== 'temiz') return 'Bu mesaj gönderilemedi. Lütfen nazik ol.';
   // Bitiren (ya da bırakan) oyuncu, başkaları hâlâ çözerken sayı ya da yer tarif edemez; hazır mesajlar serbest

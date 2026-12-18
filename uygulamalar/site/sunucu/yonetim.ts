@@ -1,14 +1,19 @@
 /**
- * Yönetim paneli: YONETIM_SIFRESI ortam değişkeniyle giriş. Oturum, şifreden türetilen anahtarla imzalı bir çerezdir
- * (şifre değişince bütün oturumlar düşer). Çok sayıda yanlış denemede IP kısa süre kilitlenir.
+ * Yönetim paneli girişi iki yoldan olur:
+ * - Ortak şifre (YONETIM_SIFRESI): Sahip olarak girer. Oturum, şifreden türetilen anahtarla imzalı çerezdir (şifre değişince düşer).
+ * - Kişisel hesap: Sahip'in eklediği yönetici, davet bağlantısıyla kendi şifresini koyar; rolü (Yönetici, Moderatör, İzleyici) yetkisini belirler.
+ * Her yazma işlemi yetki denetiminden geçer ve işlem kaydına yazılır. Çok sayıda yanlış denemede IP kısa süre kilitlenir.
  */
 import { cookies, headers } from 'next/headers';
-import { HATA_TURLERI } from '../lib/hata.ts';
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { veritabani } from './db.ts';
 import { gunAnahtari } from '../lib/tarih.ts';
+import { SEVIYE, seviyeMi } from '../lib/seviye.ts';
 import { UNVANLAR, siraRozeti } from '../lib/unvan.ts';
 import { SIKAYET_NEDENLERI } from './arkadas.ts';
+import { HATA_TURLERI } from '../lib/hata.ts';
+import { sifreOzetle, sifreDogru } from './hesap.ts';
+import { YETKILER, ROL_AD, rolMu, type Rol, type Yetki } from '../lib/yonetim-rol.ts';
 
 export const YONETIM_CEREZ = 'ms_yonetim';
 const SURE_SN = 12 * 3600;
@@ -17,32 +22,94 @@ export const yonetimAcik = () => sifre().length >= 10;
 
 const imza = (veri: string) => createHmac('sha256', 'ms-yonetim:' + sifre()).update(veri).digest('base64url');
 const esit = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
+const ozet = (t: string) => createHash('sha256').update(t).digest('base64url');
 
-export async function yoneticiMi(): Promise<boolean> {
-  if (!yonetimAcik()) return false;
+export interface Yonetici { id: number | null; ad: string; rol: Rol; ortak: boolean }
+export const yetkili = (y: Yonetici | null, yetki: Yetki) => !!y && YETKILER.find((x) => x.id === yetki)!.roller.includes(y.rol);
+
+/** Giriş yapmış yönetici (yoksa null) */
+export async function yoneticiAl(): Promise<Yonetici | null> {
   const c = (await cookies()).get(YONETIM_CEREZ)?.value;
-  if (!c) return false;
+  if (!c) return null;
+  if (c.startsWith('k.')) {
+    const vt = await veritabani();
+    const [y] = await vt.sorgu<{ id: number; ad: string; rol: string }>(
+      'SELECT y.id, y.ad, y.rol FROM y_yonetim_oturum o JOIN y_yonetici y ON y.id = o.yonetici_id WHERE o.ozet = $1 AND o.bitis > now() AND y.sifre_ozet IS NOT NULL', [ozet(c.slice(2))]);
+    return y && rolMu(y.rol) ? { id: Number(y.id), ad: y.ad, rol: y.rol, ortak: false } : null;
+  }
+  if (!yonetimAcik()) return null;
   const [bitis, im] = c.split('.');
-  return !!bitis && !!im && Number(bitis) > Date.now() / 1000 && esit(im, imza(bitis));
+  return bitis && im && Number(bitis) > Date.now() / 1000 && esit(im, imza(bitis)) ? { id: null, ad: 'Sahip', rol: 'sahip', ortak: true } : null;
+}
+export async function yoneticiMi(): Promise<boolean> { return !!(await yoneticiAl()); }
+
+const cerezYaz = async (deger: string) =>
+  (await cookies()).set(YONETIM_CEREZ, deger, { httpOnly: true, sameSite: 'strict', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: SURE_SN });
+
+async function kisiselOturum(id: number) {
+  const vt = await veritabani();
+  const t = randomBytes(24).toString('base64url');
+  await vt.sorgu(`INSERT INTO y_yonetim_oturum (ozet, yonetici_id, bitis) VALUES ($1, $2, now() + interval '${SURE_SN} seconds')`, [ozet(t), id]);
+  await vt.sorgu('UPDATE y_yonetici SET son_giris = now() WHERE id = $1', [id]);
+  await cerezYaz('k.' + t);
 }
 
 const denemeler = new Map<string, { n: number; ilk: number }>();
-export async function yonetimGiris(girilen: string): Promise<string | null> {
-  if (!yonetimAcik()) return 'Yönetim paneli kapalı: YONETIM_SIFRESI ayarlanmamış.';
+export async function yonetimGiris(adHam: string, girilen: string): Promise<string | null> {
   const ip = (await headers()).get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'yerel';
   const d = denemeler.get(ip);
   if (d && Date.now() - d.ilk < 15 * 60_000 && d.n >= 8) return 'Çok fazla deneme. 15 dakika sonra tekrar dene.';
-  if (!esit(createHmac('sha256', 'k').update(girilen).digest('hex'), createHmac('sha256', 'k').update(sifre()).digest('hex'))) {
-    denemeler.set(ip, d && Date.now() - d.ilk < 15 * 60_000 ? { n: d.n + 1, ilk: d.ilk } : { n: 1, ilk: Date.now() });
-    return 'Şifre yanlış.';
+  const yanlis = (m: string) => { denemeler.set(ip, d && Date.now() - d.ilk < 15 * 60_000 ? { n: d.n + 1, ilk: d.ilk } : { n: 1, ilk: Date.now() }); return m; };
+  const ad = adHam.trim();
+  if (!ad) {
+    if (!yonetimAcik()) return 'Ortak şifre kapalı: YONETIM_SIFRESI ayarlanmamış. Kullanıcı adınla gir.';
+    if (!esit(createHmac('sha256', 'k').update(girilen).digest('hex'), createHmac('sha256', 'k').update(sifre()).digest('hex'))) return yanlis('Şifre yanlış.');
+    denemeler.delete(ip);
+    const bitis = String(Math.floor(Date.now() / 1000) + SURE_SN);
+    await cerezYaz(`${bitis}.${imza(bitis)}`);
+    return null;
   }
+  const vt = await veritabani();
+  const [y] = await vt.sorgu<{ id: number; sifre_ozet: string | null }>('SELECT id, sifre_ozet FROM y_yonetici WHERE lower(ad) = lower($1)', [ad]);
+  if (!y || !(await sifreDogru(girilen, y.sifre_ozet))) return yanlis('Kullanıcı adı ya da şifre yanlış.');
   denemeler.delete(ip);
-  const bitis = String(Math.floor(Date.now() / 1000) + SURE_SN);
-  (await cookies()).set(YONETIM_CEREZ, `${bitis}.${imza(bitis)}`, { httpOnly: true, sameSite: 'strict', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: SURE_SN });
+  await kisiselOturum(Number(y.id));
+  await kayitYaz({ id: Number(y.id), ad, rol: 'izleyici', ortak: false }, 'giris', null, null, true);
   return null;
 }
 
-export async function yonetimCikis() { (await cookies()).delete(YONETIM_CEREZ); }
+export async function yonetimCikis() {
+  const c = (await cookies()).get(YONETIM_CEREZ)?.value;
+  if (c?.startsWith('k.')) await (await veritabani()).sorgu('DELETE FROM y_yonetim_oturum WHERE ozet = $1', [ozet(c.slice(2))]);
+  (await cookies()).delete(YONETIM_CEREZ);
+}
+
+/** Davet bağlantısıyla şifre belirleme */
+export async function davetBilgi(jeton: string): Promise<{ ad: string; rol: Rol } | null> {
+  if (!jeton) return null;
+  const [y] = await (await veritabani()).sorgu<{ ad: string; rol: string }>('SELECT ad, rol FROM y_yonetici WHERE davet_ozet = $1 AND davet_bitis > now()', [ozet(jeton)]);
+  return y && rolMu(y.rol) ? { ad: y.ad, rol: y.rol } : null;
+}
+export async function davetKabul(jeton: string, yeniSifre: string): Promise<string | null> {
+  if (typeof yeniSifre !== 'string' || yeniSifre.length < 10) return 'Şifre en az 10 karakter olmalı.';
+  if (yeniSifre.length > 200) return 'Şifre çok uzun.';
+  const vt = await veritabani();
+  const [y] = await vt.sorgu<{ id: number; ad: string; rol: string }>(
+    'UPDATE y_yonetici SET sifre_ozet = $2, davet_ozet = NULL, davet_bitis = NULL WHERE davet_ozet = $1 AND davet_bitis > now() RETURNING id, ad, rol', [ozet(jeton), await sifreOzetle(yeniSifre)]);
+  if (!y || !rolMu(y.rol)) return 'Bu davet bağlantısı geçersiz ya da süresi dolmuş. Panel sahibinden yeni bağlantı iste.';
+  await vt.sorgu('DELETE FROM y_yonetim_oturum WHERE yonetici_id = $1', [y.id]);
+  await kisiselOturum(Number(y.id));
+  await kayitYaz({ id: Number(y.id), ad: y.ad, rol: y.rol, ortak: false }, 'davetKabul', null, 'şifresini belirledi', true);
+  return null;
+}
+
+/** İşlem kaydı */
+export async function kayitYaz(y: Yonetici, islem: string, hedef: string | null, ayrinti: string | null, rolOku = false) {
+  const vt = await veritabani();
+  let rol: string = y.rol;
+  if (rolOku && y.id) rol = (await vt.sorgu<{ rol: string }>('SELECT rol FROM y_yonetici WHERE id = $1', [y.id]))[0]?.rol ?? rol;
+  await vt.sorgu('INSERT INTO y_yonetim_kayit (kim, rol, islem, hedef, ayrinti) VALUES ($1,$2,$3,$4,$5)', [y.ad, rol, islem, hedef, ayrinti]);
+}
 
 const gunEksi = (n: number) => gunAnahtari(new Date(Date.now() - n * 86_400_000));
 const N = (x: unknown) => Number(x ?? 0);
@@ -163,10 +230,10 @@ export async function toplulukVerisi(): Promise<Topluluk> {
     (SELECT count(*) FROM y_arkadas WHERE zaman > now() - interval '1 day') AS istek24,
     (SELECT count(*) FROM y_engel) AS engel,
     (SELECT count(*) FROM y_sikayet WHERE kapandi IS NULL) AS sikayet_acik,
-    (SELECT count(*) FROM y_sikayet WHERE zaman > now() - interval '7 days') AS sikayet7,
     (SELECT count(*) FROM y_hata WHERE kapandi IS NULL) AS hata_acik,
     (SELECT count(*) FROM y_hata WHERE zaman > now() - interval '7 days') AS hata7,
     (SELECT count(*) FROM y_hata WHERE kapandi > date_trunc('month', now())) AS hata_kapanan_ay,
+    (SELECT count(*) FROM y_sikayet WHERE zaman > now() - interval '7 days') AS sikayet7,
     (SELECT count(*) FROM y_bildirim WHERE tur = 'davet' AND zaman > now() - interval '1 day') AS davet24,
     (SELECT count(*) FROM y_sonuc WHERE yarim AND olusturma > now() - interval '7 days') AS yarim7,
     (SELECT count(*) FROM y_oda WHERE eslesme AND olusturma > now() - interval '1 day') AS eslesme24`);
@@ -219,20 +286,246 @@ export async function toplulukVerisi(): Promise<Topluluk> {
   return { ozet, sikayetler, hatalar, unvanlar, rozetler, siralama, canli, enCokArkadas };
 }
 
-/** Moderasyon işlemleri */
-export async function yonetimIslem(islem: string, g: Record<string, unknown>): Promise<string | null> {
+/* ---------- Oyuncular ---------- */
+export type OyuncuFiltre = 'tumu' | 'cevrimici' | 'google' | 'yeni' | 'susturulmus' | 'sikayetli';
+export interface OyuncuSatir { id: string; rumuz: string; hesap: 'google' | 'eposta' | 'misafir'; durum: 'oyunda' | 'cevrimici' | 'cevrimdisi'; olusturma: string; son: string; cozulen: number; puan: number; arkadas: number; sikayet: number; susturma: string | null }
+const OYUNCU_SEC = `o.id, o.rumuz, o.google_sub IS NOT NULL AS google, o.eposta IS NOT NULL AS eposta, o.olusturma, o.son_gorulme, o.susturma,
+  (SELECT count(*) FROM y_sonuc s WHERE s.oyuncu_id = o.id) AS cozulen, (SELECT coalesce(sum(s.puan), 0) FROM y_sonuc s WHERE s.oyuncu_id = o.id) AS puan,
+  CASE WHEN o.oyunda > now() - interval '3 minutes' THEN 'oyunda' WHEN o.aktif > now() - interval '3 minutes' THEN 'cevrimici' ELSE 'cevrimdisi' END AS durum,
+  (SELECT count(*) FROM y_arkadas a WHERE a.durum = 'kabul' AND (a.a = o.id OR a.b = o.id)) AS arkadas,
+  (SELECT count(*) FROM y_sikayet k WHERE k.hedef = o.id AND k.kapandi IS NULL) AS sikayet`;
+const oyuncuSatir = (x: Record<string, unknown>): OyuncuSatir => ({
+  id: String(x.id), rumuz: String(x.rumuz), hesap: x.google ? 'google' : x.eposta ? 'eposta' : 'misafir', durum: String(x.durum) as OyuncuSatir['durum'],
+  olusturma: new Date(String(x.olusturma)).toISOString(), son: new Date(String(x.son_gorulme)).toISOString(), cozulen: N(x.cozulen), puan: N(x.puan),
+  arkadas: N(x.arkadas), sikayet: N(x.sikayet), susturma: x.susturma && new Date(String(x.susturma)) > new Date() ? new Date(String(x.susturma)).toISOString() : null });
+
+export const SAYFA_BOY = 25;
+export async function oyuncuListesi(filtre: OyuncuFiltre, arama: string, sayfa: number): Promise<{ satirlar: OyuncuSatir[]; toplam: number; tum: number; yeni7: number }> {
   const vt = await veritabani();
-  if (islem === 'sonucSil') { await vt.sorgu('DELETE FROM y_sonuc WHERE id = $1', [Number(g.id)]); return null; }
-  if (islem === 'sikayetKapat') { await vt.sorgu('UPDATE y_sikayet SET kapandi = now() WHERE id = $1 AND kapandi IS NULL', [Number(g.id)]); return null; }
-  if (islem === 'hataKapat') { await vt.sorgu('UPDATE y_hata SET kapandi = now() WHERE id = $1 AND kapandi IS NULL', [Number(g.id)]); return null; }
-  if (islem === 'hataAc') { await vt.sorgu('UPDATE y_hata SET kapandi = NULL WHERE id = $1', [Number(g.id)]); return null; }
-  if (islem === 'sikayetAc') { await vt.sorgu('UPDATE y_sikayet SET kapandi = NULL WHERE id = $1', [Number(g.id)]); return null; }
-  if (islem === 'oyuncuSil') { await vt.sorgu('DELETE FROM y_oyuncu WHERE id = $1', [String(g.id)]); return null; }
+  const kosul: string[] = [], p: (string | number)[] = [];
+  if (arama.trim()) { p.push(`%${arama.trim()}%`); kosul.push(`o.rumuz ILIKE $${p.length}`); }
+  if (filtre === 'cevrimici') kosul.push(`(o.aktif > now() - interval '3 minutes' OR o.oyunda > now() - interval '3 minutes')`);
+  if (filtre === 'google') kosul.push('o.google_sub IS NOT NULL');
+  if (filtre === 'yeni') kosul.push(`o.olusturma > now() - interval '7 days'`);
+  if (filtre === 'susturulmus') kosul.push('o.susturma > now()');
+  if (filtre === 'sikayetli') kosul.push('EXISTS (SELECT 1 FROM y_sikayet k WHERE k.hedef = o.id AND k.kapandi IS NULL)');
+  const w = kosul.length ? 'WHERE ' + kosul.join(' AND ') : '';
+  const [t] = await vt.sorgu<{ n: string }>(`SELECT count(*) AS n FROM y_oyuncu o ${w}`, p);
+  const [g] = await vt.sorgu<{ tum: string; yeni: string }>(`SELECT count(*) AS tum, count(*) FILTER (WHERE olusturma > now() - interval '7 days') AS yeni FROM y_oyuncu`);
+  const sira = filtre === 'yeni' ? 'o.olusturma DESC' : filtre === 'cevrimici' ? 'o.aktif DESC NULLS LAST' : 'puan DESC, o.olusturma DESC';
+  const satirlar = (await vt.sorgu<Record<string, unknown>>(`SELECT * FROM (SELECT ${OYUNCU_SEC}, o.aktif FROM y_oyuncu o ${w}) o ORDER BY ${sira.replace(/o\./g, '')} LIMIT ${SAYFA_BOY} OFFSET ${Math.max(0, sayfa) * SAYFA_BOY}`, p)).map(oyuncuSatir);
+  return { satirlar, toplam: N(t.n), tum: N(g.tum), yeni7: N(g.yeni) };
+}
+
+export interface OyuncuDetay extends OyuncuSatir {
+  sira: number | null; ortHata: number; hizli: number;
+  cozumler: { id: number; seviye: string; sure: number; hata: number; ipucu: number; puan: number; zaman: string; yarim: boolean; hizli: boolean }[];
+  sikayetler: { id: number; neden: string; zaman: string; sikayetci: string | null }[];
+}
+export async function oyuncuDetay(id: string): Promise<OyuncuDetay | null> {
+  const vt = await veritabani();
+  const [x] = await vt.sorgu<Record<string, unknown>>(`SELECT ${OYUNCU_SEC} FROM y_oyuncu o WHERE o.id = $1`, [id]);
+  if (!x) return null;
+  const temel = oyuncuSatir(x);
+  const [ek] = await vt.sorgu<{ hata: string; sira: string | null }>(`SELECT (SELECT avg(hata) FROM y_sonuc WHERE oyuncu_id = $1) AS hata,
+    (SELECT count(*) + 1 FROM (SELECT oyuncu_id, sum(puan) AS p FROM y_sonuc GROUP BY oyuncu_id) t WHERE t.p > (SELECT coalesce(sum(puan), 0) FROM y_sonuc WHERE oyuncu_id = $1)) AS sira`, [id]);
+  // Hızlı: aynı seviyenin ortalama süresinin dörtte birinden kısa çözüm (inceleme için işaret, otomatik bir şey yapılmaz)
+  const cozumler = (await vt.sorgu<Record<string, unknown>>(`SELECT s.id, s.seviye, s.sure, s.hata, s.ipucu, s.puan, s.olusturma, s.yarim,
+      (NOT s.yarim AND s.sure < 0.25 * (SELECT avg(z.sure) FROM y_sonuc z WHERE z.seviye = s.seviye AND NOT z.yarim)) AS hizli
+    FROM y_sonuc s WHERE s.oyuncu_id = $1 ORDER BY s.olusturma DESC LIMIT 15`, [id]))
+    .map((c) => ({ id: N(c.id), seviye: String(c.seviye), sure: N(c.sure), hata: N(c.hata), ipucu: N(c.ipucu), puan: N(c.puan), zaman: new Date(String(c.olusturma)).toISOString(), yarim: !!c.yarim, hizli: !!c.hizli }));
+  const nedenAd = (n: string) => (SIKAYET_NEDENLERI as Record<string, string>)[n] ?? n;
+  const sikayetler = (await vt.sorgu<Record<string, unknown>>(`SELECT k.id, k.neden, k.zaman, s.rumuz AS sikayetci FROM y_sikayet k LEFT JOIN y_oyuncu s ON s.id = k.sikayetci WHERE k.hedef = $1 AND k.kapandi IS NULL ORDER BY k.zaman DESC LIMIT 10`, [id]))
+    .map((k) => ({ id: N(k.id), neden: nedenAd(String(k.neden)), zaman: new Date(String(k.zaman)).toISOString(), sikayetci: k.sikayetci ? String(k.sikayetci) : null }));
+  return { ...temel, ortHata: Math.round(N(ek?.hata) * 10) / 10, sira: temel.cozulen ? N(ek?.sira) : null, hizli: cozumler.filter((c) => c.hizli).length, cozumler, sikayetler };
+}
+
+/* ---------- Odalar ve sohbet ---------- */
+export type OdaFiltre = 'acik' | 'bugun' | 'filtre';
+export interface OdaSatir { kod: string; seviye: string; kapasite: number; eslesme: boolean; uye: number; aktif: number; durum: 'oynaniyor' | 'bekliyor' | 'bitti' | 'kapandi'; filtre: number; olusturma: string; baslangic: string | null }
+const ODA_SEC = `d.kod, d.seviye, d.kapasite, d.eslesme, d.baslangic, d.kapanis, d.olusturma, count(u.oyuncu_id) AS uye,
+  count(u.oyuncu_id) FILTER (WHERE u.son_gorulme > now() - interval '2 minutes' AND u.ayrildi IS NULL) AS aktif,
+  bool_or(u.bitis IS NULL AND u.ayrildi IS NULL) AS suren,
+  (SELECT count(*) FROM y_filtre f WHERE f.kod = d.kod) AS filtre`;
+const odaSatir = (x: Record<string, unknown>): OdaSatir => {
+  const aktif = N(x.aktif);
+  const durum: OdaSatir['durum'] = x.kapanis ? 'bitti' : !x.baslangic ? (aktif ? 'bekliyor' : 'kapandi') : x.suren && aktif ? 'oynaniyor' : 'bitti';
+  return { kod: String(x.kod), seviye: String(x.seviye), kapasite: N(x.kapasite), eslesme: !!x.eslesme, uye: N(x.uye), aktif, durum, filtre: N(x.filtre),
+    olusturma: new Date(String(x.olusturma)).toISOString(), baslangic: x.baslangic ? new Date(String(x.baslangic)).toISOString() : null };
+};
+export async function odaListesi(filtre: OdaFiltre, arama: string): Promise<{ odalar: OdaSatir[]; sayi: Record<OdaFiltre, number>; odadaKisi: number }> {
+  const vt = await veritabani();
+  const kod = arama.trim().toUpperCase();
+  const kosul = kod ? `WHERE d.kod = $1` : filtre === 'filtre' ? 'WHERE EXISTS (SELECT 1 FROM y_filtre f WHERE f.kod = d.kod)' : filtre === 'bugun' ? `WHERE d.olusturma > now() - interval '1 day'` : `WHERE d.kapanis IS NULL AND d.olusturma > now() - interval '3 hours'`;
+  const sahip = filtre === 'acik' && !kod ? `HAVING max(u.son_gorulme) > now() - interval '2 minutes'` : '';
+  const odalar = (await vt.sorgu<Record<string, unknown>>(`SELECT ${ODA_SEC} FROM y_oda d LEFT JOIN y_oda_uye u ON u.kod = d.kod ${kosul} GROUP BY d.kod ${sahip} ORDER BY d.olusturma DESC LIMIT 60`, kod ? [kod] : [])).map(odaSatir);
+  const [s] = await vt.sorgu<Record<string, unknown>>(`SELECT
+    (SELECT count(DISTINCT u.kod) FROM y_oda_uye u JOIN y_oda d ON d.kod = u.kod WHERE d.kapanis IS NULL AND u.son_gorulme > now() - interval '2 minutes') AS acik,
+    (SELECT count(*) FROM y_oda_uye u JOIN y_oda d ON d.kod = u.kod WHERE d.kapanis IS NULL AND u.son_gorulme > now() - interval '2 minutes' AND u.ayrildi IS NULL) AS kisi,
+    (SELECT count(*) FROM y_oda WHERE olusturma > now() - interval '1 day') AS bugun,
+    (SELECT count(DISTINCT kod) FROM y_filtre) AS filtre`);
+  return { odalar, sayi: { acik: N(s.acik), bugun: N(s.bugun), filtre: N(s.filtre) }, odadaKisi: N(s.kisi) };
+}
+
+export interface OdaDetay extends OdaSatir {
+  kuran: string; sohbet: 'serbest' | 'hazir';
+  oyuncular: { id: string; rumuz: string; dolu: number; hata: number; bitti: boolean; ayrildi: boolean; cevrimici: boolean; susturma: string | null }[];
+  akis: { tur: 'mesaj' | 'filtre'; rumuz: string; oyuncuId: string; metin: string; zaman: string }[];
+  filtreKisi: { rumuz: string; sayi: number }[];
+}
+const FILTRE_AD: Record<string, string> = { agir: 'küfür ya da hakaret', hafif: 'kaba söz', iletisim: 'iletişim bilgisi paylaşımı' };
+export async function odaDetay(kod: string): Promise<OdaDetay | null> {
+  const vt = await veritabani();
+  const [x] = await vt.sorgu<Record<string, unknown>>(`SELECT ${ODA_SEC}, (SELECT rumuz FROM y_oyuncu WHERE id = d.sahip) AS kuran FROM y_oda d LEFT JOIN y_oda_uye u ON u.kod = d.kod WHERE d.kod = $1 GROUP BY d.kod`, [kod]);
+  if (!x) return null;
+  const temel = odaSatir(x);
+  const oyuncular = (await vt.sorgu<Record<string, unknown>>(`SELECT o.id, o.rumuz, u.dolu, u.hata, u.bitis IS NOT NULL AS bitti, u.ayrildi IS NOT NULL AS ayrildi,
+      u.son_gorulme > now() - interval '2 minutes' AS cevrimici, CASE WHEN o.susturma > now() THEN o.susturma END AS susturma
+    FROM y_oda_uye u JOIN y_oyuncu o ON o.id = u.oyuncu_id WHERE u.kod = $1 ORDER BY u.katilma`, [kod]))
+    .map((o) => ({ id: String(o.id), rumuz: String(o.rumuz), dolu: N(o.dolu), hata: N(o.hata), bitti: !!o.bitti, ayrildi: !!o.ayrildi, cevrimici: !!o.cevrimici, susturma: o.susturma ? new Date(String(o.susturma)).toISOString() : null }));
+  const mesajlar = (await vt.sorgu<Record<string, unknown>>(`SELECT m.metin, m.zaman, o.rumuz, o.id FROM y_oda_mesaj m JOIN y_oyuncu o ON o.id = m.oyuncu_id WHERE m.kod = $1 ORDER BY m.id DESC LIMIT 150`, [kod]))
+    .map((m) => ({ tur: 'mesaj' as const, rumuz: String(m.rumuz), oyuncuId: String(m.id), metin: String(m.metin), zaman: new Date(String(m.zaman)).toISOString() }));
+  const filtreler = (await vt.sorgu<Record<string, unknown>>(`SELECT f.tur, f.zaman, o.rumuz, o.id FROM y_filtre f JOIN y_oyuncu o ON o.id = f.oyuncu_id WHERE f.kod = $1 ORDER BY f.id DESC LIMIT 50`, [kod]))
+    .map((m) => ({ tur: 'filtre' as const, rumuz: String(m.rumuz), oyuncuId: String(m.id), metin: FILTRE_AD[String(m.tur)] ?? String(m.tur), zaman: new Date(String(m.zaman)).toISOString() }));
+  const akis = [...mesajlar, ...filtreler].sort((a, b) => a.zaman.localeCompare(b.zaman));
+  const sayac = new Map<string, number>();
+  for (const f of filtreler) sayac.set(f.rumuz, (sayac.get(f.rumuz) ?? 0) + 1);
+  const sv = String(x.seviye);
+  const eslesmeVeyaCocuk = !!x.eslesme || (seviyeMi(sv) && SEVIYE[sv].cocuk);
+  return { ...temel, kuran: String(x.kuran ?? ''), sohbet: eslesmeVeyaCocuk ? 'hazir' : 'serbest', oyuncular, akis,
+    filtreKisi: [...sayac].map(([rumuz, sayi]) => ({ rumuz, sayi })).filter((f) => f.sayi >= 2) };
+}
+
+/* ---------- Genel bakış uyarıları ---------- */
+export async function uyariVerisi(): Promise<{ sikayetAcik: number; hataAcik: number; filtre24: number; hizli24: number; filtreOda: string | null }> {
+  const vt = await veritabani();
+  const [u] = await vt.sorgu<Record<string, unknown>>(`SELECT
+    (SELECT count(*) FROM y_sikayet WHERE kapandi IS NULL) AS sikayet,
+    (SELECT count(*) FROM y_hata WHERE kapandi IS NULL) AS hata,
+    (SELECT count(*) FROM y_filtre WHERE zaman > now() - interval '1 day') AS filtre,
+    (SELECT kod FROM y_filtre WHERE zaman > now() - interval '1 day' ORDER BY id DESC LIMIT 1) AS filtre_oda,
+    (SELECT count(*) FROM y_sonuc s WHERE s.olusturma > now() - interval '1 day' AND NOT s.yarim
+       AND s.sure < 0.25 * (SELECT avg(z.sure) FROM y_sonuc z WHERE z.seviye = s.seviye AND NOT z.yarim)) AS hizli`);
+  return { sikayetAcik: N(u.sikayet), hataAcik: N(u.hata), filtre24: N(u.filtre), hizli24: N(u.hizli), filtreOda: u.filtre_oda ? String(u.filtre_oda) : null };
+}
+export async function hizliSonuclar(): Promise<{ id: number; oyuncuId: string; rumuz: string; seviye: string; sure: number; ort: number; zaman: string }[]> {
+  const vt = await veritabani();
+  return (await vt.sorgu<Record<string, unknown>>(`SELECT s.id, s.oyuncu_id, o.rumuz, s.seviye, s.sure, a.ort, s.olusturma FROM y_sonuc s JOIN y_oyuncu o ON o.id = s.oyuncu_id
+      JOIN (SELECT seviye, avg(sure) AS ort FROM y_sonuc WHERE NOT yarim GROUP BY seviye) a ON a.seviye = s.seviye
+      WHERE s.olusturma > now() - interval '7 days' AND NOT s.yarim AND s.sure < 0.25 * a.ort ORDER BY s.olusturma DESC LIMIT 30`))
+    .map((x) => ({ id: N(x.id), oyuncuId: String(x.oyuncu_id), rumuz: String(x.rumuz), seviye: String(x.seviye), sure: N(x.sure), ort: Math.round(N(x.ort)), zaman: new Date(String(x.olusturma)).toISOString() }));
+}
+
+/* ---------- İşlem kaydı ve yöneticiler ---------- */
+export async function kayitListesi(): Promise<{ id: number; zaman: string; kim: string; rol: string; islem: string; hedef: string | null; ayrinti: string | null }[]> {
+  return (await (await veritabani()).sorgu<Record<string, unknown>>('SELECT * FROM y_yonetim_kayit ORDER BY id DESC LIMIT 200'))
+    .map((x) => ({ id: N(x.id), zaman: new Date(String(x.zaman)).toISOString(), kim: String(x.kim), rol: String(x.rol), islem: String(x.islem), hedef: x.hedef ? String(x.hedef) : null, ayrinti: x.ayrinti ? String(x.ayrinti) : null }));
+}
+export async function yoneticiListesi(): Promise<{ id: number; ad: string; rol: Rol; bekliyor: boolean; davetBitti: boolean; olusturma: string; sonGiris: string | null; ekleyen: string | null }[]> {
+  return (await (await veritabani()).sorgu<Record<string, unknown>>('SELECT * FROM y_yonetici ORDER BY id'))
+    .map((x) => ({ id: N(x.id), ad: String(x.ad), rol: (rolMu(x.rol) ? x.rol : 'izleyici') as Rol, bekliyor: !x.sifre_ozet, davetBitti: !x.sifre_ozet && (!x.davet_bitis || new Date(String(x.davet_bitis)) < new Date()),
+      olusturma: new Date(String(x.olusturma)).toISOString(), sonGiris: x.son_giris ? new Date(String(x.son_giris)).toISOString() : null, ekleyen: x.ekleyen ? String(x.ekleyen) : null }));
+}
+
+/* ---------- İşlemler: her biri yetki denetiminden geçer ve kayda yazılır ---------- */
+const ISLEM_YETKI: Record<string, Yetki> = {
+  sonucSil: 'sonuc', sikayetKapat: 'sikayet', sikayetAc: 'sikayet', hataKapat: 'sikayet', hataAc: 'sikayet', rumuz: 'rumuz', sustur: 'sustur', susturKaldir: 'sustur',
+  odaKapat: 'oda', oyuncuSil: 'hesapSil', yoneticiEkle: 'yoneticiler', yoneticiRol: 'yoneticiler', yoneticiDavet: 'yoneticiler', yoneticiKaldir: 'yoneticiler',
+};
+const SUSTUR_SURE: Record<string, [string, string]> = { '24s': ["interval '1 day'", '24 saat'], '7g': ["interval '7 days'", '7 gün'], 'suresiz': ["interval '100 years'", 'süresiz'] };
+const rumuzAl = async (id: string) => (await (await veritabani()).sorgu<{ rumuz: string }>('SELECT rumuz FROM y_oyuncu WHERE id = $1', [id]))[0]?.rumuz ?? null;
+
+export async function yonetimIslem(y: Yonetici, islem: string, g: Record<string, unknown>): Promise<{ hata?: string; baglanti?: string }> {
+  const yetki = ISLEM_YETKI[islem];
+  if (!yetki) return { hata: 'Bilinmeyen işlem.' };
+  if (!yetkili(y, yetki)) return { hata: `Bu işlem için yetkin yok (${ROL_AD[y.rol]}).` };
+  const vt = await veritabani();
+  const id = String(g.id ?? '');
+
+  if (islem === 'sonucSil') {
+    const [s] = await vt.sorgu<{ rumuz: string; seviye: string; sure: number }>('DELETE FROM y_sonuc s USING y_oyuncu o WHERE s.id = $1 AND o.id = s.oyuncu_id RETURNING o.rumuz, s.seviye, s.sure', [Number(id)]);
+    if (s) await kayitYaz(y, 'Sonucu sıralamadan çıkardı', s.rumuz, `${s.seviye}, ${Math.floor(N(s.sure) / 60)} dk ${N(s.sure) % 60} sn`);
+    return {};
+  }
+  if (islem === 'hataKapat' || islem === 'hataAc') {
+    const [h] = await vt.sorgu<{ tur: string }>(`UPDATE y_hata SET kapandi = ${islem === 'hataKapat' ? 'now()' : 'NULL'} WHERE id = $1 ${islem === 'hataKapat' ? 'AND kapandi IS NULL' : ''} RETURNING tur`, [Number(id)]);
+    if (h) await kayitYaz(y, islem === 'hataKapat' ? 'Hata bildirimini kapattı' : 'Hata bildirimini yeniden açtı', `#${Number(id)}`, (HATA_TURLERI as Record<string, string>)[h.tur] ?? h.tur);
+    return {};
+  }
+  if (islem === 'sikayetKapat' || islem === 'sikayetAc') {
+    const [k] = await vt.sorgu<{ rumuz: string }>(`UPDATE y_sikayet k SET kapandi = ${islem === 'sikayetKapat' ? 'now()' : 'NULL'} FROM y_oyuncu o WHERE k.id = $1 AND o.id = k.hedef RETURNING o.rumuz`, [Number(id)]);
+    if (k) await kayitYaz(y, islem === 'sikayetKapat' ? 'Şikâyeti kapattı' : 'Şikâyeti yeniden açtı', k.rumuz, null);
+    return {};
+  }
   if (islem === 'rumuz') {
     const r = String(g.rumuz ?? '').trim();
-    if (!/^[\p{L}\p{N}_.-]{3,20}$/u.test(r)) return 'Rumuz 3–20 karakter olmalı.';
-    const x = await vt.sorgu('UPDATE y_oyuncu SET rumuz = $2 WHERE id = $1 AND NOT EXISTS (SELECT 1 FROM y_oyuncu WHERE lower(rumuz) = lower($2) AND id <> $1) RETURNING id', [String(g.id), r]);
-    return x.length ? null : 'Bu rumuz alınmış.';
+    if (!/^[\p{L}\p{N}_.-]{3,20}$/u.test(r)) return { hata: 'Rumuz 3–20 karakter olmalı (harf, rakam, _ . -).' };
+    const eski = await rumuzAl(id);
+    const x = await vt.sorgu('UPDATE y_oyuncu SET rumuz = $2 WHERE id = $1 AND NOT EXISTS (SELECT 1 FROM y_oyuncu WHERE lower(rumuz) = lower($2) AND id <> $1) RETURNING id', [id, r]);
+    if (!x.length) return { hata: 'Bu rumuz alınmış.' };
+    await kayitYaz(y, 'Rumuzu değiştirdi', r, `eski ad: ${eski}`);
+    return {};
   }
-  return 'Bilinmeyen işlem.';
+  if (islem === 'sustur') {
+    const sure = SUSTUR_SURE[String(g.sure)];
+    if (!sure) return { hata: 'Süre seç.' };
+    const x = await vt.sorgu<{ rumuz: string }>(`UPDATE y_oyuncu SET susturma = now() + ${sure[0]} WHERE id = $1 RETURNING rumuz`, [id]);
+    if (x[0]) await kayitYaz(y, 'Sohbette susturdu', x[0].rumuz, sure[1]);
+    return {};
+  }
+  if (islem === 'susturKaldir') {
+    const x = await vt.sorgu<{ rumuz: string }>('UPDATE y_oyuncu SET susturma = NULL WHERE id = $1 RETURNING rumuz', [id]);
+    if (x[0]) await kayitYaz(y, 'Susturmayı kaldırdı', x[0].rumuz, null);
+    return {};
+  }
+  if (islem === 'odaKapat') {
+    const x = await vt.sorgu<{ kod: string }>('UPDATE y_oda SET kapanis = now() WHERE kod = $1 AND kapanis IS NULL RETURNING kod', [id.toUpperCase()]);
+    if (x[0]) await kayitYaz(y, 'Odayı kapattı', x[0].kod, null);
+    return {};
+  }
+  if (islem === 'oyuncuSil') {
+    const rumuz = await rumuzAl(id);
+    if (!rumuz) return {};
+    if (String(g.onay ?? '').trim() !== rumuz) return { hata: 'Onay için oyuncunun rumuzunu aynen yazmalısın.' };
+    await vt.sorgu('DELETE FROM y_oyuncu WHERE id = $1', [id]);
+    await kayitYaz(y, 'Oyuncu hesabını sildi', rumuz, null);
+    return {};
+  }
+
+  // Yöneticiler (yalnızca Sahip). Sahip rolü verilmez: Sahip ortak şifreyle girer.
+  const rol = String(g.rol ?? '');
+  const rolUygun = rolMu(rol) && rol !== 'sahip';
+  const davetUret = async (yid: number) => {
+    const t = randomBytes(24).toString('base64url');
+    await vt.sorgu(`UPDATE y_yonetici SET davet_ozet = $2, davet_bitis = now() + interval '7 days' WHERE id = $1`, [yid, ozet(t)]);
+    return `/yonetim/davet?t=${t}`;
+  };
+  if (islem === 'yoneticiEkle') {
+    const ad = String(g.ad ?? '').trim();
+    if (!/^[\p{L}\p{N}_.-]{3,30}$/u.test(ad)) return { hata: 'Kullanıcı adı 3–30 karakter olmalı (harf, rakam, _ . -).' };
+    if (!rolUygun) return { hata: 'Rol seç.' };
+    const x = await vt.sorgu<{ id: number }>('INSERT INTO y_yonetici (ad, rol, ekleyen) SELECT $1, $2, $3 WHERE NOT EXISTS (SELECT 1 FROM y_yonetici WHERE lower(ad) = lower($1)) RETURNING id', [ad, rol, y.ad]);
+    if (!x[0]) return { hata: 'Bu kullanıcı adı zaten var.' };
+    await kayitYaz(y, 'Yönetici ekledi', ad, ROL_AD[rol as Rol]);
+    return { baglanti: await davetUret(Number(x[0].id)) };
+  }
+  const [hedef] = await vt.sorgu<{ id: number; ad: string; rol: string }>('SELECT id, ad, rol FROM y_yonetici WHERE id = $1', [Number(id)]);
+  if (!hedef) return { hata: 'Yönetici bulunamadı.' };
+  if (islem === 'yoneticiRol') {
+    if (!rolUygun) return { hata: 'Geçersiz rol.' };
+    await vt.sorgu('UPDATE y_yonetici SET rol = $2 WHERE id = $1', [hedef.id, rol]);
+    await kayitYaz(y, 'Rolünü değiştirdi', hedef.ad, `${rolMu(hedef.rol) ? ROL_AD[hedef.rol] : hedef.rol} → ${ROL_AD[rol as Rol]}`);
+    return {};
+  }
+  if (islem === 'yoneticiDavet') {
+    await vt.sorgu('DELETE FROM y_yonetim_oturum WHERE yonetici_id = $1', [hedef.id]);
+    await kayitYaz(y, 'Yeni giriş bağlantısı oluşturdu', hedef.ad, null);
+    return { baglanti: await davetUret(hedef.id) };
+  }
+  if (islem === 'yoneticiKaldir') {
+    await vt.sorgu('DELETE FROM y_yonetici WHERE id = $1', [hedef.id]);
+    await kayitYaz(y, 'Yöneticiyi kaldırdı', hedef.ad, null);
+    return {};
+  }
+  return { hata: 'Bilinmeyen işlem.' };
 }

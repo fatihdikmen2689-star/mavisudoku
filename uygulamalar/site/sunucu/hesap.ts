@@ -13,12 +13,12 @@ const scrypt = promisify(scryptCb) as (s: string, t: Buffer, n: number) => Promi
 const EPOSTA = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 export const epostaDuzelt = (e: string) => String(e ?? '').trim().toLocaleLowerCase('tr').replace(/ı/g, 'i');
 
-async function sifreOzetle(sifre: string): Promise<string> {
+export async function sifreOzetle(sifre: string): Promise<string> {
   const tuz = randomBytes(16);
   const h = await scrypt(sifre, tuz, 64);
   return `s1$${tuz.toString('base64')}$${h.toString('base64')}`;
 }
-async function sifreDogru(sifre: string, kayit: string | null): Promise<boolean> {
+export async function sifreDogru(sifre: string, kayit: string | null): Promise<boolean> {
   if (!kayit) return false;
   const [, tuz, h] = kayit.split('$');
   if (!tuz || !h) return false;
