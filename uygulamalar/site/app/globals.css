@@ -2342,7 +2342,8 @@ body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
 .oda-sira-satir.ben .oda-sira-cubuk i { background: var(--mavi); }
 .oda-sira-sag { display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: 15px; font-weight: 600; color: var(--metin); white-space: nowrap; }
 .oda-sira-satir:has(.oda-sira-cubuk) .oda-sira-sag { grid-column: 5; }
-.oda-sira-satir:not(:has(.oda-sira-cubuk)) .oda-sira-sag { grid-column: 4 / 6; }
+.oda-sira-satir:not(:has(.oda-sira-cubuk)) { grid-template-columns: 22px 44px minmax(0, 1fr) auto; }
+.oda-sira-satir:not(:has(.oda-sira-cubuk)) .oda-sira-sag { grid-column: 4; }
 .oda-unvan { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 11.5px; font-weight: 600; color: #fff; white-space: nowrap; }
 .oda-unvan.acik { background: #E5E5EA; color: #3A3A3C; }
 .oda-sampiyon { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--cizgi); background: #fff; font-size: 11.5px; font-weight: 600; color: var(--metin); white-space: nowrap; }
