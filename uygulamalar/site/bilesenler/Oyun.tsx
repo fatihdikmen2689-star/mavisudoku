@@ -8,6 +8,7 @@ import { odulluReklamGoster } from '../lib/odullu.ts';
 import { SEVIYE, rastgeleNo, oynaYolu } from '../lib/seviye.ts';
 import { sureMetni } from '../lib/tarih.ts';
 import { kayitOku, kayitYaz, cozulduKaydet, istatistikOku, type OyunKaydi } from '../lib/kayit.ts';
+import { MisafirUyarisi } from './MisafirUyarisi.tsx';
 
 export interface OyunProps {
   kimlik: string;
@@ -425,6 +426,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
         {sunucu?.sira && <p style={{ margin: '-6px 0 10px', fontSize: 17 }}><b>{sunucu.sira}.</b> sıradasın · {sunucu.toplam} kişi · <Link href="/sudoku-siralamasi">{sunucu.rumuz}</Link></p>}
         {sunucu?.kazanim?.yeniler.length ? <Kutlama yeniler={sunucu.kazanim.yeniler} /> : null}
         <p className="kucuk" style={{ marginBottom: 18 }}>{hata} hata · {ipucu} ipucu{enIyi != null ? ` · En iyi süren ${sureMetni(enIyi)}` : ''}</p>
+        <MisafirUyarisi acik={bitti && (!!oda || !!sunucu)} gecikme={oda ? 1500 : 0} />
         {oda ? (
           <>
             <div className="diyalog-siralama" aria-label="Oda sıralaması">{oda.siralama}</div>

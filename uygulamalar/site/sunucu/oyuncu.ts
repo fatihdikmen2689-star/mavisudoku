@@ -9,6 +9,8 @@ import { veritabani } from './db.ts';
 
 export const OYUNCU_CEREZ = 'ms_oyuncu';
 export interface Oyuncu { id: string; rumuz: string; google: boolean; eposta?: string | null }
+/** Google ile girişte misafir rumuzdan hesaba geçen oyunlar (profilde bir kez gösterilir) */
+export interface Tasinan { oyun: number; puan: number; rumuz: string }
 
 export const ozet = (s: string) => createHash('sha256').update(s).digest('hex');
 const SIFATLAR = ['Mavi', 'Hızlı', 'Sakin', 'Keskin', 'Parlak', 'Usta', 'Sabırlı', 'Çevik', 'Derin', 'Neşeli'];
@@ -87,18 +89,28 @@ export async function oyuncuyuGetirYaDaAc(): Promise<Oyuncu> {
 /** Google kimliğiyle giriş: bağlı oyuncu varsa ona geçilir, yoksa mevcut oyuncuya bağlanır.
  *  İlk bağlanışta rumuz kendiliğinden verilmişse (kullanıcı seçmemişse) Google adından yeni rumuz yapılır;
  *  alınmışsa sonuna sayı eklenir. Kullanıcı daha sonra profilden istediği gibi değiştirebilir. */
-export async function googleIleGir(sub: string, ad?: string | null): Promise<Oyuncu> {
+export async function googleIleGir(sub: string, ad?: string | null): Promise<Oyuncu & { tasinan?: Tasinan }> {
   const vt = await veritabani();
   const [bagli] = await vt.sorgu<{ id: string; rumuz: string }>('SELECT id, rumuz FROM y_oyuncu WHERE google_sub = $1', [sub]);
   if (bagli) {
+    // Bu cihazda misafir rumuzla oynanan oyunlar hesaba taşınır. Eşleştirme rumuz adına göre değil, bu cihazın
+    // oturum çerezine göre yapılır: başkasının aynı adla oynadığı puanlar alınamaz.
+    const cihaz = await mevcutOyuncu();
+    const tasinan = cihaz && misafirMi(cihaz) && cihaz.id !== bagli.id ? await misafiriTasi(cihaz.id, bagli.id, cihaz.rumuz) : undefined;
     // Bu cihaz için yeni oturum; diğer cihazlardaki oturumlar açık kalır
     await oturumAc(bagli.id);
-    return { id: bagli.id, rumuz: bagli.rumuz, google: true };
+    return { id: bagli.id, rumuz: bagli.rumuz, google: true, tasinan: tasinan?.oyun ? tasinan : undefined };
   }
   let o = await mevcutOyuncu();
   // Bu cihazdaki oyuncu başka bir Google hesabına bağlıysa (ortak cihaz) onun bağı ezilmez; yeni oyuncu açılır
   if (o?.google) o = null;
   if (!o) o = await oyuncuAc();
+  // Misafir oyuncu hesaba dönüşüyor: oyunları zaten onun, yalnızca bilgi için sayılır
+  let tasinan: Tasinan | undefined;
+  if (misafirMi(o)) {
+    const [t] = await vt.sorgu<{ oyun: string; puan: string | null }>('SELECT count(*) AS oyun, sum(puan) AS puan FROM y_sonuc WHERE oyuncu_id = $1', [o.id]);
+    if (Number(t?.oyun)) tasinan = { oyun: Number(t.oyun), puan: Number(t.puan ?? 0), rumuz: o.rumuz };
+  }
   await vt.sorgu('UPDATE y_oyuncu SET google_sub = $2 WHERE id = $1', [o.id, sub]);
   const taban = adanRumuz(ad);
   if (taban && otomatikRumuzMu(o.rumuz)) {
@@ -110,7 +122,32 @@ export async function googleIleGir(sub: string, ad?: string | null): Promise<Oyu
       } catch { /* aynı anda başkası aldıysa sıradaki adayı dene */ }
     }
   }
-  return { ...o, google: true };
+  return { ...o, google: true, tasinan };
+}
+
+/** Google'a da e-postaya da bağlı olmayan, yalnızca bu cihazın çereziyle tanınan oyuncu */
+export const misafirMi = (o: Oyuncu) => !o.google && !o.eposta;
+
+/**
+ * Misafir oyuncunun sonuçlarını hesaba taşır, sonra misafir kaydını siler.
+ * Aynı bulmaca iki tarafta da çözülmüşse hesaptaki kalır (puan iki kez sayılmaz).
+ * Oda üyelikleri, sahiplikler ve mesajlar da taşınır; böylece süren bir karşılaşmaya hesapla dönülebilir.
+ */
+export async function misafiriTasi(misafirId: string, hesapId: string, rumuz: string): Promise<Tasinan> {
+  const vt = await veritabani();
+  const [t] = await vt.sorgu<{ oyun: string; puan: string | null }>(
+    `WITH tasinan AS (
+       UPDATE y_sonuc s SET oyuncu_id = $2 WHERE s.oyuncu_id = $1
+         AND NOT EXISTS (SELECT 1 FROM y_sonuc h WHERE h.oyuncu_id = $2 AND h.kimlik = s.kimlik)
+       RETURNING s.puan)
+     SELECT count(*) AS oyun, sum(puan) AS puan FROM tasinan`, [misafirId, hesapId]);
+  await vt.sorgu(`UPDATE y_oda_uye u SET oyuncu_id = $2 WHERE u.oyuncu_id = $1
+    AND NOT EXISTS (SELECT 1 FROM y_oda_uye h WHERE h.kod = u.kod AND h.oyuncu_id = $2)`, [misafirId, hesapId]);
+  await vt.sorgu('UPDATE y_oda SET sahip = $2 WHERE sahip = $1', [misafirId, hesapId]);
+  await vt.sorgu('UPDATE y_oda_mesaj SET oyuncu_id = $2 WHERE oyuncu_id = $1', [misafirId, hesapId]);
+  // Kalanlar (hesapta zaten olan bulmacalar) misafirle birlikte silinir. Yalnızca hâlâ misafirse silinir.
+  await vt.sorgu('DELETE FROM y_oyuncu WHERE id = $1 AND google_sub IS NULL AND eposta IS NULL', [misafirId]);
+  return { oyun: Number(t?.oyun ?? 0), puan: Number(t?.puan ?? 0), rumuz };
 }
 
 export async function cikisYap() {

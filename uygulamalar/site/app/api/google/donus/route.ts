@@ -10,11 +10,13 @@ export async function GET(istek: Request) {
   c.set(DURUM_CEREZ, '', { path: '/', maxAge: 0 });
   if (p.get('error')) { console.warn('[google] iptal', p.get('error')); redirect('/giris?google=iptal'); }
   if (!durum || durum !== p.get('state') || !p.get('code')) { console.warn('[google] durum', durum ? 'uyusmuyor' : 'cerez-yok', istek.headers.get('x-forwarded-host') ?? istek.headers.get('host')); redirect('/giris?google=genel'); }
-  let tamam = false;
+  let hedef = '/giris?google=genel';
   try {
     const { sub, ad } = await googleKimlik(p.get('code')!, siteKoku(istek));
-    await googleIleGir(sub, ad);
-    tamam = true;
+    const o = await googleIleGir(sub, ad);
+    hedef = '/profil';
+    // Misafir rumuzdan gelen oyunlar profilde bir kez bildirilir
+    if (o.tasinan) hedef += '?' + new URLSearchParams({ tasindi: String(o.tasinan.oyun), puan: String(o.tasinan.puan), eski: o.tasinan.rumuz });
   } catch (e) { console.warn('[google] hata', e instanceof Error ? e.message : e); }
-  redirect(tamam ? '/profil' : '/giris?google=genel');
+  redirect(hedef);
 }
