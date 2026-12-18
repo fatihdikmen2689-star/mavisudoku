@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CerezTercihi } from './CerezBandi.tsx';
+import { HataBildirDugme } from './HataBildir.tsx';
 import { INSTAGRAM, INSTAGRAM_ADRESI } from '../lib/icerik/seo.ts';
 
 const SUTUNLAR: [string, [string, string][]][] = [
@@ -39,6 +40,7 @@ export function Alt() {
             <Link href="/cerezler">Çerezler</Link>
             <Link href="/kullanim-kosullari">Kullanım koşulları</Link>
             <CerezTercihi />
+            <HataBildirDugme cesit="alt" />
           </nav>
         </div>
       </div>

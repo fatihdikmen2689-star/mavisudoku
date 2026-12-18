@@ -7,6 +7,7 @@ import { Simge } from './Oyun.tsx';
 import { kaydirIsaretle, isaretliyseKaydir } from '../lib/kaydir.ts';
 import { istatistikOku, type Istatistik } from '../lib/kayit.ts';
 import { SonucSeri } from './SonucSeri.tsx';
+import { HataBildirDugme } from './HataBildir.tsx';
 
 /** Kazık (killer) sudoku: klasik kurallar + kafes toplamları; kafeste rakam tekrar etmez. İlerleme cihazda saklanır. */
 interface Durum { g: number[]; n: number[]; s: number; bitti: boolean; hata: number }
@@ -188,7 +189,9 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye }:
         <button type="button" className="dugme yeni-oyun" onClick={yeniOyun}>Yeni oyun</button>
         <div className="panel-alt">
           <span>Kalan <b>{kalan}</b></span>
+          <HataBildirDugme cesit="panel" />
         </div>
+        <HataBildirDugme cesit="satir" />
         <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>Klavye: 1–9 rakam, oklar hareket, N not, ⌫ sil, Ctrl+Z geri al. İlerlemen bu cihazda kaydedilir.</p>
       </div>
 

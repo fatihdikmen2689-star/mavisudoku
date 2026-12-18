@@ -74,6 +74,7 @@ export default async function Yonetim({ searchParams }: { searchParams: Promise<
         <Kutu ad="Kayıtlı üye" deger={to.uye} alt={`Google ${sayi(o.google)} · e-posta ${sayi(to.eposta)} · misafir ${sayi(to.misafir)}`} />
         <Kutu ad="Arkadaşlık" deger={to.arkadaslik} alt={`bekleyen istek ${sayi(to.bekleyen)} · 24 sa yeni ${sayi(to.istek24)}`} />
         <Kutu ad="Açık şikâyet" deger={to.sikayetAcik} alt={`7 gün ${sayi(to.sikayet7)} · engelleme ${sayi(to.engel)}`} />
+        <Kutu ad="Açık hata bildirimi" deger={to.hataAcik} alt={`7 gün ${sayi(to.hata7)} · bu ay kapatılan ${sayi(to.hataKapananAy)}`} />
         <Kutu ad="Mücadele daveti · 24 sa" deger={to.davet24} alt={`Rakip Bul masası ${sayi(to.eslesme24)} · yarım bırakılan (7g) ${sayi(to.yarim7)}`} />
       </div>
 
@@ -87,6 +88,18 @@ export default async function Yonetim({ searchParams }: { searchParams: Promise<
                 ? <Islem islem="sikayetAc" id={k.id} etiket="Yeniden aç" />
                 : <><Islem islem="sikayetKapat" id={k.id} etiket="İncelendi, kapat" /> <Islem islem="rumuz" id={k.hedefId} rumuz={k.hedef} etiket="Rumuz değiştir" /> <Islem islem="oyuncuSil" id={k.hedefId} etiket="Oyuncuyu sil" onay={`${k.hedef} ve bütün sonuçları kalıcı olarak silinsin mi? Geri alınamaz.`} /></>}</td></tr>
           )) : <tr><td colSpan={7} className="kucuk">Henüz şikâyet yok.</td></tr>}</tbody>
+        </table></div>
+      </Grafik>
+
+      <Grafik baslik="Hata bildirimleri" sag={<span className="kucuk">{to.hataAcik ? `${sayi(to.hataAcik)} açık` : 'Açık bildirim yok'}</span>}>
+        <div className="yon-tablo-kap"><table className="yon-tablo">
+          <thead><tr><th>Zaman</th><th>Konu</th><th>Ne oldu</th><th>Sayfa</th><th>Cihaz</th><th>Durum</th><th /></tr></thead>
+          <tbody>{t.hatalar.length ? t.hatalar.map((h) => (
+            <tr key={h.id} style={h.kapandi ? { opacity: 0.55 } : undefined}><td style={{ whiteSpace: 'nowrap' }}>{zaman(h.zaman)}</td><td style={{ whiteSpace: 'nowrap' }}><b>{h.tur}</b></td>
+              <td style={{ minWidth: 260, whiteSpace: 'pre-wrap' }}>{h.metin}</td><td><a href={h.sayfa} target="_blank" rel="noopener">{h.sayfa}</a></td><td style={{ whiteSpace: 'nowrap' }}>{h.cihaz}</td>
+              <td style={{ whiteSpace: 'nowrap' }}>{h.kapandi ? `Kapandı · ${zaman(h.kapandi)}` : 'Açık'}</td>
+              <td style={{ whiteSpace: 'nowrap' }}>{h.kapandi ? <Islem islem="hataAc" id={h.id} etiket="Yeniden aç" /> : <Islem islem="hataKapat" id={h.id} etiket="Çözüldü, kapat" />}</td></tr>
+          )) : <tr><td colSpan={7} className="kucuk">Henüz hata bildirimi yok.</td></tr>}</tbody>
         </table></div>
       </Grafik>
 

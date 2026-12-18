@@ -3,6 +3,7 @@
  * (şifre değişince bütün oturumlar düşer). Çok sayıda yanlış denemede IP kısa süre kilitlenir.
  */
 import { cookies, headers } from 'next/headers';
+import { HATA_TURLERI } from '../lib/hata.ts';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { veritabani } from './db.ts';
 import { gunAnahtari } from '../lib/tarih.ts';
@@ -135,6 +136,7 @@ export async function panelVerisi(arama = ''): Promise<Panel> {
 export interface Topluluk {
   ozet: Record<string, number>;
   sikayetler: { id: number; neden: string; zaman: string; kapandi: string | null; hedefId: string; hedef: string; sikayetci: string | null; hedefAcik: number }[];
+  hatalar: { id: number; tur: string; metin: string; sayfa: string; cihaz: string; zaman: string; kapandi: string | null }[];
   unvanlar: { id: string; ad: string; simge: string; sayi: number }[];
   rozetler: { kod: string; ad: string; simge: string; sayi: number }[];
   siralama: { sira: number; rumuz: string; rozet: string }[];
@@ -162,13 +164,16 @@ export async function toplulukVerisi(): Promise<Topluluk> {
     (SELECT count(*) FROM y_engel) AS engel,
     (SELECT count(*) FROM y_sikayet WHERE kapandi IS NULL) AS sikayet_acik,
     (SELECT count(*) FROM y_sikayet WHERE zaman > now() - interval '7 days') AS sikayet7,
+    (SELECT count(*) FROM y_hata WHERE kapandi IS NULL) AS hata_acik,
+    (SELECT count(*) FROM y_hata WHERE zaman > now() - interval '7 days') AS hata7,
+    (SELECT count(*) FROM y_hata WHERE kapandi > date_trunc('month', now())) AS hata_kapanan_ay,
     (SELECT count(*) FROM y_bildirim WHERE tur = 'davet' AND zaman > now() - interval '1 day') AS davet24,
     (SELECT count(*) FROM y_sonuc WHERE yarim AND olusturma > now() - interval '7 days') AS yarim7,
     (SELECT count(*) FROM y_oda WHERE eslesme AND olusturma > now() - interval '1 day') AS eslesme24`);
   const ozet: Record<string, number> = {
     cevrimici: N(o.cevrimici), oyunda: N(o.oyunda), uye: N(o.uye), eposta: N(o.eposta), misafir: N(o.misafir),
     arkadaslik: N(o.arkadaslik), bekleyen: N(o.bekleyen), istek24: N(o.istek24), engel: N(o.engel),
-    sikayetAcik: N(o.sikayet_acik), sikayet7: N(o.sikayet7), davet24: N(o.davet24), yarim7: N(o.yarim7), eslesme24: N(o.eslesme24),
+    sikayetAcik: N(o.sikayet_acik), sikayet7: N(o.sikayet7), hataAcik: N(o.hata_acik), hata7: N(o.hata7), hataKapananAy: N(o.hata_kapanan_ay), davet24: N(o.davet24), yarim7: N(o.yarim7), eslesme24: N(o.eslesme24),
   };
 
   const nedenAd = (n: string) => (SIKAYET_NEDENLERI as Record<string, string>)[n] ?? n;
@@ -206,7 +211,12 @@ export async function toplulukVerisi(): Promise<Topluluk> {
   const enCokArkadas = (await vt.sorgu<{ rumuz: string; s: string }>(`SELECT o.rumuz, count(*) AS s FROM y_arkadas a JOIN y_oyuncu o ON o.id = a.a OR o.id = a.b
     WHERE a.durum = 'kabul' GROUP BY o.id, o.rumuz ORDER BY 2 DESC, o.rumuz LIMIT 10`)).map((x) => ({ rumuz: String(x.rumuz), sayi: N(x.s) }));
 
-  return { ozet, sikayetler, unvanlar, rozetler, siralama, canli, enCokArkadas };
+  const hatalar = (await vt.sorgu<Record<string, unknown>>(`SELECT id, tur, metin, sayfa, cihaz, zaman, kapandi FROM y_hata
+    ORDER BY (kapandi IS NULL) DESC, zaman DESC LIMIT 60`))
+    .map((x) => ({ id: N(x.id), tur: (HATA_TURLERI as Record<string, string>)[String(x.tur)] ?? String(x.tur), metin: String(x.metin), sayfa: String(x.sayfa), cihaz: String(x.cihaz),
+      zaman: new Date(String(x.zaman)).toISOString(), kapandi: x.kapandi ? new Date(String(x.kapandi)).toISOString() : null }));
+
+  return { ozet, sikayetler, hatalar, unvanlar, rozetler, siralama, canli, enCokArkadas };
 }
 
 /** Moderasyon işlemleri */
@@ -214,6 +224,8 @@ export async function yonetimIslem(islem: string, g: Record<string, unknown>): P
   const vt = await veritabani();
   if (islem === 'sonucSil') { await vt.sorgu('DELETE FROM y_sonuc WHERE id = $1', [Number(g.id)]); return null; }
   if (islem === 'sikayetKapat') { await vt.sorgu('UPDATE y_sikayet SET kapandi = now() WHERE id = $1 AND kapandi IS NULL', [Number(g.id)]); return null; }
+  if (islem === 'hataKapat') { await vt.sorgu('UPDATE y_hata SET kapandi = now() WHERE id = $1 AND kapandi IS NULL', [Number(g.id)]); return null; }
+  if (islem === 'hataAc') { await vt.sorgu('UPDATE y_hata SET kapandi = NULL WHERE id = $1', [Number(g.id)]); return null; }
   if (islem === 'sikayetAc') { await vt.sorgu('UPDATE y_sikayet SET kapandi = NULL WHERE id = $1', [Number(g.id)]); return null; }
   if (islem === 'oyuncuSil') { await vt.sorgu('DELETE FROM y_oyuncu WHERE id = $1', [String(g.id)]); return null; }
   if (islem === 'rumuz') {

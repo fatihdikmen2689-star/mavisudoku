@@ -11,6 +11,7 @@ import { kayitOku, kayitYaz, cozulduKaydet, istatistikOku, type OyunKaydi, type 
 import { kaydirIsaretle, isaretliyseKaydir } from '../lib/kaydir.ts';
 import { SonucSeri } from './SonucSeri.tsx';
 import type { SeriOzeti } from '../lib/hesapSeri.ts';
+import { HataBildirDugme } from './HataBildir.tsx';
 import { MisafirUyarisi } from './MisafirUyarisi.tsx';
 
 export interface OyunProps {
@@ -439,7 +440,9 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
 
         <div className="panel-alt">
           <span>Kalan <b>{kalan}</b></span>
+          <HataBildirDugme cesit="panel" />
         </div>
+        <HataBildirDugme cesit="satir" />
         <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>Klavye: 1–{n} rakam, oklar hareket, N not, H ipucu, ⌫ sil, Ctrl+Z geri al. İlerlemen bu cihazda kaydedilir.</p>
         {oda?.yanPanel && <div className="oda-yan-panel">{oda.yanPanel}</div>}
       </div>

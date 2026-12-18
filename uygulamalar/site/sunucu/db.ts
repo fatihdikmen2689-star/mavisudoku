@@ -170,6 +170,16 @@ CREATE TABLE IF NOT EXISTS y_seri_gun (
   olusturma TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (oyuncu_id, gun)
 );
+-- Kullanıcıların gönderdiği hata bildirimleri (anonim: oyuncu kimliği ve IP tutulmaz)
+CREATE TABLE IF NOT EXISTS y_hata (
+  id BIGSERIAL PRIMARY KEY,
+  tur TEXT NOT NULL,
+  metin TEXT NOT NULL,
+  sayfa TEXT NOT NULL,
+  cihaz TEXT NOT NULL,
+  zaman TIMESTAMPTZ NOT NULL DEFAULT now(),
+  kapandi TIMESTAMPTZ
+);
 `;
 
 // Tek bağlantı: Next.js sunucusunun bütün parçaları aynı havuzu kullanır

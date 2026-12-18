@@ -31,7 +31,7 @@ export function Cikis() {
 }
 
 /** Satır işlemi: onay ister, sonra sayfayı yeniler */
-export function Islem({ islem, id, etiket, onay, rumuz }: { islem: 'sonucSil' | 'oyuncuSil' | 'rumuz' | 'sikayetKapat' | 'sikayetAc'; id: string | number; etiket: string; onay?: string; rumuz?: string }) {
+export function Islem({ islem, id, etiket, onay, rumuz }: { islem: 'sonucSil' | 'oyuncuSil' | 'rumuz' | 'sikayetKapat' | 'sikayetAc' | 'hataKapat' | 'hataAc'; id: string | number; etiket: string; onay?: string; rumuz?: string }) {
   const router = useRouter();
   const [bekle, setBekle] = useState(false);
   const calis = async () => {
