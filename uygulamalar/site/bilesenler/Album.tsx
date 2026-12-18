@@ -7,8 +7,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ALBUM, SAYFA_BOYU, TOPLAM, albumDinle, albumGoruldu, albumOku, cikartmaBul, kazanilanKostumler, kostumSec, type AlbumDurum, type Cikartma, type Kazanim, type KostumId } from '../lib/album.ts';
 import { albumMetin } from '../lib/dil/album.ts';
+import type { Dil } from '../lib/dil/ayar.ts';
 
-const m = albumMetin('tr');
 
 /** Albümün güncel durumu; ilk çizimde null (sunucu çıktısıyla aynı kalsın) */
 export function useAlbum(): AlbumDurum | null {
@@ -40,7 +40,8 @@ function AlbumSimge() {
 }
 
 /** Kübi kartındaki (tek=false) ya da telefon şeridindeki (tek=true) albüm düğmesi */
-export function AlbumDugme({ durum, ac, tek = false }: { durum: AlbumDurum | null; ac: () => void; tek?: boolean }) {
+export function AlbumDugme({ durum, ac, tek = false, dil = 'tr' }: { durum: AlbumDurum | null; ac: () => void; tek?: boolean; dil?: Dil }) {
+  const m = albumMetin(dil);
   const n = durum?.cozulen.length ?? 0;
   const yeni = durum?.yeni ?? 0;
   const etiket = m.dugmeEtiket(n, TOPLAM, yeni);
@@ -66,7 +67,8 @@ function Kapatma() {
 }
 
 /** Albüm penceresi. sayfa: açılınca gösterilecek sayfa (verilmezse dolmakta olan sayfa) */
-export function AlbumPencere({ acik, sayfa, kapat }: { acik: boolean; sayfa?: number; kapat: () => void }) {
+export function AlbumPencere({ acik, sayfa, kapat, dil = 'tr' }: { acik: boolean; sayfa?: number; kapat: () => void; dil?: Dil }) {
+  const m = albumMetin(dil);
   const ref = useRef<HTMLDialogElement>(null);
   const durum = useAlbum();
   const n = durum?.cozulen.length ?? 0;
@@ -151,7 +153,8 @@ export function AlbumPencere({ acik, sayfa, kapat }: { acik: boolean; sayfa?: nu
 }
 
 /** Çözdün penceresinde: yeni çıkartma (ya da sayfa doldu kutlaması) */
-export function CikartmaKutusu({ kazanim, ac }: { kazanim: Kazanim; ac: (sayfa?: number) => void }) {
+export function CikartmaKutusu({ kazanim, ac, dil = 'tr' }: { kazanim: Kazanim; ac: (sayfa?: number) => void; dil?: Dil }) {
+  const m = albumMetin(dil);
   const { cikartma, sayfa, sayfaNo, sira } = cikartmaBul(kazanim.i);
   const sm = m.sayfalar[sayfa.id];
   const ad = m.cikartmalar[cikartma.id];
