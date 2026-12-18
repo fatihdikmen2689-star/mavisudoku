@@ -8,7 +8,7 @@ export type YabanciDil = Exclude<Dil, 'tr'>;
 export const YABANCI_DILLER = DILLER.filter((d): d is YabanciDil => d !== 'tr');
 
 /** Şu an yayında olan diller (çevirisi tamamlananlar). Sırayla açılır. */
-export const ACIK_DILLER: YabanciDil[] = ['es'];
+export const ACIK_DILLER: YabanciDil[] = ['es', 'en', 'pt', 'it', 'de', 'fr'];
 
 export interface DilBilgisi {
   /** <html lang> ve hreflang */

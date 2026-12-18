@@ -8,7 +8,7 @@ import { ACIK_DILLER, DIL, type Dil } from '../lib/dil/ayar.ts';
 const SUTUNLAR: [string, [string, string][]][] = [
   ['Oyna', [['Günün sudokusu', '/gunluk-sudoku-oyna'], ['Kolay sudoku', '/kolay-sudoku-oyna'], ['Zor sudoku', '/zor-sudoku-oyna'], ['Kazık sudoku', '/kazik-sudoku-oyna'], ['Arkadaşınla oyna', '/arkadasinla-sudoku-oyna']]],
   ['Öğren', [['Sudoku nasıl oynanır', '/sudoku-taktikleri/sudoku-nasil-oynanir'], ['Sudoku kuralları', '/sudoku-kurallari'], ['Çözme yöntemleri', '/sudoku-taktikleri'], ['Sudoku örnekleri', '/sudoku-ornekleri'], ['Sudoku çözücü', '/sudoku-cozucu']]],
-  ['Yazdır', [['Sudoku PDF', '/yazdirilabilir-sudoku'], ['Kolay sudoku PDF', '/yazdirilabilir/kolay-sudoku-pdf'], ['1. sınıf sudoku', '/1-sinif-sudoku'], ['2. sınıf sudoku', '/2-sinif-sudoku'], ['3. sınıf sudoku', '/3-sinif-sudoku']]],
+  ['Yazdır', [['Sudoku PDF', '/yazdirilabilir-sudoku'], ['Kolay sudoku PDF', '/yazdirilabilir/kolay-sudoku-pdf'], ['Sudoku kitabı', '/sudoku-kitabi'], ['Okul öncesi sudoku', '/okul-oncesi-sudoku'], ['1. sınıf sudoku', '/1-sinif-sudoku'], ['2. sınıf sudoku', '/2-sinif-sudoku'], ['3. sınıf sudoku', '/3-sinif-sudoku']]],
   ['MaviSudoku', [['Blog', '/sudoku-blog'], ['Puanlama', '/puanlama'], ['Hakkımızda', '/hakkimizda'], ['İletişim', '/iletisim'], ['Mini sudoku 4×4', '/4x4-sudoku-oyna'], ['Mini sudoku 6×6', '/6x6-sudoku-oyna']]],
 ];
 

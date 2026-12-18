@@ -49,6 +49,7 @@ export function SinifSayfasi({ sinif: s }: { sinif: Sinif }) {
         <h2>Diğer sınıflar</h2>
         <ul>
           {SINIFLAR.filter((x) => x.no !== s.no).map((x) => <li key={x.no}><Link href={`/${x.slug}`}>{x.no}. sınıf sudoku</Link></li>)}
+          <li><Link href="/okul-oncesi-sudoku">Okul öncesi sudoku</Link></li>
           <li><Link href="/sudoku-taktikleri/cocuklar-icin-sudoku">Çocuklar için sudoku rehberi</Link></li>
         </ul>
       </section>

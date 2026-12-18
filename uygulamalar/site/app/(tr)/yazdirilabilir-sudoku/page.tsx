@@ -84,7 +84,7 @@ export default function Yazdirilabilir() {
       <section className="kap yaz-alt">
         <div className="kart yaz-kart makale">
           <h2 style={{ marginTop: 0 }}>Sudoku kitabı yerine ücretsiz PDF</h2>
-          <p>Bulmacalar her gün yenilenir; “Başka bulmacalar” düğmesiyle istediğin kadar farklı set indirebilirsin. Yolculukta, bekleme salonunda ya da sınıfta çözebileceğin sudokulara kitap almadan ulaşırsın. Kâğıtta takılırsan <Link href="/sudoku-taktikleri/sudoku-cozme-yontemleri">sudoku çözme yöntemlerine</Link> göz at.</p>
+          <p>Seviyeleri sırayla yazdırıp kendi <Link href="/sudoku-kitabi">sudoku kitabını</Link> hazırlayabilirsin. Bulmacalar her gün yenilenir; “Başka bulmacalar” düğmesiyle istediğin kadar farklı set indirebilirsin. Yolculukta, bekleme salonunda ya da sınıfta çözebileceğin sudokulara kitap almadan ulaşırsın. Kâğıtta takılırsan <Link href="/sudoku-taktikleri/sudoku-cozme-yontemleri">sudoku çözme yöntemlerine</Link> göz at.</p>
         </div>
         <div className="kart yaz-kart makale">
           <h2 style={{ marginTop: 0 }}>Anne babalar ve öğretmenler için</h2>
@@ -93,7 +93,7 @@ export default function Yazdirilabilir() {
             <li>Takıldığında hangi rakamın eksik olduğunu sormak, cevabı söylemekten daha öğreticidir.</li>
             <li>Kurşun kalem ve silgi kullanmak hatadan korkmayı azaltır.</li>
             <li>4×4 kolay gelmeye başlayınca 6×6’ya, o da kolaylaşınca büyük kutulu 9×9’a geçin. Ekranda <Link href="/4x4-sudoku-oyna">Mini 4×4</Link> ve <Link href="/6x6-sudoku-oyna">Mini 6×6</Link> da var.</li>
-            <li>Sınıfa göre sayfalar: <Link href="/1-sinif-sudoku">1. sınıf</Link>, <Link href="/2-sinif-sudoku">2. sınıf</Link> ve <Link href="/3-sinif-sudoku">3. sınıf sudoku</Link>.</li>
+            <li>Yaşa ve sınıfa göre sayfalar: <Link href="/okul-oncesi-sudoku">okul öncesi</Link>, <Link href="/1-sinif-sudoku">1. sınıf</Link>, <Link href="/2-sinif-sudoku">2. sınıf</Link> ve <Link href="/3-sinif-sudoku">3. sınıf sudoku</Link>.</li>
           </ul>
         </div>
       </section>

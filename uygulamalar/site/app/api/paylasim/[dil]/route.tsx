@@ -13,6 +13,11 @@ const ORNEK = '53007000060019500009800006080006000340080300170002000606000028000
 /** Paylaşım görseli: beyaz zemin, başlık ve sudoku ızgarası */
 const METIN: Record<string, { b: string; a: string }> = {
   es: { b: 'Solo tú y 81 casillas.', a: 'Sudoku online gratis. Un sudoku nuevo cada día.' },
+  en: { b: 'Just you and 81 cells.', a: 'Free online sudoku. A new sudoku every day.' },
+  pt: { b: 'Só você e 81 casas.', a: 'Sudoku online grátis. Um sudoku novo todo dia.' },
+  it: { b: 'Solo tu e 81 caselle.', a: 'Sudoku online gratis. Un nuovo sudoku ogni giorno.' },
+  de: { b: 'Nur du und 81 Felder.', a: 'Sudoku online kostenlos. Jeden Tag ein neues Sudoku.' },
+  fr: { b: 'Vous et 81 cases.', a: 'Sudoku gratuit en ligne. Un nouveau sudoku chaque jour.' },
 };
 
 export async function GET(_: Request, { params }: { params: Promise<{ dil: string }> }) {

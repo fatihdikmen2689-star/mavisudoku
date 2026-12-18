@@ -47,8 +47,8 @@ export default async function TaktikSayfasi({ params }: { params: Promise<{ slug
         ))}
         {t.slug === 'cocuklar-icin-sudoku' && (
           <section>
-            <h2>Sınıfa göre sudoku</h2>
-            <ul>{SINIFLAR.map((x) => <li key={x.no}><Link href={`/${x.slug}`}>{x.no}. sınıf sudoku</Link>: {x.aciklama.split(':')[0]}</li>)}</ul>
+            <h2>Yaşa ve sınıfa göre sudoku</h2>
+            <ul><li><Link href="/okul-oncesi-sudoku">Okul öncesi sudoku</Link>: 5–6 yaş için 4×4, oyna ve yazdır</li>{SINIFLAR.map((x) => <li key={x.no}><Link href={`/${x.slug}`}>{x.no}. sınıf sudoku</Link>: {x.aciklama.split(':')[0]}</li>)}<li><Link href="/sudoku-kitabi">Sudoku kitabı (PDF)</Link></li></ul>
           </section>
         )}
       </article>

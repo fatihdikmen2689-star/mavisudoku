@@ -44,6 +44,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     s('/yazdirilabilir-sudoku', 0.8, 'daily', { tur: 'yazdir' }),
     ...PDF_SAYFALARI.map((p) => s(`/yazdirilabilir/${p.slug}`, 0.7, 'daily')),
     ...SINIFLAR.map((x) => s(`/${x.slug}`, 0.7, 'monthly')),
+    s('/okul-oncesi-sudoku', 0.7, 'monthly'),
+    s('/sudoku-kitabi', 0.7, 'daily'),
     s('/hakkimizda', 0.3, 'yearly'),
     s('/puanlama', 0.4, 'monthly'),
     s('/iletisim', 0.3, 'yearly'),
