@@ -2308,3 +2308,25 @@ body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
   .kubi-resim, .kubi[data-poz='oops'] .kubi-resim, .kubi-sevinc { animation: none; }
 }
 @media print { .kubi, .kubi-sevinc, .yaz-kubi { display: none !important; } }
+/* Çocuk modu resim modu: rakamların yerine meyveler (yalnızca görünüş) */
+.gizli-metin { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.meyve { display: block; width: 1.25em; height: 1.25em; flex: none; }
+.tahta.resimli .hucre > .meyve { width: 66%; height: 66%; max-width: 64px; max-height: 64px; }
+.tahta.resimli .hucre.yanlis > .meyve { opacity: .5; }
+.tahta.resimli .hucre.yanlis { box-shadow: inset 0 0 0 3px var(--kirmizi); }
+.tahta.resimli .notlar .meyve { width: 76%; height: 76%; }
+.tahta.resimli .notlar span:not(.esles) .meyve { opacity: .7; }
+.tus-meyve { width: 1.15em; height: 1.15em; margin: 0 auto; }
+.tus:disabled .tus-meyve { opacity: .45; }
+.yerlestir-resim { display: inline-flex; align-items: center; gap: 6px; }
+.yerlestir-resim .meyve { width: 24px; height: 24px; }
+.mod-secici { display: inline-flex; flex: none; gap: 2px; padding: 3px; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(20, 33, 61, .12); align-self: center; }
+.mod-secici button { position: relative; display: flex; align-items: center; justify-content: center; min-width: 40px; height: 32px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent; color: var(--ikincil); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s, color .15s; }
+.mod-secici button[aria-pressed='true'] { background: var(--mavi); color: #fff; }
+.mod-secici button[aria-pressed='true'] .mod-meyve { filter: drop-shadow(0 0 1.5px #fff); }
+.mod-meyve { display: block; width: 22px; height: 22px; }
+.kubi-kose .mod-secici { align-self: flex-start; margin-top: 10px; }
+.mod-tek { display: flex; flex: none; align-items: center; justify-content: center; align-self: center; width: 42px; height: 42px; margin-left: auto; padding: 0; border: 0; border-radius: 50%; background: #fff; color: var(--mavi); font: inherit; font-size: 12px; font-weight: 700; box-shadow: 0 1px 4px rgba(20, 33, 61, .16); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mod-tek .mod-meyve { width: 24px; height: 24px; }
+.mod-tek:active { transform: scale(.94); }
+@media print { .mod-secici, .mod-tek { display: none !important; } }
