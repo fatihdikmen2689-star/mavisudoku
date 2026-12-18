@@ -33,8 +33,10 @@ export interface KazikBulmaca {
   cozum: string;
 }
 
-/** Kolay seviyede kafeslere ek olarak açılan rakam sayısı */
-const KOLAY_EK_ACIK = 14;
+/** Kolay seviyede kafeslere ek olarak açılan rakam sayısı. 14 iken bulmacaların %95'i yalnızca tekillerle
+ *  bitiyordu (çok kolay); 10 ile ~%82, ortalama 12 açık rakam. Ek rakamlar aynı karıştırma sırasının ilk 10'u
+ *  olduğu için eski kolay bulmacanın açık rakamlarının alt kümesidir: çözüm ve kafesler değişmez. */
+const KOLAY_EK_ACIK = 10;
 
 const BIT = (d: number) => 1 << (d - 1);
 
