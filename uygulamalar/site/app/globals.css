@@ -1647,7 +1647,7 @@ a.bk:hover { text-decoration: none; transform: translateY(-4px); box-shadow: 0 2
 .sira-ad { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
 .sira-sag { display: flex; align-items: baseline; gap: 16px; }
 .sira-ek { font-size: 14px; }
-.sira-puan { font-weight: 600; min-width: 56px; text-align: right; }
+.sira-satir-puan { font-weight: 600; min-width: 56px; text-align: right; }
 @media (max-width: 560px) {
   .sira-satir { gap: 10px; grid-template-columns: 24px 36px minmax(0, 1fr) auto; }
   .sira-sag { flex-direction: column; align-items: flex-end; gap: 0; }

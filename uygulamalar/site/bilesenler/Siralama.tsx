@@ -47,7 +47,7 @@ export function SiralamaTablosu({ tur: ilk = 'gun', limit = 10, sekmeli = false,
         </span>
         <span className="sira-sag">
           <span className="sayi sira-ek" style={{ color: soluk }}>{s.sure != null ? sureMetni(s.sure) : s.cozulen != null ? `${s.cozulen} bulmaca` : ''}</span>
-          <span className="sayi sira-puan">{s.puan.toLocaleString('tr-TR')}</span>
+          <span className="sayi sira-satir-puan">{s.puan.toLocaleString('tr-TR')}</span>
         </span>
       </li>
     );
