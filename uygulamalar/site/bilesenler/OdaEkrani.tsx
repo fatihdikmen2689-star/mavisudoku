@@ -525,7 +525,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
           {sohbetDugme && <span className="oda-sohbet-yer">{sohbetDugme}{balonGoster}{sohbetPencere}</span>}
           <button type="button" className="oda-hap oda-ses" aria-pressed={ses} aria-label={ses ? 'Sesi kapat' : 'Sesi aç'} title={ses ? 'Ses açık' : 'Ses kapalı'} onClick={() => { const y = !ses; setSes(y); sesAyarla(y); if (y) bip(660, 0.1); }}>{ses ? '🔊' : '🔇'}</button>
           {benOynuyorum && (
-            <button type="button" className="oda-cik" onClick={() => window.dispatchEvent(new Event('oda-cik-sor'))} aria-label="Oyundan çık">
+            <button type="button" className="oda-cik" onClick={() => { setSohbetAcik(false); setBalon(null); window.dispatchEvent(new Event('oda-cik-sor')); }} aria-label="Oyundan çık">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></svg>
               <span className="oda-cik-yazi">Oyundan çık</span>
             </button>
