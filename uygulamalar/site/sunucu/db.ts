@@ -97,6 +97,56 @@ CREATE TABLE IF NOT EXISTS y_sifirlama (
   oyuncu_id TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
   son TIMESTAMPTZ NOT NULL
 );
+-- Kalıcı kazanımlar: unvanlar ("unvan:usta") ve başarı rozetleri ("rozet:seri"), bir kez yazılır, silinmez
+CREATE TABLE IF NOT EXISTS y_kazanim (
+  oyuncu_id TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  kod TEXT NOT NULL,
+  zaman TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (oyuncu_id, kod)
+);
+-- Genel sıralamanın ilk 100'ü, günde bir kez hesaplanır (sıralama rozetleri)
+CREATE TABLE IF NOT EXISTS y_sira_rozet (
+  oyuncu_id TEXT PRIMARY KEY REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  sira INT NOT NULL,
+  gun TEXT NOT NULL
+);
+-- Arkadaşlık: a isteği gönderen, b alan. Durum bekliyor ya da kabul. Çift başına tek satır
+CREATE TABLE IF NOT EXISTS y_arkadas (
+  a TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  b TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  durum TEXT NOT NULL DEFAULT 'bekliyor',
+  zaman TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (a, b)
+);
+CREATE INDEX IF NOT EXISTS y_arkadas_b ON y_arkadas (b);
+-- Engelleme: engellenen kişi engelleyene istek ya da davet gönderemez, profilini göremez
+CREATE TABLE IF NOT EXISTS y_engel (
+  engelleyen TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  engellenen TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  zaman TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (engelleyen, engellenen)
+);
+-- Bildirimler: arkadaşlık isteği, kabul ve mücadele daveti
+CREATE TABLE IF NOT EXISTS y_bildirim (
+  id BIGSERIAL PRIMARY KEY,
+  alici TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  kimden TEXT REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  tur TEXT NOT NULL,
+  veri TEXT,
+  okundu BOOLEAN NOT NULL DEFAULT false,
+  zaman TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS y_bildirim_alici ON y_bildirim (alici, id DESC);
+CREATE TABLE IF NOT EXISTS y_sikayet (
+  id BIGSERIAL PRIMARY KEY,
+  sikayetci TEXT REFERENCES y_oyuncu(id) ON DELETE SET NULL,
+  hedef TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  neden TEXT NOT NULL,
+  zaman TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+-- Çevrimiçi göstergesi için son hareket (yalnızca arkadaşlara gösterilir)
+ALTER TABLE y_oyuncu ADD COLUMN IF NOT EXISTS aktif TIMESTAMPTZ;
+ALTER TABLE y_oyuncu ADD COLUMN IF NOT EXISTS oyunda TIMESTAMPTZ;
 `;
 
 // Tek bağlantı: Next.js sunucusunun bütün parçaları aynı havuzu kullanır
@@ -125,6 +175,8 @@ async function ac(): Promise<Veritabani> {
     if (yeni.length) await vt.sorgu('UPDATE y_sonuc SET puan = puan * 5');
     const yeni15 = await vt.sorgu<{ ad: string }>("INSERT INTO y_surum (ad) VALUES ('puan_x15') ON CONFLICT DO NOTHING RETURNING ad");
     if (yeni15.length) await vt.sorgu('UPDATE y_sonuc SET puan = puan * 15');
+    // Unvan/rozet sisteminin açılış anı: bundan önce oynamış oyuncuların kazanımları sessizce (kutlamasız) yazılır
+    await vt.sorgu("INSERT INTO y_surum (ad) VALUES ('kazanim_v1') ON CONFLICT DO NOTHING");
   } catch (e) { console.error('[puan-olcek]', e); }
   // Saklama süreleri (gizlilik metniyle aynı): 2 yıl kullanılmayan oyuncular, 7 günden eski odalar
   try {

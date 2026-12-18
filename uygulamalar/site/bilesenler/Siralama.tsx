@@ -2,8 +2,12 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { sureMetni } from '../lib/tarih.ts';
+import { UNVANLAR } from '../lib/unvan.ts';
+import { Bildirimler } from './Bildirimler.tsx';
+import { KisiAdi } from './Kisi.tsx';
 
-interface Satir { sira: number; rumuz: string; puan: number; sure?: number; cozulen?: number; ben: boolean }
+interface Satir { sira: number; rumuz: string; puan: number; sure?: number; cozulen?: number; ben: boolean; unvan?: string; rozet?: { simge: string; ad: string } }
+const unvanSimge = (ad?: string) => UNVANLAR.find((u) => u.ad === ad && u.id !== 'caylak')?.simge;
 type Tur = 'gun' | 'hafta' | 'tum';
 /** Sekme sırası: günün sıralaması en sonda */
 const AD: Record<Tur, string> = { hafta: 'Bu hafta', tum: 'Tüm zamanlar', gun: 'Bugün' };
@@ -34,7 +38,10 @@ export function SiralamaTablosu({ tur: ilk = 'gun', limit = 10, sekmeli = false,
   const satir = (s: Satir) => (
     <li key={`${s.sira}-${s.rumuz}`} style={{ display: 'grid', gridTemplateColumns: '36px 1fr auto auto', gap: 12, alignItems: 'center', padding: '11px 10px', borderRadius: 10, background: s.ben ? (koyu ? '#1C2A44' : 'var(--mavi-acik)') : 'transparent', fontSize: 15 }}>
       <span className="sayi" style={{ color: soluk }}>{s.sira}</span>
-      <span style={{ fontWeight: s.ben ? 600 : 400, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.rumuz}{s.ben ? ' (sen)' : ''}</span>
+      <span style={{ fontWeight: s.ben ? 600 : 400, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        {s.ben ? s.rumuz : <KisiAdi rumuz={s.rumuz} />}{s.ben ? ' (sen)' : ''}
+        {(s.rozet || unvanSimge(s.unvan)) && <span className="sira-rozet" title={[s.rozet?.ad, s.unvan].filter(Boolean).join(' · ')}>{s.rozet?.simge}{unvanSimge(s.unvan)}</span>}
+      </span>
       <span className="sayi" style={{ color: soluk, fontSize: 14 }}>{s.sure != null ? sureMetni(s.sure) : s.cozulen != null ? `${s.cozulen} bulmaca` : ''}</span>
       <span className="sayi" style={{ fontWeight: 600, minWidth: 48, textAlign: 'right' }}>{s.puan.toLocaleString('tr-TR')}</span>
     </li>
@@ -64,7 +71,8 @@ export function SiralamaTablosu({ tur: ilk = 'gun', limit = 10, sekmeli = false,
 /** Üst menüde rumuz ya da "Giriş" */
 export function UstHesap() {
   const [rumuz, setRumuz] = useState<string | null | undefined>(undefined);
-  useEffect(() => { fetch('/api/ben', { cache: 'no-store' }).then((x) => x.json()).then((x) => setRumuz(x.oyuncu?.rumuz ?? null)).catch(() => setRumuz(null)); }, []);
+  const [uye, setUye] = useState(false);
+  useEffect(() => { fetch('/api/ben', { cache: 'no-store' }).then((x) => x.json()).then((x) => { setRumuz(x.oyuncu?.rumuz ?? null); setUye(!!(x.oyuncu?.google || x.oyuncu?.eposta)); }).catch(() => setRumuz(null)); }, []);
   if (rumuz === undefined) return <span className="ust-hesap ust-hesap-bos" aria-hidden="true" />;
   if (!rumuz) {
     return (
@@ -75,9 +83,12 @@ export function UstHesap() {
     );
   }
   return (
-    <Link href="/profil" className="ust-hesap ust-hesap-uye" aria-label={`Profil: ${rumuz}`}>
-      <i aria-hidden="true">{rumuz.slice(0, 1).toLocaleUpperCase('tr')}</i>
-      <span>{rumuz}</span>
-    </Link>
+    <>
+      {uye && <Bildirimler />}
+      <Link href="/profil" className="ust-hesap ust-hesap-uye" aria-label={`Profil: ${rumuz}`}>
+        <i aria-hidden="true">{rumuz.slice(0, 1).toLocaleUpperCase('tr')}</i>
+        <span>{rumuz}</span>
+      </Link>
+    </>
   );
 }

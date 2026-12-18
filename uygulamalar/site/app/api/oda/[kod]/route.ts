@@ -1,6 +1,7 @@
 import { mevcutOyuncu, oyuncuyuGetirYaDaAc } from '../../../../sunucu/oyuncu.ts';
 import { odaDurumu, katil, baslat, ilerleme, bitir, cik, rovans, tepkiVer, mesajGonder, kodMu } from '../../../../sunucu/oda.ts';
 import { numaraliBulmaca } from '../../../../sunucu/bulmaca.ts';
+import { profilDetay } from '../../../../sunucu/profil.ts';
 
 const bas = { 'Cache-Control': 'no-store' };
 
@@ -31,7 +32,11 @@ export async function POST(istek: Request, { params }: { params: Promise<{ kod: 
   else if (g.islem === 'cik') await cik(kod, o.id);
   else if (g.islem === 'mesaj') sorun = await mesajGonder(kod, o.id, String(g.metin ?? ''));
   else if (g.islem === 'tepki') await tepkiVer(kod, o.id, String(g.emoji ?? ''));
-  else if (g.islem === 'bitti') sorun = await bitir(kod, o.id, String(g.cevap ?? ''), Number(g.hata) || 0, Number(g.ipucu) || 0);
+  else if (g.islem === 'bitti') {
+    sorun = await bitir(kod, o.id, String(g.cevap ?? ''), Number(g.hata) || 0, Number(g.ipucu) || 0);
+    // Oda galibiyeti gibi kazanımlar hemen kaydedilir; profilde "Yeni" olarak görünür
+    if (!sorun) await profilDetay(o.id).catch((e) => console.error('[kazanim]', e));
+  }
   else sorun = 'Bilinmeyen işlem.';
   return sorun ? Response.json({ hata: sorun }, { status: 400 }) : Response.json({ tamam: true });
 }

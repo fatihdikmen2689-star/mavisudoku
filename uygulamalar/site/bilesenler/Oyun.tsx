@@ -76,7 +76,13 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   const [enIyi, setEnIyi] = useState<number | null>(null);
   const diyalog = useRef<HTMLDialogElement>(null);
   const basladiBildirildi = useRef(false);
-  const [sunucu, setSunucu] = useState<{ sira: number | null; toplam: number; rumuz: string; puan: number } | null>(null);
+  const [sunucu, setSunucu] = useState<{ sira: number | null; toplam: number; rumuz: string; puan: number; kazanim?: { unvan: string; puan: number; yeniler: { kod: string; tur: 'unvan' | 'rozet'; ad: string; simge: string; aciklama?: string }[] } | null } | null>(null);
+  // Arkadaşlara "oyunda" görünmek için: zil yoklaması bu işareti okur
+  useEffect(() => {
+    const kok = document.documentElement;
+    if (yuklendi && !bitti && !hakBitti) kok.dataset.oyunda = '1'; else delete kok.dataset.oyunda;
+    return () => { delete kok.dataset.oyunda; };
+  }, [yuklendi, bitti, hakBitti]);
   const [kaydedildi, setKaydedildi] = useState(false);
 
   /** Sıralama kaydı: oyun bittiği an gönderilir, sonuç penceresine bağlı değildir. Sunucu her bulmacada yalnızca ilk kaydı tutar. */
@@ -417,6 +423,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           <div><dt>Puan</dt><dd style={{ color: 'var(--mavi)' }}>{puan}</dd></div>
         </dl>
         {sunucu?.sira && <p style={{ margin: '-6px 0 10px', fontSize: 17 }}><b>{sunucu.sira}.</b> sıradasın · {sunucu.toplam} kişi · <Link href="/sudoku-siralamasi">{sunucu.rumuz}</Link></p>}
+        {sunucu?.kazanim?.yeniler.length ? <Kutlama yeniler={sunucu.kazanim.yeniler} /> : null}
         <p className="kucuk" style={{ marginBottom: 18 }}>{hata} hata · {ipucu} ipucu{enIyi != null ? ` · En iyi süren ${sureMetni(enIyi)}` : ''}</p>
         {oda ? (
           <>
@@ -432,6 +439,26 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           </div>
         )}
       </dialog>
+    </div>
+  );
+}
+
+/** Oyun sonu kutlaması: yeni unvan önce, sonra yeni rozetler. Profilde gör bağlantısı. */
+function Kutlama({ yeniler }: { yeniler: { kod: string; tur: 'unvan' | 'rozet'; ad: string; simge: string; aciklama?: string }[] }) {
+  const unvan = yeniler.find((y) => y.tur === 'unvan');
+  const rozetler = yeniler.filter((y) => y.tur === 'rozet');
+  const ana = unvan ?? rozetler[0];
+  const diger = rozetler.filter((r) => r !== ana);
+  return (
+    <div className={`kutlama ${unvan ? 'kutlama-unvan' : ''}`} role="status">
+      <span className="kutlama-simge" aria-hidden="true">{ana.simge}</span>
+      <div className="kutlama-metin">
+        <small>{unvan ? 'YENİ UNVAN' : 'YENİ ROZET'}</small>
+        <b>{unvan ? `Artık ${unvan.ad}sın` : ana.ad}</b>
+        {!unvan && ana.aciklama && <span>{ana.aciklama}</span>}
+        {diger.length > 0 && <span>Bir de {diger.map((d) => `${d.simge} ${d.ad}`).join(', ')} rozeti</span>}
+      </div>
+      <Link href="/profil" className="kutlama-bag">Profilde gör ›</Link>
     </div>
   );
 }
