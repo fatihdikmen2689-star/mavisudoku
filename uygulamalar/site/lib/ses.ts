@@ -22,3 +22,10 @@ export function titret(desen: number | number[]) {
   if (!sesAcik()) return;
   try { navigator.vibrate?.(desen); } catch { /* yok */ }
 }
+
+/** Kurucuya "odaya biri geldi" sesi: belirgin, iki notalı */
+export function gelisSesi() {
+  bip(784, 0.16, 0.28);
+  setTimeout(() => bip(1175, 0.26, 0.28), 170);
+  titret([90, 60, 90]);
+}

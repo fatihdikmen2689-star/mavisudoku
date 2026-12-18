@@ -5,7 +5,8 @@ import { Oyun } from './Oyun.tsx';
 import { SEVIYE, type SeviyeId } from '../lib/seviye.ts';
 import { sureMetni } from '../lib/tarih.ts';
 import { OdaPaylas } from './OdaPaylas.tsx';
-import { bip, titret, sesAcik, sesAyarla } from '../lib/ses.ts';
+import { bip, titret, sesAcik, sesAyarla, gelisSesi } from '../lib/ses.ts';
+import { ArkadasiniEkle } from './ArkadasiniEkle.tsx';
 import { OdaSohbet } from './OdaSohbet.tsx';
 import { aktifOdaYaz, aktifOdaSil } from '../lib/aktifOda.ts';
 import { KisiAdi } from './Kisi.tsx';
@@ -15,7 +16,7 @@ interface Uye {
   yarim: boolean; bekleniyorSn: number | null; tahta: string | null;
 }
 interface Durum {
-  kod: string; seviye: SeviyeId; no: number; kapasite: number; sahipBen: boolean; uyeyim: boolean; baslangic: string | null; simdi: string; bosHucre: number; herkesBitti: boolean; kapandi: boolean; izleyici: boolean; aramizda: { ben: number; rakip: number; rakipRumuz: string } | null; sonraki: { kod: string; kuran: string } | null; eslesme: boolean;
+  kod: string; seviye: SeviyeId; no: number; kapasite: number; sahipBen: boolean; uyeyim: boolean; baslangic: string | null; simdi: string; bosHucre: number; herkesBitti: boolean; kapandi: boolean; izleyici: boolean; aramizda: { ben: number; rakip: number; rakipRumuz: string } | null; sonraki: { kod: string; kuran: string } | null; eslesme: boolean; masaKalanSn: number | null;
   sohbet: 'serbest' | 'hazir'; mesajlar: { id: number; rumuz: string; metin: string; ben: boolean }[];
   uyeler: Uye[]; rumuz: string | null; bulmaca: { bulmaca: string; cozum: string } | null; hata?: string;
 }
@@ -59,9 +60,17 @@ export function OdaEkrani({ kod }: { kod: string }) {
     setD(r);
   }, [kod]);
 
+  // Oyun başlamadan sekme arka plandayken de (ör. daveti WhatsApp'tan gönderirken) 10 sn'de bir sorar:
+  // kurucu gelenleri duyar, rakip arayan masası da listede kalır.
+  const basladiRef = useRef(false);
+  useEffect(() => { basladiRef.current = !!d?.baslangic; }, [d?.baslangic]);
   useEffect(() => {
     void yenile();
-    const t = setInterval(() => { if (document.visibilityState === 'visible') void yenile(); }, 2000);
+    let tur = 0;
+    const t = setInterval(() => {
+      tur++;
+      if (document.visibilityState === 'visible' || (!basladiRef.current && tur % 5 === 0)) void yenile();
+    }, 2000);
     const s = setInterval(() => setSimdi(Date.now()), 250);
     return () => { clearInterval(t); clearInterval(s); };
   }, [yenile]);
@@ -71,7 +80,8 @@ export function OdaEkrani({ kod }: { kod: string }) {
   useEffect(() => { setSes(sesAcik()); }, []);
   const sonSaniye = useRef<number | null>(null);
   const oncekiBiten = useRef<number | null>(null);
-  const oncekiKisi = useRef<number | null>(null);
+  const oncekiKisi = useRef<string[] | null>(null);
+  const oncekiBaslangic = useRef<string | null | undefined>(undefined);
   useEffect(() => {
     if (!d?.baslangic) return;
     const k = Math.ceil((new Date(d.baslangic).getTime() - fark - simdi) / 1000);
@@ -85,9 +95,26 @@ export function OdaEkrani({ kod }: { kod: string }) {
     const ilk = d.uyeler.find((u) => u.sure != null);
     if (oncekiBiten.current !== null && n > oncekiBiten.current && ilk && !ilk.ben && n === 1) { bip(440, 0.25); titret([120, 60, 120]); }
     oncekiBiten.current = n;
-    if (oncekiKisi.current !== null && d.uyeler.length > oncekiKisi.current && !d.baslangic) { bip(880, 0.1); titret(60); }
-    oncekiKisi.current = d.uyeler.length;
+    // Odaya biri gelince: kurucuya belirgin ses + "X odaya geldi" bildirimi (sekme arkadaysa başlıkta da yazar), diğerlerine kısa bip
+    const rumuzlar = d.uyeler.map((u) => u.rumuz);
+    // Rakip arayan masada oturan gelince yarış hemen başlar; kurucu o an da duysun
+    const yeniBasladi = d.eslesme && !!d.baslangic && oncekiBaslangic.current === null;
+    oncekiBaslangic.current = d.baslangic;
+    if (oncekiKisi.current !== null && (!d.baslangic || yeniBasladi)) {
+      const yeni = rumuzlar.filter((r) => !oncekiKisi.current!.includes(r) && !d.uyeler.find((u) => u.rumuz === r)?.ben);
+      if (yeni.length && d.sahipBen) { gelisSesi(); setGelen(yeni.join(', ')); }
+      else if (yeni.length) { bip(880, 0.1); titret(60); }
+    }
+    oncekiKisi.current = rumuzlar;
   }, [d]);
+  const [gelen, setGelen] = useState('');
+  useEffect(() => {
+    if (!gelen) return;
+    const eski = document.title;
+    document.title = `🔔 ${gelen} odaya geldi`;
+    const t = setTimeout(() => setGelen(''), 6000);
+    return () => { clearTimeout(t); document.title = eski; };
+  }, [gelen]);
   // "Karşılaşmaya Dön" şeridi için ipucu: oyun başladı ve ben hâlâ oynuyorum. Bitirince ya da çıkınca silinir.
   useEffect(() => {
     if (!d?.uyeyim || !d.baslangic) return;
@@ -140,17 +167,40 @@ export function OdaEkrani({ kod }: { kod: string }) {
     } catch { /* iptal */ }
   };
 
-  const davetMetni = () => `MaviSudoku'da benimle sudoku oynar mısın? Oda kodu: ${kod}\n${location.origin}/arkadasinla-sudoku-oyna/${kod}`;
+  const davetAdresi = () => `${location.origin}/arkadasinla-sudoku-oyna/${kod}`;
+  const davetMetni = () => `MaviSudoku'da benimle sudoku oynar mısın? Bağlantıya dokun, odaya gel:\n${davetAdresi()}`;
   const whatsapp = () => window.open(`https://wa.me/?text=${encodeURIComponent(davetMetni())}`, '_blank', 'noopener');
+  // Instagram'ın bağlantı paylaşma adresi yok: telefonda paylaş menüsü açılır (Instagram oradan seçilir), açılmazsa bağlantı kopyalanır
+  const [igNot, setIgNot] = useState(false);
+  const instagram = async () => {
+    const dokunmatik = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+    if (dokunmatik && navigator.share) {
+      try { await navigator.share({ title: 'MaviSudoku', text: "MaviSudoku'da benimle sudoku oynar mısın?", url: davetAdresi() }); return; } catch { /* iptal ya da desteklenmiyor */ }
+    }
+    try { await navigator.clipboard.writeText(davetAdresi()); } catch { /* izin yok */ }
+    setIgNot(true); setTimeout(() => setIgNot(false), 5000);
+  };
   const paylasDugmeleri = (
     <div className="dugmeler" style={{ gap: 10 }}>
       <button type="button" className="dugme dugme-wp" onClick={whatsapp}>
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3c-.2.3-.9.9-.9 2.2s1 2.6 1.1 2.7c.1.2 1.9 2.9 4.6 4 1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3Z" /></svg>
-        WhatsApp’tan paylaş
+        WhatsApp
       </button>
-      <button type="button" className="dugme dugme-gri" onClick={paylas}>{kopyalandi ? 'Bağlantı kopyalandı' : 'Bağlantıyı kopyala'}</button>
+      <button type="button" className="dugme dugme-ig" onClick={() => void instagram()}>
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor" /></svg>
+        Instagram
+      </button>
+      <button type="button" className="dugme dugme-gri" onClick={paylas}>{kopyalandi ? 'Kopyalandı' : 'Bağlantıyı kopyala'}</button>
+      {igNot && <p className="kucuk" role="status" style={{ flexBasis: '100%', margin: 0 }}>Bağlantı kopyalandı. Instagram’da mesaja yapıştırıp gönder.</p>}
     </div>
   );
+  const [kapaniyor, setKapaniyor] = useState(false);
+  const kapat = async () => {
+    setKapaniyor(true);
+    const r = await gonder(kod, { islem: 'kapat' });
+    if (r.hata) { setHata(r.hata); setKapaniyor(false); void yenile(); return; }
+    window.location.assign('/arkadasinla-sudoku-oyna');
+  };
 
   const [cikiliyor, setCikiliyor] = useState(false);
   const [rovansBekle, setRovansBekle] = useState(false);
@@ -365,17 +415,36 @@ export function OdaEkrani({ kod }: { kod: string }) {
     );
   }
 
-  // Rastgele rakip aranıyor
+  // Rakip arayan masa: kurucu tek başına bekliyor
   if (d.eslesme && !d.baslangic && d.uyeyim && d.uyeler.length < 2) {
+    const kalan = d.masaKalanSn === null ? null : Math.max(0, d.masaKalanSn - Math.floor((simdi - new Date(d.simdi).getTime() + fark) / 1000));
+    if (kalan === 0) {
+      return (
+        <div className="kart arama" role="status">
+          <h1 className="h2">Masan kapandı</h1>
+          <p className="alt-metin" style={{ maxWidth: 480 }}>10 dakika içinde kimse oturmadı. Yeniden rakip arayabilirsin.</p>
+          <div className="dugmeler" style={{ justifyContent: 'center' }}>
+            <Link href="/arkadasinla-sudoku-oyna" className="dugme">Yeniden rakip bul</Link>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="kart arama" role="status" aria-live="polite">
         <div className="arama-halka" aria-hidden="true" />
-        <h1 className="h2">Rakip aranıyor…</h1>
-        <p className="alt-metin" style={{ maxWidth: 480 }}>{SEVIYE[d.seviye].ad} seviyede bekleyen biri gelince yarış kendiliğinden başlar. Bu sayfayı açık tut.</p>
+        <p className="ust-baslik" style={{ fontSize: 15 }}>{SEVIYE[d.seviye].ad} · bire bir</p>
+        <h1 className="h2">Masan açık, rakip bekleniyor</h1>
+        <p className="alt-metin" style={{ maxWidth: 480 }}>Masan “Rakip arayan masalar” listesinde görünüyor. Biri oturunca yarış kendiliğinden başlar, sesli haber veririz.</p>
+        {kalan !== null && <p className="sayi arama-sure">{Math.floor(kalan / 60)}:{String(kalan % 60).padStart(2, '0')}<small> sonra masa kapanır</small></p>}
         <div className="dugmeler" style={{ justifyContent: 'center' }}>
-          <Link href="/arkadasinla-sudoku-oyna" className="dugme dugme-gri">Vazgeç</Link>
+          <button type="button" className="dugme dugme-gri" onClick={() => void kapat()} disabled={kapaniyor}>{kapaniyor ? 'Kapatılıyor…' : 'Masayı kapat'}</button>
         </div>
-        <p className="kucuk">Uzun sürerse arkadaşını davet et: oda kodu <b className="sayi">{kod}</b>. {paylasDugmeleri}</p>
+        <div className="arama-davet">
+          <p className="kucuk">Beklemek istemezsen arkadaşını çağır:</p>
+          {paylasDugmeleri}
+        </div>
+        <ArkadasiniEkle kod={kod} />
+        {hata && <p role="alert" style={{ color: 'var(--kirmizi)' }}>{hata}</p>}
       </div>
     );
   }
@@ -385,10 +454,10 @@ export function OdaEkrani({ kod }: { kod: string }) {
   const geriSayim = kalanSn !== null && kalanSn > 0;
   const dolu = d.uyeler.length >= d.kapasite;
   const adim = geriSayim ? 3 : !d.uyeyim ? 0 : d.uyeler.length < 2 ? 1 : 2;
-  const baslik = geriSayim ? 'Başlıyor…' : !d.uyeyim ? `${sahip} seni sudokuya çağırıyor.` : d.sahipBen ? 'Odan hazır.' : 'Odadasın.';
+  const baslik = geriSayim ? 'Başlıyor…' : !d.uyeyim ? (d.eslesme ? `${sahip} rakip arıyor.` : `${sahip} seni sudokuya çağırıyor.`) : d.sahipBen ? 'Odan hazır.' : 'Odadasın.';
   const alt = geriSayim ? 'Tahta birazdan açılacak. Hazır ol.'
-    : !d.uyeyim ? `${SEVIYE[d.seviye].ad} seviyede, ${d.kapasite} kişilik bir oda. Katıl, kurucu başlatınca herkese aynı bulmaca açılır.`
-    : d.sahipBen ? 'Kodu ya da bağlantıyı arkadaşlarına gönder. Herkes gelince Başlat’a bas.'
+    : !d.uyeyim ? (d.eslesme ? `${SEVIYE[d.seviye].ad} seviyede bire bir. Masaya oturunca yarış hemen başlar.` : `${SEVIYE[d.seviye].ad} seviyede, ${d.kapasite} kişilik bir oda. Katıl, kurucu başlatınca herkese aynı bulmaca açılır.`)
+    : d.sahipBen ? 'Bağlantıyı arkadaşlarına gönder. Gelen olunca sesli haber veririz. Herkes gelince Başlat’a bas.'
     : `${sahip} başlatınca bulmaca herkese aynı anda açılacak.`;
   const bos = Math.max(0, d.kapasite - d.uyeler.length);
 
@@ -426,16 +495,17 @@ export function OdaEkrani({ kod }: { kod: string }) {
       ) : (
         <div className="lobi-izgara">
           <section className="kart lobi-kart" aria-label="Davet">
-            <p className="kucuk">Oda kodu</p>
-            <p className="lobi-kod sayi">{kod}</p>
             {!d.uyeyim ? (
-              <button type="button" className="dugme lobi-ana" onClick={katil}>Odaya katıl</button>
+              <button type="button" className="dugme lobi-ana" onClick={katil}>{d.eslesme ? 'Masaya otur' : 'Odaya katıl'}</button>
             ) : dolu ? (
               <p className="kucuk" style={{ fontSize: 15 }}>Oda doldu, herkes burada.</p>
             ) : (
               <>
-                <p className="kucuk" style={{ fontSize: 15, margin: '4px 0 14px' }}>Arkadaşın bu kodu “Odaya katıl” kısmına yazar ya da aşağıdaki bağlantıya dokunur.</p>
+                <h2 style={{ fontSize: 19, fontWeight: 600, margin: 0 }}>Arkadaşlarını çağır</h2>
+                <p className="kucuk" style={{ fontSize: 15, margin: '4px 0 12px' }}>Bağlantıyı gönder, arkadaşın dokununca odaya gelir.</p>
+                <p className="lobi-baglanti" title="Davet bağlantısı"><span>{typeof window !== 'undefined' ? davetAdresi().replace(/^https?:\/\//, '') : ''}</span></p>
                 {paylasDugmeleri}
+                <ArkadasiniEkle kod={kod} />
               </>
             )}
           </section>
@@ -472,6 +542,10 @@ export function OdaEkrani({ kod }: { kod: string }) {
 
       {!geriSayim && sohbet && <div style={{ marginTop: 16 }}>{sohbet}</div>}
 
+      {d.sahipBen && !geriSayim && d.uyeler.length < 2 && (
+        <p className="kucuk" style={{ marginTop: 16 }}><button type="button" className="bag" style={{ background: 'none', border: 0, padding: 0, font: 'inherit', cursor: 'pointer' }} onClick={() => void kapat()} disabled={kapaniyor}>{kapaniyor ? 'Kapatılıyor…' : 'Odayı kapat'}</button></p>
+      )}
+      {gelen && <div className="oda-toast" role="status">🔔 <b>{gelen}</b> odaya geldi</div>}
       {hata && <p role="alert" style={{ marginTop: 14, color: 'var(--kirmizi)' }}>{hata}</p>}
       {d.rumuz && <p className="kucuk" style={{ marginTop: 24 }}>Rumuzun: <b>{d.rumuz}</b> · <Link href="/profil">değiştir</Link></p>}
     </div>

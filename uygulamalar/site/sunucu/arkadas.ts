@@ -159,6 +159,25 @@ export async function davetEt(ben: string, rumuz: string, seviye: SeviyeId): Pro
   return { tamam: true, kod };
 }
 
+/** Bekleme salonundaki odaya arkadaş çağırma: yalnız arkadaşa, oyun başlamadan, odadaki biri gönderebilir */
+export async function odayaDavet(ben: string, rumuz: string, kod: string): Promise<Sonuc> {
+  const k = await kisiBul(rumuz);
+  if (!k || k.id === ben) return hata('Oyuncu bulunamadı.', 404);
+  if ((await iliski(ben, k.id)) !== 'arkadas') return hata('Yalnız arkadaşlarını çağırabilirsin.');
+  const vt = await veritabani();
+  const [oda] = await vt.sorgu<{ seviye: string; baslangic: Date | null; uye: boolean }>(
+    'SELECT o.seviye, o.baslangic, EXISTS (SELECT 1 FROM y_oda_uye u WHERE u.kod = o.kod AND u.oyuncu_id = $2) AS uye FROM y_oda o WHERE o.kod = $1', [kod, ben]);
+  if (!oda || !oda.uye) return hata('Oda bulunamadı.', 404);
+  if (oda.baslangic) return hata('Oyun başladı, artık çağıramazsın.');
+  const [say] = await vt.sorgu<{ n: string }>("SELECT count(*) AS n FROM y_bildirim WHERE kimden = $1 AND tur = 'davet' AND zaman > now() - interval '1 day'", [ben]);
+  if (Number(say?.n ?? 0) >= GUNLUK_DAVET) return hata('Bugün çok fazla davet gönderdin. Yarın tekrar dene.', 429);
+  if (!(await engelVar(ben, k.id))) {
+    await vt.sorgu("UPDATE y_bildirim SET okundu = true WHERE alici = $1 AND kimden = $2 AND tur = 'davet'", [k.id, ben]);
+    await bildirimYaz(k.id, ben, 'davet', `${kod}|${oda.seviye}`);
+  }
+  return { tamam: true, kod };
+}
+
 export interface Bildirim { id: number; tur: 'istek' | 'kabul' | 'davet'; rumuz: string; renk: string; okundu: boolean; zaman: string; kod?: string; seviye?: string; bekliyor?: boolean }
 
 export async function bildirimler(ben: string): Promise<{ liste: Bildirim[]; okunmamis: number }> {
