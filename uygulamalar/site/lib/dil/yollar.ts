@@ -41,6 +41,9 @@ const TABLO: Record<YabanciDil, YolTablosu> = {
       'ciplak-cift': 'tecnicas-sudoku/pares-desnudos',
       'x-wing': 'tecnicas-sudoku/x-wing',
       'sudoku-ipuclari': 'tecnicas-sudoku/trucos-para-resolver-sudoku',
+      'zor-sudoku-nasil-cozulur': 'tecnicas-sudoku/como-resolver-sudoku-dificil',
+      'sudoku-faydalari': 'beneficios-del-sudoku',
+      'sudoku-tarihi': 'historia-del-sudoku',
     },
   },
   en: {
@@ -55,6 +58,9 @@ const TABLO: Record<YabanciDil, YolTablosu> = {
       'ciplak-cift': 'sudoku-strategies/naked-pairs',
       'x-wing': 'sudoku-strategies/x-wing',
       'sudoku-ipuclari': 'sudoku-strategies/sudoku-tips',
+      'zor-sudoku-nasil-cozulur': 'sudoku-strategies/how-to-solve-hard-sudoku',
+      'sudoku-faydalari': 'benefits-of-sudoku',
+      'sudoku-tarihi': 'history-of-sudoku',
     },
   },
   pt: {
@@ -69,6 +75,9 @@ const TABLO: Record<YabanciDil, YolTablosu> = {
       'ciplak-cift': 'tecnicas-de-sudoku/pares-nus',
       'x-wing': 'tecnicas-de-sudoku/x-wing',
       'sudoku-ipuclari': 'tecnicas-de-sudoku/dicas-de-sudoku',
+      'zor-sudoku-nasil-cozulur': 'tecnicas-de-sudoku/como-resolver-sudoku-dificil',
+      'sudoku-faydalari': 'beneficios-do-sudoku',
+      'sudoku-tarihi': 'historia-do-sudoku',
     },
   },
   it: {
@@ -83,6 +92,9 @@ const TABLO: Record<YabanciDil, YolTablosu> = {
       'ciplak-cift': 'tecniche-sudoku/coppie-nude',
       'x-wing': 'tecniche-sudoku/x-wing',
       'sudoku-ipuclari': 'tecniche-sudoku/trucchi-sudoku',
+      'zor-sudoku-nasil-cozulur': 'tecniche-sudoku/come-risolvere-sudoku-difficili',
+      'sudoku-faydalari': 'benefici-del-sudoku',
+      'sudoku-tarihi': 'storia-del-sudoku',
     },
   },
   de: {
@@ -97,6 +109,9 @@ const TABLO: Record<YabanciDil, YolTablosu> = {
       'ciplak-cift': 'sudoku-strategien/nackte-paare',
       'x-wing': 'sudoku-strategien/x-wing',
       'sudoku-ipuclari': 'sudoku-strategien/sudoku-tipps',
+      'zor-sudoku-nasil-cozulur': 'sudoku-strategien/schwere-sudokus-loesen',
+      'sudoku-faydalari': 'sudoku-gehirnjogging',
+      'sudoku-tarihi': 'geschichte-des-sudoku',
     },
   },
   fr: {
@@ -111,6 +126,9 @@ const TABLO: Record<YabanciDil, YolTablosu> = {
       'ciplak-cift': 'techniques-sudoku/paires-nues',
       'x-wing': 'techniques-sudoku/x-wing',
       'sudoku-ipuclari': 'techniques-sudoku/astuces-sudoku',
+      'zor-sudoku-nasil-cozulur': 'techniques-sudoku/resoudre-sudoku-difficile',
+      'sudoku-faydalari': 'bienfaits-du-sudoku',
+      'sudoku-tarihi': 'histoire-du-sudoku',
     },
   },
 };

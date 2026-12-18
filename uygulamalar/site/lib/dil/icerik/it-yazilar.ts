@@ -175,4 +175,138 @@ export const IT_YAZILAR: Record<string, Yazi> = {
       { baslik: 'Da dove cominciare?', paragraflar: ['Su MaviSudoku puoi giocare ai livelli Mini 4×4 e Mini 6×6 gratis e senza registrazione. Se preferisci la carta, nella pagina [sudoku da stampare](yazdir) trovi PDF con soluzioni.'], not: 'Se il tuo bambino finisce già il 4×4 in pochi minuti, è ora di passare al 6×6.' },
     ],
   },
+  'zor-sudoku-nasil-cozulur': {
+    baslik: 'Come risolvere sudoku difficili: il metodo per quando ti blocchi',
+    seoBaslik: 'Come risolvere sudoku difficili: metodo e trucchi',
+    kisaAd: 'Sudoku difficili',
+    seviye: 'zor',
+    ozet: 'Bloccato in un sudoku difficile? Il metodo passo dopo passo: note complete, singoli nascosti, puntamento, coppie e X-Wing, senza tirare a indovinare.',
+    giris: 'Per capire come risolvere sudoku difficili non serve conoscere cento trucchi: serve un metodo ordinato. Quando la scansione non basta più, contano due cose, note complete e un elenco di tecniche da provare sempre nello stesso ordine. Ecco come procedere quando ti blocchi.',
+    bolumler: [
+      { baslik: 'Prima di tutto: annota tutti i candidati', paragraflar: [
+        'Nei sudoku facili si va avanti a colpo d’occhio. In un sudoku difficile no: arriva sempre il momento in cui nessuna casella si risolve guardandola. È lì che servono le note. Attiva la modalità note (tasto N o pulsante Note) e scrivi in ogni casella vuota tutti i numeri che possono andarci.',
+        'Sì, proprio tutti, anche quando sono quattro o cinque. Le tecniche avanzate funzionano solo se le note sono complete: basta un candidato dimenticato per vedere una coppia che non esiste o per perderne una vera. Conviene procedere riquadro per riquadro e, per ogni casella, controllare riga, colonna e riquadro prima di scrivere.',
+      ] },
+      { baslik: 'Aggiorna le note dopo ogni numero', paragraflar: [
+        'Ogni volta che inserisci un numero, quel numero non è più un candidato per nessuna casella della sua riga, della sua colonna e del suo riquadro. Cancellalo subito, prima di passare ad altro. Le note vecchie sono la causa più comune dei blocchi: mostrano possibilità che non esistono più e nascondono le mosse giuste.',
+        'Spesso, dopo aver ripulito le note, una casella resta con un solo candidato. Per questo l’aggiornamento non è tempo perso: è già metà della soluzione.',
+      ] },
+      { baslik: 'Trucchi per sudoku difficili: le tecniche nell’ordine giusto', paragraflar: [
+        'Quando sei bloccato, non cercare subito lo schema più complicato. Prova le tecniche dalla più semplice alla più avanzata e, ogni volta che trovi qualcosa, ricomincia dall’inizio:',
+      ], numarali: true, liste: [
+        '**Candidato unico.** Cerca le caselle in cui è rimasto un solo numero possibile: con le note aggiornate saltano all’occhio. Se serve, ripassa il [candidato unico](yazi:tek-aday).',
+        '**Singolo nascosto.** Per ogni numero da 1 a 9 chiediti dove può andare in ogni riquadro, riga e colonna. Se il posto è uno solo, la casella è risolta anche se ha altri candidati: è il [singolo nascosto](yazi:gizli-tekli).',
+        '**Puntamento.** Se in un riquadro un numero può andare solo su una riga o su una colonna, cancellalo dal resto di quella riga o colonna. Trovi un esempio nella guida al [puntamento](yazi:isaretleme).',
+        '**Coppie nude e nascoste.** Due caselle di un’unità con gli stessi due candidati si riservano quei numeri; e se due numeri possono andare solo in due caselle, gli altri candidati di quelle caselle si cancellano. Leggi la guida alla [coppia nuda](yazi:ciplak-cift).',
+        '**X-Wing.** Ai livelli più alti, se in due righe un numero può andare solo nelle stesse due colonne, lo elimini dal resto di quelle colonne. Tutti i dettagli nella guida all’[X-Wing](yazi:x-wing).',
+      ] },
+      { baslik: 'Un esempio: la coppia che sblocca la riga', paragraflar: [
+        'Le coppie sono la mossa che più spesso sblocca un sudoku difficile. Nell’esempio, due caselle della stessa riga possono contenere solo il 2 e il 7. Non sappiamo ancora quale sia quale, ma sappiamo che nessun’altra casella della riga può essere 2 o 7. Cancellando quei candidati, le altre due caselle restano con un solo numero ciascuna.',
+      ], sekil: 'ciplakCift', sekilAciklama: 'Due caselle possono contenere solo un 2 e un 7. Questi due numeri sono riservati a loro; si cancellano dal resto della riga e compaiono il 4 e il 9.' },
+      { baslik: 'Bisogna tirare a indovinare?', paragraflar: [
+        'No. Tutti i sudoku di MaviSudoku hanno una sola soluzione e si risolvono con la logica, anche ai livelli più alti. Se ti sembra di dover scegliere a caso tra due numeri, c’è una deduzione che non hai ancora visto, oppure le note non sono aggiornate.',
+        'Tirare a indovinare ha anche un costo pratico: se sbagli, gli errori si accumulano e capire dove è cominciato il problema diventa difficile. Quando proprio non vedi la mossa, usa l’aiuto: non ti dà un numero a caso, ma ti dice prima dove guardare e poi quale tecnica risolve quella casella. Così impari lo schema e la volta dopo lo trovi da solo. Ricorda solo che ogni aiuto costa un po’ di punti.',
+      ] },
+      { baslik: 'Gli errori più comuni nei sudoku difficili', liste: [
+        '**Note incomplete.** Saltare un candidato «perché sembra improbabile» rende inutili coppie e puntamenti.',
+        '**Note vecchie.** Dimenticare di cancellare un numero appena inserito dalle caselle della sua riga, colonna o riquadro.',
+        '**Guardare una sola unità.** Controllare riga e colonna ma non il riquadro, o viceversa. Ogni casella appartiene a tre unità: verificale sempre tutte e tre.',
+        '**Cercare solo nelle caselle.** Molte mosse si vedono solo partendo da un numero: «Dove può andare il 6 in questa colonna?»',
+        '**Avere fretta.** Un numero scritto senza certezza costa molto più tempo di un controllo in più.',
+      ] },
+      { baslik: 'Un piano di allenamento: dal medio al maestro', paragraflar: [
+        'La difficoltà si affronta un gradino alla volta. Comincia dal [sudoku medio](seviye:orta) e risolvilo usando sempre le note, anche quando non sarebbero indispensabili: è il modo migliore per prendere l’abitudine di scriverle e tenerle aggiornate.',
+        'Quando il medio ti riesce senza errori, passa al [sudoku difficile](seviye:zor), dove puntamento e coppie diventano necessari. Poi prova il [livello esperto](seviye:uzman), con coppie e terne nascoste, e infine il [livello maestro](seviye:usta), dove entra in gioco l’X-Wing.',
+        'Un sudoku al giorno basta per migliorare: il [sudoku del giorno](gunluk) è uguale per tutti e ti permette di confrontare il tuo tempo in classifica. Se preferisci la carta, puoi [scaricare sudoku da stampare](yazdir) e scrivere le note a matita.',
+      ] },
+    ],
+  },
+  'sudoku-faydalari': {
+    baslik: 'Benefici del sudoku: fa davvero bene al cervello?',
+    seoBaslik: 'Benefici del sudoku: fa bene al cervello?',
+    kisaAd: 'Benefici del sudoku',
+    seviye: 'kolay',
+    ozet: 'Il sudoku fa bene al cervello? Cosa dice davvero lo studio PROTECT del 2019, quali capacità allena e come giocare per trarne il massimo.',
+    giris: 'I benefici del sudoku sono un argomento di cui si parla molto, spesso con più entusiasmo che precisione. Vediamo cosa dice davvero la ricerca, quali capacità mette in gioco una griglia e come giocare per trarne il massimo.',
+    bolumler: [
+      { baslik: 'Il sudoku fa bene al cervello? Lo studio PROTECT', paragraflar: [
+        'Lo studio più citato sull’argomento è stato pubblicato nel 2019 sull’International Journal of Geriatric Psychiatry da ricercatori dell’Università di Exeter e del King’s College London. Fa parte del progetto PROTECT e ha coinvolto 19.078 persone tra i 50 e i 93 anni.',
+        'Ai partecipanti è stato chiesto con quale frequenza risolvessero rompicapo numerici come il sudoku, e le risposte sono state confrontate con una serie di test cognitivi. Il risultato: chi si dedicava più spesso ai rompicapo numerici otteneva risultati migliori nei test di attenzione, ragionamento e memoria.',
+      ] },
+      { baslik: 'Attenzione: un legame, non una causa', paragraflar: [
+        'Questo dato va letto con cura. Lo studio mostra un’associazione: le persone che fanno spesso sudoku tendono ad avere risultati migliori. Non dimostra che sia il sudoku a migliorare le capacità mentali. Potrebbe anche valere il contrario, cioè che chi ha già una mente allenata scelga più volentieri questo tipo di giochi.',
+        'Gli stessi ricercatori non affermano che i rompicapo prevengano la demenza. Diffida quindi di chi promette che qualche griglia al giorno «protegge il cervello»: non ci sono prove che sia così. Quello che si può dire con onestà è più semplice: il sudoku tiene impegnata la mente, e lo fa in modo piacevole.',
+      ] },
+      { baslik: 'Quali capacità allena il sudoku', paragraflar: [
+        'Anche senza promesse mediche, risolvere un sudoku mette in moto diverse capacità:',
+      ], liste: [
+        '**Memoria di lavoro:** tieni a mente i numeri che mancano in una riga mentre controlli la colonna e il riquadro.',
+        '**Attenzione selettiva:** ti concentri su un solo numero, o su una sola unità, ignorando il resto della griglia.',
+        '**Ragionamento logico:** ogni numero si ricava per deduzione, eliminando le possibilità una dopo l’altra.',
+        '**Pazienza:** nei livelli più alti un solo passo può richiedere minuti di osservazione.',
+        '**Tolleranza all’errore:** sbagliare, capire dove e ripartire fa parte del gioco, e insegna a non scoraggiarsi.',
+      ] },
+      { baslik: 'Benefici del sudoku per bambini, adulti e anziani', paragraflar: [
+        'Uno dei vantaggi del sudoku è che si adatta a ogni età: cambiano la dimensione della griglia o il livello, ma la regola resta la stessa. Non servono materiali particolari né un compagno di gioco: bastano una griglia e qualche minuto di calma.',
+      ], liste: [
+        '**Bambini:** il sudoku allena ordine e logica senza bisogno di fare calcoli. Si comincia con il [sudoku 4×4](seviye:mini4) e il [6×6](seviye:mini6); nella guida al [sudoku per bambini](cocuk) trovi quale griglia scegliere in base all’età.',
+        '**Adulti:** una griglia facile o media è una breve pausa di concentrazione, lontano da notifiche e messaggi. Cinque o dieci minuti bastano per staccare la testa dal lavoro.',
+        '**Anziani:** è un esercizio che si può fare ogni giorno, anche da soli, e la cui difficoltà si regola facilmente. Chi preferisce la carta può [scaricare sudoku da stampare](yazdir), anche con griglie a caratteri grandi.',
+      ] },
+      { baslik: 'Come trarre il massimo dal sudoku', paragraflar: [
+        'Se giochi a sudoku per tenere la mente attiva, conta più la costanza dell’intensità. Queste quattro abitudini ti aiutano a farne un appuntamento piacevole invece che un compito:',
+      ], numarali: true, liste: [
+        '**Poco ma ogni giorno.** Qualche minuto al giorno vale più di una lunga sessione una volta al mese. Il [sudoku del giorno](gunluk) è un ottimo appuntamento fisso.',
+        '**Aumenta la difficoltà gradualmente.** Quando un livello ti riesce senza errori, passa al successivo. Una griglia troppo facile annoia, una troppo difficile scoraggia.',
+        '**Non tirare a indovinare.** Il valore del sudoku sta nel ragionamento. Se ti blocchi, usa le note o l’aiuto, che ti spiega quale tecnica usare.',
+        '**Varia.** Alterna schermo e carta, prova livelli diversi e ogni tanto impara una tecnica nuova, come il [singolo nascosto](yazi:gizli-tekli).',
+      ] },
+      { baslik: 'Da dove cominciare', paragraflar: [
+        'Se non hai mai giocato, leggi prima [come si gioca a sudoku](yazi:sudoku-nasil-oynanir): la regola si impara in un minuto. Poi prova un [sudoku facile](seviye:kolay) e sali di livello con calma. Su MaviSudoku si gioca gratis e senza registrazione, dal telefono o dal computer.',
+        'Il bello del sudoku è che i progressi si vedono: i tempi si accorciano, le tecniche diventano automatiche e griglie che prima sembravano impossibili si risolvono con calma.',
+      ], not: 'Il sudoku è un gioco per la mente, divertente e stimolante, ma non è una terapia e non sostituisce un parere medico. Se hai dubbi sulla tua memoria o sulla tua attenzione, o su quelle di una persona cara, parlane con il tuo medico.' },
+    ],
+  },
+  'sudoku-tarihi': {
+    baslik: 'Storia del sudoku: chi l’ha inventato e cosa significa il nome',
+    seoBaslik: 'Storia del sudoku: chi ha inventato il sudoku',
+    kisaAd: 'Storia del sudoku',
+    seviye: 'kolay',
+    ozet: 'Cosa significa sudoku e chi l’ha inventato? Da Eulero al primo campionato mondiale di Lucca nel 2006: la storia del rompicapo numerico più famoso.',
+    giris: 'La storia del sudoku è più lunga e più internazionale di quanto il suo nome giapponese lasci pensare. Le radici risalgono a un matematico del Settecento, la forma moderna nasce negli Stati Uniti e il successo mondiale parte da Londra. E il primo campionato mondiale si è giocato proprio in Italia.',
+    bolumler: [
+      { baslik: 'Cosa significa sudoku?', paragraflar: [
+        'Sudoku è un nome giapponese. Viene dalla frase «Sūji wa dokushin ni kagiru», che significa più o meno «i numeri devono essere unici»: ogni cifra può comparire una sola volta in ogni riga, colonna e riquadro. Il titolo era lungo e con il tempo è stato abbreviato in Sudoku.',
+        'Su un punto, però, il nome trae in inganno: il gioco non è nato in Giappone. Il Giappone gli ha dato il nome e lo ha reso popolare, ma la storia comincia molto prima e molto lontano.',
+      ] },
+      { baslik: 'Le origini: Eulero e i quadrati latini', paragraflar: [
+        'Nel XVIII secolo il matematico Leonhard Euler, in Italia noto come Eulero, studiò i cosiddetti «quadrati latini»: griglie in cui ogni simbolo compare una sola volta in ogni riga e in ogni colonna. È esattamente la base del sudoku, che aggiunge una regola in più: anche ogni riquadro 3×3 deve contenere tutti i numeri.',
+        'Eulero non pensava a un passatempo, ma a un problema matematico. Alla fine dell’Ottocento, invece, alcuni giornali francesi pubblicarono giochi numerici basati sui quadrati magici che somigliavano al sudoku. Non erano ancora il sudoku di oggi, ma l’idea di riempire una griglia di numeri seguendo regole precise era già arrivata sulla carta stampata.',
+      ] },
+      { baslik: 'Chi ha inventato il sudoku? Howard Garns e il «Number Place»', paragraflar: [
+        'Il sudoku moderno compare nel 1979 negli Stati Uniti, sulla rivista Dell Pencil Puzzles and Word Games, con il nome «Number Place». Come suo ideatore si indica di solito Howard Garns, un architetto in pensione.',
+        'Garns morì nel 1989, senza poter vedere il successo mondiale del suo gioco. Per anni il «Number Place» rimase uno dei tanti rompicapo delle riviste americane.',
+      ] },
+      { baslik: 'Il nome giapponese: Nikoli e Maki Kaji', paragraflar: [
+        'Nel 1984 l’editore giapponese Nikoli pubblicò il gioco in Giappone con il titolo «Sūji wa dokushin ni kagiru», da cui nacque il nome Sudoku. Il fondatore di Nikoli, Maki Kaji, è ricordato come «il padre del sudoku»; è morto nel 2021.',
+        'Nikoli non si limitò a dare un nome al gioco: rese comuni alcune regole che oggi diamo per scontate.',
+      ], liste: [
+        'Ogni sudoku deve avere una sola soluzione.',
+        'I numeri dati all’inizio sono disposti in modo simmetrico nella griglia.',
+      ], not: 'Anche tutti i sudoku di MaviSudoku hanno una sola soluzione: per questo si risolvono con la logica, senza tirare a indovinare.' },
+      { baslik: 'Il boom mondiale: Wayne Gould e The Times', paragraflar: [
+        'La svolta arriva grazie a Wayne Gould, un giudice neozelandese in pensione che viveva a Hong Kong. Nel 1997, a Tokyo, si imbatté nel sudoku e decise di scrivere un programma per generare nuove griglie.',
+        'Il 12 novembre 2004 il quotidiano londinese The Times cominciò a pubblicare sudoku. In poco tempo altri giornali seguirono l’esempio e nel 2005 il gioco esplose in tutto il mondo, diventando uno dei rompicapo più conosciuti.',
+      ] },
+      { baslik: 'Il primo campionato mondiale di sudoku si giocò a Lucca', paragraflar: [
+        'Il successo fu così rapido che già nel marzo 2006 si disputò il primo Campionato mondiale di sudoku. La sede fu Lucca, in Toscana: è qui, in Italia, che il sudoku è diventato per la prima volta una gara internazionale.',
+        'A vincere fu la ceca Jana Tylová. Per chi ama il sudoku in Italia è un dettaglio da ricordare: il primo titolo mondiale di questo gioco è stato assegnato a Lucca.',
+      ] },
+      { baslik: 'Il sudoku in numeri, e oggi', paragraflar: [
+        'Dietro una griglia così semplice c’è una matematica sorprendente. Nel 2005 Felgenhauer e Jarvis calcolarono che le griglie di sudoku 9×9 valide sono 6.670.903.752.021.072.936.960: più di seimila miliardi di miliardi.',
+        'Un’altra domanda ha impegnato a lungo i matematici: quanti numeri servono, come minimo, perché un sudoku abbia una sola soluzione? La risposta è 17. Lo hanno dimostrato nel 2012 Gary McGuire e il suo gruppo, con una ricerca al computer.',
+        'Oggi il sudoku è uno dei rompicapo più risolti al mondo, su carta, sul telefono e sul computer. Su MaviSudoku puoi giocare il [sudoku del giorno](gunluk), scegliere tra otto livelli, dal [sudoku 4×4](seviye:mini4) al [sudoku estremo](seviye:ekstrem), oppure [scaricare sudoku da stampare](yazdir). Se non conosci ancora le regole, parti da [come si gioca a sudoku](yazi:sudoku-nasil-oynanir); per i più piccoli c’è la guida al [sudoku per bambini](cocuk).',
+      ] },
+    ],
+  },
 };

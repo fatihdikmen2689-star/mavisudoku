@@ -175,4 +175,144 @@ export const FR_YAZILAR: Record<string, Yazi> = {
       { baslik: 'Par où commencer ?', paragraflar: ['Sur MaviSudoku, vous pouvez jouer aux niveaux Mini 4×4 et Mini 6×6 gratuitement et sans inscription. Si vous préférez le papier, la page [sudoku à imprimer](yazdir) propose des PDF avec solutions.'], not: 'Si votre enfant finit déjà le 4×4 en quelques minutes, il est temps de passer au 6×6.' },
     ],
   },
+  'zor-sudoku-nasil-cozulur': {
+    baslik: 'Comment résoudre un sudoku difficile : la méthode quand on bloque',
+    seoBaslik: 'Comment résoudre un sudoku difficile : méthode et astuces',
+    kisaAd: 'Sudoku difficile',
+    seviye: 'zor',
+    ozet: 'Comment résoudre un sudoku difficile sans deviner : notes, singletons, pointage, paires et X-Wing, avec un plan simple pour progresser.',
+    giris: 'Pour résoudre un sudoku difficile, balayer la grille ne suffit plus : à un moment, plus aucun chiffre ne se place directement. Ce n’est pas vous qui êtes en cause, c’est le niveau qui change de nature. Voici la méthode à suivre, étape par étape, quand vous êtes bloqué.',
+    bolumler: [
+      { baslik: 'Étape 1 : notez tous les candidats', paragraflar: [
+        'Dans une grille facile, on garde les possibilités en tête. Dans une grille difficile, c’est impossible : il faut les écrire. Activez le mode notes (touche N ou bouton Notes) et, case par case, notez tous les chiffres qui ne sont ni dans sa ligne, ni dans sa colonne, ni dans son bloc.',
+        'Cela prend quelques minutes, mais c’est le vrai point de départ. Les techniques avancées ne travaillent pas sur les chiffres écrits, elles travaillent sur les candidats. Sans notes complètes, vous ne verrez ni les paires ni le pointage.',
+        '**Ensuite, tenez vos notes à jour.** Chaque fois que vous placez un chiffre, effacez-le des notes de sa ligne, de sa colonne et de son bloc. C’est souvent à ce moment-là qu’une case se retrouve avec un seul candidat.',
+      ] },
+      { baslik: 'Étape 2 : cherchez d’abord les singletons', paragraflar: [
+        'Avant de sortir les techniques compliquées, vérifiez les plus simples. Même dans un sudoku très difficile, la plupart des chiffres se placent encore avec elles.',
+      ], liste: [
+        '**Le [candidat unique](yazi:tek-aday)** : une case dont les notes ne contiennent plus qu’un chiffre. Avec des notes à jour, il saute aux yeux.',
+        '**Le [singleton caché](yazi:gizli-tekli)** : un chiffre qui n’a plus qu’une place possible dans une ligne, une colonne ou un bloc, même si la case a d’autres candidats. Posez-vous la question chiffre par chiffre : « Où peut aller le 4 dans ce bloc ? »',
+      ], not: 'Refaites ce tour complet après chaque avancée. Une élimination obtenue avec une technique avancée débloque presque toujours un ou deux singletons.' },
+      { baslik: 'Étape 3 : pointage et paires pour éliminer des candidats', paragraflar: [
+        'Quand il n’y a plus de singleton, l’objectif change : on n’essaie plus d’écrire un chiffre, on essaie d’effacer des candidats. Deux techniques font l’essentiel du travail au niveau difficile.',
+        'Le [pointage](yazi:isaretleme), qu’on appelle aussi candidats verrouillés : si, dans un bloc, un chiffre ne peut aller que sur une seule ligne ou une seule colonne, vous pouvez l’effacer du reste de cette ligne ou de cette colonne, en dehors du bloc.',
+        'Les [paires nues](yazi:ciplak-cift) : si deux cases d’une même unité n’ont que les deux mêmes candidats, ces deux chiffres leur sont réservés, et on les efface des autres cases de l’unité. La paire cachée suit la logique inverse : deux chiffres ne peuvent aller que dans les deux mêmes cases d’une unité ; on efface alors les autres candidats de ces deux cases.',
+      ], sekil: 'ciplakCift', sekilAciklama: 'Deux cases ne peuvent contenir qu’un 2 et un 7. Ces deux chiffres leur sont réservés ; on les efface du reste de la ligne, et le 4 et le 9 apparaissent.' },
+      { baslik: 'Étape 4 : le X-Wing pour les grilles expert et maître', paragraflar: [
+        'Aux niveaux les plus élevés, il faut parfois suivre un seul chiffre sur toute la grille. Le [X-Wing](yazi:x-wing) apparaît quand, dans deux lignes, un chiffre n’a que deux places possibles et que ces places tombent dans les deux mêmes colonnes. Ce chiffre est alors réservé à ces quatre coins, et on l’efface du reste des deux colonnes.',
+        'Pour le repérer, oubliez les autres chiffres : choisissez-en un, regardez uniquement ses candidats et cherchez les lignes, puis les colonnes, où il n’apparaît que deux fois.',
+      ] },
+      { baslik: 'Faut-il deviner quand on est bloqué ?', paragraflar: [
+        'Non. Toutes les grilles de MaviSudoku ont une solution unique et se résolvent par la logique, sans hasard. Si vous êtes bloqué, c’est qu’une déduction vous a échappé, pas qu’il faut tenter votre chance.',
+        'Deviner a aussi un coût concret : un chiffre faux compte comme une erreur, et s’il passe inaperçu, il fausse toutes les notes qui suivent. On finit par effacer la moitié de la grille.',
+        'Si vous ne voyez vraiment plus rien, utilisez plutôt l’indice. Il ne vous donne pas un chiffre au hasard : il vous montre d’abord où regarder, puis quelle technique permet de résoudre la case. C’est bien plus utile pour progresser, car la prochaine fois, vous chercherez ce motif vous-même.',
+      ] },
+      { baslik: 'Les erreurs les plus fréquentes dans un sudoku difficile', liste: [
+        '**Des notes incomplètes.** Un seul candidat oublié suffit pour croire à une fausse paire ou à un faux singleton.',
+        '**Des notes périmées.** Après avoir placé un chiffre, on oublie de l’effacer dans une case voisine ; la grille semble bloquée alors qu’elle ne l’est pas.',
+        '**Une unité oubliée.** On vérifie la ligne et la colonne, mais pas le bloc, ou l’inverse. Prenez l’habitude de toujours regarder les trois.',
+        '**Un chiffre « presque sûr ».** Au niveau difficile, presque sûr ne suffit pas. Gardez-le en candidat tant que vous n’avez pas la preuve.',
+        '**L’acharnement au même endroit.** Si une zone résiste, passez à un autre bloc ou à un autre chiffre ; la solution vient souvent d’ailleurs.',
+      ] },
+      { baslik: 'Astuces sudoku difficile : un plan pour progresser', paragraflar: [
+        'Les techniques s’apprennent vite ; c’est la pratique qui les rend automatiques. Voici un parcours simple, niveau par niveau :',
+      ], numarali: true, liste: [
+        'Résolvez des grilles de [niveau moyen](seviye:orta) en notant systématiquement les candidats, même quand ce n’est pas indispensable. Le but : que les notes deviennent un réflexe.',
+        'Passez au [sudoku difficile](seviye:zor) et entraînez-vous au pointage et aux paires nues.',
+        'Quand les grilles difficiles passent sans indice, attaquez le [niveau expert](seviye:uzman), où les triplets et les paires cachées deviennent fréquents.',
+        'Terminez par le [niveau maître](seviye:usta), le terrain de jeu du X-Wing.',
+      ], not: 'Une grille par jour suffit : le [sudoku du jour](gunluk) vous donne un rendez-vous régulier et, si vous préférez le crayon, vous pouvez [imprimer des sudokus difficiles en PDF](yazdir).' },
+    ],
+  },
+  'sudoku-faydalari': {
+    baslik: 'Bienfaits du sudoku : le sudoku est-il bon pour le cerveau ?',
+    seoBaslik: 'Bienfaits du sudoku : est-ce bon pour le cerveau ?',
+    kisaAd: 'Bienfaits du sudoku',
+    seviye: 'kolay',
+    ozet: 'Le sudoku est-il bon pour le cerveau ? Ce que dit vraiment la recherche, les capacités qu’il fait travailler et comment en profiter à tout âge.',
+    giris: 'On entend souvent parler des bienfaits du sudoku pour la mémoire et la concentration. Mais que sait-on vraiment ? Voici ce que montre la recherche, ce qu’elle ne montre pas, et comment faire du sudoku une bonne habitude, quel que soit votre âge.',
+    bolumler: [
+      { baslik: 'Le sudoku est-il bon pour le cerveau ? Ce que dit la recherche', paragraflar: [
+        'L’étude la plus souvent citée a été menée par l’Université d’Exeter et le King’s College de Londres, et publiée en 2019 dans l’International Journal of Geriatric Psychiatry. Elle s’appuie sur l’étude en ligne PROTECT et porte sur 19 078 personnes âgées de 50 à 93 ans.',
+        'Les chercheurs ont observé que les participants qui résolvaient plus souvent des casse-tête numériques comme le sudoku obtenaient de meilleurs résultats aux tests d’attention, de raisonnement et de mémoire.',
+        '**Attention à la lecture de ce résultat :** il s’agit d’une association, pas d’un lien de cause à effet. L’étude ne dit pas si c’est le sudoku qui entretient ces capacités, ou si ce sont les personnes qui les ont déjà qui aiment les casse-tête. Les chercheurs ne prétendent pas que ces jeux préviennent la démence.',
+      ] },
+      { baslik: 'Ce que le sudoku fait travailler', paragraflar: [
+        'Sans promettre de miracle, on peut décrire précisément ce qui se passe quand on résout une grille :',
+      ], liste: [
+        '**La mémoire de travail** : garder en tête les chiffres d’une ligne pendant qu’on regarde la colonne et le bloc.',
+        '**L’attention sélective** : se concentrer sur un seul chiffre ou une seule zone en ignorant le reste de la grille.',
+        '**Le raisonnement logique** : « si le 5 est ici, il ne peut pas être là ». Chaque chiffre se déduit, rien ne se devine.',
+        '**La patience** : une grille difficile ne se résout pas d’un coup ; il faut accepter d’avancer case par case.',
+        '**La gestion de l’erreur** : se tromper, repérer où, corriger et continuer sans se décourager.',
+      ] },
+      { baslik: 'Les bienfaits du sudoku pour les enfants', paragraflar: [
+        'Pour un enfant, le sudoku est d’abord un jeu de logique et d’ordre, pas de calcul. Il apprend à observer, à vérifier et à aller au bout de ce qu’il commence. Commencez par le [sudoku 4×4](seviye:mini4), puis le [6×6](seviye:mini6) : une partie dure quelques minutes et le plaisir de finir arrive vite.',
+        'Les erreurs font partie de l’apprentissage : aux niveaux mini, l’enfant dispose de 5 erreurs et 5 indices, de quoi essayer sans pression et comprendre pourquoi un chiffre ne va pas à tel endroit.',
+        'Notre guide [sudoku pour enfants](cocuk) indique quelle grille choisir selon l’âge, avec des conseils pour les parents et les enseignants.',
+      ] },
+      { baslik: 'Sudoku pour adultes et seniors', paragraflar: [
+        'Pour un adulte, une grille est une vraie pause de concentration : dix minutes sans notifications, avec un objectif clair. Beaucoup en font un petit rituel, avec le café du matin ou dans les transports.',
+        'Pour les seniors, le sudoku a deux atouts : on peut en faire tous les jours, et la difficulté s’ajuste à son niveau, du [sudoku facile](seviye:kolay) aux grilles les plus exigeantes. Si l’écran fatigue les yeux, les [sudokus à imprimer](yazdir) en A4 sont plus confortables, et il existe aussi des grilles 9×9 à grandes cases.',
+        'Le format aide aussi : une grille a un début et une fin, ce qui la rend facile à caser dans une journée chargée. Et comme chaque grille de MaviSudoku se résout sans deviner, l’effort reste du raisonnement, pas de la chance.',
+      ] },
+      { baslik: 'Comment profiter au mieux des bienfaits du sudoku', paragraflar: [
+        'Si vous débutez, lisez d’abord [comment jouer au sudoku](yazi:sudoku-nasil-oynanir) : la règle tient en une phrase. Ensuite, quelques habitudes font la différence :',
+      ], numarali: true, liste: [
+        '**Un peu chaque jour.** Quelques minutes régulières valent mieux qu’une longue séance de temps en temps. Le [sudoku du jour](gunluk) s’y prête bien : une nouvelle grille chaque jour, la même pour tout le monde, et une série de jours à faire durer.',
+        '**Augmentez la difficulté doucement.** Une grille trop facile n’apprend plus rien, une grille trop dure décourage. Passez au niveau suivant quand le vôtre devient confortable.',
+        '**Ne devinez pas.** Tout l’intérêt est dans la déduction. Si vous bloquez, l’indice vous montre où regarder et pourquoi, au lieu de donner la réponse.',
+        '**Variez.** Alternez papier et écran, changez de niveau et apprenez de temps en temps une nouvelle technique, comme le [singleton caché](yazi:gizli-tekli).',
+        '**Gardez le plaisir.** Si une grille devient une corvée, faites une pause et revenez plus tard. Un jeu doit rester un jeu.',
+      ] },
+      { baslik: 'Ce que le sudoku ne remplace pas', paragraflar: [
+        'Le sudoku est un loisir qui fait réfléchir, et c’est déjà beaucoup. Mais un jeu ne sert pas à surveiller sa mémoire, et aucune grille ne remplace l’avis d’un professionnel de santé.',
+      ], not: 'Le sudoku est un jeu de réflexion pour se divertir ; il ne remplace ni un traitement ni un avis médical. Si vous avez des inquiétudes concernant votre mémoire ou votre attention, parlez-en à un médecin.' },
+    ],
+  },
+  'sudoku-tarihi': {
+    baslik: 'Histoire du sudoku : origine, inventeur et signification du nom',
+    seoBaslik: 'Histoire du sudoku : origine, inventeur et nom',
+    kisaAd: 'Histoire du sudoku',
+    seviye: 'kolay',
+    ozet: 'Que veut dire sudoku et qui l’a inventé ? D’Euler aux journaux du monde entier, l’histoire du sudoku racontée en quelques dates clés.',
+    giris: 'L’histoire du sudoku commence bien avant son nom japonais. Elle passe par un mathématicien du XVIIIe siècle, des journaux français, un magazine américain et un éditeur de Tokyo, avant de conquérir le monde en 2005.',
+    bolumler: [
+      { baslik: 'Que veut dire sudoku ?', paragraflar: [
+        'Sudoku est un mot japonais. C’est l’abréviation de « Sūji wa dokushin ni kagiru », le nom sous lequel l’éditeur Nikoli a publié le jeu en 1984. On peut le traduire par « les chiffres doivent être uniques » : mot à mot, les chiffres doivent rester célibataires, c’est-à-dire n’apparaître qu’une seule fois.',
+        'En gardant le début des deux mots clés, « sū » (chiffre) et « doku » (seul), on obtient « sudoku ». Le nom résume donc la règle du jeu : dans chaque ligne, chaque colonne et chaque bloc, chaque chiffre une seule fois.',
+      ] },
+      { baslik: 'Les origines du sudoku : Euler et les carrés latins', paragraflar: [
+        'Au XVIIIe siècle, le mathématicien Leonhard Euler étudie les « carrés latins » : des grilles où chaque symbole apparaît une seule fois dans chaque ligne et dans chaque colonne. C’est déjà l’essentiel de la règle du sudoku. Il manque la contrainte des blocs de 3×3, qui fait tout le sel du jeu moderne.',
+        'À la fin du XIXe siècle, des journaux français publient des casse-tête numériques inspirés des carrés magiques, qui ressemblent beaucoup au sudoku. Ce n’est pas encore le jeu que nous connaissons, mais l’idée de remplir une grille de chiffres selon des règles strictes amusait déjà les lecteurs français.',
+      ] },
+      { baslik: 'Qui a inventé le sudoku ? Howard Garns et le « Number Place »', paragraflar: [
+        'Le sudoku moderne apparaît aux États-Unis en 1979, dans le magazine Dell Pencil Puzzles and Word Games, sous le nom de « Number Place ». On en attribue généralement la création à Howard Garns, un architecte à la retraite. Le nom décrit bien le principe : il s’agit de placer des nombres, pas de les additionner.',
+        'On y trouve déjà tout ce qui fait le jeu actuel : une grille de 9×9, des blocs de 3×3 et quelques chiffres donnés au départ. Howard Garns est mort en 1989, sans avoir vu le succès mondial de son casse-tête.',
+      ] },
+      { baslik: 'Le Japon, Nikoli et la naissance du nom (1984)', paragraflar: [
+        'En 1984, l’éditeur japonais de casse-tête Nikoli publie le jeu au Japon sous le nom de « Sūji wa dokushin ni kagiru », vite raccourci en « sudoku ». Son fondateur, Maki Kaji, est souvent surnommé « le père du sudoku ». Il est mort en 2021.',
+        'Nikoli a popularisé des règles qui font aujourd’hui la qualité d’une bonne grille : une solution unique et des chiffres de départ disposés de façon symétrique. Toutes les grilles de MaviSudoku respectent la première : une seule solution, qu’on trouve par la logique.',
+      ] },
+      { baslik: 'De Hong Kong à Londres : le phénomène mondial', paragraflar: [
+        'En 1997, Wayne Gould, un juge néo-zélandais à la retraite qui vivait à Hong Kong, découvre le sudoku lors d’un séjour à Tokyo. Il écrit ensuite un programme informatique capable de créer des grilles.',
+        'Le 12 novembre 2004, le quotidien londonien The Times publie son premier sudoku. D’autres journaux suivent très vite, et en 2005 le jeu devient un véritable phénomène mondial.',
+        'En mars 2006, le premier championnat du monde de sudoku se tient à Lucques, en Italie. Il est remporté par la Tchèque Jana Tylová.',
+      ] },
+      { baslik: 'Le sudoku en chiffres', paragraflar: [
+        'Derrière ses règles simples, le sudoku a aussi passionné les mathématiciens. Quelques repères :',
+      ], tablo: { basliklar: ['Question', 'Réponse'], satirlar: [
+        ['Nombre de grilles 9×9 complètes et valides', '6 670 903 752 021 072 936 960 (Felgenhauer et Jarvis, 2005)'],
+        ['Chiffres de départ minimum pour une solution unique', '17 (démontré par ordinateur en 2012 par Gary McGuire et son équipe)'],
+        ['Premier sudoku dans The Times', '12 novembre 2004'],
+        ['Premier championnat du monde', 'Mars 2006, à Lucques (Italie)'],
+      ] }, not: 'Autrement dit, avec 16 chiffres de départ ou moins, une grille a toujours plusieurs solutions. C’est pour cela qu’un vrai sudoku en donne au moins 17.' },
+      { baslik: 'Le sudoku aujourd’hui', paragraflar: [
+        'Plus de quarante ans après le « Number Place », le sudoku reste l’un des casse-tête les plus joués au monde, sur papier, sur téléphone et sur ordinateur. Le principe n’a pas changé depuis 1979 : une grille, quelques chiffres et uniquement de la logique.',
+        'Les outils, eux, ont évolué. Sur écran, on note les candidats d’une touche, on efface sans gomme et on peut demander un indice qui explique la technique à utiliser plutôt que de donner la réponse.',
+        'Sur MaviSudoku, vous pouvez jouer au [sudoku du jour](gunluk), choisir parmi huit niveaux, du [sudoku facile](seviye:kolay) au [sudoku extrême](seviye:ekstrem), ou [imprimer des grilles en PDF](yazdir). Si vous découvrez le jeu, commencez par [comment jouer au sudoku](yazi:sudoku-nasil-oynanir) ; pour les plus jeunes, notre guide [sudoku pour enfants](cocuk) vous aidera à choisir la bonne grille.',
+      ] },
+    ],
+  },
 };

@@ -175,4 +175,143 @@ export const DE_YAZILAR: Record<string, Yazi> = {
       { baslik: 'Wo anfangen?', paragraflar: ['Auf MaviSudoku könnt ihr Mini 4×4 und Mini 6×6 kostenlos und ohne Anmeldung spielen. Wer lieber Papier mag, lädt auf der Seite [Sudoku zum Ausdrucken](yazdir) PDFs mit Lösungen herunter.'], not: 'Wenn dein Kind das 4×4 schon in wenigen Minuten schafft, ist es Zeit für das 6×6.' },
     ],
   },
+  'zor-sudoku-nasil-cozulur': {
+    baslik: 'Schwere Sudokus lösen: die Methode, wenn du nicht mehr weiterkommst',
+    seoBaslik: 'Schwere Sudokus lösen: Strategien, wenn nichts mehr geht',
+    kisaAd: 'Schwere Sudokus lösen',
+    seviye: 'zor',
+    ozet: 'Schwere Sudokus lösen ohne Raten: vollständige Notizen, Singles, Blockaden, Paare und X-Wing in der richtigen Reihenfolge, dazu die typischen Fehler.',
+    giris: 'Schwere Sudokus lösen hat wenig mit Glück und viel mit Ordnung zu tun. Wenn keine Zahl mehr ins Auge springt, hilft dir eine feste Reihenfolge von Techniken weiter, vom nackten Single bis zum X-Wing. Hier ist die Methode, mit der du auch aus scheinbar ausweglosen Stellen wieder herauskommst.',
+    bolumler: [
+      { baslik: 'Warum schwere Sudokus anders funktionieren', paragraflar: [
+        'Leichte Sudokus löst du fast nur durch Scannen: Du wählst eine Zahl, schaust, wo sie im Block noch hin kann, und trägst sie ein. Bei schweren Sudokus kommt irgendwann der Moment, in dem das nicht mehr reicht. Es gibt dann kein Feld, in das du direkt eine Zahl schreiben kannst.',
+        'Ab hier ändert sich das Ziel. Statt Zahlen zu suchen, streichst du Kandidaten, also Zahlen, die in einem Feld nicht stehen können. Jede gestrichene Möglichkeit bringt dich näher an das Feld, in dem am Ende nur noch eine Zahl übrig bleibt. Das ist der Kern aller Sudoku-Lösungsstrategien für schwere Rätsel.',
+      ] },
+      { baslik: 'Schritt 1: alle Kandidaten notieren', paragraflar: [
+        'Wenn du hängst, ist der wichtigste Schritt fast immer derselbe: Notiere in jedem leeren Feld alle Zahlen, die dort noch möglich sind. Auf MaviSudoku schaltest du die Notizen mit der Taste N oder der Schaltfläche Notizen ein. Das dauert ein paar Minuten, aber danach siehst du Muster, die vorher unsichtbar waren.',
+        'Genauso wichtig ist die Pflege: Trägst du eine Zahl ein, streich sie sofort aus den Notizen ihrer Zeile, ihrer Spalte und ihres Blocks. Unvollständige oder veraltete Notizen sind der häufigste Grund, warum man bei schweren Sudokus nicht weiterkommt oder einen falschen Zug macht.',
+      ], not: 'Notiere lieber einmal gründlich alle Kandidaten als nur einzelne Felder. Ein einziger vergessener Kandidat kann dich zu einem Schluss verleiten, der nicht stimmt.' },
+      { baslik: 'Sudoku-Lösungsstrategien für schwere Rätsel: die richtige Reihenfolge', paragraflar: [
+        'Geh die Techniken immer von der einfachsten zur schwierigsten durch. Findest du etwas, trag die Zahl ein oder streich die Kandidaten und fang wieder oben an. Die einfachen Züge sind schneller zu sehen und öffnen oft den Weg für die nächsten.',
+      ], numarali: true, liste: [
+        '**Nackter Single:** Ein Feld hat nur noch einen Kandidaten. Mit vollständigen Notizen siehst du ihn sofort; wie du ihn auch ohne Notizen findest, erklärt der Artikel zum [nackten Single](yazi:tek-aday).',
+        '**Versteckter Single:** Eine Zahl kann in einer Zeile, Spalte oder einem Block nur noch an einem Platz stehen, auch wenn das Feld selbst mehrere Kandidaten hat. Frag Zahl für Zahl: „Wo kann die 4 in diesem Block hin?“ Mehr dazu beim [versteckten Single](yazi:gizli-tekli).',
+        '**Blockade:** Liegen alle Kandidaten einer Zahl in einem Block in derselben Zeile oder Spalte, streichst du sie aus dem Rest dieser Zeile oder Spalte. Die Erklärung mit Beispiel findest du bei der [Blockade](yazi:isaretleme).',
+        '**Nackte und versteckte Paare:** Zwei Felder einer Einheit mit denselben zwei Kandidaten reservieren diese Zahlen für sich. Umgekehrt gilt: Können zwei Zahlen nur in dieselben zwei Felder, fallen die übrigen Kandidaten dieser Felder weg. Siehe [nackte Paare](yazi:ciplak-cift).',
+        '**X-Wing:** Kann eine Zahl in zwei Zeilen nur in denselben zwei Spalten stehen, streichst du sie aus dem Rest dieser Spalten. Diese Technik brauchst du vor allem auf der Meisterstufe; die Anleitung steht beim [X-Wing](yazi:x-wing).',
+      ] },
+      { baslik: 'Beispiel: wie ein Paar das Rätsel öffnet', paragraflar: [
+        'Paare sind bei schweren Sudokus oft der Schlüssel, weil sie mehrere Kandidaten auf einmal streichen. Im Beispiel erlauben zwei Felder derselben Zeile nur die 2 und die 7. Eine der beiden Zahlen kommt in das eine Feld, die andere in das andere. Welche wohin gehört, ist noch offen, aber für den Rest der Zeile sind 2 und 7 damit verbraucht.',
+        'Nach dem Streichen bleibt in zwei weiteren Feldern nur je eine Zahl übrig. Genau so läuft es bei schweren Sudokus fast immer: Eine Streichung führt zu einem Single, und dieser Single bringt die nächste Kette ins Rollen.',
+      ], sekil: 'ciplakCift', sekilAciklama: 'In zwei Feldern können nur eine 2 und eine 7 stehen. Diese Zahlen sind für sie reserviert; sie werden aus dem Rest der Zeile gestrichen, und 4 und 9 kommen zum Vorschein.' },
+      { baslik: 'Soll man bei Sudoku raten?', paragraflar: [
+        'Nein. Jedes Sudoku auf MaviSudoku hat genau eine Lösung und lässt sich allein mit Logik lösen, auch auf den Stufen Experte, Meister und Extrem. Raten bringt dich vielleicht kurz weiter, aber wenn die Zahl falsch war, kostet sie dich einen Fehler, und alle Züge danach stehen auf wackligem Boden.',
+        'Wenn du wirklich festsitzt, nutze lieber den Tipp. Er schreibt nicht einfach eine zufällige Zahl ins Gitter, sondern zeigt dir zuerst, welche Zeile, Spalte oder welcher Block wichtig ist, und dann, mit welcher Technik das Feld gelöst wird. So lernst du bei jedem Hänger etwas, das du beim nächsten Rätsel selbst anwenden kannst. Ein Tipp kostet ein paar Punkte, aber das Wissen bleibt.',
+      ] },
+      { baslik: 'Die häufigsten Fehler bei schweren Sudokus', liste: [
+        '**Unvollständige Notizen:** Ein Kandidat fehlt, und schon wirkt ein Feld wie ein Single, obwohl es keiner ist.',
+        '**Veraltete Notizen:** Du hast eine Zahl eingetragen, sie aber nicht aus den Notizen der Nachbarfelder gestrichen. Dann übersiehst du Singles, die längst da sind.',
+        '**Eine Einheit vergessen:** Viele prüfen Zeile und Spalte, aber nicht den Block, oder umgekehrt. Jede Zahl muss gegen alle drei Einheiten geprüft werden.',
+        '**Zu früh zur schweren Technik greifen:** Wer sofort nach einem X-Wing sucht, übersieht oft einen einfachen versteckten Single. Fang immer bei den einfachen Techniken an.',
+        '**Ungeduld:** Eine Zahl einzutragen, bei der du nur „ziemlich sicher“ bist, ist bei schweren Sudokus der schnellste Weg in eine Sackgasse.',
+      ] },
+      { baslik: 'Trainingsplan: von Mittel bis Meister', paragraflar: [
+        'Schwere Sudokus lernt man am besten Stufe für Stufe. Dieser Plan hat sich bewährt:',
+      ], numarali: true, liste: [
+        'Löse [mittlere Sudokus](seviye:orta) mit vollständigen Notizen, auch wenn du sie eigentlich nicht brauchst. So wird das Notieren zur Routine.',
+        'Wechsle zur [schweren Stufe](seviye:zor), sobald du mittlere Sudokus ohne Tipps schaffst. Hier übst du Blockaden und nackte Paare.',
+        'Auf der [Expertenstufe](seviye:uzman) kommen versteckte Paare und Tripel dazu. Nimm dir Zeit und prüfe jede Streichung zweimal.',
+        'Auf der [Meisterstufe](seviye:usta) wartet der X-Wing. Such ihn erst, wenn die einfacheren Techniken nichts mehr bringen.',
+      ], not: 'Ein Sudoku pro Tag reicht, um besser zu werden: Das [Sudoku des Tages](gunluk) ist für alle gleich, und in der Rangliste siehst du deinen Fortschritt. Lieber auf Papier? Dann hol dir [schwere Sudokus zum Ausdrucken](yazdir).' },
+    ],
+  },
+  'sudoku-faydalari': {
+    baslik: 'Ist Sudoku gut fürs Gehirn? Was Sudoku als Gehirnjogging wirklich bringt',
+    seoBaslik: 'Ist Sudoku gut fürs Gehirn? Gehirnjogging im Faktencheck',
+    kisaAd: 'Sudoku fürs Gehirn',
+    seviye: 'kolay',
+    ozet: 'Ist Sudoku gut fürs Gehirn? Was eine große Studie mit über 19.000 Menschen zeigt, was nicht, und wie du Sudoku sinnvoll als Gehirnjogging nutzt.',
+    giris: 'Ist Sudoku gut fürs Gehirn? Viele lösen jeden Tag ein Rätsel, weil sie es als Gehirnjogging sehen. Hier erfährst du, was eine große Studie dazu tatsächlich herausgefunden hat, wo ihre Grenzen liegen und wie du Sudoku sinnvoll in deinen Alltag einbaust.',
+    bolumler: [
+      { baslik: 'Ist Sudoku gut fürs Gehirn? Die kurze Antwort', paragraflar: [
+        'Sudoku fordert deinen Kopf: Du hältst mehrere Möglichkeiten gleichzeitig im Blick, prüfst Regeln und ziehst Schlüsse. Dass das Denken dabei arbeitet, spürt jeder, der schon einmal an einem schweren Rätsel saß.',
+        'Dazu kommt das gute Gefühl, wenn sich ein schwieriges Gitter Schritt für Schritt öffnet und am Ende die letzte Zahl passt. Viele beschreiben Sudoku deshalb als angenehme Mischung aus Konzentration und Entspannung.',
+        'Ob regelmäßiges Rätseln das Gehirn langfristig fitter macht, ist eine andere Frage. Die Forschung zeigt hier einen interessanten Zusammenhang, aber keinen Beweis für eine Wirkung. Beides auseinanderzuhalten ist wichtig, wenn man über Sudoku und Gesundheit spricht.',
+      ] },
+      { baslik: 'Was die Forschung sagt: die PROTECT-Studie', paragraflar: [
+        'Die bekannteste Untersuchung zu diesem Thema stammt von der Universität Exeter und dem King’s College London. Sie wurde 2019 in der Fachzeitschrift International Journal of Geriatric Psychiatry veröffentlicht und ist Teil der Online-Studie PROTECT.',
+        'Untersucht wurden 19.078 Menschen zwischen 50 und 93 Jahren. Das Ergebnis: Wer häufiger Zahlenrätsel wie Sudoku löste, schnitt in Tests zu Aufmerksamkeit, logischem Denken und Gedächtnis besser ab als Menschen, die seltener rätselten.',
+      ] },
+      { baslik: 'Sudoku gegen Demenz? Zusammenhang ist nicht Ursache', paragraflar: [
+        'Bei solchen Ergebnissen liest man schnell Schlagzeilen wie „Sudoku schützt vor Demenz“. Das gibt die Studie aber nicht her. Sie zeigt einen Zusammenhang: Häufiges Rätseln und bessere Testergebnisse treten gemeinsam auf. Sie zeigt nicht, dass das eine das andere verursacht.',
+        'Es ist zum Beispiel auch möglich, dass Menschen, deren Denken ohnehin gut funktioniert, einfach lieber und öfter zu Rätseln greifen. Die Forschenden selbst sagen ausdrücklich nicht, dass Rätsel Demenz verhindern. Sudoku ist eine schöne Art, den Kopf zu beschäftigen, aber kein Mittel, das vor Krankheiten schützt.',
+      ] },
+      { baslik: 'Welche Fähigkeiten Sudoku trainiert', paragraflar: [
+        'Unabhängig von Studien lässt sich gut beschreiben, was beim Lösen passiert. Ein Sudoku verlangt von dir:',
+      ], liste: [
+        '**Arbeitsgedächtnis:** Du merkst dir, welche Zahlen in einer Zeile, einer Spalte und einem Block schon stehen, und behältst mehrere Kandidaten gleichzeitig im Kopf.',
+        '**Selektive Aufmerksamkeit:** Du konzentrierst dich auf eine Zahl oder einen Block und blendest den Rest des Gitters aus.',
+        '**Logisches Schlussfolgern:** Jeder Zug folgt aus den Regeln. Wenn die 5 hier nicht stehen kann und dort auch nicht, muss sie in das dritte Feld.',
+        '**Geduld:** Schwere Rätsel lösen sich nicht in einem Zug. Du lernst dranzubleiben, auch wenn es eine Weile nicht vorangeht.',
+        '**Umgang mit Fehlern:** Eine falsche Zahl ist kein Drama. Du suchst den Fehler, korrigierst ihn und machst weiter.',
+      ] },
+      { baslik: 'Für wen ist Sudoku geeignet?', paragraflar: [
+        '**Kinder** üben mit Sudoku Ordnung und Logik, ganz ohne Rechnen. Für den Einstieg eignen sich [Sudoku 4×4](seviye:mini4) und [Sudoku 6×6](seviye:mini6); Tipps für Eltern und Lehrkräfte findest du auf der Seite [Sudoku für Kinder](cocuk).',
+        '**Erwachsene** nutzen ein kurzes Sudoku oft als Konzentrationspause: ein paar Minuten, in denen der Kopf bei einer einzigen Aufgabe ist, statt zwischen Nachrichten und Terminen hin und her zu springen. Ein [leichtes Sudoku](seviye:kolay) passt gut in eine Mittagspause, ein schweres eher in einen ruhigen Abend.',
+        '**Ältere Menschen** schätzen Sudoku als Gehirnjogging, das man jeden Tag machen kann und dessen Schwierigkeit sich anpassen lässt, von leicht bis sehr schwer. Wer lieber auf Papier löst, findet unter [Sudoku zum Ausdrucken](yazdir) kostenlose PDFs, darunter auch 9×9-Sudokus mit großen Feldern, die sich gut lesen lassen.',
+      ] },
+      { baslik: 'So holst du mehr aus deinem Gehirnjogging heraus', paragraflar: [
+        'Ob Sudoku dein Gehirn langfristig schützt, weiß niemand sicher. Damit es dir möglichst viel Freude und geistige Beschäftigung bringt, helfen ein paar einfache Gewohnheiten. Wenn du gerade erst anfängst, lies zuerst die [Sudoku-Anleitung](yazi:sudoku-nasil-oynanir) mit einem gelösten Beispiel.',
+      ], numarali: true, liste: [
+        '**Jeden Tag ein paar Minuten:** Regelmäßigkeit ist wichtiger als lange Sitzungen. Das [Sudoku des Tages](gunluk) gibt dir jeden Tag ein neues Rätsel, das für alle gleich ist.',
+        '**Die Schwierigkeit langsam steigern:** Bleib auf einer Stufe, bis sie dir leichtfällt, und wechsle dann zur nächsten, zum Beispiel von [leicht](seviye:kolay) zu [mittel](seviye:orta).',
+        '**Nicht raten:** Wer rät, überspringt genau das logische Denken, um das es geht. Jedes Sudoku auf MaviSudoku lässt sich ohne Raten lösen.',
+        '**Für Abwechslung sorgen:** Lerne neue Techniken wie den [versteckten Single](yazi:gizli-tekli), wechsle zwischen Bildschirm und Papier oder probiere eine andere Stufe aus.',
+      ], not: 'Sudoku ist ein unterhaltsames Denkspiel. Es ersetzt keine Behandlung und keinen ärztlichen Rat. Wenn du dir Sorgen um dein Gedächtnis oder deine Konzentration machst, sprich mit deiner Ärztin oder deinem Arzt.' },
+    ],
+  },
+  'sudoku-tarihi': {
+    baslik: 'Geschichte des Sudoku: wer hat Sudoku erfunden und was bedeutet der Name?',
+    seoBaslik: 'Geschichte des Sudoku: Erfinder, Herkunft und Bedeutung',
+    kisaAd: 'Geschichte des Sudoku',
+    seviye: 'kolay',
+    ozet: 'Wer hat Sudoku erfunden? Von Eulers lateinischen Quadraten über „Number Place“ und Japan bis zum weltweiten Boom: die Geschichte des Sudoku.',
+    giris: 'Die Geschichte des Sudoku ist erstaunlich international: Die Grundidee geht auf einen Mathematiker des 18. Jahrhunderts zurück, das heutige Rätsel entstand in den USA, seinen Namen bekam es in Japan, und weltberühmt wurde es durch eine Londoner Zeitung. Hier erfährst du, wer Sudoku erfunden hat und was das Wort eigentlich bedeutet.',
+    bolumler: [
+      { baslik: 'Was bedeutet Sudoku?', paragraflar: [
+        'Sudoku ist ein japanisches Wort. Es ist die Kurzform des Namens, unter dem der japanische Verlag Nikoli das Rätsel 1984 herausbrachte: „Sūji wa dokushin ni kagiru“, sinngemäß „Die Ziffern dürfen nur einzeln vorkommen“. Daraus wurde abgekürzt „Sudoku“: „Su“ steht für Zahl, „Doku“ für einzeln oder allein.',
+        'Der Name beschreibt also schon die Regel: In jeder Zeile, jeder Spalte und jedem 3×3-Block darf jede Zahl nur einmal stehen. Wie das genau funktioniert, zeigt dir unsere [Sudoku-Anleitung](yazi:sudoku-nasil-oynanir) mit einem gelösten Beispiel.',
+      ] },
+      { baslik: 'Die Vorläufer: Euler und die lateinischen Quadrate', paragraflar: [
+        'Die mathematische Grundidee ist viel älter als der Name. Im 18. Jahrhundert beschäftigte sich Leonhard Euler mit sogenannten lateinischen Quadraten: Gittern, in denen jedes Symbol in jeder Zeile und jeder Spalte genau einmal vorkommt. Ein fertig gelöstes Sudoku ist genau so ein lateinisches Quadrat, mit einer zusätzlichen Regel: Auch jeder 3×3-Block muss jede Zahl einmal enthalten.',
+        'Gegen Ende des 19. Jahrhunderts druckten französische Zeitungen Zahlenrätsel, die auf magischen Quadraten beruhten und dem Sudoku schon ähnelten. Das heutige Sudoku waren sie aber noch nicht.',
+      ] },
+      { baslik: 'Wer hat Sudoku erfunden?', paragraflar: [
+        'Das Rätsel, wie wir es heute kennen, erschien 1979 in den USA, in der Zeitschrift Dell Pencil Puzzles and Word Games. Es hieß damals „Number Place“. Als Erfinder gilt meist Howard Garns, ein Architekt im Ruhestand.',
+        'Neu an „Number Place“ war die Verbindung zweier Ideen: das lateinische Quadrat mit seinen Zeilen und Spalten und dazu die neun 3×3-Blöcke. Genau diese dritte Regel macht das Rätsel so reizvoll, denn jede Zahl muss nun gleichzeitig drei Bedingungen erfüllen.',
+        'Garns starb 1989. Den weltweiten Erfolg seines Rätsels hat er nicht mehr erlebt.',
+      ] },
+      { baslik: 'Japan gibt dem Rätsel seinen Namen: Nikoli und Maki Kaji', paragraflar: [
+        '1984 brachte der japanische Rätselverlag Nikoli das Zahlenrätsel in Japan heraus und gab ihm den langen Namen, aus dem später „Sudoku“ wurde. Nikoli machte Regeln populär, die bis heute als Qualitätsmerkmal gelten: Ein Sudoku hat genau eine Lösung, und die vorgegebenen Zahlen sind symmetrisch angeordnet.',
+        'Vor allem die Regel der eindeutigen Lösung prägt das Rätsel bis heute. Sie bedeutet, dass man nie raten muss: Jede Zahl lässt sich logisch herleiten. Auch die Sudokus auf MaviSudoku folgen diesem Prinzip.',
+        'Nikoli-Gründer Maki Kaji wird deshalb oft als „Vater des Sudoku“ bezeichnet. Er starb 2021.',
+      ] },
+      { baslik: 'Der weltweite Durchbruch: Wayne Gould und The Times', paragraflar: [
+        'Den Weg in den Westen ebnete Wayne Gould, ein pensionierter Richter aus Neuseeland, der in Hongkong lebte. 1997 stieß er in Tokio auf das Rätsel und schrieb danach ein Computerprogramm, das Sudokus erzeugen konnte.',
+        'Am 12. November 2004 begann die Londoner Zeitung The Times, Sudokus zu veröffentlichen. Andere Zeitungen zogen schnell nach, und 2005 erlebte Sudoku einen weltweiten Boom. Im März 2006 fand im italienischen Lucca die erste Sudoku-Weltmeisterschaft statt; gewonnen hat sie die Tschechin Jana Tylová.',
+      ] },
+      { baslik: 'Sudoku in Zahlen: wie viele Sudokus gibt es?', paragraflar: [
+        'Hinter dem einfachen Gitter steckt erstaunlich viel Mathematik. 2005 berechneten Felgenhauer und Jarvis, wie viele vollständig ausgefüllte 9×9-Gitter es gibt, die alle Regeln erfüllen. Die Zahl ist so groß, dass dir die Rätsel nie ausgehen werden.',
+        'Eine andere Frage beschäftigte Fachleute lange: Wie wenige Zahlen dürfen vorgegeben sein, damit ein Sudoku trotzdem genau eine Lösung hat? 2012 bewiesen Gary McGuire und sein Team mit Computerhilfe, dass es mindestens 17 sein müssen.',
+      ], tablo: { basliklar: ['Frage', 'Antwort'], satirlar: [
+        ['Gültige 9×9-Sudoku-Gitter', '6.670.903.752.021.072.936.960 (Felgenhauer und Jarvis, 2005)'],
+        ['Mindestzahl an Vorgaben für genau eine Lösung', '17 (Gary McGuire und Team, 2012)'],
+        ['Erste Sudoku-Weltmeisterschaft', 'März 2006 in Lucca, Siegerin Jana Tylová'],
+      ] } },
+      { baslik: 'Sudoku heute', paragraflar: [
+        'Heute gehört Sudoku zu den meistgelösten Rätseln der Welt, ob auf Papier, am Handy oder am Computer. Die Regel ist in einem Satz erklärt, und trotzdem reicht die Spannbreite von Rätseln für Kinder bis zu Aufgaben, an denen erfahrene Spieler lange knobeln. Man braucht nur einen Stift oder ein Handy und ein paar freie Minuten; Rechenkünste, Sprachkenntnisse oder Vorwissen sind nicht nötig.',
+        'Auf MaviSudoku kannst du jeden Tag das [Sudoku des Tages](gunluk) lösen und dich in der Rangliste vergleichen, zwischen acht Stufen von [leicht](seviye:kolay) bis [extrem](seviye:ekstrem) wählen oder [Sudokus zum Ausdrucken](yazdir) herunterladen. Für die Jüngsten gibt es [Sudoku für Kinder](cocuk) mit kleinen 4×4- und 6×6-Gittern.',
+      ] },
+    ],
+  },
 };
