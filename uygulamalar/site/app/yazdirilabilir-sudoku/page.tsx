@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { cocukBulmacalari, gununTohumu, seviyeBulmacalari } from '../../sunucu/yazdir.ts';
+import { gununTohumu, seviyeBulmacalari } from '../../sunucu/yazdir.ts';
 import { PDF_SAYFALARI } from '../../lib/icerik/pdf-sayfalari.ts';
 import { MiniIzgara } from '../../bilesenler/MiniIzgara.tsx';
 import { PdfFormu } from '../../bilesenler/PdfFormu.tsx';
@@ -16,43 +16,69 @@ export const metadata: Metadata = {
 /** Çocuklara da yönelik sayfa: reklam yok */
 export default function Yazdirilabilir() {
   const tohum = gununTohumu();
-  const o9 = seviyeBulmacalari('kolay', 1, tohum)[0];
-  const o4 = cocukBulmacalari(4, 1, tohum)[0];
-  const o6 = cocukBulmacalari(6, 1, tohum)[0];
+  const ornekler = PDF_SAYFALARI.map((x) => ({ x, bulmacalar: seviyeBulmacalari(x.seviye, 4, tohum) }));
+  const kapak = ornekler[0]?.bulmacalar ?? [];
   return (
     <main>
-      <div className="kap">
+      <div className="kap yaz-bas">
         <SayfaBasi yol={[['MaviSudoku', '/'], ['Yazdırılabilir sudoku', '/yazdirilabilir-sudoku']]} baslik="Kâğıtta da güzel."
           aciklama="Sudoku PDF’ini indir ve yazdır. Ücretsiz, üyelik gerekmez. Her bulmacanın tek çözümü var; cevap anahtarı her PDF’in sonunda." />
+        <div className="yaz-kagit-kap yaz-kagit-pc" aria-hidden="true">
+          <div className="yaz-kagit yaz-kagit-arka" />
+          <div className="yaz-kagit">
+            <div className="yaz-kagit-bas"><span>MaviSudoku</span><span>Kolay · Sayfa 1</span></div>
+            <div className="yaz-kagit-izgara">
+              {kapak.map((b, i) => <div key={i}><MiniIzgara bulmaca={b.bulmaca} yaziBoyu="7px" /><small>#{i + 1}</small></div>)}
+            </div>
+          </div>
+        </div>
       </div>
-      <section className="kap" style={{ paddingBottom: 24 }}>
-        <div className="izgara-2" style={{ gap: 16 }}>
-          <div className="kart yaz-kart">
+      <section className="kap yaz-ust">
+        <div className="yaz-formlar">
+          <div className="kart yaz-kart yaz-form">
             <p className="bk-ust yaz-yesil">Çocuklar için</p>
             <h2 className="h3">4×4, 6×6 ve büyük 9×9</h2>
-            <p className="kucuk" style={{ margin: '8px 0 24px', fontSize: 15 }}>Ad ve tarih satırı, kolaydan zora sıralı bulmacalar.</p>
+            <p className="kucuk yaz-acik">Ad ve tarih satırı, kolaydan zora sıralı bulmacalar.</p>
             <PdfFormu gunluk={tohum} secim={{ tur: 'cocuk' }} />
           </div>
-          <div className="kart yaz-kart">
+          <div className="yaz-kagit-kap yaz-kagit-tel" aria-hidden="true">
+            <div className="yaz-kagit yaz-kagit-arka" />
+            <div className="yaz-kagit">
+              <div className="yaz-kagit-bas"><span>MaviSudoku</span><span>Kolay · Sayfa 1</span></div>
+              <div className="yaz-kagit-izgara">
+                {kapak.map((b, i) => <div key={i}><MiniIzgara bulmaca={b.bulmaca} yaziBoyu="7px" /><small>#{i + 1}</small></div>)}
+              </div>
+            </div>
+          </div>
+          <div className="kart yaz-kart yaz-form">
             <p className="bk-ust">9×9 · her yaş</p>
             <h2 className="h3">Kolay’dan Usta’ya</h2>
-            <p className="kucuk" style={{ margin: '8px 0 24px', fontSize: 15 }}>Sayfa başına 4 bulmaca, alanda süre yazacak yer.</p>
+            <p className="kucuk yaz-acik">Sayfa başına 4 bulmaca, alanda süre yazacak yer.</p>
             <PdfFormu gunluk={tohum} secim={{ tur: 'seviye' }} />
           </div>
         </div>
       </section>
-      <section className="kap" style={{ paddingTop: 32 }}>
-        <div className="kart yaz-kart yaz-bugun">
-        <h2 className="h3" style={{ marginBottom: 18 }}>Bugünün PDF’lerinden</h2>
-        <div className="yaz-ornek">
-          {o9 && <figure style={{ margin: 0, width: 240 }}><MiniIzgara bulmaca={o9.bulmaca} /><figcaption className="kucuk" style={{ marginTop: 8 }}>9×9 Kolay</figcaption></figure>}
-          {o6 && <figure style={{ margin: 0, width: 190 }}><MiniIzgara bulmaca={o6.bulmaca} /><figcaption className="kucuk" style={{ marginTop: 8 }}>6×6</figcaption></figure>}
-          {o4 && <figure style={{ margin: 0, width: 150 }}><MiniIzgara bulmaca={o4.bulmaca} /><figcaption className="kucuk" style={{ marginTop: 8 }}>4×4</figcaption></figure>}
+      <section className="kap yaz-bugun">
+        <div className="yaz-bugun-bas">
+          <h2 className="h3">Bugünün PDF’leri</h2>
+          <span className="kucuk">Her gün yenilenir</span>
         </div>
-        <p className="yaz-bag">
-          {PDF_SAYFALARI.map((x) => <Link key={x.slug} href={`/yazdirilabilir/${x.slug}`}>{x.ad}</Link>)}
-        </p>
-        </div>
+        <ul className="yaz-seviyeler">
+          {ornekler.map(({ x, bulmacalar }) => (
+            <li key={x.slug}>
+              <Link href={`/yazdirilabilir/${x.slug}`} className="yaz-seviye">
+                <span className="yaz-mini-kagit" aria-hidden="true">
+                  {bulmacalar.map((b, i) => <MiniIzgara key={i} bulmaca={b.bulmaca} yaziBoyu="4px" />)}
+                </span>
+                <span className="yaz-seviye-metin">
+                  <b>{x.ad.replace(' sudoku PDF', '')}</b>
+                  <span className="kucuk">8 bulmaca · 2 sayfa</span>
+                </span>
+                <span className="yaz-indir">İndir</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
       <section className="kap yaz-alt">
         <div className="kart yaz-kart makale">
