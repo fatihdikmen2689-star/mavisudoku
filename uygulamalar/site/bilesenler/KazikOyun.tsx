@@ -8,6 +8,7 @@ import { kaydirIsaretle, isaretliyseKaydir } from '../lib/kaydir.ts';
 import { istatistikOku, type Istatistik } from '../lib/kayit.ts';
 import { SonucSeri } from './SonucSeri.tsx';
 import { HataBildirDugme } from './HataBildir.tsx';
+import { KlavyeKart } from './KlavyeKart.tsx';
 
 /** Kazık (killer) sudoku: klasik kurallar + kafes toplamları; kafeste rakam tekrar etmez. İlerleme cihazda saklanır. */
 interface Durum { g: number[]; n: number[]; s: number; bitti: boolean; hata: number }
@@ -192,7 +193,8 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye }:
           <HataBildirDugme cesit="panel" />
         </div>
         <HataBildirDugme cesit="satir" />
-        <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>Klavye: 1–9 rakam, oklar hareket, N not, ⌫ sil, Ctrl+Z geri al. İlerlemen bu cihazda kaydedilir.</p>
+        <KlavyeKart ipucu={false} />
+        <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>İlerlemen bu cihazda kaydedilir.</p>
       </div>
 
       <dialog ref={diyalog} className="diyalog" aria-labelledby="kazik-bitti">
