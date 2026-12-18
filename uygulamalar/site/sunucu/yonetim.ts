@@ -9,7 +9,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import { veritabani } from './db.ts';
 import { gunAnahtari } from '../lib/tarih.ts';
 import { SEVIYE, seviyeMi } from '../lib/seviye.ts';
-import { UNVANLAR, siraRozeti } from '../lib/unvan.ts';
+import { UNVANLAR, siraRozeti, unvanBul } from '../lib/unvan.ts';
 import { SIKAYET_NEDENLERI } from './arkadas.ts';
 import { HATA_TURLERI } from '../lib/hata.ts';
 import { sifreOzetle, sifreDogru } from './hesap.ts';
@@ -321,6 +321,7 @@ export interface OyuncuDetay extends OyuncuSatir {
   sira: number | null; ortHata: number; hizli: number;
   cozumler: { id: number; seviye: string; sure: number; hata: number; ipucu: number; puan: number; zaman: string; yarim: boolean; hizli: boolean }[];
   sikayetler: { id: number; neden: string; zaman: string; sikayetci: string | null }[];
+  unvan: string; siraRozeti: string | null; rozetler: string[];
 }
 export async function oyuncuDetay(id: string): Promise<OyuncuDetay | null> {
   const vt = await veritabani();
@@ -337,7 +338,15 @@ export async function oyuncuDetay(id: string): Promise<OyuncuDetay | null> {
   const nedenAd = (n: string) => (SIKAYET_NEDENLERI as Record<string, string>)[n] ?? n;
   const sikayetler = (await vt.sorgu<Record<string, unknown>>(`SELECT k.id, k.neden, k.zaman, s.rumuz AS sikayetci FROM y_sikayet k LEFT JOIN y_oyuncu s ON s.id = k.sikayetci WHERE k.hedef = $1 AND k.kapandi IS NULL ORDER BY k.zaman DESC LIMIT 10`, [id]))
     .map((k) => ({ id: N(k.id), neden: nedenAd(String(k.neden)), zaman: new Date(String(k.zaman)).toISOString(), sikayetci: k.sikayetci ? String(k.sikayetci) : null }));
-  return { ...temel, ortHata: Math.round(N(ek?.hata) * 10) / 10, sira: temel.cozulen ? N(ek?.sira) : null, hizli: cozumler.filter((c) => c.hizli).length, cozumler, sikayetler };
+  // Unvan ve rozetler: sitedeki kuralla aynı (puana göre, kazanılan unvanın altına inmez); yalnızca gösterilir, elle verilmez
+  const kaz = (await vt.sorgu<{ kod: string }>('SELECT kod FROM y_kazanim WHERE oyuncu_id = $1', [id])).map((k) => String(k.kod));
+  const enUst = UNVANLAR.map((u) => u.id).filter((u) => kaz.includes('unvan:' + u)).pop() ?? null;
+  const un = unvanBul(temel.puan, enUst);
+  const [sr] = await vt.sorgu<{ sira: number }>('SELECT sira FROM y_sira_rozet WHERE oyuncu_id = $1', [id]);
+  const srz = sr ? siraRozeti(N(sr.sira)) : null;
+  const rozetler = kaz.filter((k) => k.startsWith('rozet:')).map((k) => { const [simge, ad] = ROZET_ADLARI[k.slice(6)] ?? ['🏅', k.slice(6)]; return `${simge} ${ad}`; });
+  return { ...temel, ortHata: Math.round(N(ek?.hata) * 10) / 10, sira: temel.cozulen ? N(ek?.sira) : null, hizli: cozumler.filter((c) => c.hizli).length, cozumler, sikayetler,
+    unvan: `${un.simge} ${un.ad}`, siraRozeti: srz ? `${srz.simge} ${srz.ad}` : null, rozetler };
 }
 
 /* ---------- Odalar ve sohbet ---------- */

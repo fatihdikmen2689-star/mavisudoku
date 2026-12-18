@@ -1986,3 +1986,4 @@ body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
 .secici-grup + .oyun .klavye-kart { position: absolute; left: 0; right: 0; bottom: calc(100% - 16px); height: 126px; }
 @media (max-width: 900px) { .klavye-kart { display: none; } }
 @media print { .klavye-kart { display: none !important; } }
+.ynt-unvan-satir { display: flex; flex-wrap: wrap; gap: 6px; margin: -8px 0 18px; }

@@ -295,6 +295,11 @@ function OyuncuKart({ y, d }: { y: Yonetici; d: NonNullable<Awaited<ReturnType<t
         <div><span>Puan</span><b>{sayi(d.puan)}</b></div><div><span>Çözülen</span><b>{sayi(d.cozulen)}</b></div>
         <div><span>Sıralama</span><b>{d.sira ? `#${sayi(d.sira)}` : '—'}</b></div><div><span>Hata ort.</span><b>{d.ortHata.toLocaleString('tr-TR')}</b></div>
       </div>
+      <div className="ynt-unvan-satir">
+        <span className="ynt-durum mavi">{d.unvan}</span>
+        {d.siraRozeti && <span className="ynt-durum turuncu">{d.siraRozeti}</span>}
+        {d.rozetler.map((r) => <span key={r} className="ynt-durum gri">{r}</span>)}
+      </div>
       <div className="ynt-kart-bas"><h3>Son çözümler</h3>{yetkili(y, 'sonuc') && <span className="ynt-soluk">Çıkar: sıralamadan çıkarır</span>}</div>
       <table className="ynt-tablo ynt-tablo-sik"><tbody>{d.cozumler.length ? d.cozumler.map((c) => (
         <tr key={c.id} className={c.hizli ? 'turuncu' : ''}><td><b>{svAd(c.seviye)}</b></td><td className={c.hizli ? 'ynt-turuncu-y' : ''}>{sureMetni(c.sure)}{c.yarim && ' · yarım'}</td><td className="ynt-soluk">{c.hata} hata</td><td className="ynt-soluk">{zaman(c.zaman)}</td>
