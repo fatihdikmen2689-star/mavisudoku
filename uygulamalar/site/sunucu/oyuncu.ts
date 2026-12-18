@@ -34,11 +34,15 @@ export function adanRumuz(ad: string | null | undefined): string | null {
 
 export const cerezAyari = { httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 400 * 86400 };
 
+/** Çerez değeri: oyuncu.jeton.gün. Gün, çerezin son yenilendiği gündür (yalnızca yenileme zamanını belirler, güvenlik değeri yok). */
+const bugun = () => Math.floor(Date.now() / 86400000).toString(36);
+const cerezYaz = async (id: string, jeton: string) => (await cookies()).set(OYUNCU_CEREZ, `${id}.${jeton}.${bugun()}`, cerezAyari);
+
 /** Çerezdeki oyuncu (yoksa null) */
 export async function mevcutOyuncu(): Promise<Oyuncu | null> {
   const c = (await cookies()).get(OYUNCU_CEREZ)?.value;
   if (!c) return null;
-  const [id, jeton] = c.split('.');
+  const [id, jeton, gun] = c.split('.');
   if (!id || !jeton) return null;
   const vt = await veritabani();
   const [o] = await vt.sorgu<{ id: string; rumuz: string; jeton_ozet: string; google_sub: string | null; eposta: string | null }>('SELECT id, rumuz, jeton_ozet, google_sub, eposta FROM y_oyuncu WHERE id = $1', [id]);
@@ -54,6 +58,9 @@ export async function mevcutOyuncu(): Promise<Oyuncu | null> {
   }
   // Son görülme günde en fazla bir kez güncellenir (saklama süresi buna göre işler)
   await vt.sorgu("UPDATE y_oyuncu SET son_gorulme = now() WHERE id = $1 AND son_gorulme < now() - interval '1 day'", [o.id]);
+  // Kayan süre: kullanılan oturumun çerezi günde bir kez 400 gün daha uzatılır (oynayan oyuncunun oturumu düşmez).
+  // Sunucu bileşeninde çerez yazılamaz; orada sessizce geçilir, sıradaki istekte yenilenir.
+  if (gun !== bugun()) { try { await cerezYaz(id, jeton); } catch { /* yalnızca okuma bağlamı */ } }
   return { id: o.id, rumuz: o.rumuz, google: !!o.google_sub, eposta: o.eposta };
 }
 
@@ -66,7 +73,7 @@ export async function oyuncuAc(): Promise<Oyuncu> {
     const rumuz = `${SIFATLAR[randomInt(SIFATLAR.length)]}${ADLAR[randomInt(ADLAR.length)]}${randomInt(10, 1000)}`;
     const r = await vt.sorgu('INSERT INTO y_oyuncu (id, jeton_ozet, rumuz) VALUES ($1, $2, $3) ON CONFLICT (rumuz) DO NOTHING RETURNING id', [id, ozet(jeton), rumuz]);
     if (r.length) {
-      (await cookies()).set(OYUNCU_CEREZ, `${id}.${jeton}`, cerezAyari);
+      await cerezYaz(id, jeton);
       return { id, rumuz, google: false };
     }
   }
@@ -88,7 +95,10 @@ export async function googleIleGir(sub: string, ad?: string | null): Promise<Oyu
     await oturumAc(bagli.id);
     return { id: bagli.id, rumuz: bagli.rumuz, google: true };
   }
-  const o = await oyuncuyuGetirYaDaAc();
+  let o = await mevcutOyuncu();
+  // Bu cihazdaki oyuncu başka bir Google hesabına bağlıysa (ortak cihaz) onun bağı ezilmez; yeni oyuncu açılır
+  if (o?.google) o = null;
+  if (!o) o = await oyuncuAc();
   await vt.sorgu('UPDATE y_oyuncu SET google_sub = $2 WHERE id = $1', [o.id, sub]);
   const taban = adanRumuz(ad);
   if (taban && otomatikRumuzMu(o.rumuz)) {
@@ -105,8 +115,13 @@ export async function googleIleGir(sub: string, ad?: string | null): Promise<Oyu
 
 export async function cikisYap() {
   const c = (await cookies()).get(OYUNCU_CEREZ)?.value;
-  const jeton = c?.split('.')[1];
-  if (jeton) await (await veritabani()).sorgu('DELETE FROM y_oturum WHERE ozet = $1', [ozet(jeton)]).catch(() => {});
+  const [id, jeton] = c?.split('.') ?? [];
+  if (id && jeton) {
+    const vt = await veritabani();
+    // Yalnızca bu cihazın oturumu kapanır: y_oturum kaydı silinir; ilk oturumsa anahtarı geçersiz kılınır
+    await vt.sorgu('DELETE FROM y_oturum WHERE ozet = $1', [ozet(jeton)]).catch(() => {});
+    await vt.sorgu('UPDATE y_oyuncu SET jeton_ozet = $3 WHERE id = $1 AND jeton_ozet = $2', [id, ozet(jeton), ozet(randomBytes(24).toString('base64url'))]).catch(() => {});
+  }
   (await cookies()).delete(OYUNCU_CEREZ);
 }
 
@@ -122,5 +137,5 @@ export async function oturumAc(id: string, digerleriniKapat = false) {
     await vt.sorgu('INSERT INTO y_oturum (ozet, oyuncu_id) VALUES ($1, $2)', [ozet(jeton), id]);
     await vt.sorgu('UPDATE y_oyuncu SET son_gorulme = now() WHERE id = $1', [id]);
   }
-  (await cookies()).set(OYUNCU_CEREZ, `${id}.${jeton}`, cerezAyari);
+  await cerezYaz(id, jeton);
 }
