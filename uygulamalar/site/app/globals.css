@@ -2113,3 +2113,68 @@ body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
 /* Madalya rehberinde sıra numarası yok (sira-puan listesinin sayacı kapanır) */
 .muc-rehber li { counter-increment: none; }
 .muc-rehber li::before { content: none; display: none; }
+
+/* Oda oyun ekranı: üstte gri oda şeridi, sohbet düğmesinin altında açılır pencere, altta canlı sıralama kartı */
+.oda-serit { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 18px; border-radius: 18px; background: var(--gri); margin-bottom: 18px; min-height: 52px; }
+.oda-serit-kod { display: flex; align-items: baseline; gap: 8px; margin-right: 4px; }
+.oda-serit-kod b { font-size: 19px; font-weight: 700; letter-spacing: .08em; }
+.oda-serit .oda-hap { border-color: transparent; }
+.oda-serit .oda-hap.bekleniyor { border-color: #F5D9A6; }
+.oda-serit .oda-hap b { font-weight: 600; }
+.canli-nokta { width: 8px; height: 8px; border-radius: 50%; background: #D70015; display: inline-block; animation: canli-nabiz 1.6s ease-in-out infinite; }
+@keyframes canli-nabiz { 50% { opacity: .35; } }
+.oda-serit-ara { flex: 1; }
+.oda-mini-liste { display: none; }
+.oda-sohbet-yer { position: relative; display: inline-flex; }
+.oda-serit .oda-hap.sohbet-ac { margin-left: 0; height: 36px; padding: 0 14px; }
+.oda-serit .oda-hap.oda-ses { width: 36px; height: 36px; padding: 0; justify-content: center; cursor: pointer; font-size: 15px; }
+.oda-cik { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--ikincil); font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.oda-cik:hover { color: var(--metin); background: rgba(0, 0, 0, .04); }
+.oda-sohbet-yer .sohbet-capa { margin-left: 0; }
+.oda-sohbet-yer .oda-sohbet-acilir { position: absolute; z-index: 30; top: calc(100% + 14px); left: auto; right: -60px; width: 384px; animation: asagi .25s var(--egri); }
+.oda-sohbet-yer .oda-sohbet-acilir::before { content: ""; position: absolute; top: -7px; right: 104px; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
+.oda-sohbet-yer .oda-sohbet-yan { position: relative; background: #fff; border-radius: 22px; }
+.oda-sohbet-yer .oda-sohbet-yan .sohbet-liste { height: 220px; }
+.oda-sohbet-yer .sohbet-balon { top: calc(100% + 12px); left: auto; right: -60px; width: 300px; max-width: calc(100vw - 32px); }
+.oda-sohbet-yer .sohbet-balon::before { content: ""; position: absolute; top: -6px; right: 104px; width: 12px; height: 12px; background: rgba(29, 29, 31, .94); transform: rotate(45deg); }
+.oda-alt-oyun { margin-top: 28px; }
+.oda-sira-kart { padding: 22px 24px; }
+@media (min-width: 901px) {
+  .oda-sira-kart.iki-sutun ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+}
+@media (max-width: 900px) {
+  .oda-serit { padding: 6px 6px 6px 14px; gap: 8px; border-radius: 16px; margin-bottom: 10px; min-height: 48px; }
+  .oda-serit .genis, .oda-serit-kod .kucuk, .oda-serit .izleyen-hap { display: none; }
+  .oda-serit-kod b { font-size: 16px; }
+  .oda-mini-liste { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
+  .oda-mini { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--ikincil); white-space: nowrap; }
+  .oda-sohbet-yer { position: static; }
+  .oda-serit .oda-hap.sohbet-ac { width: 36px; padding: 0; justify-content: center; position: relative; }
+  .oda-serit .oda-hap.sohbet-ac .okunmamis { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; font-size: 11px; padding: 0 5px; }
+  .oda-cik-yazi { display: none; }
+  .oda-cik { width: 36px; padding: 0; justify-content: center; background: #fff; }
+  .oda-sohbet-yer .oda-sohbet-acilir, .oda-sohbet-yer .sohbet-balon { left: 0; right: 0; width: auto; max-width: none; }
+  .oda-sohbet-yer .oda-sohbet-acilir { top: calc(100% + 10px); }
+  .oda-sohbet-yer .oda-sohbet-acilir::before, .oda-sohbet-yer .sohbet-balon::before { display: none; }
+  .oda-sohbet-yer .oda-sohbet-yan .sohbet-liste { height: 32vh; }
+  .oda-alt-oyun { margin-top: 18px; }
+}
+
+/* Lobi: mavi davet kartı, büyük oda kodu ve (bilgisayarda) karekod */
+.lobi-davet { position: relative; background: var(--mavi); color: #fff; border-radius: 28px; display: flex; flex-direction: column; gap: 12px; }
+.lobi-davet-etiket { margin: 0; font-size: 15px; font-weight: 600; color: rgba(255, 255, 255, .85); }
+.lobi-davet-kod { margin: -4px 0 0; font-size: 60px; font-weight: 700; letter-spacing: .14em; line-height: 1; }
+.lobi-davet-metin { margin: 0; font-size: 16px; color: rgba(255, 255, 255, .9); max-width: 420px; }
+.lobi-davet .lobi-baglanti { margin: 0; background: rgba(0, 0, 0, .18); border: 0; color: rgba(255, 255, 255, .92); }
+.lobi-davet .dugme-gri { background: #fff; }
+.lobi-davet .kucuk { color: rgba(255, 255, 255, .85); }
+.lobi-davet .arkadas-ekle { margin-top: 4px; padding: 14px 16px; border-top: 0; border-radius: 18px; background: #fff; color: var(--metin); }
+.lobi-davet .arkadas-ekle .kucuk { color: var(--ikincil); }
+.lobi-qr { position: absolute; top: 28px; right: 28px; width: 128px; padding: 10px 10px 9px; border-radius: 16px; background: #fff; color: var(--metin); font-size: 11.5px; line-height: 1.3; text-align: center; }
+.lobi-qr svg { display: block; width: 108px; height: 108px; margin-bottom: 6px; }
+.lobi-davet-metin, .lobi-davet .lobi-baglanti { margin-right: 150px; }
+@media (max-width: 900px) {
+  .lobi-qr { display: none; }
+  .lobi-davet-metin, .lobi-davet .lobi-baglanti { margin-right: 0; }
+  .lobi-davet-kod { font-size: 48px; }
+}

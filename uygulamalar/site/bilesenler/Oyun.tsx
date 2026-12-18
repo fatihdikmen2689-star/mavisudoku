@@ -37,6 +37,8 @@ export interface OyunProps {
     cikMetni?: string;
     /** Tahtanın üstünde gösterilecek oda penceresi (ör. "Rakip bitirdi"); açıkken tahtaya yazılamaz */
     perde?: ReactNode;
+    /** "Oyundan çık" oda şeridinde duruyorsa panelde gösterilmez; şerit 'oda-cik-sor' olayıyla soruyu açar */
+    cikSeritte?: boolean;
     /** Rakam tuşlarının altında açılan oda sohbeti: tahtayı ve tuşları hiç örtmez */
     yanPanel?: ReactNode;
     /** Bitiş penceresinde gösterilen oda sıralaması (canlı güncellenir) */
@@ -92,6 +94,13 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   const [duraklat, setDuraklat] = useState(false);
   const [bitti, setBitti] = useState(false);
   const [cikSor, setCikSor] = useState(false);
+  const odaVar = !!oda;
+  useEffect(() => {
+    if (!odaVar) return;
+    const ac = () => setCikSor(true);
+    window.addEventListener('oda-cik-sor', ac);
+    return () => window.removeEventListener('oda-cik-sor', ac);
+  }, [odaVar]);
   const [hakBitti, setHakBitti] = useState(false);
   const [gecmis, setGecmis] = useState<Hamle[][]>([]);
   const [plan, setPlan] = useState<IpucuPlani | null>(null);
@@ -433,7 +442,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
 
       <div className="oyun-panel">
         {panelUst && <div className="oyun-panel-ust">{panelUst}</div>}
-        {oda ? (bitti ? null : <button type="button" className="dugme dugme-gri yeni-oyun" onClick={() => setCikSor(true)}>{o.oyundanCik}</button>) : gunluk
+        {oda ? (bitti || oda.cikSeritte ? null : <button type="button" className="dugme dugme-gri yeni-oyun" onClick={() => setCikSor(true)}>{o.oyundanCik}</button>) : gunluk
           ? <Link href={yol(dil, { tur: 'seviye', seviye })} className="dugme yeni-oyun">{o.yeniOyun}</Link>
           : <button type="button" className="dugme yeni-oyun" onClick={yeniBulmaca}>{o.yeniOyun}</button>}
 

@@ -7,8 +7,9 @@ const HAZIR = ['Merhaba! 👋', 'Hazırım', 'İyi şanslar! 🍀', 'Hadi başla
 /** Oda sohbeti: mesaj listesi, hazır mesajlar, (izin varsa) serbest yazı ve sessize alma.
  *  kapat verilirse başlıkta kapatma düğmesi çıkar (oyun sırasında açılır sohbet penceresi).
  *  sohbetiKapat verilirse başlıkta "Sohbeti kapat" düğmesi çıkar: bu odada yeni mesaj bildirimi ve sayısı gelmez.
+ *  gonderildi verilirse mesaj gidince çağrılır (oyun sırasındaki açılır pencere kendiliğinden kapanır).
  *  izleyici: bitirmiş oyuncu, diğerleri hâlâ çözüyor; sayı ve yer tarifi sunucuda engellenir, burada hatırlatılır. */
-export function OdaSohbet({ kod, mesajlar, mod, yazabilir, yenile, kapat, izleyici = false, sinif = '', sohbetiKapat, not }: { kod: string; mesajlar: Mesaj[]; mod: 'serbest' | 'hazir'; yazabilir: boolean; yenile: () => void; kapat?: () => void; izleyici?: boolean; sinif?: string; sohbetiKapat?: () => void; not?: string }) {
+export function OdaSohbet({ kod, mesajlar, mod, yazabilir, yenile, kapat, izleyici = false, sinif = '', sohbetiKapat, not, gonderildi }: { kod: string; mesajlar: Mesaj[]; mod: 'serbest' | 'hazir'; yazabilir: boolean; yenile: () => void; kapat?: () => void; izleyici?: boolean; sinif?: string; sohbetiKapat?: () => void; not?: string; gonderildi?: () => void }) {
   const [metin, setMetin] = useState('');
   const [hata, setHata] = useState('');
   const [bekle, setBekle] = useState(false);
@@ -24,7 +25,7 @@ export function OdaSohbet({ kod, mesajlar, mod, yazabilir, yenile, kapat, izleyi
     const r = await fetch(`/api/oda/${kod}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ islem: 'mesaj', metin: yazi }) }).then((x) => x.json()).catch(() => ({ hata: 'Bağlantı hatası.' }));
     setBekle(false);
     if (r.hata) { setHata(r.hata); return; }
-    setMetin(''); yenile();
+    setMetin(''); yenile(); gonderildi?.();
   };
 
   return (

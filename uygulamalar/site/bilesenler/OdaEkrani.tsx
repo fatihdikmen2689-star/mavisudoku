@@ -13,6 +13,7 @@ import { KisiAdi, kisiAc, Avatar } from './Kisi.tsx';
 import { UnvanSatiri, amblemTuru, AMBLEMLER } from './Amblem.tsx';
 import { IzleTahta, yanlisMaskesi, GozSimge } from './IzleTahta.tsx';
 import { madalyaBul } from '../lib/madalya.ts';
+import { qrYol } from '../lib/qr.ts';
 
 interface Uye {
   rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean; tepki: string | null;
@@ -403,7 +404,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
   ) : undefined;
   const sohbetPencere = sohbetAcik && d.uyeyim ? (
     <div className="oda-sohbet-acilir">
-      <OdaSohbet kod={kod} mesajlar={d.mesajlar} mod={d.sohbet} yazabilir izleyici={d.izleyici} yenile={() => void yenile()} kapat={() => setSohbetAcik(false)} sohbetiKapat={sohbetiKapat} not={kapaliNotu} sinif="oda-sohbet-yan" />
+      <OdaSohbet kod={kod} mesajlar={d.mesajlar} mod={d.sohbet} yazabilir izleyici={d.izleyici} yenile={() => void yenile()} kapat={() => setSohbetAcik(false)} sohbetiKapat={sohbetiKapat} not={kapaliNotu} sinif="oda-sohbet-yan" gonderildi={() => setSohbetAcik(false)} />
     </div>
   ) : null;
   const odaProp = {
@@ -414,6 +415,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
       : ikiKisi && bitenler.length === 0 ? 'Çıkarsan bu karşılaşmayı kaybedersin. Galibiyet rakibine yazılır.'
       : d.uyeler.length > 2 ? 'Çıkarsan en sona düşersin, oyun diğerleri için sürer.' : undefined,
     perde: rakipPerde ?? kalanPerde,
+    cikSeritte: true,
     baslangic: baslangic ?? undefined,
     sonucBaslik: d.kazananBen ? 'Kazandın!' : undefined,
     siralama: <><p style={{ fontWeight: 600, margin: '4px 0 2px' }}>{tabloBaslik}</p>{madalyaKutusu}{kapanisNotu}{aramizdaSatiri}{tablo}{sonucEylem}</>,
@@ -496,25 +498,44 @@ export function OdaEkrani({ kod }: { kod: string }) {
     );
   }
 
-  // Oyun sürerken: tahta + canlı tablo
+  // Oyun sürerken: üstte oda şeridi (sohbet düğmesinin altında açılır pencere), tahta, altta canlı sıralama
   if (basladi && d.uyeyim && d.bulmaca) {
+    const ortakSn = baslangic !== null ? Math.max(0, Math.floor((simdi - baslangic) / 1000)) : 0;
+    const ortakSure = `${String(Math.floor(ortakSn / 60)).padStart(2, '0')}:${String(ortakSn % 60).padStart(2, '0')}`;
+    const rakipler = d.uyeler.filter((u) => !u.ben);
     return (
       <div>
-        <div className="oda-satir" style={{ display: 'flex', alignItems: 'baseline', gap: 14, flexWrap: 'wrap', marginBottom: 12 }}>
-          <span className="kucuk">Oda</span><b className="sayi" style={{ fontSize: 24, letterSpacing: '.12em' }}>{kod}</b>
-          <span className="kucuk">{d.uyeler.length} / {d.kapasite} kişi · {SEVIYE[d.seviye].ad}</span>
+        <div className="oda-serit">
+          <div className="oda-serit-kod"><span className="kucuk">Oda</span><b className="sayi">{kod}</b></div>
+          <span className="oda-hap genis">{SEVIYE[d.seviye].ad} · {d.uyeler.length}/{d.kapasite} kişi</span>
+          {d.herkesBitti
+            ? <span className="oda-hap genis" style={{ color: 'var(--yesil)' }}>Herkes bitirdi</span>
+            : <span className="oda-hap genis" aria-label={`Ortak süre ${ortakSure}`}><i className="canli-nokta" aria-hidden="true" />Canlı · ortak süre <b className="sayi">{ortakSure}</b></span>}
           {bekleniyorEtiket}
           {izleyenHap}
-          {sohbetDugme}
-          <button type="button" style={{ marginLeft: sohbetDugme ? undefined : 'auto', background: 'none', border: 0, fontSize: 15, color: 'var(--mavi)', cursor: 'pointer' }} aria-pressed={ses} onClick={() => { const y = !ses; setSes(y); sesAyarla(y); if (y) bip(660, 0.1); }}>{ses ? '🔊 Ses açık' : '🔇 Ses kapalı'}</button>
-          {balonGoster}
-          {sohbetPencere}
+          <span className="oda-mini-liste">
+            {rakipler.map((u) => (
+              <span key={u.rumuz} className="oda-mini" style={{ opacity: u.ayrildi ? 0.5 : 1 }} title={u.rumuz}>
+                <Avatar rumuz={u.rumuz} renk="#1D1D1F" tur={amblemTuru(u.unvan, u.rozet)} boyut={24} />
+                <span className="sayi">{u.sure != null ? '✓' : u.ayrildi ? '—' : `%${Math.round((u.dolu / d.bosHucre) * 100)}`}</span>
+              </span>
+            ))}
+          </span>
+          <span className="oda-serit-ara" />
+          {sohbetDugme && <span className="oda-sohbet-yer">{sohbetDugme}{balonGoster}{sohbetPencere}</span>}
+          <button type="button" className="oda-hap oda-ses" aria-pressed={ses} aria-label={ses ? 'Sesi kapat' : 'Sesi aç'} title={ses ? 'Ses açık' : 'Ses kapalı'} onClick={() => { const y = !ses; setSes(y); sesAyarla(y); if (y) bip(660, 0.1); }}>{ses ? '🔊' : '🔇'}</button>
+          {benOynuyorum && (
+            <button type="button" className="oda-cik" onClick={() => window.dispatchEvent(new Event('oda-cik-sor'))} aria-label="Oyundan çık">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></svg>
+              <span className="oda-cik-yazi">Oyundan çık</span>
+            </button>
+          )}
         </div>
         {bildiri && <div key={bildiri.id} className="oda-toast oda-bildiri" role="status">{bildiri.metin}</div>}
         <Oyun key={`oda:${kod}`} kimlik={`oda:${kod}`} baslik={`Oda ${kod}`} seviye={d.seviye} bulmaca={d.bulmaca.bulmaca} cozum={d.bulmaca.cozum} oda={odaProp} />
-        <div className="oda-alt-izgara" style={{ marginTop: 32 }}>
+        <div className="oda-alt-izgara oda-alt-oyun">
         {izleKart}
-        <section className="kart" aria-label="Canlı sıralama">
+        <section className={`kart oda-sira-kart${izleKart ? '' : ' iki-sutun'}`} aria-label="Canlı sıralama">
           <h2 id="oda-siralama" style={{ fontSize: 19, fontWeight: 600 }}>{tabloBaslik}</h2>
           {madalyaKutusu}
           {kapanisNotu}
@@ -523,7 +544,6 @@ export function OdaEkrani({ kod }: { kod: string }) {
           {sonucEylem}
           {benBittim && <p style={{ marginTop: 16 }}><Link href="/arkadasinla-sudoku-oyna" className="bag">Yeni oda kur</Link></p>}
         </section>
-        {benBittim && !sohbetAcik && sohbet}
         </div>
       </div>
     );
@@ -608,15 +628,17 @@ export function OdaEkrani({ kod }: { kod: string }) {
         <div className="kart lobi-sayac"><span key={kalanSn} className="sayi">{kalanSn}</span></div>
       ) : (
         <div className="lobi-izgara">
-          <section className="kart lobi-kart" aria-label="Davet">
+          <section className={`kart lobi-kart${d.uyeyim && !dolu ? ' lobi-davet' : ''}`} aria-label="Davet">
             {!d.uyeyim ? (
               <button type="button" className="dugme lobi-ana" onClick={katil}>{d.eslesme ? 'Masaya otur' : 'Odaya katıl'}</button>
             ) : dolu ? (
               <p className="kucuk" style={{ fontSize: 15 }}>Oda doldu, herkes burada.</p>
             ) : (
               <>
-                <h2 style={{ fontSize: 19, fontWeight: 600, margin: 0 }}>Arkadaşlarını çağır</h2>
-                <p className="kucuk" style={{ fontSize: 15, margin: '4px 0 12px' }}>Bağlantıyı gönder, arkadaşın dokununca odaya gelir.</p>
+                <h2 className="lobi-davet-etiket">Oda kodu</h2>
+                <p className="lobi-davet-kod sayi" aria-label={`Oda kodu ${kod.split('').join(' ')}`}>{kod}</p>
+                <p className="lobi-davet-metin">Bağlantıyı gönder, arkadaşın dokununca odaya gelir.</p>
+                <OdaQr kod={kod} />
                 <p className="lobi-baglanti" title="Davet bağlantısı"><span>{typeof window !== 'undefined' ? davetAdresi().replace(/^https?:\/\//, '') : ''}</span></p>
                 {paylasDugmeleri}
                 <ArkadasiniEkle kod={kod} />
@@ -697,6 +719,20 @@ export function OdaEkrani({ kod }: { kod: string }) {
       {gelen && <div className="oda-toast" role="status">🔔 <b>{gelen}</b> odaya geldi</div>}
       {hata && <p role="alert" style={{ marginTop: 14, color: 'var(--kirmizi)' }}>{hata}</p>}
       {d.rumuz && <p className="kucuk" style={{ marginTop: 24 }}>Rumuzun: <b>{d.rumuz}</b> · <Link href="/profil">değiştir</Link></p>}
+    </div>
+  );
+}
+
+/** Lobide davet bağlantısının karekodu: bilgisayarda telefonla okutup odaya gelmek için (telefonda gizli) */
+function OdaQr({ kod }: { kod: string }) {
+  const [adres, setAdres] = useState('');
+  useEffect(() => { setAdres(`${location.origin}/arkadasinla-sudoku-oyna/${kod}`); }, [kod]);
+  const yolu = useMemo(() => (adres ? qrYol(adres) : null), [adres]);
+  if (!yolu) return null;
+  return (
+    <div className="lobi-qr">
+      <svg viewBox={`-2 -2 ${yolu.n + 4} ${yolu.n + 4}`} shapeRendering="crispEdges" role="img" aria-label="Davet bağlantısının karekodu"><path d={yolu.d} fill="#1D1D1F" /></svg>
+      <span>Telefonla okut, odaya gel</span>
     </div>
   );
 }
