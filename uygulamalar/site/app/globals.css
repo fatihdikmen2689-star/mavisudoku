@@ -2878,3 +2878,20 @@ body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
 .mod-tek .mod-rakam { font-size: 14px; }
 .mod-tek .mod-demet .mod-meyve { width: 22px; height: 22px; }
 .mod-tek .mod-demet .mod-meyve + .mod-meyve { margin-left: -9px; }
+
+/* Sıralama: "Daha fazla göster" ve telefonda sığan sekmeler */
+.sira-ana li.sira-daha-li { border-bottom: 0; padding: 12px 0 4px; }
+.sira-daha { display: block; width: 100%; padding: 12px; border: 0; border-radius: 999px; background: #E6E8ED; color: var(--metin); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .2s; }
+.sira-daha:hover { background: #DCDFE5; }
+@media (max-width: 560px) {
+  .sira-ana .seviye-sekme { display: flex; width: 100%; box-sizing: border-box; gap: 2px; margin: 0 0 12px !important; padding: 3px; overflow: visible; }
+  .sira-ana .seviye-sekme a { flex: 1 1 auto; min-width: 0; text-align: center; padding: 7px 4px; font-size: 13px; letter-spacing: -.01em; white-space: nowrap; }
+  .muc-ust { gap: 10px; padding: 12px 14px; border-radius: 16px; font-size: 15px; }
+  .muc-ust > span { font-size: 20px; }
+  .muc-ust p { font-size: 13px; line-height: 1.4; }
+  .muc-satir { gap: 10px; padding: 9px 10px; }
+  .muc-sira { width: 22px; }
+  .muc-ad > .kucuk { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .muc-sag b { font-size: 17px; }
+  .muc-sag .kucuk { font-size: 12px; }
+}
