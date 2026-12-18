@@ -9,11 +9,14 @@ import { bip, titret, sesAcik, sesAyarla, gelisSesi } from '../lib/ses.ts';
 import { ArkadasiniEkle } from './ArkadasiniEkle.tsx';
 import { OdaSohbet } from './OdaSohbet.tsx';
 import { aktifOdaYaz, aktifOdaSil } from '../lib/aktifOda.ts';
-import { KisiAdi, kisiAc } from './Kisi.tsx';
+import { KisiAdi, kisiAc, Avatar } from './Kisi.tsx';
+import { UnvanSatiri, amblemTuru, AMBLEMLER } from './Amblem.tsx';
 
 interface Uye {
   rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean; tepki: string | null;
   yarim: boolean; bekleniyorSn: number | null; tahta: string | null;
+  /** Unvan ve İlk 100 rozeti kimliği (sunucu hesaplar) */
+  unvan?: string; rozet?: string | null;
 }
 interface Durum {
   kod: string; seviye: SeviyeId; no: number; kapasite: number; sahipBen: boolean; uyeyim: boolean; baslangic: string | null; simdi: string; bosHucre: number; herkesBitti: boolean; kapandi: boolean; izleyici: boolean; aramizda: { ben: number; rakip: number; rakipRumuz: string } | null; sonraki: { kod: string; kuran: string } | null; eslesme: boolean; masaKalanSn: number | null;
@@ -254,14 +257,20 @@ export function OdaEkrani({ kod }: { kod: string }) {
     <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
       {d.uyeler.map((u, k) => (
         <li key={u.rumuz} style={{ padding: '12px 0', borderBottom: '1px solid var(--cizgi)', opacity: u.ayrildi ? 0.55 : 1 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 15 }}>
-            <span style={{ fontWeight: u.ben ? 600 : 400 }}>
-              <span className="sayi" style={{ display: 'inline-block', minWidth: 26 }}>{u.sure != null && k < 3 ? ['🥇', '🥈', '🥉'][k] : `${k + 1}.`}</span>
-              {u.ben ? u.rumuz : <KisiAdi rumuz={u.rumuz} />}{u.ben ? ' (sen)' : ''}{u.sahip ? ' · kurucu' : ''}
-              {u.yarim ? <span className="kucuk"> · bitirmeden puanını aldı</span>
-                : u.ayrildi ? <span className="kucuk"> · oyundan çıktı</span>
-                : u.bekleniyorSn != null ? <span className="kucuk bekleniyor"> · bekleniyor {dakikaSn(u.bekleniyorSn)}</span>
-                : !u.cevrimici && u.sure == null && <span className="kucuk"> · {d.herkesBitti ? 'bağlantısı koptu' : 'bağlantısı koptu, çıktı sayıldı'}</span>}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 15 }}>
+            <span className="oda-kisi" style={{ fontWeight: u.ben ? 600 : 400 }}>
+              <span className="sayi" style={{ display: 'inline-block', minWidth: 26, flex: 'none' }}>{u.sure != null && k < 3 ? ['🥇', '🥈', '🥉'][k] : `${k + 1}.`}</span>
+              <Avatar rumuz={u.rumuz} renk={u.ben ? '#0066D6' : '#1D1D1F'} tur={amblemTuru(u.unvan, u.rozet)} boyut={32} />
+              <span className="oda-kisi-ad">
+                <span>
+                  {u.ben ? u.rumuz : <KisiAdi rumuz={u.rumuz} />}{u.ben ? ' (sen)' : ''}{u.sahip ? ' · kurucu' : ''}
+                  {u.yarim ? <span className="kucuk"> · bitirmeden puanını aldı</span>
+                    : u.ayrildi ? <span className="kucuk"> · oyundan çıktı</span>
+                    : u.bekleniyorSn != null ? <span className="kucuk bekleniyor"> · bekleniyor {dakikaSn(u.bekleniyorSn)}</span>
+                    : !u.cevrimici && u.sure == null && <span className="kucuk"> · {d.herkesBitti ? 'bağlantısı koptu' : 'bağlantısı koptu, çıktı sayıldı'}</span>}
+                </span>
+                <UnvanSatiri tur={amblemTuru(u.unvan, u.rozet)} boyut={13} />
+              </span>
             </span>
             <span className="sayi" style={{ color: 'var(--ikincil)', display: 'flex', alignItems: 'baseline', gap: 10 }}>
               {d.izleyici && u.tahta && <button type="button" className="izle-dugme" onClick={(e) => izleAc(u.rumuz, e)}>İzle</button>}
@@ -519,9 +528,12 @@ export function OdaEkrani({ kod }: { kod: string }) {
               {d.uyeler.map((u) => (
                 <li key={u.rumuz}>
                   {u.ben
-                    ? <span className="lobi-avatar" style={{ background: 'var(--mavi)' }}>{u.rumuz.slice(0, 1)}</span>
-                    : <button type="button" className="lobi-avatar kisi-foto" style={{ background: 'var(--metin)' }} onClick={() => kisiAc(u.rumuz)} aria-label={`${u.rumuz}: profil ve seçenekler`}>{u.rumuz.slice(0, 1)}</button>}
-                  <span style={{ fontWeight: u.ben ? 600 : 400 }}>{u.ben ? u.rumuz : <KisiAdi rumuz={u.rumuz} />}{u.ben ? ' (sen)' : ''}</span>
+                    ? <Avatar rumuz={u.rumuz} renk="#0066D6" tur={amblemTuru(u.unvan, u.rozet)} boyut={38} />
+                    : <button type="button" className="kisi-foto lobi-foto" onClick={() => kisiAc(u.rumuz)} aria-label={`${u.rumuz}: profil ve seçenekler (${AMBLEMLER[amblemTuru(u.unvan, u.rozet)].ad})`}><Avatar rumuz={u.rumuz} renk="#1D1D1F" tur={amblemTuru(u.unvan, u.rozet)} boyut={38} /></button>}
+                  <span className="oda-kisi-ad" style={{ fontWeight: u.ben ? 600 : 400 }}>
+                    <span>{u.ben ? u.rumuz : <KisiAdi rumuz={u.rumuz} />}{u.ben ? ' (sen)' : ''}</span>
+                    <UnvanSatiri tur={amblemTuru(u.unvan, u.rozet)} boyut={13} />
+                  </span>
                   {u.tepki && <span key={u.tepki + u.rumuz} className="lobi-tepki" aria-label={`${u.rumuz}: ${u.tepki}`}>{u.tepki}</span>}
                   <span className="kucuk" style={{ marginLeft: 'auto' }}>{u.sahip ? 'Kurucu' : u.cevrimici ? 'Hazır' : 'Ayrıldı'}</span>
                 </li>

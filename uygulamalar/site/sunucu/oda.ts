@@ -9,6 +9,9 @@ import { gunAnahtari } from '../lib/tarih.ts';
 import { aramizdaki } from './arkadas.ts';
 import { filtrele, kopyaMi } from './filtre.ts';
 import { SEVIYE } from '../lib/seviye.ts';
+import { amblemBilgileri } from './kazanim.ts';
+import { RENKLER } from './profil.ts';
+const renkSec = (r: string | null | undefined) => (r && (RENKLER as readonly string[]).includes(r) ? r : RENKLER[0]);
 
 const HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
 export const EN_FAZLA_UYE = 8;
@@ -181,23 +184,25 @@ export async function rakipBul(oyuncu: string, seviye: SeviyeId): Promise<string
   return kod;
 }
 
-export interface Masa { kod: string; seviye: SeviyeId; rumuz: string; beklemeSn: number; benim: boolean }
+export interface Masa { kod: string; seviye: SeviyeId; rumuz: string; beklemeSn: number; benim: boolean; /** Avatar: profil rengi, unvan ve İlk 100 rozeti kimliği (sunucu hesaplar) */ renk: string; unvan: string; rozet: string | null }
 
 /** Rakip arayan masalar (en yeni üstte): oyun başlamamış, kurucusundan başka kimse yok, kurucusu son 30 sn içinde sayfada
  *  görülmüş ve masa MASA_DK dakikadan eski değil. Rakip Bul'a basan herkesin masası burada görünür, başkası gelip oturabilir.
  *  gizle: bu oyuncuların masaları listelenmez (engellenenler için). */
 export async function acikMasalar(oyuncu: string | null, adet = 8, gizle: string[] = []): Promise<Masa[]> {
   const vt = await veritabani();
-  const r = await vt.sorgu<{ kod: string; seviye: string; rumuz: string; sahip: string; bekleme: string }>(
-    `SELECT o.kod, o.seviye, y.rumuz, o.sahip, EXTRACT(EPOCH FROM (now() - o.olusturma)) AS bekleme
+  const r = await vt.sorgu<{ kod: string; seviye: string; rumuz: string; renk: string | null; sahip: string; bekleme: string }>(
+    `SELECT o.kod, o.seviye, y.rumuz, y.renk, o.sahip, EXTRACT(EPOCH FROM (now() - o.olusturma)) AS bekleme
      FROM y_oda o JOIN y_oda_uye u ON u.kod = o.kod JOIN y_oyuncu y ON y.id = o.sahip
      WHERE o.eslesme AND o.baslangic IS NULL AND o.olusturma > now() - interval '${MASA_DK} minutes'
        AND NOT EXISTS (SELECT 1 FROM y_engel e WHERE (e.engelleyen = o.sahip AND e.engellenen = $2) OR (e.engelleyen = $2 AND e.engellenen = o.sahip))
-     GROUP BY o.kod, o.seviye, y.rumuz, o.sahip, o.olusturma
+     GROUP BY o.kod, o.seviye, y.rumuz, y.renk, o.sahip, o.olusturma
      HAVING count(*) = 1 AND max(u.son_gorulme) > now() - interval '30 seconds'
      ORDER BY o.olusturma DESC LIMIT $1`, [adet + gizle.length, oyuncu ?? '']);
-  return r.filter((m) => seviyeMi(m.seviye) && !gizle.includes(m.sahip)).slice(0, adet)
-    .map((m) => ({ kod: m.kod, seviye: m.seviye as SeviyeId, rumuz: m.rumuz, beklemeSn: Math.floor(Number(m.bekleme)), benim: m.sahip === oyuncu }));
+  const liste = r.filter((m) => seviyeMi(m.seviye) && !gizle.includes(m.sahip)).slice(0, adet);
+  const amb = await amblemBilgileri(liste.map((m) => m.sahip)).catch((e) => { console.error('[amblem]', e); return null; });
+  return liste.map((m) => ({ kod: m.kod, seviye: m.seviye as SeviyeId, rumuz: m.rumuz, beklemeSn: Math.floor(Number(m.bekleme)), benim: m.sahip === oyuncu,
+    renk: renkSec(m.renk), unvan: amb?.get(m.sahip)?.unvan ?? 'caylak', rozet: amb?.get(m.sahip)?.rozet ?? null }));
 }
 
 export const TEPKILER = ['👋', '🔥', '😅', '💪', '😎', '🍀'] as const;
@@ -281,6 +286,8 @@ export interface OdaDurumu {
   sonraki: { kod: string; kuran: string } | null;
   uyeler: {
     rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean; tepki: string | null;
+    /** Avatar: profil rengi, unvan ve İlk 100 rozeti kimliği (sunucu hesaplar) */
+    renk: string; unvan: string; rozet: string | null;
     /** "Rakip bitirdi" sorusunda Bitir'e bastı: puan o ana kadarki kısmi puandır */
     yarim: boolean;
     /** Bağlantısı koptu, 2 dakika dolmadı: dönmesi için kalan saniye ("Rakip bekleniyor") */
@@ -309,8 +316,8 @@ export async function odaDurumu(kod: string, oyuncu: string | null): Promise<Oda
        RETURNING sahip AS oyuncu_id`, [kod, oda.sahip]);
     if (yeni.length) oda.sahip = yeni[0].oyuncu_id;
   }
-  const uyeleriOku = () => vt.sorgu<{ oyuncu_id: string; rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; bitis: Date | null; ayrildi: Date | null; canli: boolean; kopuk: boolean; gecen: string; tepki: string | null; tahta: string | null; beni_engelledi: boolean }>(
-    `SELECT u.oyuncu_id, o.rumuz, u.dolu, u.hata, u.sure, u.puan, u.bitis, u.ayrildi, u.tahta, CASE WHEN u.tepki_zaman > now() - interval '4 seconds' THEN u.tepki END AS tepki, (u.son_gorulme > now() - interval '15 seconds') AS canli, (u.son_gorulme < now() - interval '2 minutes') AS kopuk,
+  const uyeleriOku = () => vt.sorgu<{ oyuncu_id: string; rumuz: string; renk: string | null; dolu: number; hata: number; sure: number | null; puan: number | null; bitis: Date | null; ayrildi: Date | null; canli: boolean; kopuk: boolean; gecen: string; tepki: string | null; tahta: string | null; beni_engelledi: boolean }>(
+    `SELECT u.oyuncu_id, o.rumuz, o.renk, u.dolu, u.hata, u.sure, u.puan, u.bitis, u.ayrildi, u.tahta, CASE WHEN u.tepki_zaman > now() - interval '4 seconds' THEN u.tepki END AS tepki, (u.son_gorulme > now() - interval '15 seconds') AS canli, (u.son_gorulme < now() - interval '2 minutes') AS kopuk,
        EXTRACT(EPOCH FROM (now() - u.son_gorulme)) AS gecen,
        EXISTS (SELECT 1 FROM y_engel e WHERE e.engelleyen = u.oyuncu_id AND e.engellenen = $3) AS beni_engelledi
      FROM y_oda_uye u JOIN y_oyuncu o ON o.id = u.oyuncu_id WHERE u.kod = $1
@@ -350,6 +357,8 @@ export async function odaDurumu(kod: string, oyuncu: string | null): Promise<Oda
     if (s) aramizda = { ben: s.sen, rakip: s.o, rakipRumuz: rakip.rumuz };
   }
   const b = numaraliBulmaca(oda.no);
+  // Unvan/rozet: oda sık yenilenir, bu yüzden 60 sn bellekten; hata olursa oda yine gelir
+  const amb = await amblemBilgileri(uyeler.map((u) => u.oyuncu_id)).catch((e: unknown) => { console.error('[amblem]', e); return null; });
   return {
     aramizda,
     sohbet: sohbetModu(oda),
@@ -364,9 +373,11 @@ export async function odaDurumu(kod: string, oyuncu: string | null): Promise<Oda
     kapandi: !!kapanis,
     izleyici,
     uyeler: uyeler.map((u) => {
+      const a = amb?.get(u.oyuncu_id);
       const cozuyor = !u.bitis && !u.ayrildi;
       return {
         rumuz: u.rumuz, dolu: u.dolu, hata: u.hata, sure: u.sure, puan: u.puan, ben: u.oyuncu_id === oyuncu, sahip: u.oyuncu_id === oda.sahip, cevrimici: u.canli, ayrildi: !u.bitis && !!u.ayrildi, tepki: u.tepki,
+        renk: renkSec(u.renk), unvan: a?.unvan ?? 'caylak', rozet: a?.rozet ?? null,
         yarim: !u.bitis && !!u.ayrildi && u.puan != null,
         bekleniyorSn: oda.baslangic && !kapanis && cozuyor && !u.canli && !u.kopuk ? Math.max(0, Math.ceil(120 - Number(u.gecen))) : null,
         // İzlenen tahtayı yalnızca bitirmiş oyuncu görür; beni engelleyen oyuncunun tahtası gösterilmez

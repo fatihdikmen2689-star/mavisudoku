@@ -5,6 +5,8 @@ import { gununBulmacasi, numaraliBulmaca, type OyunBulmacasi } from './bulmaca.t
 import { gunAnahtari } from '../lib/tarih.ts';
 import { puanHesapla } from '../lib/puan.ts';
 import { oyuncuRozetleri } from './kazanim.ts';
+import { RENKLER } from './profil.ts';
+const renkSec = (r: string | null | undefined) => (r && (RENKLER as readonly string[]).includes(r) ? r : RENKLER[0]);
 
 /** "gun:2026-12-12" (bugün ya da dün) veya "no:318" */
 export function kimliktenBulmaca(kimlik: string): OyunBulmacasi | null {
@@ -39,7 +41,8 @@ export async function sonucKaydet(oyuncuId: string, g: SonucGirdisi): Promise<So
   return { puan: benim?.puan ?? puan, sira: benim ? Number(say.once) + 1 : null, toplam: Number(say.toplam), ilk: r.length > 0, siralamada: !!benim };
 }
 
-export interface SiraSatiri { sira: number; rumuz: string; puan: number; sure?: number; cozulen?: number; ben: boolean; /** Kalıcı unvan adı ve genel sıralama rozeti (simge + ad) */ unvan?: string; rozet?: { simge: string; ad: string } }
+export interface SiraSatiri { sira: number; rumuz: string; puan: number; sure?: number; cozulen?: number; ben: boolean; /** Kalıcı unvan adı ve genel sıralama rozeti (simge + ad) */ unvan?: string; rozet?: { simge: string; ad: string };
+  /** Amblem için: unvan ve rozet kimliği, profil rengi (sunucu hesaplar) */ unvanId?: string; rozetId?: string; renk?: string }
 export type SiralamaTuru = 'gun' | 'hafta' | 'tum';
 
 export async function siralama(tur: SiralamaTuru, oyuncuId: string | null, limit = 20): Promise<{ satirlar: SiraSatiri[]; ben: SiraSatiri | null; toplam: number }> {
@@ -47,14 +50,14 @@ export async function siralama(tur: SiralamaTuru, oyuncuId: string | null, limit
   let alt: string; const p: (string | number)[] = [];
   if (tur === 'gun') {
     p.push(`gun:${gunAnahtari()}`);
-    alt = `SELECT s.oyuncu_id, o.rumuz, s.puan, s.sure, 1 AS cozulen FROM y_sonuc s JOIN y_oyuncu o ON o.id = s.oyuncu_id WHERE s.kimlik = $1`;
+    alt = `SELECT s.oyuncu_id, o.rumuz, o.renk, s.puan, s.sure, 1 AS cozulen FROM y_sonuc s JOIN y_oyuncu o ON o.id = s.oyuncu_id WHERE s.kimlik = $1`;
   } else {
     const kosul = tur === 'hafta' ? `WHERE s.olusturma > now() - interval '7 days'` : '';
-    alt = `SELECT s.oyuncu_id, o.rumuz, sum(s.puan)::int AS puan, NULL::int AS sure, (count(*) FILTER (WHERE NOT s.yarim))::int AS cozulen FROM y_sonuc s JOIN y_oyuncu o ON o.id = s.oyuncu_id ${kosul} GROUP BY s.oyuncu_id, o.rumuz`;
+    alt = `SELECT s.oyuncu_id, o.rumuz, o.renk, sum(s.puan)::int AS puan, NULL::int AS sure, (count(*) FILTER (WHERE NOT s.yarim))::int AS cozulen FROM y_sonuc s JOIN y_oyuncu o ON o.id = s.oyuncu_id ${kosul} GROUP BY s.oyuncu_id, o.rumuz, o.renk`;
   }
   const sirali = `SELECT *, row_number() OVER (ORDER BY puan DESC, sure ASC NULLS LAST, rumuz) AS sira FROM (${alt}) t`;
   const idler = new Map<SiraSatiri, string>();
-  const satir = (x: Record<string, unknown>): SiraSatiri => { const s: SiraSatiri = { sira: Number(x.sira), rumuz: String(x.rumuz), puan: Number(x.puan), sure: x.sure == null ? undefined : Number(x.sure), cozulen: Number(x.cozulen), ben: x.oyuncu_id === oyuncuId }; idler.set(s, String(x.oyuncu_id)); return s; };
+  const satir = (x: Record<string, unknown>): SiraSatiri => { const s: SiraSatiri = { sira: Number(x.sira), rumuz: String(x.rumuz), puan: Number(x.puan), sure: x.sure == null ? undefined : Number(x.sure), cozulen: Number(x.cozulen), ben: x.oyuncu_id === oyuncuId, renk: renkSec(x.renk as string | null) }; idler.set(s, String(x.oyuncu_id)); return s; };
   const ust = (await vt.sorgu(`${sirali} ORDER BY sira LIMIT ${Math.min(100, limit)}`, p)).map(satir);
   const [toplam] = await vt.sorgu<{ n: string }>(`SELECT count(*) AS n FROM (${alt}) t`, p);
   let ben: SiraSatiri | null = ust.find((x) => x.ben) ?? null;
@@ -64,7 +67,7 @@ export async function siralama(tur: SiralamaTuru, oyuncuId: string | null, limit
   }
   // Unvan ve sıralama rozeti: tablo yine de gelsin diye hata yutulur
   const rozetler = await oyuncuRozetleri([...new Set(idler.values())]).catch((e) => { console.error('[rozet]', e); return null; });
-  for (const [s, id] of idler) { const r = rozetler?.get(id); if (r) { s.unvan = r.unvan.ad; if (r.rozet) s.rozet = { simge: r.rozet.simge, ad: r.rozet.ad }; } }
+  for (const [s, id] of idler) { const r = rozetler?.get(id); if (r) { s.unvan = r.unvan.ad; s.unvanId = r.unvan.id; if (r.rozet) { s.rozet = { simge: r.rozet.simge, ad: r.rozet.ad }; s.rozetId = r.rozet.id; } } }
   return { satirlar: ust, ben, toplam: Number(toplam?.n ?? 0) };
 }
 
