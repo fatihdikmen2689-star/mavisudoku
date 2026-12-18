@@ -896,13 +896,23 @@ button.profil-avatar { border: 0; cursor: pointer; position: relative; transitio
 .profil-sayilar small { display: block; margin-top: 2px; font-size: 12px; color: var(--ikincil); }
 .profil-baslik { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
 .profil-baslik h3 { font-size: 15px; font-weight: 600; margin: 0; }
-.profil-takvim, .profil-rozetler { padding: 20px 24px; }
-.ptakvim { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
-.ptakvim i, .ptakvim-anahtar i { aspect-ratio: 1; border-radius: 4px; background: #fff; display: block; }
-.ptakvim .t1, .ptakvim-anahtar .t1 { background: #C6DBF7; } .ptakvim .t2, .ptakvim-anahtar .t2 { background: #84B1EB; }
-.ptakvim .t3, .ptakvim-anahtar .t3 { background: #2B7BDC; } .ptakvim .t4, .ptakvim-anahtar .t4 { background: #0050A8; }
-.ptakvim-anahtar { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 10px; font-size: 12px; }
-.ptakvim-anahtar i { width: 12px; }
+.seri-karti, .profil-rozetler { padding: 20px 24px; }
+.seri-karti .profil-baslik h3 { font-size: 17px; }
+.seri-hafta { list-style: none; margin: 4px 0 16px; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.seri-hafta li { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: var(--ikincil); }
+.seri-hafta i { width: 100%; max-width: 40px; aspect-ratio: 1; border-radius: 50%; background: #E3E6EC; display: flex; align-items: center; justify-content: center; color: #fff; }
+.seri-hafta li.dolu i { background: var(--mavi); }
+.seri-hafta li.bugun span { color: var(--mavi); font-weight: 600; }
+.seri-hafta li.bugun:not(.dolu) i { background: #fff; box-shadow: inset 0 0 0 2px var(--mavi); }
+.seri-hedef { margin-bottom: 16px; }
+.seri-hedef-yazi { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 15px; margin-bottom: 8px; }
+.seri-cubuk { height: 6px; border-radius: 3px; background: #E3E6EC; overflow: hidden; }
+.seri-cubuk i { display: block; height: 100%; border-radius: 3px; background: var(--mavi); }
+.seri-davet { margin: 0 0 14px; text-align: center; font-size: 15px; }
+.seri-dugme { display: flex; width: 100%; }
+.seri-not { margin: 10px 0 0; text-align: center; }
+.seri-tamam { display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 16px; border-radius: 14px; background: #fff; font-size: 15px; }
+.seri-tamam span { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--yesil); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
 .profil-rozetler ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .profil-rozetler li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 14px 8px; border-radius: 16px; background: #F7F8FA; opacity: .5; }
 .profil-rozetler li.var { opacity: 1; background: #EEF5FF; }

@@ -14,7 +14,8 @@ export interface ProfilDetay {
   takvim: { gun: string; n: number }[];
   son: { seviye: SeviyeId; sure: number; puan: number; gunluk: boolean; tarih: string }[];
   oda: { oynanan: number; kazanilan: number };
-  seri: { simdi: number; enUzun: number };
+  /** gunler: son 7 günde günün sudokusunun çözüldüğü günler */
+  seri: { simdi: number; enUzun: number; gunler: string[] };
   rozetler: Rozet[];
   /** Kalıcı unvan (kaybolmaz) ve kazanım zamanları ("rozet:seri" → ISO) */
   unvan: string;
@@ -84,7 +85,7 @@ export async function profilDetay(oyuncuId: string): Promise<ProfilDetay> {
   ]);
   return {
     renk: oy?.renk && (RENKLER as readonly string[]).includes(oy.renk) ? oy.renk : RENKLER[0],
-    takvim, rozetler, seri: { simdi, enUzun },
+    takvim, rozetler, seri: { simdi, enUzun, gunler: gunlukGunler.filter((g) => g >= gunEkle(bugun, -6) && g <= bugun) },
     unvan: kz.unvan.id, puan, zamanlar: kz.zamanlar, yeniler: kz.yeniler,
     genelSira: gs ? Number(gs.sira) : null, siraRozeti,
     oda: { oynanan: Number(oda?.oynanan ?? 0), kazanilan },
