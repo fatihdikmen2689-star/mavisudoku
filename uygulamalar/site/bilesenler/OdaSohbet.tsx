@@ -6,9 +6,9 @@ const HAZIR = ['Merhaba! 👋', 'Hazırım', 'İyi şanslar! 🍀', 'Hadi başla
 
 /** Oda sohbeti: mesaj listesi, hazır mesajlar, (izin varsa) serbest yazı ve sessize alma.
  *  kapat verilirse başlıkta kapatma düğmesi çıkar (oyun sırasında açılır sohbet penceresi).
- *  bildirim verilirse başlıkta yeni mesaj bildirimini açıp kapatan düğme çıkar.
+ *  sohbetiKapat verilirse başlıkta "Sohbeti kapat" düğmesi çıkar: bu odada yeni mesaj bildirimi ve sayısı gelmez.
  *  izleyici: bitirmiş oyuncu, diğerleri hâlâ çözüyor; sayı ve yer tarifi sunucuda engellenir, burada hatırlatılır. */
-export function OdaSohbet({ kod, mesajlar, mod, yazabilir, yenile, kapat, izleyici = false, sinif = '', bildirim }: { kod: string; mesajlar: Mesaj[]; mod: 'serbest' | 'hazir'; yazabilir: boolean; yenile: () => void; kapat?: () => void; izleyici?: boolean; sinif?: string; bildirim?: { acik: boolean; degistir: () => void } }) {
+export function OdaSohbet({ kod, mesajlar, mod, yazabilir, yenile, kapat, izleyici = false, sinif = '', sohbetiKapat }: { kod: string; mesajlar: Mesaj[]; mod: 'serbest' | 'hazir'; yazabilir: boolean; yenile: () => void; kapat?: () => void; izleyici?: boolean; sinif?: string; sohbetiKapat?: () => void }) {
   const [metin, setMetin] = useState('');
   const [hata, setHata] = useState('');
   const [bekle, setBekle] = useState(false);
@@ -32,8 +32,8 @@ export function OdaSohbet({ kod, mesajlar, mod, yazabilir, yenile, kapat, izleyi
       <div className="sohbet-ust">
         <h2 id={`sohbet-${kod}${kapat ? '-p' : ''}`} style={{ fontSize: 19, fontWeight: 600 }}>Sohbet</h2>
         <span className="kucuk">{izleyici ? 'Diğerleri çözüyor · sayı ya da yer tarif edilemez' : mod === 'hazir' ? 'Bu odada hazır mesajlar' : 'Nazik ol · numara ve bağlantı paylaşılmaz'}</span>
-        {bildirim && <button type="button" className="sohbet-bildirim" aria-pressed={!bildirim.acik} onClick={bildirim.degistir} title={bildirim.acik ? 'Oyun sırasında yeni mesaj gelince üstte kısa bir bildirim çıkar' : 'Yeni mesajlar yalnızca sohbet düğmesinde sayı olarak görünür'}>{bildirim.acik ? '🔔 Bildirim açık' : '🔕 Bildirim kapalı'}</button>}
-        {kapat && <button type="button" className="sohbet-kapat" onClick={kapat} aria-label="Sohbeti kapat">✕</button>}
+        {sohbetiKapat && <button type="button" className="sohbet-bildirim" onClick={sohbetiKapat} title="Bu odada yeni mesaj bildirimi ve sayısı gelmez. Sohbet düğmesine dokunup yeniden açabilirsin.">🔕 Sohbeti kapat</button>}
+        {kapat && <button type="button" className="sohbet-kapat" onClick={kapat} aria-label="Pencereyi kapat">✕</button>}
       </div>
       <div className="sohbet-liste" ref={liste} aria-live="polite">
         {gorunen.length === 0 && <p className="kucuk" style={{ margin: 'auto', textAlign: 'center' }}>Henüz mesaj yok. İlk selamı sen ver.</p>}

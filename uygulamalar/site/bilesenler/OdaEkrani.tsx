@@ -12,18 +12,25 @@ import { aktifOdaYaz, aktifOdaSil } from '../lib/aktifOda.ts';
 import { KisiAdi, kisiAc, Avatar } from './Kisi.tsx';
 import { UnvanSatiri, amblemTuru, AMBLEMLER } from './Amblem.tsx';
 import { IzleTahta, yanlisMaskesi, GozSimge } from './IzleTahta.tsx';
+import { madalyaBul } from '../lib/madalya.ts';
 
 interface Uye {
   rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean; tepki: string | null;
   yarim: boolean; bekleniyorSn: number | null; tahta: string | null; izlenmesin: boolean;
   /** Unvan ve İlk 100 rozeti kimliği (sunucu hesaplar) */
   unvan?: string; rozet?: string | null;
+  /** Karşılaşmanın kazananı (bitirmeden de olabilir: rakipleri oyundan çıktı) */
+  kazandi?: boolean;
 }
 interface Durum {
   kod: string; seviye: SeviyeId; no: number; kapasite: number; sahipBen: boolean; uyeyim: boolean; baslangic: string | null; simdi: string; bosHucre: number; herkesBitti: boolean; kapandi: boolean; izleyici: boolean; aramizda: { ben: number; rakip: number; rakipRumuz: string } | null; sonraki: { kod: string; kuran: string } | null; eslesme: boolean; masaKalanSn: number | null;
   izleme: { ayar: boolean; acik: boolean; benIstemiyorum: boolean; izleyen: number } | null;
   sohbet: 'serbest' | 'hazir'; mesajlar: { id: number; rumuz: string; metin: string; ben: boolean }[];
   uyeler: Uye[]; rumuz: string | null; bulmaca: { bulmaca: string; cozum: string } | null; hata?: string;
+  /** Kazananın rumuzu: ilk bitiren ya da rakipleri çıkınca masada kalan */
+  kazanan?: string | null; kazananBen?: boolean;
+  /** Bu karşılaşmayla kazandığım madalyalar */
+  yeniMadalyalar?: string[];
 }
 
 const gonder = (kod: string, govde: object) => fetch(`/api/oda/${kod}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde) }).then((x) => x.json()).catch(() => ({ hata: 'Bağlantı hatası.' }));
@@ -114,25 +121,63 @@ export function OdaEkrani({ kod }: { kod: string }) {
   const tepki = async (emoji: string) => { await gonder(kod, { islem: 'tepki', emoji }); void yenile(); };
 
   // Oyun sırasında sohbet: yeni mesaj oda satırının üstünde küçük bir bildirim olarak görünür (tahtayı ve tuşları örtmez),
-  // dokununca sohbet rakam tuşlarının altında açılır. Bildirimi kullanıcı kapatabilir (bu cihazda hatırlanır).
+  // Sohbet düğmesine dokununca pencere düğmenin altında, oyunun üstünde açılır; oyunun yerleşimi değişmez.
+  // "Sohbeti kapat": bu odada yeni mesaj bildirimi ve sayısı gelmez (bu sekmede hatırlanır), düğmeye dokununca yeniden açılır.
   const [sohbetAcik, setSohbetAcik] = useState(false);
-  const [bildirimAcik, setBildirimAcik] = useState(true);
-  useEffect(() => { try { setBildirimAcik(localStorage.getItem('oda-bildirim') !== 'kapali'); } catch {} }, []);
-  useEffect(() => { if (sohbetAcik) document.querySelector('.oda-sohbet-yan')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [sohbetAcik]);
-  const bildirimDegistir = () => setBildirimAcik((x) => { const y = !x; try { localStorage.setItem('oda-bildirim', y ? 'acik' : 'kapali'); } catch {} if (!y) setBalon(null); return y; });
+  const [sohbetKapali, setSohbetKapali] = useState(false);
+  useEffect(() => { try { setSohbetKapali(sessionStorage.getItem(`oda-sohbet-kapali:${kod}`) === '1'); } catch { /* gizli sekme */ } }, [kod]);
+  const [bildiri, setBildiri] = useState<{ id: number; metin: string } | null>(null);
+  const bildiriGoster = useCallback((metin: string) => setBildiri({ id: Date.now(), metin }), []);
+  useEffect(() => { if (!bildiri) return; const t = setTimeout(() => setBildiri(null), 5000); return () => clearTimeout(t); }, [bildiri]);
+  const sohbetiKapat = () => {
+    setSohbetKapali(true); setSohbetAcik(false); setBalon(null);
+    try { sessionStorage.setItem(`oda-sohbet-kapali:${kod}`, '1'); } catch { /* gizli sekme */ }
+    bildiriGoster('Sohbet kapandı. Yeni mesajlar gelmeyecek.');
+  };
+  const sohbetiAc = () => {
+    setSohbetKapali(false); setSohbetAcik(true);
+    try { sessionStorage.removeItem(`oda-sohbet-kapali:${kod}`); } catch { /* gizli sekme */ }
+    bildiriGoster('Sohbet yeniden açıldı.');
+  };
+  useEffect(() => {
+    if (!sohbetAcik) return;
+    const kapat = (e: KeyboardEvent) => { if (e.key === 'Escape') setSohbetAcik(false); };
+    window.addEventListener('keydown', kapat);
+    return () => window.removeEventListener('keydown', kapat);
+  }, [sohbetAcik]);
   const [balon, setBalon] = useState<{ id: number; rumuz: string; metin: string } | null>(null);
   const okunan = useRef<number | null>(null);
   const sonBalon = useRef<number | null>(null);
   useEffect(() => {
     if (!d) return;
     const son = d.mesajlar.at(-1)?.id ?? 0;
-    if (okunan.current === null || sohbetAcik) okunan.current = son;
+    if (okunan.current === null || sohbetAcik || sohbetKapali) okunan.current = son;
     if (sonBalon.current === null) { sonBalon.current = son; return; }
     const yeni = d.mesajlar.filter((m) => m.id > (sonBalon.current ?? 0) && !m.ben);
     sonBalon.current = son;
-    if (yeni.length && !sohbetAcik && bildirimAcik) setBalon(yeni[yeni.length - 1]);
-  }, [d, sohbetAcik, bildirimAcik]);
+    if (yeni.length && !sohbetAcik && !sohbetKapali) setBalon(yeni[yeni.length - 1]);
+  }, [d, sohbetAcik, sohbetKapali]);
   useEffect(() => { if (!balon) return; const t = setTimeout(() => setBalon(null), 4500); return () => clearTimeout(t); }, [balon]);
+
+  // 3 ve daha kalabalık odada biri oyundan çıkınca oynayanlara kısa bir bildirim: çıkan en sona düşer, oyun sürer.
+  // (İki kişilik odada rakip çıkınca kalana "Kazandın" penceresi açılır.)
+  const oncekiAyrilan = useRef<string[] | null>(null);
+  useEffect(() => {
+    if (!d?.baslangic) return;
+    const ayrilanlar = d.uyeler.filter((u) => u.ayrildi && !u.ben).map((u) => u.rumuz);
+    const ben = d.uyeler.find((u) => u.ben);
+    const oynuyorum = !!ben && ben.sure == null && !ben.ayrildi;
+    if (oncekiAyrilan.current !== null && oynuyorum && d.uyeler.length >= 3 && !d.kazananBen) {
+      const yeni = ayrilanlar.filter((r) => !oncekiAyrilan.current!.includes(r));
+      if (yeni.length) bildiriGoster(`${yeni.join(', ')} oyundan çıktı. Son sıraya düştü, oyun sürüyor.`);
+    }
+    oncekiAyrilan.current = ayrilanlar;
+  }, [d, bildiriGoster]);
+
+  // Rakipler çıkınca masada kalan kazanır: bir kez sorulur (bu sekmede hatırlanır), istersen bitirip puanını da alırsın
+  const [kazandimGordum, setKazandimGordum] = useState(false);
+  useEffect(() => { try { setKazandimGordum(sessionStorage.getItem(`oda-kazandim:${kod}`) === '1'); } catch { /* gizli sekme */ } }, [kod]);
+  const kazandimKapat = () => { setKazandimGordum(true); try { sessionStorage.setItem(`oda-kazandim:${kod}`, '1'); } catch { /* gizli sekme */ } };
   const okunmamis = d ? d.mesajlar.filter((m) => !m.ben && m.id > (okunan.current ?? Infinity)).length : 0;
 
   // "Rakip bitirdi, devam etmek ister misin?": iki kişilik odada bir kez sorulur, cevap bu sekmede hatırlanır
@@ -249,12 +294,13 @@ export function OdaEkrani({ kod }: { kod: string }) {
         <li key={u.rumuz} style={{ padding: '12px 0', borderBottom: '1px solid var(--cizgi)', opacity: u.ayrildi ? 0.55 : 1 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 15 }}>
             <span className="oda-kisi" style={{ fontWeight: u.ben ? 600 : 400 }}>
-              <span className="sayi" style={{ display: 'inline-block', minWidth: 26, flex: 'none' }}>{u.sure != null && k < 3 ? ['🥇', '🥈', '🥉'][k] : `${k + 1}.`}</span>
+              <span className="sayi" style={{ display: 'inline-block', minWidth: 26, flex: 'none' }}>{(u.sure != null || u.kazandi) && k < 3 ? ['🥇', '🥈', '🥉'][k] : `${k + 1}.`}</span>
               <Avatar rumuz={u.rumuz} renk={u.ben ? '#0066D6' : '#1D1D1F'} tur={amblemTuru(u.unvan, u.rozet)} boyut={32} />
               <span className="oda-kisi-ad">
                 <span>
                   {u.ben ? u.rumuz : <KisiAdi rumuz={u.rumuz} />}{u.ben ? ' (sen)' : ''}{u.sahip ? ' · kurucu' : ''}
-                  {u.yarim ? <span className="kucuk"> · bitirmeden puanını aldı</span>
+                  {u.kazandi && u.sure == null ? <span className="kucuk"> · kazandı, {d.uyeler.length > 2 ? 'rakipleri' : 'rakibi'} çıktı</span>
+                    : u.yarim ? <span className="kucuk"> · bitirmeden puanını aldı</span>
                     : u.ayrildi ? <span className="kucuk"> · oyundan çıktı</span>
                     : u.bekleniyorSn != null ? <span className="kucuk bekleniyor"> · bekleniyor {dakikaSn(u.bekleniyorSn)}</span>
                     : !u.cevrimici && u.sure == null && <span className="kucuk"> · {d.herkesBitti ? 'bağlantısı koptu' : 'bağlantısı koptu, çıktı sayıldı'}</span>}
@@ -264,7 +310,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
             </span>
             <span className="sayi" style={{ color: 'var(--ikincil)', display: 'flex', alignItems: 'baseline', gap: 10 }}>
               {d.izleyici && u.tahta && <button type="button" className="izle-dugme" onClick={(e) => izleAc(u.rumuz, e)}>İzle</button>}
-              {u.sure != null ? `${sureMetni(u.sure)} · ${u.puan} p` : u.yarim ? `${u.puan} p` : u.ayrildi ? '—' : d.herkesBitti ? 'bitirmedi' : basladi ? `%${Math.round((u.dolu / d.bosHucre) * 100)}` : 'hazır'}
+              {u.sure != null ? `${sureMetni(u.sure)} · ${u.puan} p` : u.kazandi && !d.herkesBitti ? `kazandı · %${Math.round((u.dolu / d.bosHucre) * 100)}` : u.kazandi ? 'kazandı' : u.yarim ? `${u.puan} p` : u.ayrildi ? '—' : d.herkesBitti ? 'bitirmedi' : basladi ? `%${Math.round((u.dolu / d.bosHucre) * 100)}` : 'hazır'}
             </span>
           </div>
           {basladi && !u.ayrildi && <div style={{ marginTop: 6, height: 4, borderRadius: 2, background: 'var(--cizgi)' }}><div style={{ width: `${Math.min(100, (u.dolu / d.bosHucre) * 100)}%`, height: '100%', borderRadius: 2, background: u.ben ? 'var(--mavi)' : 'var(--metin)', transition: 'width .5s' }} /></div>}
@@ -274,11 +320,14 @@ export function OdaEkrani({ kod }: { kod: string }) {
   );
 
   const benAyrildim = d.uyeler.some((u) => u.ben && u.ayrildi);
-  const tabloBaslik = d.herkesBitti ? (bitenler.length ? `Sonuç: ${bitenler[0].ben ? 'kazandın! 🏆' : `${bitenler[0].rumuz} kazandı`}` : 'Oyun bitti')
-    : bitenler.length ? `${bitenler[0].ben ? 'İlk sen bitirdin' : `${bitenler[0].rumuz} ilk bitirdi`} · diğerleri çözüyor` : 'Canlı sıralama';
-  const benSira = bitenler.findIndex((u) => u.ben) + 1;
+  const kazananAd = d.kazanan ?? (bitenler.length ? bitenler[0].rumuz : null);
+  const kazananBen = d.kazanan ? !!d.kazananBen : !!bitenler[0]?.ben;
+  const tabloBaslik = d.herkesBitti ? (kazananAd ? `Sonuç: ${kazananBen ? 'kazandın! 🏆' : `${kazananAd} kazandı`}` : 'Oyun bitti')
+    : bitenler.length ? `${bitenler[0].ben ? 'İlk sen bitirdin' : `${bitenler[0].rumuz} ilk bitirdi`} · diğerleri çözüyor`
+    : d.kazanan ? (d.kazananBen ? `${d.uyeler.length > 2 ? 'Rakiplerin' : 'Rakibin'} oyundan çıktı · kazandın 🏆` : `${d.kazanan} kazandı`) : 'Canlı sıralama';
+  const benSira = kazananBen ? 1 : bitenler.findIndex((u) => u.ben) + 1;
   const paylasMetni = benSira === 1 ? `MaviSudoku'da ${d.uyeler.length} kişilik odada birinci oldum! 🏆 Sen de arkadaşlarınla dene:` : benSira > 1 ? `MaviSudoku'da ${d.uyeler.length} kişilik odada ${benSira}. oldum. Sen de arkadaşlarınla dene:` : `MaviSudoku'da arkadaşlarımla sudoku yarışı yaptık. Sen de dene:`;
-  const sonucEylem = d.uyeyim && bitenler.length > 0 && (benBittim || benAyrildim || d.herkesBitti) ? (
+  const sonucEylem = d.uyeyim && (bitenler.length > 0 || !!d.kazanan) && (benBittim || benAyrildim || d.herkesBitti) ? (
     <div className="oda-eylem">
       <button type="button" className="dugme" onClick={() => void rovansYap()} disabled={rovansBekle}>
         {rovansBekle ? 'Açılıyor…' : d.sonraki ? `Rövanşa katıl · ${d.sonraki.kuran} kurdu` : 'Rövanş: aynı ekiple tekrar'}
@@ -299,6 +348,16 @@ export function OdaEkrani({ kod }: { kod: string }) {
       <b className="sayi">Sen {d.aramizda.ben}</b><span aria-hidden="true">·</span><b className="sayi">{d.aramizda.rakipRumuz} {d.aramizda.rakip}</b>
     </p>
   ) : null;
+  const yeniMadalyalar = (d.yeniMadalyalar ?? []).map(madalyaBul).filter((m): m is NonNullable<typeof m> => !!m);
+  const madalyaKutusu = yeniMadalyalar.length ? (
+    <div className="oda-madalya" role="status">
+      <p className="oda-madalya-ust">Yeni madalya</p>
+      {yeniMadalyalar.map((m) => (
+        <p key={m.id} className="oda-madalya-satir"><span className="oda-madalya-simge" aria-hidden="true">{m.simge}</span><span><b>{m.ad}</b><span className="kucuk">{m.aciklama}</span></span></p>
+      ))}
+      <p className="kucuk" style={{ margin: '6px 0 0' }}>Madalyaların profilinde görünür.</p>
+    </div>
+  ) : null;
   const kapanisNotu = d.kapandi ? <p className="kucuk" style={{ margin: '2px 0 4px' }}>Herkes bitirdi, sıralama kesinleşti.</p> : null;
   const rakipPerde = rakipBitirdi && !devamEdiyorum ? (
     <>
@@ -310,16 +369,34 @@ export function OdaEkrani({ kod }: { kod: string }) {
       </div>
     </>
   ) : undefined;
+  // Rakip(ler) çıktı, masada ben kaldım: galibiyet yazıldı. Devam edip bitirirsem puanım da eklenir.
+  const kalanPerde = !rakipPerde && d.kazananBen && benOynuyorum && !kazandimGordum && !d.kapandi ? (
+    <>
+      <p className="h3" id="rakip-cikti">🏆 {ikiKisi && rakip ? `${rakip.rumuz} oyundan çıktı` : 'Rakiplerin oyundan çıktı'}</p>
+      <p className="orta-metin" style={{ fontSize: 19, fontWeight: 600, margin: '2px 0 0' }}>Kazandın, galibiyetin yazıldı.</p>
+      <p className="orta-metin" style={{ fontSize: 17, maxWidth: 340 }}>Bitirmene gerek yok. Devam edip bitirirsen aldığın puan genel puanına eklenir.</p>
+      <div className="dugmeler" style={{ justifyContent: 'center', gap: 12 }}>
+        <button type="button" className="dugme" onClick={kazandimKapat}>Devam et</button>
+        <button type="button" className="dugme dugme-gri" onClick={() => { kazandimKapat(); void cik(); }} disabled={cikiliyor}>{cikiliyor ? 'Çıkılıyor…' : 'Bitir'}</button>
+      </div>
+    </>
+  ) : undefined;
   const sohbetPencere = sohbetAcik && d.uyeyim ? (
-    <OdaSohbet kod={kod} mesajlar={d.mesajlar} mod={d.sohbet} yazabilir izleyici={d.izleyici} yenile={() => void yenile()} kapat={() => setSohbetAcik(false)} bildirim={{ acik: bildirimAcik, degistir: bildirimDegistir }} sinif="oda-sohbet-yan" />
+    <div className="oda-sohbet-acilir">
+      <OdaSohbet kod={kod} mesajlar={d.mesajlar} mod={d.sohbet} yazabilir izleyici={d.izleyici} yenile={() => void yenile()} kapat={() => setSohbetAcik(false)} sohbetiKapat={sohbetiKapat} sinif="oda-sohbet-yan" />
+    </div>
   ) : null;
   const odaProp = {
     ...odaIslem,
     cik: () => { if (cikiliyor || teslimBekle) return; if (rakipBitirdi) void teslimEt(); else void cik(); },
-    cikMetni: rakipBitirdi ? 'Rakibin bitirdi. Çıkarsan şu ana kadar doğru doldurduğun hücrelerin puanı genel puanına eklenir.' : undefined,
-    perde: rakipPerde,
-    yanPanel: sohbetPencere,
-    siralama: <><p style={{ fontWeight: 600, margin: '4px 0 2px' }}>{tabloBaslik}</p>{kapanisNotu}{aramizdaSatiri}{tablo}{sonucEylem}</>,
+    cikMetni: rakipBitirdi ? 'Rakibin bitirdi. Çıkarsan şu ana kadar doğru doldurduğun hücrelerin puanı genel puanına eklenir.'
+      : d.kazananBen ? 'Galibiyetin yazıldı. Çıkarsan puan almazsın, bitirirsen puanın genel puanına eklenir.'
+      : ikiKisi && bitenler.length === 0 ? 'Çıkarsan bu karşılaşmayı kaybedersin. Galibiyet rakibine yazılır.'
+      : d.uyeler.length > 2 ? 'Çıkarsan en sona düşersin, oyun diğerleri için sürer.' : undefined,
+    perde: rakipPerde ?? kalanPerde,
+    baslangic: baslangic ?? undefined,
+    sonucBaslik: d.kazananBen ? 'Kazandın!' : undefined,
+    siralama: <><p style={{ fontWeight: 600, margin: '4px 0 2px' }}>{tabloBaslik}</p>{madalyaKutusu}{kapanisNotu}{aramizdaSatiri}{tablo}{sonucEylem}</>,
   };
 
   // İzleme kartı: bitirdim, hâlâ çözen var
@@ -353,9 +430,17 @@ export function OdaEkrani({ kod }: { kod: string }) {
     <span className="oda-hap izleyen-hap" role="status"><GozSimge />{d.izleme.izleyen} kişi izliyor</span>
   ) : null;
   const sohbetDugme = d.uyeyim ? (
-    <button type="button" className="oda-hap sohbet-ac" aria-expanded={sohbetAcik} onClick={() => { setSohbetAcik((x) => !x); setBalon(null); }}>
-      <span aria-hidden="true">💬</span><span className="sohbet-yazi">Sohbet</span>{okunmamis > 0 && <b className="okunmamis" aria-label={`${okunmamis} yeni mesaj`}>{okunmamis}</b>}
-    </button>
+    <span className="sohbet-capa">
+      {sohbetKapali ? (
+        <button type="button" className="oda-hap sohbet-ac kapali" onClick={sohbetiAc} title="Dokununca sohbet yeniden açılır">
+          <span aria-hidden="true">🔕</span><span className="sohbet-yazi">Sohbet kapalı</span>
+        </button>
+      ) : (
+        <button type="button" className="oda-hap sohbet-ac" aria-expanded={sohbetAcik} onClick={() => { setSohbetAcik((x) => !x); setBalon(null); }}>
+          <span aria-hidden="true">💬</span><span className="sohbet-yazi">Sohbet</span>{okunmamis > 0 && <b className="okunmamis" aria-label={`${okunmamis} yeni mesaj`}>{okunmamis}</b>}
+        </button>
+      )}
+    </span>
   ) : null;
   const balonGoster = balon && !sohbetAcik ? (
     <div key={balon.id} className="sohbet-balon" role="status">
@@ -374,7 +459,9 @@ export function OdaEkrani({ kod }: { kod: string }) {
       <div className="oda-alt-izgara">
       <section className="kart" aria-label="Oda sıralaması">
         <p className="ust-baslik" style={{ fontSize: 15 }}>Oda {kod} · {SEVIYE[d.seviye].ad}</p>
-        <h1 className="h3" style={{ fontSize: 28, margin: '4px 0 12px' }}>{ben?.yarim ? 'Puanını aldın' : benAyrildim ? 'Oyundan çıktın' : 'Bu odada oyun başladı'}</h1>
+        <h1 className="h3" style={{ fontSize: 28, margin: '4px 0 12px' }}>{ben?.kazandi ? 'Kazandın 🏆' : ben?.yarim ? 'Puanını aldın' : benAyrildim ? 'Oyundan çıktın' : 'Bu odada oyun başladı'}</h1>
+        {ben?.kazandi && <p style={{ margin: '-4px 0 14px', fontSize: 17 }}>{ikiKisi ? 'Rakibin' : 'Rakiplerin'} oyundan çıktı, galibiyetin yazıldı.</p>}
+        {madalyaKutusu}
         {ben?.yarim && <p style={{ margin: '-4px 0 14px', fontSize: 17 }}>{ben.puan ? <><b className="sayi" style={{ color: 'var(--mavi)' }}>{ben.puan} puan</b> genel puanına eklendi.</> : 'Doğru doldurulmuş hücre olmadığı için puan eklenmedi.'}</p>}
         <h2 style={{ fontSize: 17, fontWeight: 600 }}>{tabloBaslik}</h2>
         {kapanisNotu}
@@ -401,12 +488,15 @@ export function OdaEkrani({ kod }: { kod: string }) {
           {sohbetDugme}
           <button type="button" style={{ marginLeft: sohbetDugme ? undefined : 'auto', background: 'none', border: 0, fontSize: 15, color: 'var(--mavi)', cursor: 'pointer' }} aria-pressed={ses} onClick={() => { const y = !ses; setSes(y); sesAyarla(y); if (y) bip(660, 0.1); }}>{ses ? '🔊 Ses açık' : '🔇 Ses kapalı'}</button>
           {balonGoster}
+          {sohbetPencere}
         </div>
+        {bildiri && <div key={bildiri.id} className="oda-toast oda-bildiri" role="status">{bildiri.metin}</div>}
         <Oyun key={`oda:${kod}`} kimlik={`oda:${kod}`} baslik={`Oda ${kod}`} seviye={d.seviye} bulmaca={d.bulmaca.bulmaca} cozum={d.bulmaca.cozum} oda={odaProp} />
         <div className="oda-alt-izgara" style={{ marginTop: 32 }}>
         {izleKart}
         <section className="kart" aria-label="Canlı sıralama">
           <h2 id="oda-siralama" style={{ fontSize: 19, fontWeight: 600 }}>{tabloBaslik}</h2>
+          {madalyaKutusu}
           {kapanisNotu}
           {aramizdaSatiri}
           {tablo}

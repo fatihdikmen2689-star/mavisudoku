@@ -41,6 +41,10 @@ export interface OyunProps {
     yanPanel?: ReactNode;
     /** Bitiş penceresinde gösterilen oda sıralaması (canlı güncellenir) */
     siralama: ReactNode;
+    /** Oyunun başladığı an (cihaz saatiyle, ms). Verilirse süre herkes için bu andan sayılır ve duraklatılamaz */
+    baslangic?: number;
+    /** Bitiş penceresinin başlığı (ör. "Kazandın!"); verilmezse "Çözdün!" */
+    sonucBaslik?: string;
   };
   /** Sonuç penceresi kapanınca (günün sudokusunda bitmiş tahtanın yerine yeni bulmaca açmak için) */
   sonucKapandi?: () => void;
@@ -144,12 +148,22 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
     kayitYaz(kimlik, k);
   }, [yuklendi, kimlik, girilen, notlar, hata, ipucu, sure, bitti, seviye, baslik, ekHata, ekIpucu, kaydedildi]);
 
+  // Oda: süre herkes için oyunun başladığı andan sayılır (sekme arkadayken de işler, duraklatılamaz)
+  const odaBaslangic = oda?.baslangic;
+  useEffect(() => {
+    if (!yuklendi || bitti || hakBitti || odaBaslangic == null) return;
+    const say = () => setSure(Math.max(0, Math.floor((Date.now() - odaBaslangic) / 1000)));
+    say();
+    const t = setInterval(say, 500);
+    return () => clearInterval(t);
+  }, [yuklendi, bitti, hakBitti, odaBaslangic]);
+
   // Sayaç: sekme gizliyken, duraklatılınca ya da bitince durur
   useEffect(() => {
-    if (!yuklendi || bitti || duraklat || hakBitti) return;
+    if (!yuklendi || bitti || duraklat || hakBitti || odaBaslangic != null) return;
     const t = setInterval(() => { if (document.visibilityState === 'visible') setSure((s) => s + 1); }, 1000);
     return () => clearInterval(t);
-  }, [yuklendi, bitti, duraklat, hakBitti]);
+  }, [yuklendi, bitti, duraklat, hakBitti, odaBaslangic]);
 
   const deger = (i: number) => bas[i] || girilen[i];
   const dogruMu = (i: number) => bas[i] !== 0 || girilen[i] === coz[i];
@@ -357,7 +371,8 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
     <div className="bilgi-satir">
       <span className="bilgi-hata"><svg className="bilgi-simge" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.1 10 17 10 17Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg><em>{o.hata}</em> <b>{hataMetni}</b></span>
       <span className="bilgi-puan"><em>{o.puan}</em> <b>{puan}</b></span>
-      {bitti ? (
+      {bitti || oda ? (
+        /* Odada süre herkes için aynıdır, duraklatılamaz */
         <span className="bilgi-sure"><em className="bilgi-seviye">{SEVIYE[seviye].ad} ·</em><em className="bilgi-sure-ad">{o.sure}</em> <b aria-live="off">{sureMetni(sure)}</b></span>
       ) : (
         /* Süre kutusunun tamamı duraklat düğmesi: mavi zemin, beyaz simge ve süre */
@@ -460,7 +475,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
 
       <dialog ref={diyalog} className="diyalog" aria-labelledby="bitti-baslik" onClose={sonucKapandi}>
         <p className="ust-baslik" style={{ marginBottom: 4 }}>{SEVIYE[seviye].ad} · {baslik}</p>
-        <p id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>{o.cozdun}</p>
+        <p id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>{oda?.sonucBaslik ?? o.cozdun}</p>
         <dl>
           <div><dt>{o.sure}</dt><dd>{sureMetni(sure)}</dd></div>
           <div><dt>{o.seviye}</dt><dd style={{ fontSize: 18 }}>{SEVIYE[seviye].ad}</dd></div>

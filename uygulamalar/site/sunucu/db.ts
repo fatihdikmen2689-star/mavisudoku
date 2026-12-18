@@ -217,6 +217,20 @@ CREATE TABLE IF NOT EXISTS y_filtre (
   zaman TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS y_filtre_kod ON y_filtre (kod, zaman);
+-- Karşılaşmanın kazananı: ilk bitiren ya da rakipleri oyundan çıkınca masada kalan son oyuncu
+ALTER TABLE y_oda ADD COLUMN IF NOT EXISTS kazanan TEXT;
+-- Karşılaşma sonuçları (mücadele sıralaması ve madalyalar). Oda 7 gün sonra silinse de bu kayıt kalır
+CREATE TABLE IF NOT EXISTS y_mac (
+  kod TEXT NOT NULL,
+  oyuncu_id TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
+  kazandi BOOLEAN NOT NULL,
+  kisi INT NOT NULL,
+  sure INT,
+  hata INT,
+  zaman TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (kod, oyuncu_id)
+);
+CREATE INDEX IF NOT EXISTS y_mac_oyuncu ON y_mac (oyuncu_id, zaman);
 `;
 
 // Tek bağlantı: Next.js sunucusunun bütün parçaları aynı havuzu kullanır
@@ -248,6 +262,21 @@ async function ac(): Promise<Veritabani> {
     // Unvan/rozet sisteminin açılış anı: bundan önce oynamış oyuncuların kazanımları sessizce (kutlamasız) yazılır
     await vt.sorgu("INSERT INTO y_surum (ad) VALUES ('kazanim_v1') ON CONFLICT DO NOTHING");
   } catch (e) { console.error('[puan-olcek]', e); }
+  // Bir kerelik: mücadele kayıtları açılmadan önceki (son 7 günde kalan) odalar ilk bitirene göre yazılır
+  try {
+    const mac = await vt.sorgu<{ ad: string }>("INSERT INTO y_surum (ad) VALUES ('mac_v1') ON CONFLICT DO NOTHING RETURNING ad");
+    if (mac.length) {
+      await vt.sorgu(`WITH odalar AS (SELECT u.kod, count(*) AS kisi FROM y_oda o JOIN y_oda_uye u ON u.kod = o.kod
+                        WHERE o.baslangic IS NOT NULL GROUP BY u.kod HAVING count(*) >= 2 AND count(u.bitis) >= 1),
+             ilk AS (SELECT DISTINCT ON (u.kod) u.kod, u.oyuncu_id FROM y_oda_uye u JOIN odalar USING (kod) WHERE u.bitis IS NOT NULL ORDER BY u.kod, u.bitis)
+        INSERT INTO y_mac (kod, oyuncu_id, kazandi, kisi, sure, hata, zaman)
+        SELECT u.kod, u.oyuncu_id, (i.oyuncu_id = u.oyuncu_id), d.kisi, CASE WHEN i.oyuncu_id = u.oyuncu_id THEN u.sure END,
+               CASE WHEN i.oyuncu_id = u.oyuncu_id THEN u.hata END, COALESCE(u.bitis, u.ayrildi, o.baslangic)
+        FROM y_oda_uye u JOIN odalar d USING (kod) JOIN ilk i USING (kod) JOIN y_oda o ON o.kod = u.kod
+        ON CONFLICT DO NOTHING`);
+      await vt.sorgu(`UPDATE y_oda o SET kazanan = m.oyuncu_id FROM y_mac m WHERE m.kod = o.kod AND m.kazandi AND o.kazanan IS NULL`);
+    }
+  } catch (e) { console.error('[mac-v1]', e); }
   // Saklama süreleri (gizlilik metniyle aynı): 2 yıl kullanılmayan oyuncular, 7 günden eski odalar
   try {
     await vt.sorgu("DELETE FROM y_oyuncu WHERE son_gorulme < now() - interval '2 years'");

@@ -7,6 +7,7 @@ import { SEVIYE } from '../lib/seviye.ts';
 import { sureMetni } from '../lib/tarih.ts';
 import { Avatar, DURUM_AD, arkadasIslem, kisiAc } from './Kisi.tsx';
 import { Amblem, amblemTuru } from './Amblem.tsx';
+import { MadalyaRafi, MadalyaRozeti } from './Mucadele.tsx';
 
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const kisa = (iso: string) => { const t = new Date(iso); return `${t.getDate()} ${AYLAR[t.getMonth()].slice(0, 3)}`; };
@@ -37,7 +38,7 @@ export function OyuncuProfili({ rumuz }: { rumuz: string }) {
       <section className="kart profil-kahraman">
         <Avatar rumuz={p.rumuz} renk={p.renk} durum={p.durum} boyut={72} tur={amblemTuru(p.unvan.id, p.siraRozeti?.rozet.id)} />
         <div className="profil-kahraman-metin">
-          <h2 className="h3 profil-ad">{p.rumuz}</h2>
+          <h2 className="h3 profil-ad">{p.rumuz}<MadalyaRozeti idler={p.madalyalar.map((m) => m.id)} /></h2>
           <div className="profil-haplar">
             <span className="hap" style={{ background: p.unvan.renk, paddingLeft: 7 }}><Amblem tur={amblemTuru(p.unvan.id)} boyut={16} />{p.unvan.ad}</span>
             {p.siraRozeti && <span className="hap hap-acik" style={{ paddingLeft: 7 }} title={`Tüm zamanlar sıralamasında ${p.siraRozeti.sira}.`}><Amblem tur={amblemTuru(null, p.siraRozeti.rozet.id)} boyut={16} />{p.siraRozeti.rozet.ad} · #{p.siraRozeti.sira}</span>}
@@ -81,6 +82,8 @@ export function OyuncuProfili({ rumuz }: { rumuz: string }) {
           </ul>
         </section>
       )}
+
+      <MadalyaRafi madalyalar={p.madalyalar} mac={p.mac} />
 
       {p.rozetler.length > 0 && (
         <section className="kart profil-kart" aria-labelledby="rz-b">

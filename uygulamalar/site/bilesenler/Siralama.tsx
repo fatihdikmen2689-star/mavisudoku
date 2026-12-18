@@ -7,16 +7,23 @@ import { DIL, type Dil } from '../lib/dil/ayar.ts';
 import { Bildirimler } from './Bildirimler.tsx';
 import { KisiAdi, Avatar } from './Kisi.tsx';
 import { UnvanSatiri, amblemTuru } from './Amblem.tsx';
+import { MucadeleTablosu } from './Mucadele.tsx';
 
 interface Satir { sira: number; rumuz: string; puan: number; sure?: number; cozulen?: number; ben: boolean; unvan?: string; rozet?: { simge: string; ad: string }; unvanId?: string; rozetId?: string; renk?: string }
 type Tur = 'gun' | 'hafta' | 'tum';
+type Sekme = Tur | 'mucadele';
 
 /** Sıralama tablosu (sunucudan canlı) */
-export function SiralamaTablosu({ tur: ilk = 'gun', limit = 10, sekmeli = false, koyu = false, dil = 'tr', gun }: { tur?: Tur; limit?: number; sekmeli?: boolean; koyu?: boolean; dil?: Dil; /** Günlük sıralamanın günü (dilin saat dilimine göre); yoksa Türkiye günü */ gun?: string }) {
-  const [tur, setTur] = useState<Tur>(ilk);
+export function SiralamaTablosu({ tur: ilk = 'gun', limit = 10, sekmeli = false, koyu = false, dil = 'tr', gun, mucadele = false, turDegisti }: { tur?: Tur; limit?: number; sekmeli?: boolean; koyu?: boolean; dil?: Dil; /** Günlük sıralamanın günü (dilin saat dilimine göre); yoksa Türkiye günü */ gun?: string;
+  /** Mücadele sekmesi (en çok karşılaşma kazananlar) da gösterilsin */ mucadele?: boolean; turDegisti?: (t: Sekme) => void }) {
+  const [sekme, setSekme] = useState<Sekme>(ilk);
+  const tur: Tur = sekme === 'mucadele' ? 'hafta' : sekme;
+  // Bağlantıyla doğrudan Mücadele sekmesi açılabilir (/sudoku-siralamasi#mucadele)
+  useEffect(() => { if (mucadele && sekmeli && location.hash === '#mucadele') { setSekme('mucadele'); turDegisti?.('mucadele'); } }, [mucadele, sekmeli, turDegisti]);
+  const sec = (t: Sekme) => { setSekme(t); turDegisti?.(t); try { history.replaceState(null, '', t === 'mucadele' ? '#mucadele' : location.pathname + location.search); } catch { /* yok */ } };
   const m = arayuz(dil).siralama;
   /** Sekme sırası: günün sıralaması en sonda */
-  const AD: Record<Tur, string> = { hafta: m.donem.hafta, tum: m.donem.tum, gun: m.donem.gun };
+  const AD: Partial<Record<Sekme, string>> = { hafta: m.donem.hafta, tum: m.donem.tum, gun: m.donem.gun, ...(mucadele ? { mucadele: 'Mücadele' } : {}) };
   const yerel = DIL[dil].yerel;
   const [v, setV] = useState<{ satirlar: Satir[]; ben: Satir | null; toplam: number } | null>(null);
   /** Bugün henüz kimse çözmediyse (sekmesiz tabloda) gösterilen haftanın ilk 3'ü */
@@ -26,6 +33,7 @@ export function SiralamaTablosu({ tur: ilk = 'gun', limit = 10, sekmeli = false,
     setV(null);
     setHaftalik([]);
     const getir = (t: Tur, l: number) => fetch(`/api/siralama?tur=${t}&limit=${l}${gun && t === 'gun' ? `&gun=${gun}` : ''}`, { cache: 'no-store' }).then((x) => x.json());
+    if (sekme === 'mucadele') return;
     getir(tur, limit)
       .then((x) => {
         if (iptal) return;
@@ -36,7 +44,7 @@ export function SiralamaTablosu({ tur: ilk = 'gun', limit = 10, sekmeli = false,
       })
       .catch(() => { if (!iptal) setV({ satirlar: [], ben: null, toplam: 0 }); });
     return () => { iptal = true; };
-  }, [tur, limit, sekmeli, gun]);
+  }, [tur, sekme, limit, sekmeli, gun]);
   const soluk = koyu ? '#A1A1A6' : 'var(--ikincil)';
   const satir = (s: Satir) => {
     const tur = amblemTuru(s.unvanId, s.rozetId);
@@ -60,10 +68,11 @@ export function SiralamaTablosu({ tur: ilk = 'gun', limit = 10, sekmeli = false,
     <div>
       {sekmeli && (
         <nav className="seviye-sekme" aria-label={m.donemEtiket} style={{ marginBottom: 16 }}>
-          {(Object.keys(AD) as Tur[]).map((t) => <a key={t} href={`#${t}`} aria-current={t === tur ? 'page' : undefined} onClick={(e) => { e.preventDefault(); setTur(t); }}>{AD[t]}</a>)}
+          {(Object.keys(AD) as Sekme[]).map((t) => <a key={t} href={`#${t}`} aria-current={t === sekme ? 'page' : undefined} onClick={(e) => { e.preventDefault(); sec(t); }}>{AD[t]}</a>)}
         </nav>
       )}
-      {!v ? <p style={{ color: soluk, padding: '12px 10px' }}>{arayuz(dil).genel.yukleniyor}</p>
+      {sekme === 'mucadele' ? <MucadeleTablosu limit={limit} />
+        : !v ? <p style={{ color: soluk, padding: '12px 10px' }}>{arayuz(dil).genel.yukleniyor}</p>
         : !v.satirlar.length && haftalik.length ? <>
             <p style={{ color: soluk, padding: '4px 10px 10px', fontSize: 15 }}>{m.haftaOnce}<b style={{ color: koyu ? '#fff' : 'var(--metin)', fontWeight: 600 }}>{m.haftaEniyi}</b>:</p>
             <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>{haftalik.map(satir)}</ol>
@@ -73,7 +82,7 @@ export function SiralamaTablosu({ tur: ilk = 'gun', limit = 10, sekmeli = false,
             {v.satirlar.map(satir)}
             {v.ben && !v.satirlar.some((s) => s.ben) && <><li aria-hidden="true" style={{ textAlign: 'center', color: soluk }}>···</li>{satir(v.ben)}</>}
           </ol>}
-      {v && v.toplam > 0 && v.satirlar.length > 0 && <p style={{ color: soluk, fontSize: 13, padding: '10px 10px 0' }}>{m.oyuncu(v.toplam.toLocaleString(yerel))}</p>}
+      {sekme !== 'mucadele' && v && v.toplam > 0 && v.satirlar.length > 0 && <p style={{ color: soluk, fontSize: 13, padding: '10px 10px 0' }}>{m.oyuncu(v.toplam.toLocaleString(yerel))}</p>}
     </div>
   );
 }

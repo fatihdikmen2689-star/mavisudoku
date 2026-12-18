@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { SiralamaTablosu } from '../../../bilesenler/Siralama.tsx';
+import { SiralamaSayfasi } from '../../../bilesenler/SiralamaSayfasi.tsx';
 import { SayfaBasi } from '../../../bilesenler/Bolumler.tsx';
 import { Reklam } from '../../../bilesenler/Reklam.tsx';
 
@@ -14,10 +14,8 @@ export default function Siralama() {
   return (
     <main className="kap" style={{ paddingBottom: 96 }}>
       <SayfaBasi yol={[['MaviSudoku', '/'], ['Sıralama', '/sudoku-siralamasi']]} baslik="Sudoku sıralaması."
-        aciklama="Hafta ve tüm zamanlar: çözülen bütün bulmacaların toplam puanı. Bugün: günün sudokusunu en yüksek puanla çözenler." />
-      <div className="sira-izgara">
-        <div className="kart sira-ana"><SiralamaTablosu tur="hafta" sekmeli limit={50} /></div>
-        <aside className="sira-yan">
+        aciklama="Hafta ve tüm zamanlar: çözülen bütün bulmacaların toplam puanı. Bugün: günün sudokusunu en yüksek puanla çözenler. Mücadele: en çok karşılaşma kazananlar." />
+      <SiralamaSayfasi yan={<>
           <section className="kart sira-puan">
             <h2>Puan nasıl hesaplanır?</h2>
             <ol>
@@ -35,8 +33,7 @@ export default function Siralama() {
             <Link href="/gunluk-sudoku-oyna" className="dugme dugme-beyaz dugme-kucuk">Günün sudokusu</Link>
           </section>
           <Reklam yer="yan" bicim="kare" />
-        </aside>
-      </div>
+      </>} />
     </main>
   );
 }

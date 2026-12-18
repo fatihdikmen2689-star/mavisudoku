@@ -10,6 +10,7 @@ import { UNVANLAR, unvanBul, unvanIlerleme, unvanSirasi } from '../lib/unvan.ts'
 import { useArkadaslar, GelenIstekler } from './Arkadaslar.tsx';
 import { Avatar, kisiAc, profilYolu } from './Kisi.tsx';
 import { Amblem, CerceveliAvatar, amblemTuru } from './Amblem.tsx';
+import { MadalyaRafi, MadalyaRozeti } from './Mucadele.tsx';
 
 const RENKLER = ['#0066D6', '#5B5FE0', '#0E9F8A', '#E0782B', '#D6336C', '#1D1D1F'];
 const AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
@@ -110,7 +111,7 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
           </form>
         ) : (
           <div className="profil-kahraman-metin">
-            <h2 className="h3 profil-ad">{o.rumuz}</h2>
+            <h2 className="h3 profil-ad">{o.rumuz}{dt && <MadalyaRozeti idler={dt.madalyalar.map((m) => m.id)} />}</h2>
             <div className="profil-haplar">
               <span className="hap" style={{ background: unvan.renk, paddingLeft: 7 }}><Amblem tur={amblemTuru(unvan.id)} boyut={16} />{unvan.ad}</span>
               {dt?.siraRozeti && <span className="hap hap-acik" style={{ paddingLeft: 7 }}><Amblem tur={amblemTuru(null, dt.siraRozeti.rozet.id)} boyut={16} />{dt.siraRozeti.rozet.ad} · #{dt.siraRozeti.sira}</span>}
@@ -156,6 +157,8 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
       {dt && <SeriKarti seri={seri} enUzun={dt.seri.enUzun} gunler={[...dt.seri.gunler, ...yerel.gunler]} />}
 
       {dt && <Mucadeleler oda={dt.oda} />}
+
+      {dt && <MadalyaRafi madalyalar={dt.madalyalar} mac={dt.mac} ben />}
 
       {dt && <Rozetler dt={dt} />}
 

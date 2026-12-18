@@ -145,6 +145,10 @@ export async function misafiriTasi(misafirId: string, hesapId: string, rumuz: st
     AND NOT EXISTS (SELECT 1 FROM y_oda_uye h WHERE h.kod = u.kod AND h.oyuncu_id = $2)`, [misafirId, hesapId]);
   await vt.sorgu('UPDATE y_oda SET sahip = $2 WHERE sahip = $1', [misafirId, hesapId]);
   await vt.sorgu('UPDATE y_oda_mesaj SET oyuncu_id = $2 WHERE oyuncu_id = $1', [misafirId, hesapId]);
+  // Karşılaşma kayıtları ve madalyalar da hesaba geçer (aynı oda iki tarafta varsa hesaptaki kalır)
+  await vt.sorgu(`UPDATE y_mac m SET oyuncu_id = $2 WHERE m.oyuncu_id = $1
+    AND NOT EXISTS (SELECT 1 FROM y_mac h WHERE h.kod = m.kod AND h.oyuncu_id = $2)`, [misafirId, hesapId]);
+  await vt.sorgu("INSERT INTO y_kazanim (oyuncu_id, kod, zaman) SELECT $2, kod, zaman FROM y_kazanim WHERE oyuncu_id = $1 AND kod LIKE 'madalya:%' ON CONFLICT DO NOTHING", [misafirId, hesapId]);
   // Günlük seri günleri de hesaba geçer (hesapta zaten olan gün tekrar sayılmaz)
   await vt.sorgu('INSERT INTO y_seri_gun (oyuncu_id, gun) SELECT $2, gun FROM y_seri_gun WHERE oyuncu_id = $1 ON CONFLICT DO NOTHING', [misafirId, hesapId]);
   // Kalanlar (hesapta zaten olan bulmacalar) misafirle birlikte silinir. Yalnızca hâlâ misafirse silinir.

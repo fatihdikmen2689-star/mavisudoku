@@ -305,6 +305,8 @@ export interface AcikProfil extends KisiOzeti {
   rozetler: { id: string; simge: string; ad: string; aciklama: string }[];
   aramizda: Awaited<ReturnType<typeof aramizdaki>> | null;
   mucadele: { oynanan: number; kazanilan: number };
+  madalyalar: { id: string; zaman: string }[];
+  mac: { galibiyet: number; mac: number };
 }
 
 /** Başkasının profili: e-posta, ad soyad, Google bağı ve ayarlar yoktur */
@@ -327,6 +329,7 @@ export async function acikProfil(ben: string | null, rumuz: string): Promise<Aci
     rozetler: d.rozetler.filter((x) => x.var).map(({ id, simge, ad, aciklama }) => ({ id, simge, ad, aciklama })),
     aramizda: ara && (ara.sen + ara.o > 0 || ara.son.length) ? ara : null,
     mucadele: d.oda,
+    madalyalar: d.madalyalar, mac: d.mac,
   };
 }
 

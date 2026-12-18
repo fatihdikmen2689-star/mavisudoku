@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { SEVIYE } from '../lib/seviye.ts';
 import { sureMetni } from '../lib/tarih.ts';
 import type { Mucadele } from '../sunucu/oda.ts';
+import { KisiAdi } from './Kisi.tsx';
+import Link from 'next/link';
 
 const once = (dk: number) => (dk < 1 ? 'az önce' : dk < 60 ? `${dk} dk önce` : dk < 1440 ? `${Math.floor(dk / 60)} sa önce` : `${Math.floor(dk / 1440)} gün önce`);
 const MADALYA = ['🥇', '🥈', '🥉'];
@@ -32,30 +34,30 @@ export function SonMucadeleler() {
             </div>
             <ol>
               {sampiyonlar.map((x, i) => (
-                <li key={x.rumuz}><span className="sira">{i < 3 ? MADALYA[i] : `${i + 1}.`}</span><span className="ad">{x.rumuz}</span><span className="sayi"><b>{x.galibiyet}</b> galibiyet · {x.oda} oda</span></li>
+                <li key={x.rumuz}><span className="sira">{i < 3 ? MADALYA[i] : `${i + 1}.`}</span><span className="ad"><KisiAdi rumuz={x.rumuz} /></span><span className="sayi"><b>{x.galibiyet}</b> galibiyet · {x.oda} oda</span></li>
               ))}
             </ol>
           </section>
         )}
         <ul className="mucadeleler">
           {liste.map((m) => {
-            const k = m.ilkler[0];
             return (
               <li key={m.kod} className="kart mucadele">
                 <div className="mucadele-ust">
                   <span className="kucuk">{SEVIYE[m.seviye].ad} · {m.kisi} kişi · {once(m.dakikaOnce)}</span>
                   {!m.bitti && <span className="mucadele-surer"><i className="nabiz" />Sürüyor</span>}
                 </div>
-                <p className="mucadele-kazanan"><span aria-hidden="true">🏆</span> <b>{k.rumuz}</b> kazandı</p>
+                <p className="mucadele-kazanan"><span aria-hidden="true">🏆</span> <b><KisiAdi rumuz={m.kazanan} /></b> kazandı{m.cekilme && <span className="kucuk"> · {m.kisi > 2 ? 'rakipleri' : 'rakibi'} çıktı</span>}</p>
                 <ol className="mucadele-sira">
                   {m.ilkler.map((x, i) => (
-                    <li key={x.rumuz}><span aria-hidden="true">{MADALYA[i]}</span><span className="ad">{x.rumuz}</span><span className="sayi">{sureMetni(x.sure)}{x.puan != null ? ` · ${x.puan} p` : ''}</span></li>
+                    <li key={x.rumuz}><span aria-hidden="true">{MADALYA[i]}</span><span className="ad"><KisiAdi rumuz={x.rumuz} /></span><span className="sayi">{x.sure != null ? sureMetni(x.sure) : 'kazandı'}{x.puan != null ? ` · ${x.puan} p` : ''}</span></li>
                   ))}
                 </ol>
               </li>
             );
           })}
         </ul>
+        <p style={{ marginTop: 20 }}><Link href="/sudoku-siralamasi#mucadele" className="bag">Mücadele sıralamasına git →</Link></p>
       </div>
     </section>
   );

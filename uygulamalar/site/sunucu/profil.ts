@@ -5,6 +5,7 @@ import { gunAnahtari } from '../lib/tarih.ts';
 import { kazanimlariIsle, siraRozetim, type YeniKazanim } from './kazanim.ts';
 import type { SiraRozeti } from '../lib/unvan.ts';
 import { seriGunleri, seriHesapla } from './seri.ts';
+import { madalyaKontrol, madalyalarim, macSayilari } from './mucadele.ts';
 
 export const RENKLER = ['#0066D6', '#5B5FE0', '#0E9F8A', '#E0782B', '#D6336C', '#1D1D1F'] as const;
 
@@ -26,6 +27,9 @@ export interface ProfilDetay {
   /** Genel sıralamadaki güncel yer ve bu gecenin sıralama rozeti */
   genelSira: number | null;
   siraRozeti: { sira: number; rozet: SiraRozeti } | null;
+  /** Mücadele madalyaları (kalıcı) ve bütün zamanlardaki karşılaşma sayıları */
+  madalyalar: { id: string; zaman: string }[];
+  mac: { galibiyet: number; mac: number };
 }
 
 const gunEkle = (gun: string, k: number) => { const t = new Date(`${gun}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + k); return t.toISOString().slice(0, 10); };
@@ -78,16 +82,20 @@ export async function profilDetay(oyuncuId: string): Promise<ProfilDetay> {
     { id: 'oda10', simge: '🎖️', ad: 'Oda ustası', aciklama: '10 oda kazan', var: kazanilan >= 10, ilerleme: ilerleme(kazanilan, 10) },
   ];
   const puan = n(ozel?.puan);
-  const [kz, siraRozeti, [gs]] = await Promise.all([
+  // Madalya kontrolü: kayıtlar açılmadan önce kazanılan karşılaşmalar da madalyaya sayılır (hata olursa profil yine gelir)
+  await madalyaKontrol(oyuncuId).catch((e) => console.error('[madalya]', e));
+  const [kz, siraRozeti, [gs], madalyalar, mac] = await Promise.all([
     kazanimlariIsle(oyuncuId, puan, rozetler),
     siraRozetim(oyuncuId),
     puan > 0 ? vt.sorgu<{ sira: string }>('SELECT count(*) + 1 AS sira FROM (SELECT sum(puan) AS p FROM y_sonuc GROUP BY oyuncu_id) t WHERE p > $1', [puan]) : Promise.resolve([]),
+    madalyalarim(oyuncuId).catch(() => []),
+    macSayilari(oyuncuId).catch(() => ({ galibiyet: 0, mac: 0 })),
   ]);
   return {
     renk: oy?.renk && (RENKLER as readonly string[]).includes(oy.renk) ? oy.renk : RENKLER[0],
     takvim, rozetler, seri: { simdi, enUzun, gunler: gunlukGunler.filter((g) => g >= gunEkle(bugun, -6) && g <= bugun) },
     unvan: kz.unvan.id, puan, zamanlar: kz.zamanlar, yeniler: kz.yeniler,
-    genelSira: gs ? Number(gs.sira) : null, siraRozeti,
+    genelSira: gs ? Number(gs.sira) : null, siraRozeti, madalyalar, mac,
     oda: { oynanan: Number(oda?.oynanan ?? 0), kazanilan },
     son: son.map((x) => ({ seviye: x.seviye, sure: x.sure, puan: x.puan, gunluk: x.gunluk, tarih: new Date(x.olusturma).toISOString() })),
   };
