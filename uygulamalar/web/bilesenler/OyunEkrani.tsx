@@ -30,8 +30,9 @@ interface Adim { i: number; deger: number; not: number }
 /** hamleler: [zaman (ms), hücre, rakam] — sunucu sıralamaya almadan önce zamanlamanın insana uygunluğuna bakar */
 /** ekHata/ekIpucu: ödüllü reklamla kazanılan ek haklar (bulmaca başına en fazla EK_HAK_SINIRI) */
 interface Ilerleme { girilen: number[]; notlar: number[]; hata: number; ipucu: number; gecen: number; sv?: number; hamleler?: [number, number, number][]; ekHata?: number; ekIpucu?: number; bastan?: boolean; ipuclari?: number[];
-  /** Açılmış ama henüz yerleştirilmemiş ipucu [hücre, reklamla mı]: yenileme ya da sayfa değişiminde kart yeniden açılır, hak mutlaka harcanır */
-  ipucuBekleyen?: [number, boolean] }
+  /** Açılmış ama henüz yerleştirilmemiş ipucu [hücre, reklamla mı, hak düşüldü mü]: yenileme ya da sayfa değişiminde kart yeniden açılır.
+   *  Hak, düğmeye basıldığı an düşer (üçüncü öğe 1); eski kayıtlarda yoksa yerleştirince düşer. */
+  ipucuBekleyen?: [number, boolean, 1?] }
 
 const MOD_ANAHTAR = 'ms:oyun-modu';
 const IPUCU_ANAHTAR = 'ms:ilk-ipucu';
@@ -122,8 +123,15 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
       const kayitli = kayitliHam ? { ...kayitliHam, gecen: kayitliSureyiOnar(kayitliHam.gecen, kayitliHam.hamleler, kayitliHam.sv), sv: SURE_SURUMU } : kayitliHam;
       // Kayıtlı oyuna dönüşte hız saati sıfırlanır (aradaki süre puanı düşürmesin).
       // Cihazda kayıt yoksa sayaç 0'dan başlar: sunucudaki açılış zamanı oynanan süreyi göstermez (eskiden 60:00'a dayanıyordu)
-      setIlerleme(kayitli && kayitli.girilen.length === n ? (kayitli.hamleler?.length ? { ...kayitli, hamleler: [...kayitli.hamleler, [Date.now(), -2, 0]] } : kayitli)
-        : { girilen: new Array(n).fill(0), notlar: new Array(n).fill(0), hata: 0, ipucu: 0, gecen: 0, sv: SURE_SURUMU });
+      const ilk: Ilerleme = kayitli && kayitli.girilen.length === n ? (kayitli.hamleler?.length ? { ...kayitli, hamleler: [...kayitli.hamleler, [Date.now(), -2, 0]] } : kayitli)
+        : { girilen: new Array(n).fill(0), notlar: new Array(n).fill(0), hata: 0, ipucu: 0, gecen: 0, sv: SURE_SURUMU };
+      // Sunucuda sayılan ipuçları geri gelmez (cihaz kaydı silinse ya da başka cihazdan devam edilse de)
+      const sunucuIpucu = v.ipucu ?? 0;
+      if (sunucuIpucu > ilk.ipucu) {
+        ilk.ipucu = sunucuIpucu;
+        ilk.ekIpucu = Math.max(ilk.ekIpucu ?? 0, sunucuIpucu - IPUCU_HAKKI[v.seviye]);
+      }
+      setIlerleme(ilk);
       setOyun(v);
       setOyuncuAdi(veri.oyuncu?.ad ?? '');
       const b = metindenIzgara(v.bulmaca);
@@ -171,7 +179,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
   const [reklamMesaj, setReklamMesaj] = useState<string | null>(null);
   const [reklamda, setReklamda] = useState(false);
   const [ipucuOnay, setIpucuOnay] = useState(false);
-  const [ipucuAkis, setIpucuAkis] = useState<{ plan: IpucuPlani; adim: number; ekle: boolean } | null>(null);
+  const [ipucuAkis, setIpucuAkis] = useState<{ plan: IpucuPlani; adim: number; ekle: boolean; sayildi?: boolean } | null>(null);
   // Onay ya da "hak bitti" kutusu açılınca tahta görünür olsun (sabit çubuğun altında kalmasın)
   useEffect(() => {
     if (ipucuOnay || hakBitti) document.querySelector('.tahta-alani')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -355,29 +363,32 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
       return { ...p, girilen, notlar };
     });
   };
-  /** Açıklamalı ipucunu başlatır. Açılan ipucundan çıkış yok: kart ancak rakam yerleşince kapanır (hak o an harcanır) */
+  /** Açıklamalı ipucunu başlatır. Hak düğmeye basıldığı AN düşer (cihazda ve sunucuda); kart kapansa,
+   *  sayfa yenilense ya da başka cihazdan devam edilse de geri gelmez. Kart rakam yerleşince kapanır. */
   const ipucuBaslat = (ekle = false, hedef = secili) => {
-    if (!oyun || bitti || duraklat || yaris || hakBitti || !ilerleme) return;
+    if (!oyun || bitti || duraklat || yaris || hakBitti || !ilerleme || ipucuAkis) return; // açık kart varken ikinci kez sayılmaz
     if (!ekle && ilerleme.ipucu >= ipucuSiniri) return;
     const plan = ipucuPlani(bulmaca, ilerleme.girilen, cozum, d, hedef);
     if (!plan) return;
-    setIpucuAkis({ plan, adim: 0, ekle });
-    guncelle((p) => ({ ...p, ipucuBekleyen: [plan.hucre, ekle] }));
+    setIpucuAkis({ plan, adim: 0, ekle, sayildi: true });
+    guncelle((p) => ({ ...p, ipucuBekleyen: [plan.hucre, ekle, 1], ipucu: p.ipucu + 1, ekIpucu: (p.ekIpucu ?? 0) + (ekle ? 1 : 0) }));
+    if (oyun.oyunId > 0) void fetch(`/api/oyun/${oyun.oyunId}/ipucu`, { method: 'POST', keepalive: true }).catch(() => {});
   };
   // Yarıda bırakılmış ipucu (sayfa yenilendi, başka seviyeye gidip dönüldü, duraklatıldı): kart yeniden açılır
   const bekleyenIpucu = ilerleme?.ipucuBekleyen;
   useEffect(() => {
     if (!bekleyenIpucu || ipucuAkis || !oyun || bitti || duraklat || yaris || hakBitti || !ilerleme) return;
-    const [h, ekle] = bekleyenIpucu;
+    const [h, ekle, sayildi] = bekleyenIpucu;
     const plan = !bulmaca[h] && ilerleme.girilen[h] !== cozum[h] ? ipucuPlani(bulmaca, ilerleme.girilen, cozum, d, h) : null;
-    if (plan) { setSecili(h); setIpucuAkis({ plan, adim: 0, ekle }); }
+    if (plan) { setSecili(h); setIpucuAkis({ plan, adim: 0, ekle, sayildi: sayildi === 1 }); }
     else guncelle((p) => ({ ...p, ipucuBekleyen: undefined }));
   }, [bekleyenIpucu, ipucuAkis, oyun, bitti, duraklat, yaris, hakBitti]);
   /** İpucu kapandıktan hemen sonra aynı yere gelen tıklama (ör. Yeni oyun) yanlışlıkla sayılmasın */
   const ipucuKapanis = useRef(0);
-  const ipucuVer = (ekle = false, hedef?: number) => {
+  /** sayildi: hak, düğmeye basıldığında zaten düşüldü (yerleştirirken yeniden sayılmaz) */
+  const ipucuVer = (ekle = false, hedef?: number, sayildi = false) => {
     if (!oyun || bitti || duraklat || yaris || hakBitti || !ilerleme) return;
-    if (!ekle && ilerleme.ipucu >= ipucuSiniri) return;
+    if (!sayildi && !ekle && ilerleme.ipucu >= ipucuSiniri) return;
     let i = hedef ?? secili;
     if (i < 0 || bulmaca[i] || ilerleme.girilen[i] === cozum[i]) i = cozum.findIndex((v, k) => !bulmaca[k] && ilerleme.girilen[k] !== v);
     if (i < 0) return;
@@ -389,7 +400,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
       for (const j of d.komsular[i]) notlar[j] &= ~(1 << (cozum[i] - 1));
       sonGiris.current = i;
       birimDalgasi(i, girilen);
-      return { ...p, girilen, notlar, ipucuBekleyen: undefined, ipuclari: [...(p.ipuclari ?? []), i], ipucu: p.ipucu + 1, ekIpucu: (p.ekIpucu ?? 0) + (ekle ? 1 : 0), hamleler: [...(p.hamleler ?? []), [Date.now(), i, cozum[i]]] };
+      return { ...p, girilen, notlar, ipucuBekleyen: undefined, ipuclari: [...(p.ipuclari ?? []), i], ipucu: p.ipucu + (sayildi ? 0 : 1), ekIpucu: (p.ekIpucu ?? 0) + (ekle && !sayildi ? 1 : 0), hamleler: [...(p.hamleler ?? []), [Date.now(), i, cozum[i]]] };
     });
   };
   /** Ödüllü reklam: izlenirse ödül verilir; reklam hiç gelmezse oyuncu cezalandırılmaz, hak yine verilir */
@@ -671,7 +682,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
                       <div className="ip-alt">
                         <button type="button" className="ip-ok ip-geri" aria-label="Önceki adım" disabled={adim === 0} onClick={() => setIpucuAkis({ ...ipucuAkis, adim: adim - 1 })}>←</button>
                         {son
-                          ? <button type="button" className="ip-ok ip-uygula" aria-label="Rakamı yerleştir" onClick={() => { const { plan: pl, ekle } = ipucuAkis; ipucuKapanis.current = Date.now(); setIpucuAkis(null); setSecili(pl.hucre); ipucuVer(ekle, pl.hucre); }}>Yerleştir <span aria-hidden="true">✓</span></button>
+                          ? <button type="button" className="ip-ok ip-uygula" aria-label="Rakamı yerleştir" onClick={() => { const { plan: pl, ekle, sayildi } = ipucuAkis; ipucuKapanis.current = Date.now(); setIpucuAkis(null); setSecili(pl.hucre); ipucuVer(ekle, pl.hucre, sayildi === true); }}>Yerleştir <span aria-hidden="true">✓</span></button>
                           : <button type="button" className="ip-ok ip-ileri" aria-label="Sonraki adım" onClick={() => setIpucuAkis({ ...ipucuAkis, adim: adim + 1 })}>Devam <span aria-hidden="true">→</span></button>}
                       </div>
                     </div>
@@ -695,7 +706,7 @@ export function OyunEkrani({ seviye, bulmacaId, ozet, uye, mac, oda, yeniBaslat 
                     const kalan = ipucuSiniri - (p?.ipucu ?? 0);
                     const reklamla = sinirli && kalan <= 0 && (p?.ekIpucu ?? 0) < EK_HAK_SINIRI;
                     return (
-                      <button type="button" className={`ipucu-tus${reklamla ? ' ekle' : ''}`} onClick={() => (reklamla ? (setReklamMesaj(null), setIpucuOnay(true)) : ipucuBaslat())} disabled={kalan <= 0 && !reklamla}
+                      <button type="button" className={`ipucu-tus${reklamla ? ' ekle' : ''}`} onClick={() => { if (ipucuAkis) return; if (reklamla) { setReklamMesaj(null); setIpucuOnay(true); } else ipucuBaslat(); }} disabled={kalan <= 0 && !reklamla}
                         aria-label={reklamla ? 'İpucu ekle' : `İpucu, ${Math.max(0, kalan)} hakkın kaldı`}>
                         <span className="ipucu-maskot" aria-hidden="true"><Maskot boyut={34} hal={kalan > 0 || reklamla ? 'mutlu' : 'dusunuyor'} kirp /></span>
                         <span className="ipucu-yazi"><b>{reklamla ? 'İpucu ekle' : 'İpucu'}</b>

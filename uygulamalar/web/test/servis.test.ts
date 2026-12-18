@@ -12,7 +12,7 @@ import {
   misafirOlustur, misafirBul, kayitOl, girisYap, oturumAc, oturumBul, oturumKapat, misafirAktar, rumuzMusait, KimlikHatasi, buYil,
 } from '../sunucu/kimlik.ts';
 import type { Oyuncu, KayitGirdisi } from '../sunucu/kimlik.ts';
-import { oyunVer, oyunBitir, bulmacaSiralamasi, cozumKaristir, gununBulmacasi, oyuncuOzeti, bulmacaBilgisi, OyunHatasi, seriHesapla } from '../sunucu/oyun.ts';
+import { oyunVer, oyunBitir, ipucuSay, bulmacaSiralamasi, cozumKaristir, gununBulmacasi, oyuncuOzeti, bulmacaBilgisi, OyunHatasi, seriHesapla } from '../sunucu/oyun.ts';
 import { yorumEkle, yorumlar } from '../sunucu/yorum.ts';
 import { filtrele } from '../sunucu/filtre.ts';
 
@@ -207,4 +207,24 @@ test('ipucu sınırı: kolayda 5 ipucu + reklamla en fazla 2 ek ipucu sayılır'
   await db.sorgu(`UPDATE oyunlar SET baslangic = now() - interval '20 minutes' WHERE id = $1`, [v.oyunId]);
   const s = await oyunBitir(db, o, v.oyunId, { cevap: cozumKaristir(v.cozumK, v.oyunId), sure: 600, hata: 0, ipucu: 9 });
   assert.equal(s.ipucu, 7);
+});
+
+test('ipucu düğmesine basıldığı an hak sunucuda düşer, geri gelmez', async () => {
+  const { oyuncu: o } = await misafirOlustur(db, '10.77.77.78');
+  const v = await oyunVer(db, o, 'kolay');
+  assert.equal(v.ipucu, 0);
+  assert.equal(await ipucuSay(db, o, v.oyunId), 1);
+  assert.equal(await ipucuSay(db, o, v.oyunId), 2);
+  // Sayfa yenilendi / başka cihazdan devam: sayaç sunucudan gelir
+  const tekrar = await oyunVer(db, o, 'kolay');
+  assert.equal(tekrar.oyunId, v.oyunId);
+  assert.equal(tekrar.ipucu, 2);
+  // Tarayıcı daha az bildirse de (ör. kart kapatıldı, kayıt silindi) sunucudaki sayı geçerli
+  await db.sorgu(`UPDATE oyunlar SET baslangic = now() - interval '20 minutes' WHERE id = $1`, [v.oyunId]);
+  const s = await oyunBitir(db, o, v.oyunId, { cevap: cozumKaristir(v.cozumK, v.oyunId), sure: 600, hata: 0, ipucu: 0 });
+  assert.equal(s.ipucu, 2);
+  await assert.rejects(ipucuSay(db, o, v.oyunId), /zaten bitti/);
+  // Başkasının oyununa ipucu sayılamaz
+  const { oyuncu: b } = await misafirOlustur(db, '10.77.77.79');
+  await assert.rejects(ipucuSay(db, b, v.oyunId), /bulunamadı/);
 });

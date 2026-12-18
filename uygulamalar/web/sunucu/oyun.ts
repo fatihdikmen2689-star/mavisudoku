@@ -42,18 +42,20 @@ export interface VerilenOyun {
   cozumK: string;
   gecenSaniye: number;
   devam: boolean;
+  /** Bu oyunda şimdiye kadar açılan ipucu sayısı (sunucuda tutulur; cihaz değişse de geri gelmez) */
+  ipucu?: number;
 }
 
-interface OyunSatiri { id: number; bulmaca_id: number; seviye: string; bulmaca: string; cozum: string; gecen: number; bitis: Date | null }
+interface OyunSatiri { id: number; bulmaca_id: number; seviye: string; bulmaca: string; cozum: string; gecen: number; bitis: Date | null; ipucu: number }
 
-const OYUN_SEC = `SELECT o.id::int AS id, o.bulmaca_id, b.seviye, b.bulmaca, b.cozum, o.bitis,
+const OYUN_SEC = `SELECT o.id::int AS id, o.bulmaca_id, b.seviye, b.bulmaca, b.cozum, o.bitis, coalesce(o.ipucu, 0)::int AS ipucu,
   floor(extract(epoch FROM now() - o.baslangic))::int AS gecen
   FROM oyunlar o JOIN bulmacalar b ON b.id = o.bulmaca_id`;
 
 function cikti(s: OyunSatiri, devam: boolean): VerilenOyun {
   return {
     oyunId: s.id, bulmacaId: s.bulmaca_id, seviye: s.seviye as SeviyeId, bulmaca: s.bulmaca,
-    cozumK: cozumKaristir(s.cozum, s.id), gecenSaniye: s.gecen, devam,
+    cozumK: cozumKaristir(s.cozum, s.id), gecenSaniye: s.gecen, devam, ipucu: s.ipucu ?? 0,
   };
 }
 
@@ -170,6 +172,23 @@ export interface BittiSonucu {
 
 const tamSayi = (v: unknown, enAz: number, enCok: number) => Math.min(enCok, Math.max(enAz, Math.floor(Number(v) || 0)));
 
+/**
+ * İpucu düğmesine basıldığı an çağrılır: hak o an, kalıcı olarak düşer.
+ * Kart kapatılsa, sayfa yenilense ya da başka cihazdan devam edilse bile sayı geri gelmez.
+ * Maçta ve bitmiş oyunda sayılmaz. Dönüş: bu oyunda açılan toplam ipucu.
+ */
+export async function ipucuSay(db: Veritabani, o: Oyuncu, oyunId: number): Promise<number> {
+  const { sutun, id } = sahip(o);
+  const r = await db.sorgu<OyunSatiri>(`${OYUN_SEC} WHERE o.id = $1 AND o.${sutun} = $2`, [oyunId, id]);
+  if (!r.length) throw new OyunHatasi('Oyun bulunamadı.', 404);
+  const oyun = r[0];
+  if (oyun.bitis) throw new OyunHatasi('Bu oyun zaten bitti.', 409);
+  const sinir = IPUCU_HAKKI[oyun.seviye as SeviyeId] + EK_HAK;
+  const g = await db.sorgu<{ ipucu: number }>(
+    `UPDATE oyunlar SET ipucu = LEAST($2::int, coalesce(ipucu, 0) + 1) WHERE id = $1 AND bitis IS NULL RETURNING ipucu::int AS ipucu`, [oyunId, sinir]);
+  return g[0]?.ipucu ?? oyun.ipucu;
+}
+
 export async function oyunBitir(db: Veritabani, o: Oyuncu, oyunId: number, g: BitirGirdisi): Promise<BittiSonucu> {
   const { sutun, id } = sahip(o);
   const r = await db.sorgu<OyunSatiri>(`${OYUN_SEC} WHERE o.id = $1 AND o.${sutun} = $2`, [oyunId, id]);
@@ -193,6 +212,8 @@ export async function oyunBitir(db: Veritabani, o: Oyuncu, oyunId: number, g: Bi
     hata = Math.max(hata, c.hata);
     ipucu = Math.min(IPUCU_HAKKI[seviye] + EK_HAK, Math.max(ipucu, c.ipucu));
   }
+  // İpucu düğmesine basıldığı an sunucuda sayılan ipuçları geri alınamaz: bildirilen sayı bundan az olamaz
+  ipucu = Math.min(IPUCU_HAKKI[seviye] + EK_HAK, Math.max(ipucu, oyun.ipucu ?? 0));
   const simdi = Date.now();
   const makul = hamlelerMakulMu(g.hamleler, oyun.bulmaca, simdi - oyun.gecen * 1000 - 1000, simdi);
   // Şüpheli kayıt: oyun biter, puan yazılır ama sıralamaya girmez
