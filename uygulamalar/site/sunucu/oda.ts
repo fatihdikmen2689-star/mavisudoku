@@ -86,6 +86,12 @@ export async function izlemeAyarla(kod: string, oyuncu: string, acik: boolean): 
 }
 
 /** Oyuncu "İzlenmek istemiyorum" der (ya da vazgeçer). Biri istemezse maç kimseye gösterilmez; oyun sırasında da değiştirilebilir. */
+/** Oyuncu bu odada sohbeti kapattı ya da yeniden açtı; diğer oyuncular "sohbeti kapattı" görür */
+export async function sohbetAyarla(kod: string, oyuncu: string, kapali: boolean): Promise<void> {
+  const vt = await veritabani();
+  await vt.sorgu('UPDATE y_oda_uye SET sohbet_kapali = $3 WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu, kapali]);
+}
+
 export async function izinDegistir(kod: string, oyuncu: string, izlenmesin: boolean): Promise<void> {
   const vt = await veritabani();
   await vt.sorgu('UPDATE y_oda_uye SET izlenmesin = $3 WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu, izlenmesin]);
@@ -416,6 +422,8 @@ export interface OdaDurumu {
     tahta: string | null;
     /** Dışarıdan izlenmek istemiyor */
     izlenmesin: boolean;
+    /** Bu odada sohbeti kapattı: mesajları görmüyor */
+    sohbetKapali: boolean;
   }[];
 }
 
@@ -438,8 +446,8 @@ export async function odaDurumu(kod: string, oyuncu: string | null): Promise<Oda
        RETURNING sahip AS oyuncu_id`, [kod, oda.sahip]);
     if (yeni.length) oda.sahip = yeni[0].oyuncu_id;
   }
-  const uyeleriOku = () => vt.sorgu<{ oyuncu_id: string; rumuz: string; renk: string | null; dolu: number; hata: number; sure: number | null; puan: number | null; bitis: Date | null; ayrildi: Date | null; canli: boolean; kopuk: boolean; gecen: string; tepki: string | null; tahta: string | null; beni_engelledi: boolean; izlenmesin: boolean }>(
-    `SELECT u.oyuncu_id, o.rumuz, o.renk, u.dolu, u.hata, u.sure, u.puan, u.bitis, u.ayrildi, u.tahta, u.izlenmesin, CASE WHEN u.tepki_zaman > now() - interval '4 seconds' THEN u.tepki END AS tepki, (u.son_gorulme > now() - interval '15 seconds') AS canli, (u.son_gorulme < now() - interval '2 minutes') AS kopuk,
+  const uyeleriOku = () => vt.sorgu<{ oyuncu_id: string; rumuz: string; renk: string | null; dolu: number; hata: number; sure: number | null; puan: number | null; bitis: Date | null; ayrildi: Date | null; canli: boolean; kopuk: boolean; gecen: string; tepki: string | null; tahta: string | null; beni_engelledi: boolean; izlenmesin: boolean; sohbet_kapali: boolean }>(
+    `SELECT u.oyuncu_id, o.rumuz, o.renk, u.dolu, u.hata, u.sure, u.puan, u.bitis, u.ayrildi, u.tahta, u.izlenmesin, u.sohbet_kapali, CASE WHEN u.tepki_zaman > now() - interval '4 seconds' THEN u.tepki END AS tepki, (u.son_gorulme > now() - interval '15 seconds') AS canli, (u.son_gorulme < now() - interval '2 minutes') AS kopuk,
        EXTRACT(EPOCH FROM (now() - u.son_gorulme)) AS gecen,
        EXISTS (SELECT 1 FROM y_engel e WHERE e.engelleyen = u.oyuncu_id AND e.engellenen = $3) AS beni_engelledi
      FROM y_oda_uye u JOIN y_oyuncu o ON o.id = u.oyuncu_id WHERE u.kod = $1
@@ -528,6 +536,7 @@ export async function odaDurumu(kod: string, oyuncu: string | null): Promise<Oda
         // İzlenen tahtayı yalnızca bitirmiş oyuncu görür; beni engelleyen oyuncunun tahtası gösterilmez
         tahta: izleyici && cozuyor && u.oyuncu_id !== oyuncu && !u.beni_engelledi ? u.tahta : null,
         izlenmesin: u.izlenmesin,
+        sohbetKapali: u.sohbet_kapali,
       };
     }),
   };

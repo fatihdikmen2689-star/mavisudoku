@@ -8,7 +8,7 @@ const HAZIR = ['Merhaba! 👋', 'Hazırım', 'İyi şanslar! 🍀', 'Hadi başla
  *  kapat verilirse başlıkta kapatma düğmesi çıkar (oyun sırasında açılır sohbet penceresi).
  *  sohbetiKapat verilirse başlıkta "Sohbeti kapat" düğmesi çıkar: bu odada yeni mesaj bildirimi ve sayısı gelmez.
  *  izleyici: bitirmiş oyuncu, diğerleri hâlâ çözüyor; sayı ve yer tarifi sunucuda engellenir, burada hatırlatılır. */
-export function OdaSohbet({ kod, mesajlar, mod, yazabilir, yenile, kapat, izleyici = false, sinif = '', sohbetiKapat }: { kod: string; mesajlar: Mesaj[]; mod: 'serbest' | 'hazir'; yazabilir: boolean; yenile: () => void; kapat?: () => void; izleyici?: boolean; sinif?: string; sohbetiKapat?: () => void }) {
+export function OdaSohbet({ kod, mesajlar, mod, yazabilir, yenile, kapat, izleyici = false, sinif = '', sohbetiKapat, not }: { kod: string; mesajlar: Mesaj[]; mod: 'serbest' | 'hazir'; yazabilir: boolean; yenile: () => void; kapat?: () => void; izleyici?: boolean; sinif?: string; sohbetiKapat?: () => void; not?: string }) {
   const [metin, setMetin] = useState('');
   const [hata, setHata] = useState('');
   const [bekle, setBekle] = useState(false);
@@ -44,6 +44,7 @@ export function OdaSohbet({ kod, mesajlar, mod, yazabilir, yenile, kapat, izleyi
           </div>
         ))}
       </div>
+      {not && <p className="sohbet-not" role="status">{not}</p>}
       {sessiz.length > 0 && <p className="kucuk" style={{ margin: '6px 0 0' }}>Sessizde: {sessiz.join(', ')} · <button type="button" className="sohbet-bag" onClick={() => setSessiz([])}>Geri aç</button></p>}
       {yazabilir ? (
         <>

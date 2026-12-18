@@ -16,7 +16,7 @@ import { madalyaBul } from '../lib/madalya.ts';
 
 interface Uye {
   rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean; tepki: string | null;
-  yarim: boolean; bekleniyorSn: number | null; tahta: string | null; izlenmesin: boolean;
+  yarim: boolean; bekleniyorSn: number | null; tahta: string | null; izlenmesin: boolean; sohbetKapali: boolean;
   /** Unvan ve İlk 100 rozeti kimliği (sunucu hesaplar) */
   unvan?: string; rozet?: string | null;
   /** Karşılaşmanın kazananı (bitirmeden de olabilir: rakipleri oyundan çıktı) */
@@ -132,11 +132,13 @@ export function OdaEkrani({ kod }: { kod: string }) {
   const sohbetiKapat = () => {
     setSohbetKapali(true); setSohbetAcik(false); setBalon(null);
     try { sessionStorage.setItem(`oda-sohbet-kapali:${kod}`, '1'); } catch { /* gizli sekme */ }
-    bildiriGoster('Sohbet kapandı. Yeni mesajlar gelmeyecek.');
+    void gonder(kod, { islem: 'sohbet', acik: false });
+    bildiriGoster('Sohbet kapandı. Yeni mesajlar gelmeyecek, rakiplerin de sohbeti kapattığını görür.');
   };
   const sohbetiAc = () => {
     setSohbetKapali(false); setSohbetAcik(true);
     try { sessionStorage.removeItem(`oda-sohbet-kapali:${kod}`); } catch { /* gizli sekme */ }
+    void gonder(kod, { islem: 'sohbet', acik: true });
     bildiriGoster('Sohbet yeniden açıldı.');
   };
   useEffect(() => {
@@ -173,6 +175,24 @@ export function OdaEkrani({ kod }: { kod: string }) {
     }
     oncekiAyrilan.current = ayrilanlar;
   }, [d, bildiriGoster]);
+
+  // Rakip sohbeti kapatınca diğerleri görür: kısa bildirim ve sohbet penceresinde not
+  const sohbetiKapatanlar = d ? d.uyeler.filter((u) => !u.ben && u.sohbetKapali && !u.ayrildi).map((u) => u.rumuz) : [];
+  const oncekiKapatan = useRef<string[] | null>(null);
+  useEffect(() => {
+    if (!d?.uyeyim) return;
+    const simdi = d.uyeler.filter((u) => !u.ben && u.sohbetKapali && !u.ayrildi).map((u) => u.rumuz);
+    if (oncekiKapatan.current !== null) {
+      const kapatan = simdi.filter((r) => !oncekiKapatan.current!.includes(r));
+      const acan = oncekiKapatan.current.filter((r) => !simdi.includes(r) && d.uyeler.some((u) => u.rumuz === r && !u.ayrildi));
+      if (kapatan.length) bildiriGoster(`🔕 ${kapatan.join(', ')} sohbeti kapattı. Mesajlarını görmeyecek.`);
+      else if (acan.length) bildiriGoster(`💬 ${acan.join(', ')} sohbeti yeniden açtı.`);
+    }
+    oncekiKapatan.current = simdi;
+  }, [d, bildiriGoster]);
+  const kapaliNotu = sohbetiKapatanlar.length
+    ? `🔕 ${sohbetiKapatanlar.join(', ')} sohbeti kapattı, mesajlarını görmüyor.`
+    : undefined;
 
   // Rakipler çıkınca masada kalan kazanır: bir kez sorulur (bu sekmede hatırlanır), istersen bitirip puanını da alırsın
   const [kazandimGordum, setKazandimGordum] = useState(false);
@@ -383,7 +403,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
   ) : undefined;
   const sohbetPencere = sohbetAcik && d.uyeyim ? (
     <div className="oda-sohbet-acilir">
-      <OdaSohbet kod={kod} mesajlar={d.mesajlar} mod={d.sohbet} yazabilir izleyici={d.izleyici} yenile={() => void yenile()} kapat={() => setSohbetAcik(false)} sohbetiKapat={sohbetiKapat} sinif="oda-sohbet-yan" />
+      <OdaSohbet kod={kod} mesajlar={d.mesajlar} mod={d.sohbet} yazabilir izleyici={d.izleyici} yenile={() => void yenile()} kapat={() => setSohbetAcik(false)} sohbetiKapat={sohbetiKapat} not={kapaliNotu} sinif="oda-sohbet-yan" />
     </div>
   ) : null;
   const odaProp = {
@@ -437,7 +457,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
         </button>
       ) : (
         <button type="button" className="oda-hap sohbet-ac" aria-expanded={sohbetAcik} onClick={() => { setSohbetAcik((x) => !x); setBalon(null); }}>
-          <span aria-hidden="true">💬</span><span className="sohbet-yazi">Sohbet</span>{okunmamis > 0 && <b className="okunmamis" aria-label={`${okunmamis} yeni mesaj`}>{okunmamis}</b>}
+          <span aria-hidden="true">💬</span><span className="sohbet-yazi">Sohbet</span>{sohbetiKapatanlar.length > 0 && <span className="sohbet-rakip-kapali" title={kapaliNotu} aria-label={kapaliNotu}>🔕</span>}{okunmamis > 0 && <b className="okunmamis" aria-label={`${okunmamis} yeni mesaj`}>{okunmamis}</b>}
         </button>
       )}
     </span>
@@ -452,7 +472,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
   ) : null;
 
   // Oyun başladı ama ben oyunda değilim (çıktım ya da dışarıdan bakıyorum): sıralama
-  const sohbet = d.uyeyim ? <OdaSohbet kod={kod} mesajlar={d.mesajlar} mod={d.sohbet} yazabilir izleyici={d.izleyici} yenile={() => void yenile()} /> : null;
+  const sohbet = d.uyeyim ? <OdaSohbet kod={kod} mesajlar={d.mesajlar} mod={d.sohbet} yazabilir izleyici={d.izleyici} yenile={() => void yenile()} not={kapaliNotu} /> : null;
 
   if (basladi && (!d.uyeyim || benAyrildim)) {
     return (

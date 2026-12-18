@@ -84,6 +84,8 @@ ALTER TABLE y_sonuc ADD COLUMN IF NOT EXISTS yarim BOOLEAN NOT NULL DEFAULT fals
 -- Dışarıdan izleme: kurucu açar (başta kapalı), oyunculardan biri istemezse maç kimseye gösterilmez, izleyenler sayılır
 ALTER TABLE y_oda ADD COLUMN IF NOT EXISTS izlenebilir BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS izlenmesin BOOLEAN NOT NULL DEFAULT false;
+-- Oyuncu bu odada sohbeti kapattı, diğerleri bunu görür
+ALTER TABLE y_oda_uye ADD COLUMN IF NOT EXISTS sohbet_kapali BOOLEAN NOT NULL DEFAULT false;
 CREATE TABLE IF NOT EXISTS y_oda_izleyen (
   kod TEXT NOT NULL REFERENCES y_oda(kod) ON DELETE CASCADE,
   oyuncu_id TEXT NOT NULL REFERENCES y_oyuncu(id) ON DELETE CASCADE,
