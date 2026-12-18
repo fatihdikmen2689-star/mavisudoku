@@ -1422,6 +1422,18 @@ a.bk:hover { text-decoration: none; transform: translateY(-4px); box-shadow: 0 2
   .gunluk-gunler, .gunluk-nedir, .gunluk-sira, .gunluk-serin { padding: 22px 18px; border-radius: 24px; }
   .gun-karolar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 }
+/* Günün sudokusu başlığı, yalın: tarih düz yazı, geri sayım hap değil sade yazı, saniyesiz */
+.gunluk-yalin .gunluk-ust { text-transform: none !important; letter-spacing: 0; font-size: 15px !important; font-weight: 500; }
+.gunluk-yalin .gunluk-sayac { background: none; padding: 0 0 8px; border-radius: 0; color: var(--ikincil); font-size: 15px !important; font-weight: 400; gap: 7px; white-space: nowrap; }
+.gunluk-yalin .gunluk-sayac b { color: var(--metin); font-weight: 600; }
+@media (max-width: 560px) {
+  .gunluk-yalin.gunluk-bas { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'tarih sayac' 'baslik baslik'; row-gap: 4px; }
+  .gunluk-yalin .gunluk-ust { font-size: 13px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gunluk-yalin .gunluk-sayac { padding: 0; font-size: 13px !important; gap: 5px; }
+  .gunluk-yalin .gunluk-saat { display: block; width: 12px; height: 12px; border-width: 1.4px; }
+  .gunluk-yalin .gunluk-saat::after { top: 1.5px; height: 3.5px; width: 1.4px; }
+  .gunluk-yalin .gunluk-sayac-yazi { display: none; }
+}
 
 /* Bento v2: Sıralama sayfası */
 .sira-izgara { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }

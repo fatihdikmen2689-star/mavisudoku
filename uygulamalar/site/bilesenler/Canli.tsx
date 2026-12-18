@@ -15,7 +15,7 @@ function kalanSaniye(tz: string) {
 const iki = (x: number) => String(x).padStart(2, '0');
 
 /** Yeni günün bulmacasına kalan süre (dilin saat diliminde gece yarısı; Türkçe için TSİ) */
-export function GeriSayim({ dil = 'tr' }: { dil?: Dil }) {
+export function GeriSayim({ dil = 'tr', kisa = false }: { dil?: Dil; kisa?: boolean }) {
   const tz = DIL[dil].tz;
   const [k, setK] = useState<number | null>(null);
   useEffect(() => {
@@ -23,6 +23,12 @@ export function GeriSayim({ dil = 'tr' }: { dil?: Dil }) {
     const t = setInterval(() => setK(kalanSaniye(tz)), 1000);
     return () => clearInterval(t);
   }, [tz]);
+  if (kisa) {
+    // Saniyesiz, okunaklı: "5 sa 12 dk" / "31 dk"
+    if (k == null) return <b className="sayi">--</b>;
+    const dk = Math.max(1, Math.ceil(k / 60)); const sa = Math.floor(dk / 60); const kalanDk = dk % 60;
+    return <b className="sayi">{sa > 0 ? `${sa} sa${kalanDk ? ` ${kalanDk} dk` : ''}` : `${kalanDk} dk`}</b>;
+  }
   if (k == null) return <b className="sayi">--:--:--</b>;
   return <b className="sayi" style={{ color: 'var(--metin)', fontWeight: 600 }}>{iki(Math.floor(k / 3600))}:{iki(Math.floor((k % 3600) / 60))}:{iki(k % 60)}</b>;
 }

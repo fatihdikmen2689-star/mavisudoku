@@ -27,12 +27,12 @@ export default function Gunluk() {
   const bugunSira = (new Date(`${anahtar}T12:00:00Z`).getUTCDay() + 6) % 7;
   return (
     <main className="kap-genis oyun-sayfa gunluk-sayfa">
-      <header className="gunluk-bas" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, flexWrap: 'wrap', marginBottom: 28 }}>
+      <header className="gunluk-bas gunluk-yalin" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, flexWrap: 'wrap', marginBottom: 28 }}>
         <div>
           <p className="ust-baslik gunluk-ust" style={{ fontSize: 15, marginBottom: 0, textTransform: 'capitalize' }}>{uzunTarih(anahtar)} · {SEVIYE[b.seviye].ad} · #{b.no}</p>
           <h1 className="h1" style={{ marginTop: 6 }}>Günün sudokusu</h1>
         </div>
-        <p className="kucuk gunluk-sayac" style={{ fontSize: 15 }}><span className="gunluk-saat" aria-hidden="true" />Yeni bulmacaya <GeriSayim /></p>
+        <p className="kucuk gunluk-sayac" style={{ fontSize: 15 }} aria-label="Yeni bulmacaya kalan süre"><span className="gunluk-saat" aria-hidden="true" /><span className="gunluk-sayac-yazi">Yeni bulmaca </span><GeriSayim kisa /><span className="gunluk-sayac-yazi"> sonra</span></p>
       </header>
       <GunlukOyun key={b.kimlik} gunun={b} sonraki={gununSonrakiBulmacasi(anahtar)} />
 
