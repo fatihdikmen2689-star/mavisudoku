@@ -92,8 +92,8 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
   const uyelikT = ben.uyelik ? new Date(ben.uyelik) : null;
 
   return (
-    <div className="profil">
-      <section className="kart profil-kahraman">
+    <div className="profil profil-genis">
+      <section className="kart profil-kahraman pg-kahraman">
         <div className="profil-avatar-kap">
           <button type="button" className="profil-avatar profil-avatar-cerceve" onClick={() => setRenkAc((x) => !x)} aria-label="Profil rengini değiştir" aria-expanded={renkAc}><CerceveliAvatar harf={o.rumuz.slice(0, 1).toLocaleUpperCase('tr')} renk={dt?.renk ?? '#0066D6'} tur={amblemTuru(unvan.id, dt?.siraRozeti?.rozet.id)} boyut={72} /><span className="profil-avatar-kalem" aria-hidden="true">✎</span></button>
           {renkAc && (
@@ -122,9 +122,9 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
           </div>
         )}
       </section>
-      {mesaj && <p role="status" className="kucuk" style={{ marginTop: -4 }}>{mesaj}</p>}
+      {mesaj && <p role="status" className="kucuk pg-mesaj" style={{ marginTop: -4 }}>{mesaj}</p>}
 
-      <section className="kart profil-kart">
+      <section className="kart profil-kart pg-unvan">
         {ilerle.sonraki ? (
           <>
             <p className="profil-etiket turuncu">Sonraki unvan</p>
@@ -161,7 +161,7 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
 
       {uye && <ArkadaslarKarti />}
 
-      <section className="kart profil-kart" aria-labelledby="yol-b">
+      <section className="kart profil-kart pg-yol" aria-labelledby="yol-b">
         <div className="profil-baslik"><h3 id="yol-b" className="profil-etiket mavi">Unvan yolu</h3><span className="kucuk">Kazandığın unvan hiç gitmez</span></div>
         <ol className="unvan-yolu">
           {UNVANLAR.map((u) => {
@@ -177,14 +177,14 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
       </section>
 
       {ben.ozet && ben.ozet.seviyeler.length > 0 && (
-        <section className="kart profil-seviyeler">
+        <section className="kart profil-seviyeler pg-sure">
           <h3>En iyi süreler</h3>
           <ul>{ben.ozet.seviyeler.map((sv) => <li key={sv.seviye}><span>{SEVIYE[sv.seviye]?.ad ?? sv.seviye}</span><span className="kucuk">{sv.cozulen} bulmaca</span><b className="sayi">{sureMetni(sv.enIyi)}</b></li>)}</ul>
         </section>
       )}
 
       {dt && dt.son.length > 0 && (
-        <section className="kart profil-seviyeler" aria-labelledby="son-b">
+        <section className="kart profil-seviyeler pg-son" aria-labelledby="son-b">
           <h3 id="son-b">Son çözümler</h3>
           <ul>{dt.son.map((x, i) => <li key={i}><span>{SEVIYE[x.seviye]?.ad ?? x.seviye}{x.gunluk ? ' · günün sudokusu' : ''}</span><span className="kucuk">{kisaTarih(x.tarih)} · {x.puan.toLocaleString('tr-TR')} p</span><b className="sayi">{sureMetni(x.sure)}</b></li>)}</ul>
         </section>
@@ -211,7 +211,7 @@ function Mucadeleler({ oda }: { oda: ProfilDetay['oda'] }) {
   const rakipler = v?.rakipler ?? [];
   const oran = oda.oynanan ? Math.round((oda.kazanilan / oda.oynanan) * 100) : 0;
   return (
-    <section className="kart profil-kart" aria-labelledby="muc-b">
+    <section className="kart profil-kart pg-muc" aria-labelledby="muc-b">
       <div className="profil-baslik"><h3 id="muc-b" className="profil-etiket kirmizi-yazi">Mücadeleler</h3><span className="kucuk">Arkadaşlarınla oynadıkların</span></div>
       {oda.oynanan === 0 ? (
         <p className="kucuk">Henüz bir odada yarışmadın. <Link href="/arkadasinla-sudoku-oyna">Arkadaşınla oyna</Link> ya da bir isme dokunup davet et.</p>
@@ -249,7 +249,7 @@ function Rozetler({ dt }: { dt: ProfilDetay }) {
   const zaman = r ? dt.zamanlar[`rozet:${r.id}`] : undefined;
   const zamanMetni = zaman && new Date(zaman).getTime() > 0 ? `${new Date(zaman).getDate()} ${AYLAR[new Date(zaman).getMonth()]}'da kazandın.` : 'Kazandın.';
   return (
-    <section className="kart profil-kart" aria-labelledby="rozet-b">
+    <section className="kart profil-kart pg-rozet" aria-labelledby="rozet-b">
       <div className="profil-baslik"><h3 id="rozet-b" className="profil-etiket mor">Rozetler</h3><span className="kucuk">{kazanilan.length} / {dt.rozetler.length}</span></div>
       <ul className="rozet-izgara">
         {dt.rozetler.map((x) => (
@@ -277,7 +277,7 @@ function ArkadaslarKarti() {
   const v = useArkadaslar();
   if (!v) return null;
   return (
-    <section className="kart profil-kart" aria-labelledby="ark-b">
+    <section className="kart profil-kart pg-ark" aria-labelledby="ark-b">
       <div className="profil-baslik"><h3 id="ark-b" className="profil-etiket yesil-yazi">Arkadaşların</h3><Link href="/arkadaslar" className="kucuk mavi-yazi">Tümünü gör ›</Link></div>
       <GelenIstekler gelen={v.gelen} />
       {v.arkadaslar.length > 0 ? (
@@ -312,7 +312,7 @@ function SeriKarti({ seri, enUzun, gunler }: { seri: number; enUzun: number; gun
   const hedef = Math.min(seri, 7);
   const rozetVar = enUzun >= 7;
   return (
-    <section className="kart seri-karti" aria-labelledby="seri-b">
+    <section className="kart seri-karti pg-seri" aria-labelledby="seri-b">
       <div className="profil-baslik">
         <h3 id="seri-b"><span aria-hidden="true">🔥</span> {seri ? `Serin: ${seri} gün` : 'Serin yok'}</h3>
         {enUzunGun > 0 && <span className="kucuk">En uzun {enUzunGun} gün</span>}

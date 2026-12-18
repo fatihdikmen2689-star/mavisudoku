@@ -1987,3 +1987,35 @@ body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
 @media (max-width: 900px) { .klavye-kart { display: none; } }
 @media print { .klavye-kart { display: none !important; } }
 .ynt-unvan-satir { display: flex; flex-wrap: wrap; gap: 6px; margin: -8px 0 18px; }
+
+/* Profil, bilgisayar: ekranı dolduran Bento düzeni (telefon ve dar ekran tek sütun kalır, içerik aynı) */
+@media (min-width: 900px) {
+  .profil.profil-genis { max-width: none; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 16px; align-items: stretch; }
+  .profil-genis > * { grid-column: span 12; min-width: 0; }
+  .profil-genis > .pg-kahraman { grid-column: span 8; order: 1; padding: 28px; gap: 22px; }
+  .profil-genis > .pg-kahraman .profil-ad { font-size: 30px; letter-spacing: -.02em; }
+  .profil-genis > .pg-kahraman .profil-avatar, .profil-genis > .pg-kahraman .cerceve-avatar { width: 84px !important; height: 84px !important; }
+  .profil-genis > .profil-eylemler { grid-column: span 4; order: 2; flex-direction: column; flex-wrap: nowrap; justify-content: center; gap: 12px; }
+  .profil-genis > .profil-eylemler .dugme { flex: 0 0 auto; width: 100%; }
+  .profil-genis > .pg-mesaj { order: 3; margin: -6px 0 0 !important; }
+  .profil-genis > .profil-sayilar { order: 4; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 16px; }
+  .profil-genis > .profil-sayilar > div { padding: 22px 24px; border-radius: 24px; }
+  .profil-genis > .profil-sayilar dd { font-size: 30px; margin-top: 6px; }
+  .profil-genis > .pg-seri { grid-column: span 6; order: 5; }
+  .profil-genis > .pg-rozet { grid-column: span 6; order: 6; }
+  .profil-genis > .pg-unvan { grid-column: span 6; order: 7; }
+  .profil-genis > .pg-muc { grid-column: span 6; order: 8; }
+  .profil-genis > .pg-sure { grid-column: span 6; order: 9; }
+  .profil-genis > .pg-son { grid-column: span 6; order: 10; }
+  .profil-genis > .pg-ark, .profil-genis > .profil-google { order: 11; }
+  .profil-genis > .pg-yol { order: 12; }
+  .profil-genis > .profil-alt { order: 13; }
+  .profil-genis > .pg-seri, .profil-genis > .pg-rozet, .profil-genis > .pg-unvan, .profil-genis > .pg-muc, .profil-genis > .pg-sure, .profil-genis > .pg-son, .profil-genis > .pg-ark, .profil-genis > .pg-yol { border-radius: 28px; padding: 26px 28px; }
+  /* Eşi olmayan kart tam genişlik alsın, yanında boşluk kalmasın */
+  .profil-genis:not(:has(> .pg-muc)):not(:has(> .pg-sure)) > .pg-unvan { grid-column: span 12; }
+  .profil-genis:has(> .pg-muc):not(:has(> .pg-son)) > .pg-sure { grid-column: span 12; }
+  .profil-genis:not(:has(> .pg-sure)) > .pg-son { grid-column: span 12; }
+  .profil-genis:not(:has(> .pg-rozet)) > .pg-seri { grid-column: span 12; }
+  .profil-genis > .pg-unvan .unvan-cubuk { margin-top: 4px; }
+}
+@media (min-width: 900px) { .profil-genis > .pg-kahraman .renk-secici { top: 94px; } }
