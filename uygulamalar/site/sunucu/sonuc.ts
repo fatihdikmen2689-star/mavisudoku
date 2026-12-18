@@ -4,6 +4,7 @@ import { veritabani } from './db.ts';
 import { gununBulmacasi, numaraliBulmaca, type OyunBulmacasi } from './bulmaca.ts';
 import { gunAnahtari } from '../lib/tarih.ts';
 import { puanHesapla } from '../lib/puan.ts';
+import { oyuncuRozetleri } from './kazanim.ts';
 
 /** "gun:2026-12-12" (bugün ya da dün) veya "no:318" */
 export function kimliktenBulmaca(kimlik: string): OyunBulmacasi | null {
@@ -38,7 +39,7 @@ export async function sonucKaydet(oyuncuId: string, g: SonucGirdisi): Promise<So
   return { puan: benim?.puan ?? puan, sira: benim ? Number(say.once) + 1 : null, toplam: Number(say.toplam), ilk: r.length > 0, siralamada: !!benim };
 }
 
-export interface SiraSatiri { sira: number; rumuz: string; puan: number; sure?: number; cozulen?: number; ben: boolean }
+export interface SiraSatiri { sira: number; rumuz: string; puan: number; sure?: number; cozulen?: number; ben: boolean; /** Kalıcı unvan adı ve genel sıralama rozeti (simge + ad) */ unvan?: string; rozet?: { simge: string; ad: string } }
 export type SiralamaTuru = 'gun' | 'hafta' | 'tum';
 
 /** gun: günlük sıralamanın günü (bugün ya da dün; başka diller kendi saat dilimlerinde bir gün geride olabilir) */
@@ -51,10 +52,11 @@ export async function siralama(tur: SiralamaTuru, oyuncuId: string | null, limit
     alt = `SELECT s.oyuncu_id, o.rumuz, s.puan, s.sure, 1 AS cozulen FROM y_sonuc s JOIN y_oyuncu o ON o.id = s.oyuncu_id WHERE s.kimlik = $1`;
   } else {
     const kosul = tur === 'hafta' ? `WHERE s.olusturma > now() - interval '7 days'` : '';
-    alt = `SELECT s.oyuncu_id, o.rumuz, sum(s.puan)::int AS puan, NULL::int AS sure, count(*)::int AS cozulen FROM y_sonuc s JOIN y_oyuncu o ON o.id = s.oyuncu_id ${kosul} GROUP BY s.oyuncu_id, o.rumuz`;
+    alt = `SELECT s.oyuncu_id, o.rumuz, sum(s.puan)::int AS puan, NULL::int AS sure, (count(*) FILTER (WHERE NOT s.yarim))::int AS cozulen FROM y_sonuc s JOIN y_oyuncu o ON o.id = s.oyuncu_id ${kosul} GROUP BY s.oyuncu_id, o.rumuz`;
   }
   const sirali = `SELECT *, row_number() OVER (ORDER BY puan DESC, sure ASC NULLS LAST, rumuz) AS sira FROM (${alt}) t`;
-  const satir = (x: Record<string, unknown>): SiraSatiri => ({ sira: Number(x.sira), rumuz: String(x.rumuz), puan: Number(x.puan), sure: x.sure == null ? undefined : Number(x.sure), cozulen: Number(x.cozulen), ben: x.oyuncu_id === oyuncuId });
+  const idler = new Map<SiraSatiri, string>();
+  const satir = (x: Record<string, unknown>): SiraSatiri => { const s: SiraSatiri = { sira: Number(x.sira), rumuz: String(x.rumuz), puan: Number(x.puan), sure: x.sure == null ? undefined : Number(x.sure), cozulen: Number(x.cozulen), ben: x.oyuncu_id === oyuncuId }; idler.set(s, String(x.oyuncu_id)); return s; };
   const ust = (await vt.sorgu(`${sirali} ORDER BY sira LIMIT ${Math.min(100, limit)}`, p)).map(satir);
   const [toplam] = await vt.sorgu<{ n: string }>(`SELECT count(*) AS n FROM (${alt}) t`, p);
   let ben: SiraSatiri | null = ust.find((x) => x.ben) ?? null;
@@ -62,12 +64,15 @@ export async function siralama(tur: SiralamaTuru, oyuncuId: string | null, limit
     const [x] = await vt.sorgu(`SELECT * FROM (${sirali}) u WHERE oyuncu_id = $${p.length + 1}`, [...p, oyuncuId]);
     if (x) ben = satir(x);
   }
+  // Unvan ve sıralama rozeti: tablo yine de gelsin diye hata yutulur
+  const rozetler = await oyuncuRozetleri([...new Set(idler.values())]).catch((e) => { console.error('[rozet]', e); return null; });
+  for (const [s, id] of idler) { const r = rozetler?.get(id); if (r) { s.unvan = r.unvan.ad; if (r.rozet) s.rozet = { simge: r.rozet.simge, ad: r.rozet.ad }; } }
   return { satirlar: ust, ben, toplam: Number(toplam?.n ?? 0) };
 }
 
 export async function oyuncuOzeti(oyuncuId: string) {
   const vt = await veritabani();
-  const [o] = await vt.sorgu<{ cozulen: string; puan: string | null }>('SELECT count(*) AS cozulen, sum(puan) AS puan FROM y_sonuc WHERE oyuncu_id = $1', [oyuncuId]);
-  const seviyeler = await vt.sorgu<{ seviye: SeviyeId; n: string; en_iyi: number }>('SELECT seviye, count(*) AS n, min(sure) AS en_iyi FROM y_sonuc WHERE oyuncu_id = $1 GROUP BY seviye', [oyuncuId]);
+  const [o] = await vt.sorgu<{ cozulen: string; puan: string | null }>('SELECT count(*) FILTER (WHERE NOT yarim) AS cozulen, sum(puan) AS puan FROM y_sonuc WHERE oyuncu_id = $1', [oyuncuId]);
+  const seviyeler = await vt.sorgu<{ seviye: SeviyeId; n: string; en_iyi: number }>('SELECT seviye, count(*) AS n, min(sure) AS en_iyi FROM y_sonuc WHERE oyuncu_id = $1 AND NOT yarim GROUP BY seviye', [oyuncuId]);
   return { cozulen: Number(o?.cozulen ?? 0), puan: Number(o?.puan ?? 0), seviyeler: seviyeler.map((s) => ({ seviye: s.seviye, cozulen: Number(s.n), enIyi: Number(s.en_iyi) })) };
 }

@@ -45,7 +45,7 @@ export const TR = {
   },
   canli: { seri: 'Seri', gun: (n: number) => `${n} gün`, puan: 'Puan', enIyi: 'En iyi', sonYedi: 'Son yedi gün' },
   siralama: {
-    donem: { gun: 'Bugün', hafta: 'Bu hafta', tum: 'Tüm zamanlar' }, donemEtiket: 'Sıralama dönemi', sen: ' (sen)',
+    donem: { gun: 'Bugün', hafta: 'Bu hafta', tum: 'Tüm zamanlar' }, haftaOnce: 'Bugün henüz kimse çözmedi, ilk sen ol. O zamana kadar ', haftaEniyi: 'bu haftanın en iyileri', donemEtiket: 'Sıralama dönemi', sen: ' (sen)',
     bulmaca: (n: number) => `${n} bulmaca`, kimseYok: 'Bugün henüz kimse çözmedi. İlk sen ol.', sonucYok: 'Henüz sonuç yok.',
     oyuncu: (n: string) => `${n} oyuncu`, girisYap: 'Giriş yap', kaydol: 'Kaydol', ucretsizKaydol: 'Ücretsiz kaydol', profil: (r: string) => `Profil: ${r}`,
   },
@@ -59,7 +59,8 @@ export const TR = {
     basladi: 'İndirme başladı.', a4: 'A4 kâğıda göre hazırlandı. Cevap anahtarı son sayfada.',
   },
   reklam: { alan: 'Reklam alanı', etiket: 'Reklam' },
-  menu: { gunluk: 'Günlük', kurallar: 'Kurallar', ogren: 'Öğren', yazdir: 'Yazdır', cocuk: 'Çocuklar' },
+  tur: { etiket: 'Oyun türü', cocuk: 'Çocuk', normal: 'Normal', kazik: 'Kazık' },
+  menu: { oyna: 'Oyna', gunluk: 'Günlük', kurallar: 'Kurallar', ogren: 'Öğren', yazdir: 'Yazdır', cocuk: 'Çocuklar' },
   alt: {
     not: 'Sudoku (kimi zaman “su doku” diye de yazılır) 9×9 ızgarada her satır, sütun ve kutuya 1’den 9’a kadar rakamları birer kez yerleştirdiğin bir mantık bulmacasıdır. MaviSudoku’da su doku oyna: her bulmacanın tek bir çözümü vardır, hepsi ücretsizdir ve üyelik gerekmez.',
     oyna: 'Oyna', ogren: 'Öğren', yazdir: 'Yazdır', diller: 'Diller', gunluk: 'Günün sudokusu', nasil: 'Sudoku nasıl oynanır', kurallar: 'Sudoku kuralları',

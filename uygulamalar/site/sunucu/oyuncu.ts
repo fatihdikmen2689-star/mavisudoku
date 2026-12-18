@@ -9,6 +9,8 @@ import { veritabani } from './db.ts';
 
 export const OYUNCU_CEREZ = 'ms_oyuncu';
 export interface Oyuncu { id: string; rumuz: string; google: boolean; eposta?: string | null }
+/** Google ile girişte misafir rumuzdan hesaba geçen oyunlar (profilde bir kez gösterilir) */
+export interface Tasinan { oyun: number; puan: number; rumuz: string }
 
 export const ozet = (s: string) => createHash('sha256').update(s).digest('hex');
 const SIFATLAR = ['Mavi', 'Hızlı', 'Sakin', 'Keskin', 'Parlak', 'Usta', 'Sabırlı', 'Çevik', 'Derin', 'Neşeli'];
@@ -22,13 +24,27 @@ export function rumuzSorunu(r: string): string | null {
   return null;
 }
 
+/** Otomatik verilen rumuz mu (ör. MaviKare123): kullanıcı kendisi seçmediyse Google adıyla değiştirilebilir */
+const OTOMATIK_RUMUZ = new RegExp(`^(${SIFATLAR.join('|')})(${ADLAR.join('|')})\\d{2,3}$`, 'u');
+export const otomatikRumuzMu = (r: string) => OTOMATIK_RUMUZ.test(r);
+
+/** Google adından rumuz tabanı: boşluk ve izin verilmeyen işaretler atılır, en çok 16 karakter (sonuna sayı eklenebilsin) */
+export function adanRumuz(ad: string | null | undefined): string | null {
+  const t = String(ad ?? '').normalize('NFC').replace(/[^\p{L}\p{N}_.-]/gu, '').slice(0, 16);
+  return rumuzSorunu(t) ? null : t;
+}
+
 export const cerezAyari = { httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 400 * 86400 };
+
+/** Çerez değeri: oyuncu.jeton.gün. Gün, çerezin son yenilendiği gündür (yalnızca yenileme zamanını belirler, güvenlik değeri yok). */
+const bugun = () => Math.floor(Date.now() / 86400000).toString(36);
+const cerezYaz = async (id: string, jeton: string) => (await cookies()).set(OYUNCU_CEREZ, `${id}.${jeton}.${bugun()}`, cerezAyari);
 
 /** Çerezdeki oyuncu (yoksa null) */
 export async function mevcutOyuncu(): Promise<Oyuncu | null> {
   const c = (await cookies()).get(OYUNCU_CEREZ)?.value;
   if (!c) return null;
-  const [id, jeton] = c.split('.');
+  const [id, jeton, gun] = c.split('.');
   if (!id || !jeton) return null;
   const vt = await veritabani();
   const [o] = await vt.sorgu<{ id: string; rumuz: string; jeton_ozet: string; google_sub: string | null; eposta: string | null }>('SELECT id, rumuz, jeton_ozet, google_sub, eposta FROM y_oyuncu WHERE id = $1', [id]);
@@ -44,6 +60,9 @@ export async function mevcutOyuncu(): Promise<Oyuncu | null> {
   }
   // Son görülme günde en fazla bir kez güncellenir (saklama süresi buna göre işler)
   await vt.sorgu("UPDATE y_oyuncu SET son_gorulme = now() WHERE id = $1 AND son_gorulme < now() - interval '1 day'", [o.id]);
+  // Kayan süre: kullanılan oturumun çerezi günde bir kez 400 gün daha uzatılır (oynayan oyuncunun oturumu düşmez).
+  // Sunucu bileşeninde çerez yazılamaz; orada sessizce geçilir, sıradaki istekte yenilenir.
+  if (gun !== bugun()) { try { await cerezYaz(id, jeton); } catch { /* yalnızca okuma bağlamı */ } }
   return { id: o.id, rumuz: o.rumuz, google: !!o.google_sub, eposta: o.eposta };
 }
 
@@ -56,7 +75,7 @@ export async function oyuncuAc(): Promise<Oyuncu> {
     const rumuz = `${SIFATLAR[randomInt(SIFATLAR.length)]}${ADLAR[randomInt(ADLAR.length)]}${randomInt(10, 1000)}`;
     const r = await vt.sorgu('INSERT INTO y_oyuncu (id, jeton_ozet, rumuz) VALUES ($1, $2, $3) ON CONFLICT (rumuz) DO NOTHING RETURNING id', [id, ozet(jeton), rumuz]);
     if (r.length) {
-      (await cookies()).set(OYUNCU_CEREZ, `${id}.${jeton}`, cerezAyari);
+      await cerezYaz(id, jeton);
       return { id, rumuz, google: false };
     }
   }
@@ -67,24 +86,79 @@ export async function oyuncuyuGetirYaDaAc(): Promise<Oyuncu> {
   return (await mevcutOyuncu()) ?? oyuncuAc();
 }
 
-/** Google kimliğiyle giriş: bağlı oyuncu varsa ona geçilir, yoksa mevcut oyuncuya bağlanır */
-export async function googleIleGir(sub: string): Promise<Oyuncu> {
+/** Google kimliğiyle giriş: bağlı oyuncu varsa ona geçilir, yoksa mevcut oyuncuya bağlanır.
+ *  İlk bağlanışta rumuz kendiliğinden verilmişse (kullanıcı seçmemişse) Google adından yeni rumuz yapılır;
+ *  alınmışsa sonuna sayı eklenir. Kullanıcı daha sonra profilden istediği gibi değiştirebilir. */
+export async function googleIleGir(sub: string, ad?: string | null): Promise<Oyuncu & { tasinan?: Tasinan }> {
   const vt = await veritabani();
   const [bagli] = await vt.sorgu<{ id: string; rumuz: string }>('SELECT id, rumuz FROM y_oyuncu WHERE google_sub = $1', [sub]);
   if (bagli) {
+    // Bu cihazda misafir rumuzla oynanan oyunlar hesaba taşınır. Eşleştirme rumuz adına göre değil, bu cihazın
+    // oturum çerezine göre yapılır: başkasının aynı adla oynadığı puanlar alınamaz.
+    const cihaz = await mevcutOyuncu();
+    const tasinan = cihaz && misafirMi(cihaz) && cihaz.id !== bagli.id ? await misafiriTasi(cihaz.id, bagli.id, cihaz.rumuz) : undefined;
     // Bu cihaz için yeni oturum; diğer cihazlardaki oturumlar açık kalır
     await oturumAc(bagli.id);
-    return { id: bagli.id, rumuz: bagli.rumuz, google: true };
+    return { id: bagli.id, rumuz: bagli.rumuz, google: true, tasinan: tasinan?.oyun ? tasinan : undefined };
   }
-  const o = await oyuncuyuGetirYaDaAc();
+  let o = await mevcutOyuncu();
+  // Bu cihazdaki oyuncu başka bir Google hesabına bağlıysa (ortak cihaz) onun bağı ezilmez; yeni oyuncu açılır
+  if (o?.google) o = null;
+  if (!o) o = await oyuncuAc();
+  // Misafir oyuncu hesaba dönüşüyor: oyunları zaten onun, yalnızca bilgi için sayılır
+  let tasinan: Tasinan | undefined;
+  if (misafirMi(o)) {
+    const [t] = await vt.sorgu<{ oyun: string; puan: string | null }>('SELECT count(*) AS oyun, sum(puan) AS puan FROM y_sonuc WHERE oyuncu_id = $1', [o.id]);
+    if (Number(t?.oyun)) tasinan = { oyun: Number(t.oyun), puan: Number(t.puan ?? 0), rumuz: o.rumuz };
+  }
   await vt.sorgu('UPDATE y_oyuncu SET google_sub = $2 WHERE id = $1', [o.id, sub]);
-  return { ...o, google: true };
+  const taban = adanRumuz(ad);
+  if (taban && otomatikRumuzMu(o.rumuz)) {
+    for (let k = 0; k < 12; k++) {
+      const rumuz = k === 0 ? taban : `${taban}${randomInt(10, k < 6 ? 100 : 10000)}`;
+      try {
+        const r = await vt.sorgu('UPDATE y_oyuncu SET rumuz = $2 WHERE id = $1 AND NOT EXISTS (SELECT 1 FROM y_oyuncu WHERE lower(rumuz) = lower($2) AND id <> $1) RETURNING id', [o.id, rumuz]);
+        if (r.length) { o.rumuz = rumuz; break; }
+      } catch { /* aynı anda başkası aldıysa sıradaki adayı dene */ }
+    }
+  }
+  return { ...o, google: true, tasinan };
+}
+
+/** Google'a da e-postaya da bağlı olmayan, yalnızca bu cihazın çereziyle tanınan oyuncu */
+export const misafirMi = (o: Oyuncu) => !o.google && !o.eposta;
+
+/**
+ * Misafir oyuncunun sonuçlarını hesaba taşır, sonra misafir kaydını siler.
+ * Aynı bulmaca iki tarafta da çözülmüşse hesaptaki kalır (puan iki kez sayılmaz).
+ * Oda üyelikleri, sahiplikler ve mesajlar da taşınır; böylece süren bir karşılaşmaya hesapla dönülebilir.
+ */
+export async function misafiriTasi(misafirId: string, hesapId: string, rumuz: string): Promise<Tasinan> {
+  const vt = await veritabani();
+  const [t] = await vt.sorgu<{ oyun: string; puan: string | null }>(
+    `WITH tasinan AS (
+       UPDATE y_sonuc s SET oyuncu_id = $2 WHERE s.oyuncu_id = $1
+         AND NOT EXISTS (SELECT 1 FROM y_sonuc h WHERE h.oyuncu_id = $2 AND h.kimlik = s.kimlik)
+       RETURNING s.puan)
+     SELECT count(*) AS oyun, sum(puan) AS puan FROM tasinan`, [misafirId, hesapId]);
+  await vt.sorgu(`UPDATE y_oda_uye u SET oyuncu_id = $2 WHERE u.oyuncu_id = $1
+    AND NOT EXISTS (SELECT 1 FROM y_oda_uye h WHERE h.kod = u.kod AND h.oyuncu_id = $2)`, [misafirId, hesapId]);
+  await vt.sorgu('UPDATE y_oda SET sahip = $2 WHERE sahip = $1', [misafirId, hesapId]);
+  await vt.sorgu('UPDATE y_oda_mesaj SET oyuncu_id = $2 WHERE oyuncu_id = $1', [misafirId, hesapId]);
+  // Kalanlar (hesapta zaten olan bulmacalar) misafirle birlikte silinir. Yalnızca hâlâ misafirse silinir.
+  await vt.sorgu('DELETE FROM y_oyuncu WHERE id = $1 AND google_sub IS NULL AND eposta IS NULL', [misafirId]);
+  return { oyun: Number(t?.oyun ?? 0), puan: Number(t?.puan ?? 0), rumuz };
 }
 
 export async function cikisYap() {
   const c = (await cookies()).get(OYUNCU_CEREZ)?.value;
-  const jeton = c?.split('.')[1];
-  if (jeton) await (await veritabani()).sorgu('DELETE FROM y_oturum WHERE ozet = $1', [ozet(jeton)]).catch(() => {});
+  const [id, jeton] = c?.split('.') ?? [];
+  if (id && jeton) {
+    const vt = await veritabani();
+    // Yalnızca bu cihazın oturumu kapanır: y_oturum kaydı silinir; ilk oturumsa anahtarı geçersiz kılınır
+    await vt.sorgu('DELETE FROM y_oturum WHERE ozet = $1', [ozet(jeton)]).catch(() => {});
+    await vt.sorgu('UPDATE y_oyuncu SET jeton_ozet = $3 WHERE id = $1 AND jeton_ozet = $2', [id, ozet(jeton), ozet(randomBytes(24).toString('base64url'))]).catch(() => {});
+  }
   (await cookies()).delete(OYUNCU_CEREZ);
 }
 
@@ -100,5 +174,5 @@ export async function oturumAc(id: string, digerleriniKapat = false) {
     await vt.sorgu('INSERT INTO y_oturum (ozet, oyuncu_id) VALUES ($1, $2)', [ozet(jeton), id]);
     await vt.sorgu('UPDATE y_oyuncu SET son_gorulme = now() WHERE id = $1', [id]);
   }
-  (await cookies()).set(OYUNCU_CEREZ, `${id}.${jeton}`, cerezAyari);
+  await cerezYaz(id, jeton);
 }

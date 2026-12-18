@@ -6,12 +6,19 @@ import { sureMetni } from '../lib/tarih.ts';
 import type { SeviyeId } from '@mavisudoku/motor';
 import { istatistikOku } from '../lib/kayit.ts';
 import type { ProfilDetay } from '../sunucu/profil.ts';
+import { UNVANLAR, unvanBul, unvanIlerleme, unvanSirasi } from '../lib/unvan.ts';
+import { useArkadaslar, GelenIstekler } from './Arkadaslar.tsx';
+import { Avatar, kisiAc, profilYolu } from './Kisi.tsx';
 
 const RENKLER = ['#0066D6', '#5B5FE0', '#0E9F8A', '#E0782B', '#D6336C', '#1D1D1F'];
 const AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 const kisaTarih = (iso: string) => { const t = new Date(iso); return `${t.getDate()} ${AYLAR[t.getMonth()]}`; };
+const UZUN_AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const kisaPuan = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} milyon` : n >= 1000 ? `${Math.round(n / 1000)} bin` : String(n));
+const YENI_GUN = 7;
+const yeniMi = (iso?: string) => !!iso && new Date(iso).getTime() > Date.now() - YENI_GUN * 86400_000;
 
-interface Ben { oyuncu: { rumuz: string; google: boolean; eposta?: string | null } | null; ozet?: { cozulen: number; puan: number; seviyeler: { seviye: SeviyeId; cozulen: number; enIyi: number }[] }; detay?: ProfilDetay; googleAcik?: boolean }
+interface Ben { oyuncu: { rumuz: string; google: boolean; eposta?: string | null } | null; uyelik?: string; ozet?: { cozulen: number; puan: number; seviyeler: { seviye: SeviyeId; cozulen: number; enIyi: number }[] }; detay?: ProfilDetay; googleAcik?: boolean }
 
 const GOOGLE_HATA: Record<string, string> = { iptal: 'Google ile giriş iptal edildi.', genel: 'Google ile giriş tamamlanamadı. Tekrar dene.', kapali: 'Google ile giriş şu an kapalı.' };
 
@@ -63,9 +70,26 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
     );
   }
 
+  const unvan = unvanBul(dt?.puan ?? ben.ozet?.puan ?? 0, dt?.unvan);
+  const puan = dt?.puan ?? ben.ozet?.puan ?? 0;
+  const ilerle = unvanIlerleme(puan, unvan);
+  const cozulen = ben.ozet?.cozulen ?? 0;
+  const ortalama = cozulen > 0 ? puan / cozulen : 9000;
+  const kacBulmaca = ilerle.sonraki ? Math.max(1, Math.ceil(ilerle.kalan / ortalama)) : 0;
+  const enCok = [...(ben.ozet?.seviyeler ?? [])].sort((a, b) => b.cozulen - a.cozulen)[0];
+  const uye = !!(o.google || o.eposta);
+  const yol = profilYolu(o.rumuz);
+  const paylas = async () => {
+    const url = `${location.origin}${yol}`;
+    const metin = `MaviSudoku'da ${unvan.ad} oldum${dt?.genelSira ? `, genel sırada ${dt.genelSira}.yim` : ''}. Benimle yarışır mısın?`;
+    if (navigator.share) { try { await navigator.share({ title: `${o.rumuz} · MaviSudoku`, text: metin, url }); return; } catch { return; } }
+    window.open(`https://wa.me/?text=${encodeURIComponent(`${metin} ${url}`)}`, '_blank', 'noopener');
+  };
+  const uyelikT = ben.uyelik ? new Date(ben.uyelik) : null;
+
   return (
     <div className="profil">
-      <section className="kart profil-kimlik">
+      <section className="kart profil-kahraman">
         <div className="profil-avatar-kap">
           <button type="button" className="profil-avatar" style={{ background: dt?.renk }} onClick={() => setRenkAc((x) => !x)} aria-label="Profil rengini değiştir" aria-expanded={renkAc}>{o.rumuz.slice(0, 1).toLocaleUpperCase('tr')}<span className="profil-avatar-kalem" aria-hidden="true">✎</span></button>
           {renkAc && (
@@ -81,24 +105,53 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
             <button type="button" className="profil-bag" onClick={() => { setDuzenle(false); setRumuz(o.rumuz); }}>Vazgeç</button>
           </form>
         ) : (
-          <div style={{ minWidth: 0 }}>
+          <div className="profil-kahraman-metin">
             <h2 className="h3 profil-ad">{o.rumuz}</h2>
-            <p className="kucuk">{o.eposta ?? (o.google ? 'Google hesabın bağlı' : 'Bu cihazda kayıtlı')} · <button type="button" className="profil-bag" onClick={() => setDuzenle(true)}>Rumuzu değiştir</button></p>
+            <div className="profil-haplar">
+              <span className="hap" style={{ background: unvan.renk }}>{unvan.simge} {unvan.ad}</span>
+              {dt?.siraRozeti && <span className="hap hap-acik">{dt.siraRozeti.rozet.simge} {dt.siraRozeti.rozet.ad} · #{dt.siraRozeti.sira}</span>}
+            </div>
+            <p className="kucuk">
+              {uyelikT ? `${UZUN_AY[uyelikT.getMonth()]} ${uyelikT.getFullYear()}'ten beri oyuncu · ` : ''}
+              {o.eposta ?? (o.google ? 'Google hesabın bağlı' : 'Bu cihazda kayıtlı')} · <button type="button" className="profil-bag" onClick={() => setDuzenle(true)}>Rumuzu değiştir</button>
+            </p>
           </div>
         )}
       </section>
       {mesaj && <p role="status" className="kucuk" style={{ marginTop: -4 }}>{mesaj}</p>}
 
-      <dl className="profil-sayilar">
-        <div><dt>Toplam puan</dt><dd>{(ben.ozet?.puan ?? 0).toLocaleString('tr-TR')}</dd></div>
-        <div><dt>Çözülen</dt><dd>{ben.ozet?.cozulen ?? 0}</dd></div>
-        <div><dt>Günlük seri</dt><dd>{seri} gün</dd>{dt && dt.seri.enUzun > seri && <small>En uzun {dt.seri.enUzun} gün</small>}</div>
-        <div><dt>Oda galibiyeti</dt><dd>{dt?.oda.kazanilan ?? 0}</dd>{dt && dt.oda.oynanan > 0 && <small>{dt.oda.oynanan} odada</small>}</div>
+      <section className="kart profil-kart">
+        {ilerle.sonraki ? (
+          <>
+            <p className="profil-etiket turuncu">Sonraki unvan</p>
+            <p className="profil-sonraki">{ilerle.sonraki.simge} {ilerle.sonraki.ad}&apos;ye {ilerle.kalan.toLocaleString('tr-TR')} puan</p>
+            <p className="kucuk">Senin ortalamanla yaklaşık {kacBulmaca} bulmaca daha.</p>
+            <div className="unvan-cubuk" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(ilerle.oran * 100)} aria-label="Sonraki unvana ilerleme"><i style={{ width: `${Math.max(3, ilerle.oran * 100)}%` }} /></div>
+            <div className="unvan-uclar kucuk"><span>{unvan.ad} · {kisaPuan(unvan.esik)}</span><span>{kisaPuan(ilerle.sonraki.esik)} · {ilerle.sonraki.ad}</span></div>
+          </>
+        ) : (
+          <>
+            <p className="profil-etiket turuncu">En yüksek unvan</p>
+            <p className="profil-sonraki">👑 Efsanesin. Bu unvan hiç gitmez.</p>
+          </>
+        )}
+      </section>
+
+      <div className="profil-eylemler">
+        <button type="button" className="dugme" onClick={() => void paylas()}>Profilimi paylaş</button>
+        {uye ? <Link href="/arkadaslar" className="dugme dugme-cizgi">+ Arkadaş ekle</Link> : <Link href="/giris?kayit=1" className="dugme dugme-cizgi">+ Arkadaş ekle</Link>}
+      </div>
+
+      <dl className="profil-sayilar profil-sayilar-2">
+        <div><dt>Toplam puan</dt><dd>{puan.toLocaleString('tr-TR')}</dd><small>Tüm zamanlar</small></div>
+        <div><dt>Genel sıra</dt><dd className="mavi-yazi">{dt?.genelSira ? `#${dt.genelSira}` : '–'}</dd><small>{dt?.siraRozeti ? `${dt.siraRozeti.rozet.simge} ${dt.siraRozeti.rozet.ad}` : dt?.genelSira ? 'İlk 100 için puan topla' : 'Bir bulmaca çöz'}</small></div>
+        <div><dt>Çözülen</dt><dd>{cozulen.toLocaleString('tr-TR')}</dd><small>bulmaca</small></div>
+        <div><dt>{enCok ? 'En iyi süre' : 'Günlük seri'}</dt><dd>{enCok ? sureMetni(enCok.enIyi) : `${seri} gün`}</dd><small>{enCok ? SEVIYE[enCok.seviye]?.ad : 'Günün sudokusu'}</small></div>
       </dl>
 
       {dt && (
         <section className="kart profil-takvim" aria-labelledby="takvim-b">
-          <div className="profil-baslik"><h3 id="takvim-b">Son 12 hafta</h3><span className="kucuk">{dt.takvim.reduce((t, g) => t + g.n, 0)} bulmaca</span></div>
+          <div className="profil-baslik"><h3 id="takvim-b">🔥 Serin: {seri} gün</h3><span className="kucuk">{dt.seri.enUzun > seri ? `En uzun ${dt.seri.enUzun} gün · ` : ''}{dt.takvim.reduce((t, g) => t + g.n, 0)} bulmaca</span></div>
           <div className="ptakvim" role="img" aria-label={`Son 12 haftada ${dt.takvim.filter((g) => g.n > 0).length} gün oynadın`}>
             {dt.takvim.map((g) => <i key={g.gun} title={`${g.gun}: ${g.n} bulmaca`} className={`t${Math.min(4, g.n)}`} />)}
           </div>
@@ -106,20 +159,26 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
         </section>
       )}
 
-      {dt && (
-        <section className="kart profil-rozetler" aria-labelledby="rozet-b">
-          <div className="profil-baslik"><h3 id="rozet-b">Rozetler</h3><span className="kucuk">{dt.rozetler.filter((x) => x.var).length} / {dt.rozetler.length}</span></div>
-          <ul>
-            {dt.rozetler.map((x) => (
-              <li key={x.id} className={x.var ? 'var' : ''} title={x.aciklama}>
-                <span className="rozet-simge" aria-hidden="true">{x.simge}</span>
-                <b>{x.ad}</b>
-                <span className="kucuk">{x.var ? 'Kazandın' : x.aciklama}</span>
+      {dt && <Mucadeleler oda={dt.oda} />}
+
+      {dt && <Rozetler dt={dt} />}
+
+      {uye && <ArkadaslarKarti />}
+
+      <section className="kart profil-kart" aria-labelledby="yol-b">
+        <div className="profil-baslik"><h3 id="yol-b" className="profil-etiket mavi">Unvan yolu</h3><span className="kucuk">Kazandığın unvan hiç gitmez</span></div>
+        <ol className="unvan-yolu">
+          {UNVANLAR.map((u) => {
+            const s = unvanSirasi(u.id) - unvanSirasi(unvan.id);
+            return (
+              <li key={u.id} className={s < 0 ? 'gecti' : s === 0 ? 'simdi' : 'gelecek'}>
+                <span className="unvan-daire" aria-hidden="true">{u.simge}</span>
+                <b>{u.ad}</b><small>{u.esik ? kisaPuan(u.esik) : '0'}</small>
               </li>
-            ))}
-          </ul>
-        </section>
-      )}
+            );
+          })}
+        </ol>
+      </section>
 
       {ben.ozet && ben.ozet.seviyeler.length > 0 && (
         <section className="kart profil-seviyeler">
@@ -135,9 +194,9 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
         </section>
       )}
 
-      {!o.google && !o.eposta && (
+      {!uye && (
         <section className="kart profil-google">
-          <div><b>Hesabını kaydet</b><p className="kucuk">E-postanla ya da Google ile kaydol; puanın ve serin her cihazda seninle gelir.</p></div>
+          <div><b>Hesabını kaydet</b><p className="kucuk">E-postanla ya da Google ile kaydol; puanın, unvanın ve serin her cihazda seninle gelir. Arkadaş eklemek de kayıtla açılır.</p></div>
           <Link href="/giris?kayit=1" className="dugme dugme-kucuk">Ücretsiz kaydol</Link>
         </section>
       )}
@@ -148,5 +207,96 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
         <button type="button" className="profil-bag kirmizi" onClick={sil}>Hesabımı sil</button>
       </div>
     </div>
+  );
+}
+
+function Mucadeleler({ oda }: { oda: ProfilDetay['oda'] }) {
+  const v = useArkadaslar();
+  const rakipler = v?.rakipler ?? [];
+  const oran = oda.oynanan ? Math.round((oda.kazanilan / oda.oynanan) * 100) : 0;
+  return (
+    <section className="kart profil-kart" aria-labelledby="muc-b">
+      <div className="profil-baslik"><h3 id="muc-b" className="profil-etiket kirmizi-yazi">Mücadeleler</h3><span className="kucuk">Arkadaşlarınla oynadıkların</span></div>
+      {oda.oynanan === 0 ? (
+        <p className="kucuk">Henüz bir odada yarışmadın. <Link href="/arkadasinla-sudoku-oyna">Arkadaşınla oyna</Link> ya da bir isme dokunup davet et.</p>
+      ) : (
+        <>
+          <div className="muc-kutular">
+            <div><b>{oda.oynanan}</b><small>oynadın</small></div>
+            <div><b className="yesil-yazi">{oda.kazanilan}</b><small>kazandın</small></div>
+            <div><b className="mavi-yazi">%{oran}</b><small>kazanma</small></div>
+          </div>
+          {rakipler.length > 0 && (
+            <>
+              <p className="muc-alt">Kime karşı</p>
+              <ul className="rakip-liste">
+                {rakipler.map((r) => (
+                  <li key={r.rumuz}>
+                    <button type="button" className="arkadas-kisi" onClick={() => kisiAc(r.rumuz)}><Avatar rumuz={r.rumuz} renk={r.renk} boyut={24} /><span>{r.rumuz}</span></button>
+                    <span className="kucuk">sen <b className={r.sen > r.o ? 'yesil-yazi' : r.sen < r.o ? 'kirmizi-yazi' : ''}>{r.sen} – {r.o}</b></span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function Rozetler({ dt }: { dt: ProfilDetay }) {
+  const kazanilan = dt.rozetler.filter((x) => x.var);
+  const sonKazanilan = [...kazanilan].sort((a, b) => (dt.zamanlar[`rozet:${b.id}`] ?? '').localeCompare(dt.zamanlar[`rozet:${a.id}`] ?? ''))[0];
+  const [secili, setSecili] = useState<string | null>(null);
+  const r = dt.rozetler.find((x) => x.id === (secili ?? sonKazanilan?.id)) ?? null;
+  const zaman = r ? dt.zamanlar[`rozet:${r.id}`] : undefined;
+  const zamanMetni = zaman && new Date(zaman).getTime() > 0 ? `${new Date(zaman).getDate()} ${AYLAR[new Date(zaman).getMonth()]}'da kazandın.` : 'Kazandın.';
+  return (
+    <section className="kart profil-kart" aria-labelledby="rozet-b">
+      <div className="profil-baslik"><h3 id="rozet-b" className="profil-etiket mor">Rozetler</h3><span className="kucuk">{kazanilan.length} / {dt.rozetler.length}</span></div>
+      <ul className="rozet-izgara">
+        {dt.rozetler.map((x) => (
+          <li key={x.id} className={`${x.var ? 'var' : ''} ${r?.id === x.id ? 'secili' : ''}`}>
+            <button type="button" onClick={() => setSecili(x.id)} aria-pressed={r?.id === x.id}>
+              <span className="rozet-simge" aria-hidden="true">{x.simge}</span>
+              {x.var && yeniMi(dt.zamanlar[`rozet:${x.id}`]) && <em className="rozet-yeni">Yeni</em>}
+              <b>{x.ad}</b>
+              {!x.var && x.ilerleme && <small>{x.ilerleme}</small>}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {r && (
+        <div className="rozet-detay">
+          <span aria-hidden="true">{r.simge}</span>
+          <div><b>{r.ad}</b><p className="kucuk">{r.aciklama}. {r.var ? zamanMetni : r.ilerleme ? `Şu an ${r.ilerleme}.` : 'Henüz kazanmadın.'}</p></div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function ArkadaslarKarti() {
+  const v = useArkadaslar();
+  if (!v) return null;
+  return (
+    <section className="kart profil-kart" aria-labelledby="ark-b">
+      <div className="profil-baslik"><h3 id="ark-b" className="profil-etiket yesil-yazi">Arkadaşların</h3><Link href="/arkadaslar" className="kucuk mavi-yazi">Tümünü gör ›</Link></div>
+      <GelenIstekler gelen={v.gelen} />
+      {v.arkadaslar.length > 0 ? (
+        <ul className="arkadas-yuvarlak">
+          {v.arkadaslar.slice(0, 5).map((a) => (
+            <li key={a.rumuz}><button type="button" onClick={() => kisiAc(a.rumuz)}><Avatar rumuz={a.rumuz} renk={a.renk} durum={a.durum} boyut={52} /><span>{a.rumuz}</span></button></li>
+          ))}
+        </ul>
+      ) : (
+        <p className="kucuk">Henüz arkadaşın yok. Sıralamada bir isme dokun ya da kullanıcı adıyla ara.</p>
+      )}
+      <div className="profil-eylemler">
+        <Link href="/arkadaslar" className="dugme dugme-cizgi">+ Arkadaş ekle</Link>
+        <Link href="/arkadaslar" className="dugme dugme-cizgi">Mücadeleye davet et</Link>
+      </div>
+    </section>
   );
 }

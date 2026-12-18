@@ -19,39 +19,46 @@ export default function Taktikler() {
         <SayfaBasi yol={[['MaviSudoku', '/'], ['Öğren', '/sudoku-taktikleri']]} baslik="Sudoku nasıl çözülür?"
           aciklama="Kolaydan Usta seviyeye, her adımda bir teknik. Sırayla okursan her seviyenin gerektirdiği yöntemi tam zamanında öğrenirsin." />
       </div>
-      <section className="kap" style={{ paddingBottom: 72 }} aria-labelledby="adimlar">
-        <h2 id="adimlar" className="gizli">Teknikler</h2>
-        <ol className="sv-liste" style={{ maxWidth: 820 }}>
+      <section className="kap ogren-bolum" aria-labelledby="adimlar">
+        <h2 id="adimlar" className="ogren-baslik">Teknikler</h2>
+        <ol className="ogren-teknik">
           {TAKTIKLER.map((t, i) => (
             <li key={t.slug}>
-              <Link href={`/sudoku-taktikleri/${t.slug}`} className="sv">
-                <span className="sv-no">0{i + 1}</span>
-                <span className="sv-ad"><b>{t.kisaAd}</b><span>{t.ozet}</span></span>
-                <span className="sv-sure">{SEVIYE[t.seviye].ad}</span>
-                <span className="sv-ok" aria-hidden="true">›</span>
+              <Link href={`/sudoku-taktikleri/${t.slug}`} className="ogren-kart">
+                <span className="ogren-no">0{i + 1}</span>
+                <span className={`ogren-rozet ogren-${t.seviye}`}>{SEVIYE[t.seviye].ad}</span>
+                <b>{t.kisaAd}</b>
+                <span className="ogren-ozet">{t.ozet}</span>
               </Link>
             </li>
           ))}
         </ol>
       </section>
-      <ReklamBolumu />
-      <section className="bolum bolum-gri" aria-labelledby="rehber">
-        <div className="kap">
-          <h2 id="rehber" className="h2" style={{ marginBottom: 32 }}>Rehberler.</h2>
-          <div className="izgara-3">
-            {REHBERLER.map((t) => (
-              <Link key={t.slug} href={`/sudoku-taktikleri/${t.slug}`} className="kart-bag" style={{ background: '#fff', padding: 24, minHeight: 170 }}>
-                <b style={{ fontSize: 19 }}>{t.kisaAd}</b>
-                <span style={{ marginTop: 8 }}>{t.ozet}</span>
-              </Link>
-            ))}
-            <Link href="/sudoku-kurallari" className="kart-bag" style={{ background: '#fff', padding: 24, minHeight: 170 }}>
-              <b style={{ fontSize: 19 }}>Sudoku kuralları</b>
-              <span style={{ marginTop: 8 }}>Dört kural, bir örnek ve sık yapılan hatalar.</span>
+      <section className="kap ogren-bolum" aria-labelledby="rehber">
+        <h2 id="rehber" className="ogren-baslik">Rehberler.</h2>
+        <div className="ogren-rehber">
+          {REHBERLER.map((t) => (
+            <Link key={t.slug} href={`/sudoku-taktikleri/${t.slug}`} className="ogren-rehber-bag">
+              <b>{t.kisaAd}</b>
+              <span>{t.ozet}</span>
             </Link>
-          </div>
+          ))}
+          <Link href="/sudoku-kurallari" className="ogren-rehber-bag">
+            <b>Sudoku kuralları</b>
+            <span>Dört kural, bir örnek ve sık yapılan hatalar.</span>
+          </Link>
         </div>
       </section>
+      <section className="kap ogren-bolum">
+        <div className="ogren-dene">
+          <div>
+            <h2>Şimdi dene.</h2>
+            <p>Okuduğunu Kolay bir bulmacada hemen uygula.</p>
+          </div>
+          <Link href="/kolay-sudoku-oyna" className="dugme dugme-beyaz">Kolay sudoku oyna</Link>
+        </div>
+      </section>
+      <ReklamBolumu />
     </main>
   );
 }

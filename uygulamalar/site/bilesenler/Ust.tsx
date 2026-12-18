@@ -5,14 +5,15 @@ import { Logo } from './Logo.tsx';
 import { arayuz } from '../lib/dil/arayuz.ts';
 import { yol } from '../lib/dil/yollar.ts';
 import type { Dil } from '../lib/dil/ayar.ts';
+import { UstGizle } from './UstGizle.tsx';
 
 export { Logo };
 
 export const MENU: [string, string][] = [
+  ['Oyna', '/'],
   ['Günlük', '/gunluk-sudoku-oyna'],
-  ['Seviyeler', '/sudoku-seviyeleri'],
+  ['Arkadaşla oyna', '/arkadasinla-sudoku-oyna'],
   ['Sıralama', '/sudoku-siralamasi'],
-  ['Arkadaşla', '/arkadasinla-sudoku-oyna'],
   ['Öğren', '/sudoku-taktikleri'],
   ['Yazdır', '/yazdirilabilir-sudoku'],
   ['Blog', '/sudoku-blog'],
@@ -21,7 +22,7 @@ export const MENU: [string, string][] = [
 /** Yabancı dillerde menü: yalnız o dilde bulunan sayfalar (hesap, arkadaşla oyna ve blog şimdilik Türkçe) */
 const dilMenusu = (dil: Dil): [string, string][] => {
   const m = arayuz(dil).menu;
-  return [[m.gunluk, yol(dil, { tur: 'gunluk' })], [m.kurallar, yol(dil, { tur: 'kurallar' })], [m.ogren, yol(dil, { tur: 'ogren' })], [m.yazdir, yol(dil, { tur: 'yazdir' })], [m.cocuk, yol(dil, { tur: 'cocuk' })]];
+  return [[m.oyna, yol(dil, { tur: 'ana' })], [m.gunluk, yol(dil, { tur: 'gunluk' })], [m.kurallar, yol(dil, { tur: 'kurallar' })], [m.ogren, yol(dil, { tur: 'ogren' })], [m.yazdir, yol(dil, { tur: 'yazdir' })], [m.cocuk, yol(dil, { tur: 'cocuk' })]];
 };
 
 /** Sayfanın üstünde yapışık, buzlu cam menü */
@@ -38,6 +39,7 @@ export function Ust({ dil = 'tr' }: { dil?: Dil }) {
             <MobilMenu menu={menu} dil={dil} />
           </div>
         </div>
+        <UstGizle />
       </header>
     );
   }
@@ -51,6 +53,7 @@ export function Ust({ dil = 'tr' }: { dil?: Dil }) {
           <MobilMenu menu={MENU} />
         </div>
       </div>
+      <UstGizle />
     </header>
   );
 }

@@ -11,6 +11,7 @@ import { yol } from '../lib/dil/yollar.ts';
 import type { Dil } from '../lib/dil/ayar.ts';
 import { sureMetni } from '../lib/tarih.ts';
 import { kayitOku, kayitYaz, cozulduKaydet, istatistikOku, type OyunKaydi } from '../lib/kayit.ts';
+import { MisafirUyarisi } from './MisafirUyarisi.tsx';
 
 export interface OyunProps {
   kimlik: string;
@@ -24,12 +25,23 @@ export interface OyunProps {
   dil?: Dil;
   /** Arkadaş odası: sonuç odaya gider, ilerleme bildirilir */
   oda?: {
-    ilerleme: (d: { dolu: number; hata: number }) => void; bitti: (d: { cevap: string; hata: number; ipucu: number }) => void;
+    /** Tahta her değiştiğinde (izleyenler için güncel tahta, rakip bitirince kısmi puan için) */
+    ilerleme: (d: { dolu: number; hata: number; ipucu: number; tahta: string }) => void; bitti: (d: { cevap: string; hata: number; ipucu: number }) => void;
     /** "Oyundan çık" onaylanınca */
     cik: () => void;
+    /** "Oyundan çık" sorusundaki açıklama (rakip bitirdiyse kısmi puan yazılır) */
+    cikMetni?: string;
+    /** Tahtanın üstünde gösterilecek oda penceresi (ör. "Rakip bitirdi"); açıkken tahtaya yazılamaz */
+    perde?: ReactNode;
+    /** Rakam tuşlarının altında açılan oda sohbeti: tahtayı ve tuşları hiç örtmez */
+    yanPanel?: ReactNode;
     /** Bitiş penceresinde gösterilen oda sıralaması (canlı güncellenir) */
     siralama: ReactNode;
   };
+  /** Sonuç penceresi kapanınca (günün sudokusunda bitmiş tahtanın yerine yeni bulmaca açmak için) */
+  sonucKapandi?: () => void;
+  /** Yalnızca görünüş: rakam tuşlarının üstünde gösterilen ek (ör. ana sayfadaki Günün sudokusu bağlantısı) */
+  panelUst?: ReactNode;
 }
 
 type Hamle = { i: number; deger: number; not: number };
@@ -45,7 +57,7 @@ export function Simge({ ad }: { ad: 'geri' | 'sil' | 'not' | 'ipucu' }) {
   return <svg viewBox="0 0 20 20" aria-hidden="true"><path {...ortak} d="M10 2.5a5.5 5.5 0 0 0-3 10.1V15h6v-2.4a5.5 5.5 0 0 0-3-10.1Z" /><path {...ortak} d="M8 17.5h4" /></svg>;
 }
 
-export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, oda, dil = 'tr' }: OyunProps) {
+export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, oda, sonucKapandi, panelUst, dil = 'tr' }: OyunProps) {
   const router = useRouter();
   const t = arayuz(dil);
   const o = t.oyun;
@@ -80,7 +92,23 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   const [enIyi, setEnIyi] = useState<number | null>(null);
   const diyalog = useRef<HTMLDialogElement>(null);
   const basladiBildirildi = useRef(false);
-  const [sunucu, setSunucu] = useState<{ sira: number | null; toplam: number; rumuz: string; puan: number } | null>(null);
+  const [sunucu, setSunucu] = useState<{ sira: number | null; toplam: number; rumuz: string; puan: number; kazanim?: { unvan: string; puan: number; yeniler: { kod: string; tur: 'unvan' | 'rozet'; ad: string; simge: string; aciklama?: string }[] } | null } | null>(null);
+  // Arkadaşlara "oyunda" görünmek için: zil yoklaması bu işareti okur
+  useEffect(() => {
+    const kok = document.documentElement;
+    if (yuklendi && !bitti && !hakBitti) kok.dataset.oyunda = '1'; else delete kok.dataset.oyunda;
+    return () => { delete kok.dataset.oyunda; };
+  }, [yuklendi, bitti, hakBitti]);
+  const [kaydedildi, setKaydedildi] = useState(false);
+
+  /** Sıralama kaydı: oyun bittiği an gönderilir, sonuç penceresine bağlı değildir. Sunucu her bulmacada yalnızca ilk kaydı tutar. */
+  const sonucGonder = useCallback((s: { cevap: string; sure: number; hata: number; ipucu: number }) => {
+    fetch('/api/sonuc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kimlik, ...s }), keepalive: true })
+      .then(async (x) => {
+        if (x.ok) { setSunucu(await x.json()); setKaydedildi(true); }
+        else if (x.status < 500) setKaydedildi(true); // geçersiz istek: tekrar denemenin anlamı yok
+      }).catch(() => { /* ağ hatası: sayfa yeniden açılınca tekrar denenir */ });
+  }, [kimlik]);
 
   // Kayıtlı oyunu yükle
   useEffect(() => {
@@ -88,17 +116,21 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
     if (k && k.girilen.length === n * n) {
       setGirilen(k.girilen); setNotlar(k.notlar); setHata(k.hata); setIpucu(k.ipucu); setSure(k.sure); setBitti(k.bitti); setEkHata(k.ekHata ?? 0); setEkIpucu(k.ekIpucu ?? 0);
       if (!k.bitti && k.hata >= HATA_HAKKI(seviye) + (k.ekHata ?? 0)) setHakBitti(true);
+      setKaydedildi(!!k.kaydedildi);
+      // Bitmiş ama sonucu sunucuya ulaşmamış oyun: kaydı yeniden gönder
+      if (k.bitti && !k.kaydedildi && !oda) sonucGonder({ cevap: bas.map((b, i) => b || k.girilen[i]).join(''), sure: k.sure, hata: k.hata, ipucu: k.ipucu });
     }
     setEnIyi(istatistikOku().enIyi[seviye] ?? null);
     setYuklendi(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kimlik, n, seviye]);
 
   // Kaydet
   useEffect(() => {
     if (!yuklendi) return;
-    const k: OyunKaydi = { girilen, notlar, hata, ipucu, sure, bitti, seviye, baslik, tarih: Date.now(), ekHata, ekIpucu };
+    const k: OyunKaydi = { girilen, notlar, hata, ipucu, sure, bitti, seviye, baslik, tarih: Date.now(), ekHata, ekIpucu, kaydedildi };
     kayitYaz(kimlik, k);
-  }, [yuklendi, kimlik, girilen, notlar, hata, ipucu, sure, bitti, seviye, baslik, ekHata, ekIpucu]);
+  }, [yuklendi, kimlik, girilen, notlar, hata, ipucu, sure, bitti, seviye, baslik, ekHata, ekIpucu, kaydedildi]);
 
   // Sayaç: sekme gizliyken, duraklatılınca ya da bitince durur
   useEffect(() => {
@@ -120,12 +152,11 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
     setBitti(true);
     setPlan(null);
     if (oda) oda.bitti({ cevap, hata, ipucu });
-    else fetch('/api/sonuc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kimlik, cevap, sure: sonSure, hata, ipucu }) })
-      .then((x) => (x.ok ? x.json() : null)).then((x) => { if (x) setSunucu(x); }).catch(() => {});
+    else sonucGonder({ cevap, sure: sonSure, hata, ipucu });
     const st = cozulduKaydet({ seviye, sure: sonSure, gunluk, kimlik, puan: puanHesapla(seviye, sonSure, hata, ipucu) });
     setEnIyi(st.enIyi[seviye] ?? null);
     setTimeout(() => diyalog.current?.showModal(), 900);
-  }, [seviye, gunluk, kimlik, hata, ipucu, oda]);
+  }, [seviye, gunluk, kimlik, hata, ipucu, oda, sonucGonder]);
 
   /** Birim tamamlanınca kısa bir dalga */
   const dalgaBaslat = (i: number, yeniGirilen: number[]) => {
@@ -137,7 +168,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   };
 
   const yaz = useCallback((v: number, i = secili, ipucuyla = false) => {
-    if (i < 0 || bitti || duraklat || hakBitti || bas[i]) return;
+    if (i < 0 || bitti || duraklat || hakBitti || odaPerdeRef.current || bas[i]) return;
     if (!basladiBildirildi.current && !girilen.some(Boolean)) { basladiBildirildi.current = true; fetch('/api/olay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tur: 'basla', seviye }), keepalive: true }).catch(() => {}); }
     if (girilen[i] === coz[i]) return; // doğru rakam kilitli
     if (notModu && !ipucuyla) {
@@ -165,7 +196,6 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
       dalgaBaslat(i, yeniGirilen);
       const kalanYeni = bas.reduce((t, b, k) => t + (b || yeniGirilen[k] === coz[k] ? 0 : 1), 0);
       if (kalanYeni === 0) bitir(sure, bas.map((b, k) => b || yeniGirilen[k]).join(''));
-      else oda?.ilerleme({ dolu: bas.length - kalanYeni - bas.filter(Boolean).length, hata });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [secili, bitti, duraklat, hakBitti, bas, girilen, coz, notModu, notlar, d, hata, hataHakki, sure, bitir]);
@@ -226,10 +256,21 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
     yaz(p.rakam, p.hucre, true);
   };
 
+  // Arkadaş odası: tahta, hata ya da ipucu değişince odaya bildirilir (istemci seyreltir, son hâl her zaman gider)
+  const odaIlerleme = oda?.ilerleme;
+  useEffect(() => {
+    if (!odaIlerleme || !yuklendi || bitti) return;
+    odaIlerleme({ dolu: bas.filter((v) => !v).length - kalan, hata, ipucu, tahta: bas.map((b, i) => b || girilen[i]).join('') });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [girilen, hata, ipucu, yuklendi]);
+  const odaPerdeRef = useRef(false);
+  odaPerdeRef.current = !!oda?.perde && !bitti;
+
   // Klavye
   useEffect(() => {
     const tus = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (odaPerdeRef.current) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); geriAl(); return; }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const v = Number(e.key);
@@ -342,13 +383,14 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
         {cikSor && oda && !bitti && (
           <div className="perde" role="alertdialog" aria-labelledby="cik-baslik">
             <p className="h3" id="cik-baslik">{o.cikBaslik}</p>
-            <p className="orta-metin" style={{ fontSize: 17, maxWidth: 340 }}>{o.cikMetin}</p>
+            <p className="orta-metin" style={{ fontSize: 17, maxWidth: 340 }}>{oda.cikMetni ?? o.cikMetin}</p>
             <div className="dugmeler" style={{ justifyContent: 'center', gap: 12 }}>
               <button type="button" className="dugme" onClick={() => setCikSor(false)}>{o.oynamayaDevam}</button>
               <button type="button" className="dugme dugme-gri" onClick={oda.cik}>{o.evetCik}</button>
             </div>
           </div>
         )}
+        {oda?.perde && !bitti && !cikSor && <div className="perde oda-perde">{oda.perde}</div>}
         {hakBitti && !bitti && (
           <div className="perde" role="alertdialog" aria-labelledby="hak-baslik">
             <p className="h3" id="hak-baslik">{o.hakBitti}</p>
@@ -362,6 +404,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
       </div>
 
       <div className="oyun-panel">
+        {panelUst && <div className="oyun-panel-ust">{panelUst}</div>}
         {oda ? (bitti ? null : <button type="button" className="dugme dugme-gri yeni-oyun" onClick={() => setCikSor(true)}>{o.oyundanCik}</button>) : gunluk
           ? <Link href={yol(dil, { tur: 'seviye', seviye })} className="dugme yeni-oyun">{o.yeniOyun}</Link>
           : <button type="button" className="dugme yeni-oyun" onClick={yeniBulmaca}>{o.yeniOyun}</button>}
@@ -396,9 +439,10 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           <span>{o.kalan} <b>{kalan}</b></span>
         </div>
         <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>{o.klavye(n)}</p>
+        {oda?.yanPanel && <div className="oda-yan-panel">{oda.yanPanel}</div>}
       </div>
 
-      <dialog ref={diyalog} className="diyalog" aria-labelledby="bitti-baslik">
+      <dialog ref={diyalog} className="diyalog" aria-labelledby="bitti-baslik" onClose={sonucKapandi}>
         <p className="ust-baslik" style={{ marginBottom: 4 }}>{SEVIYE[seviye].ad} · {baslik}</p>
         <p id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>{o.cozdun}</p>
         <dl>
@@ -407,7 +451,9 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           <div><dt>{o.puan}</dt><dd style={{ color: 'var(--mavi)' }}>{puan}</dd></div>
         </dl>
         {sunucu?.sira && <p style={{ margin: '-6px 0 10px', fontSize: 17 }}><b>{o.sira(sunucu.sira, sunucu.toplam)[0]}</b>{o.sira(sunucu.sira, sunucu.toplam)[1]}{dil === 'tr' ? <Link href="/sudoku-siralamasi">{sunucu.rumuz}</Link> : sunucu.rumuz}</p>}
+        {sunucu?.kazanim?.yeniler.length && dil === 'tr' ? <Kutlama yeniler={sunucu.kazanim.yeniler} /> : null}
         <p className="kucuk" style={{ marginBottom: 18 }}>{o.hataIpucu(hata, ipucu)}{enIyi != null ? o.enIyi(sureMetni(enIyi)) : ''}</p>
+        {dil === 'tr' && <MisafirUyarisi acik={bitti && (!!oda || !!sunucu)} gecikme={oda ? 1500 : 0} />}
         {oda ? (
           <>
             <div className="diyalog-siralama" aria-label={o.odaSiralamasi}>{oda.siralama}</div>
@@ -422,6 +468,26 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           </div>
         )}
       </dialog>
+    </div>
+  );
+}
+
+/** Oyun sonu kutlaması: yeni unvan önce, sonra yeni rozetler. Profilde gör bağlantısı. */
+function Kutlama({ yeniler }: { yeniler: { kod: string; tur: 'unvan' | 'rozet'; ad: string; simge: string; aciklama?: string }[] }) {
+  const unvan = yeniler.find((y) => y.tur === 'unvan');
+  const rozetler = yeniler.filter((y) => y.tur === 'rozet');
+  const ana = unvan ?? rozetler[0];
+  const diger = rozetler.filter((r) => r !== ana);
+  return (
+    <div className={`kutlama ${unvan ? 'kutlama-unvan' : ''}`} role="status">
+      <span className="kutlama-simge" aria-hidden="true">{ana.simge}</span>
+      <div className="kutlama-metin">
+        <small>{unvan ? 'YENİ UNVAN' : 'YENİ ROZET'}</small>
+        <b>{unvan ? `Artık ${unvan.ad}sın` : ana.ad}</b>
+        {!unvan && ana.aciklama && <span>{ana.aciklama}</span>}
+        {diger.length > 0 && <span>Bir de {diger.map((d) => `${d.simge} ${d.ad}`).join(', ')} rozeti</span>}
+      </div>
+      <Link href="/profil" className="kutlama-bag">Profilde gör ›</Link>
     </div>
   );
 }

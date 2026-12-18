@@ -45,7 +45,7 @@ export const ES: Arayuz = {
   },
   canli: { seri: 'Racha', gun: (n) => `${n} ${n === 1 ? 'día' : 'días'}`, puan: 'Puntos', enIyi: 'Mejor', sonYedi: 'Últimos siete días' },
   siralama: {
-    donem: { gun: 'Hoy', hafta: 'Esta semana', tum: 'Histórico' }, donemEtiket: 'Periodo', sen: ' (tú)',
+    donem: { gun: 'Hoy', hafta: 'Esta semana', tum: 'Histórico' }, haftaOnce: 'Hoy nadie lo ha resuelto todavía. Sé el primero. Mientras tanto, ', haftaEniyi: 'los mejores de esta semana', donemEtiket: 'Periodo', sen: ' (tú)',
     bulmaca: (n) => `${n} sudokus`, kimseYok: 'Hoy nadie lo ha resuelto todavía. Sé el primero.', sonucYok: 'Aún no hay resultados.',
     oyuncu: (n) => `${n} jugadores`, girisYap: 'Entrar', kaydol: 'Registro', ucretsizKaydol: 'Regístrate gratis', profil: (r) => `Perfil: ${r}`,
   },
@@ -59,7 +59,8 @@ export const ES: Arayuz = {
     basladi: 'Descarga iniciada.', a4: 'Preparado para papel A4. Las soluciones están en la última página.',
   },
   reklam: { alan: 'Espacio publicitario', etiket: 'Publicidad' },
-  menu: { gunluk: 'Diario', kurallar: 'Reglas', ogren: 'Técnicas', yazdir: 'Imprimir', cocuk: 'Niños' },
+  tur: { etiket: 'Tipo de juego', cocuk: 'Niños', normal: 'Normal', kazik: 'Diabólico' },
+  menu: { oyna: 'Jugar', gunluk: 'Diario', kurallar: 'Reglas', ogren: 'Técnicas', yazdir: 'Imprimir', cocuk: 'Niños' },
   alt: {
     not: 'El sudoku es un pasatiempo de lógica: colocas los números del 1 al 9 en una cuadrícula de 9×9 sin repetirlos en ninguna fila, columna ni caja. En MaviSudoku cada sudoku tiene una única solución, todos son gratis y no hace falta registrarse.',
     oyna: 'Jugar', ogren: 'Aprender', yazdir: 'Imprimir', diller: 'Idiomas', gunluk: 'Sudoku diario', nasil: 'Cómo jugar al sudoku', kurallar: 'Reglas del sudoku',

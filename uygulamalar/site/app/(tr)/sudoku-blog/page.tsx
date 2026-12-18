@@ -30,22 +30,22 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ k
   const liste = YAZILAR.filter((y) => y !== one && (!secili || y.konu === secili));
   return (
     <main className="kap-genis" style={{ padding: '64px 28px 96px' }}>
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, flexWrap: 'wrap', marginBottom: 40 }}>
+      <header className="blog-bas">
         <div>
           <h1 className="dev" style={{ fontSize: 'clamp(44px, 6vw, 64px)' }}>Blog.</h1>
           <p className="orta-metin" style={{ marginTop: 10 }}>Sudoku üzerine yazılar, teknikler ve ipuçları.</p>
         </div>
-        <nav aria-label="Konular" className="seviye-sekme" style={{ margin: 0 }}>
+        <nav aria-label="Konular" className="seviye-sekme blog-konular">
           <Link href="/sudoku-blog" aria-current={!secili ? 'page' : undefined}>Tümü</Link>
           {KONULAR.map((k) => <Link key={k} href={`/sudoku-blog?konu=${encodeURIComponent(k)}`} aria-current={secili === k ? 'page' : undefined}>{k}</Link>)}
         </nav>
       </header>
 
       {!secili && (
-        <Link href={one.adres} className="blog-kart" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 40, marginBottom: 64 }}>
-          <span style={{ flex: '1 1 520px', minWidth: 0, display: 'block' }}><Kapak y={one} buyuk /></span>
-          <span style={{ flex: '1 1 340px', minWidth: 0, display: 'block' }}>
-            <span className="ust-baslik" style={{ fontSize: 14, display: 'block' }}>Öne çıkan · {one.dakika} dk okuma</span>
+        <Link href={one.adres} className="blog-kart blog-one">
+          <span className="blog-one-kapak"><Kapak y={one} buyuk /></span>
+          <span className="blog-one-metin">
+            <span className="bk-ust" style={{ display: 'block', marginBottom: 10 }}>Öne çıkan · {one.dakika} dk okuma</span>
             <span className="h2" style={{ display: 'block', fontSize: 'clamp(28px, 3.6vw, 40px)', lineHeight: 1.1 }}>{one.t.baslik}</span>
             <span className="orta-metin" style={{ display: 'block', marginTop: 14, fontSize: 18 }}>{one.t.ozet}</span>
           </span>
@@ -56,7 +56,7 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ k
         {liste.map((y) => (
           <Link key={y.t.slug} href={y.adres} className="blog-kart gorun">
             <Kapak y={y} />
-            <span className="kucuk" style={{ fontSize: 13 }}>{y.konu} · {y.dakika} dk</span>
+            <span className="bk-ust blog-konu">{y.konu} · {y.dakika} dk</span>
             <b>{y.t.baslik}</b>
           </Link>
         ))}

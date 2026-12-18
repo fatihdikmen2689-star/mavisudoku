@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { DURUM_CEREZ, googleSub, siteKoku } from '../../../../sunucu/google.ts';
+import { DURUM_CEREZ, googleKimlik, siteKoku } from '../../../../sunucu/google.ts';
 import { googleIleGir } from '../../../../sunucu/oyuncu.ts';
 
 export async function GET(istek: Request) {
@@ -10,10 +10,13 @@ export async function GET(istek: Request) {
   c.set(DURUM_CEREZ, '', { path: '/', maxAge: 0 });
   if (p.get('error')) { console.warn('[google] iptal', p.get('error')); redirect('/giris?google=iptal'); }
   if (!durum || durum !== p.get('state') || !p.get('code')) { console.warn('[google] durum', durum ? 'uyusmuyor' : 'cerez-yok', istek.headers.get('x-forwarded-host') ?? istek.headers.get('host')); redirect('/giris?google=genel'); }
-  let tamam = false;
+  let hedef = '/giris?google=genel';
   try {
-    await googleIleGir(await googleSub(p.get('code')!, siteKoku(istek)));
-    tamam = true;
+    const { sub, ad } = await googleKimlik(p.get('code')!, siteKoku(istek));
+    const o = await googleIleGir(sub, ad);
+    hedef = '/profil';
+    // Misafir rumuzdan gelen oyunlar profilde bir kez bildirilir
+    if (o.tasinan) hedef += '?' + new URLSearchParams({ tasindi: String(o.tasinan.oyun), puan: String(o.tasinan.puan), eski: o.tasinan.rumuz });
   } catch (e) { console.warn('[google] hata', e instanceof Error ? e.message : e); }
-  redirect(tamam ? '/profil' : '/giris?google=genel');
+  redirect(hedef);
 }

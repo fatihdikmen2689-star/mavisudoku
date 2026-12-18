@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { KazikOyun } from '../../../bilesenler/KazikOyun.tsx';
+import { OyunTuru } from '../../../bilesenler/OyunTuru.tsx';
+import { KayanSecici } from '../../../bilesenler/KayanSecici.tsx';
 import { Sss } from '../../../bilesenler/Bolumler.tsx';
 import { Reklam, ReklamBolumu } from '../../../bilesenler/Reklam.tsx';
 import { kazikBulmacasi, gununKazikTohumu } from '../../../sunucu/kazik.ts';
@@ -47,12 +49,17 @@ export default async function KazikSudoku({ searchParams }: { searchParams: Prom
             <p className="ana-alt">Killer sudoku: kafesteki rakamların toplamı köşede yazar, kafeste rakam tekrar etmez.</p>
           </div>
         </header>
-        <nav aria-label="Kazık sudoku seviyesi" className="seviye-sekme" style={{ alignItems: 'center' }}>
-          <Link href={adres('kolay', gunluk ? undefined : tohum)} aria-current={seviye === 'kolay' ? 'page' : undefined} rel="nofollow">Kolay</Link>
-          <Link href={adres('zor', gunluk ? undefined : tohum)} aria-current={seviye === 'zor' ? 'page' : undefined} rel="nofollow">Zor</Link>
-          <span className="kucuk" style={{ marginLeft: 8 }}>{gunluk ? 'Günün kazık sudokusu' : `Bulmaca #${tohum}`}</span>
-          {!gunluk && <Link href={adres(seviye)} style={{ background: 'none', color: 'var(--mavi)' }}>Günün bulmacası</Link>}
-        </nav>
+        <div className="secici-grup">
+          <OyunTuru aktif="kazik" />
+          <div className="kazik-seviye-satir">
+            <KayanSecici ad="kazik-seviye" etiket="Kazık sudoku seviyesi" sinif="segment segment-seviye segment-kisa">
+              <Link href={adres('kolay', gunluk ? undefined : tohum)} aria-current={seviye === 'kolay' ? 'page' : undefined} rel="nofollow">Kolay</Link>
+              <Link href={adres('zor', gunluk ? undefined : tohum)} aria-current={seviye === 'zor' ? 'page' : undefined} rel="nofollow">Zor</Link>
+            </KayanSecici>
+            <span className="kucuk">{gunluk ? 'Günün kazık sudokusu' : `Bulmaca #${tohum}`}</span>
+            {!gunluk && <Link href={adres(seviye)} className="kucuk">Günün bulmacası</Link>}
+          </div>
+        </div>
         <KazikOyun key={`${seviye}:${tohum}`} kafesler={b.kafesler} verilen={b.verilen} cozum={b.cozum} anahtar={`${seviye}:${tohum}`} baslik={gunluk ? 'Günün bulmacası' : `#${tohum}`} seviye={seviye} />
       </section>
       <div style={{ marginTop: 72 }}><ReklamBolumu /></div>

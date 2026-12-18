@@ -14,15 +14,26 @@ export default function Siralama() {
   return (
     <main className="kap" style={{ paddingBottom: 96 }}>
       <SayfaBasi yol={[['MaviSudoku', '/'], ['Sıralama', '/sudoku-siralamasi']]} baslik="Sıralama."
-        aciklama="Bugün: günün sudokusunu en yüksek puanla çözenler. Hafta ve tüm zamanlar: çözülen bütün bulmacaların toplam puanı." />
-      <div style={{ display: 'flex', gap: 40, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        <div className="kart" style={{ flex: '1 1 520px', minWidth: 0, padding: 24 }}><SiralamaTablosu sekmeli limit={50} /></div>
-        <aside style={{ flex: '0 1 300px', display: 'flex', flexDirection: 'column', gap: 18 }}>
-          <div className="makale" style={{ fontSize: 15 }}>
-            <h2 style={{ marginTop: 0, fontSize: 21 }}>Puan nasıl hesaplanır?</h2>
-            <p>Puan seviyeye ve süreye göre kazanılır. Hedef süreden hızlı bitirirsen artar; her hata ve ipucu biraz düşürür. Her bulmacada yalnızca ilk çözümün sayılır.</p>
-            <p><Link href="/puanlama">Puanlama nasıl çalışır?</Link> · <Link href="/gunluk-sudoku-oyna">Günün sudokusunu çöz</Link></p>
-          </div>
+        aciklama="Hafta ve tüm zamanlar: çözülen bütün bulmacaların toplam puanı. Bugün: günün sudokusunu en yüksek puanla çözenler." />
+      <div className="sira-izgara">
+        <div className="kart sira-ana"><SiralamaTablosu tur="hafta" sekmeli limit={50} /></div>
+        <aside className="sira-yan">
+          <section className="kart sira-puan">
+            <h2>Puan nasıl hesaplanır?</h2>
+            <ol>
+              <li><b>Seviye</b><span>Zor bulmaca daha çok puan getirir.</span></li>
+              <li><b>Süre</b><span>Hedef süreden hızlı bitirirsen puan artar.</span></li>
+              <li><b>Hata ve ipucu</b><span>Her biri puanı biraz düşürür.</span></li>
+              <li><b>İlk çözüm</b><span>Her bulmacada yalnızca ilk çözümün sayılır.</span></li>
+            </ol>
+            <Link href="/puanlama" className="bag" style={{ fontSize: 14 }}>Puanlama nasıl çalışır?</Link>
+          </section>
+          <section className="sira-gir">
+            <p className="bk-ust">Günün sudokusu</p>
+            <h2>Listeye gir.</h2>
+            <p>Günün sudokusunu çöz, puanın yazılsın.</p>
+            <Link href="/gunluk-sudoku-oyna" className="dugme dugme-beyaz dugme-kucuk">Günün sudokusu</Link>
+          </section>
           <Reklam yer="yan" bicim="kare" />
         </aside>
       </div>

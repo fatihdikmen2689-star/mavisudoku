@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AcikOdalar } from '../../../bilesenler/OdaGiris.tsx';
 import { OdaBaslat } from '../../../bilesenler/OdaBaslat.tsx';
+import { AcikMasalar } from '../../../bilesenler/AcikMasalar.tsx';
 import { SonMucadeleler } from '../../../bilesenler/SonMucadeleler.tsx';
 import { Sss } from '../../../bilesenler/Bolumler.tsx';
 import { ReklamBolumu } from '../../../bilesenler/Reklam.tsx';
@@ -9,13 +10,13 @@ import { ldMetni, yolVerisi } from '../../../lib/icerik/seo.ts';
 
 export const metadata: Metadata = {
   title: 'Arkadaşınla sudoku oyna: aynı bulmaca, aynı anda',
-  description: 'Arkadaşlarınla birlikte su doku oyna: oda kur, kaç kişilik olacağını seç, WhatsApp’tan paylaş. Aynı sudokuyu aynı anda çözün, ilk bitiren kazanır. Ücretsiz, üyelik gerekmez.',
+  description: 'Arkadaşlarınla birlikte su doku oyna: oda kur, kaç kişilik olacağını seç, WhatsApp ya da Instagram’dan paylaş. Aynı sudokuyu aynı anda çözün, ilk bitiren kazanır. Ücretsiz, üyelik gerekmez.',
   alternates: { canonical: '/arkadasinla-sudoku-oyna' },
 };
 
 const ADIMLAR = [
   ['Oda kur', 'Seviyeyi ve odanın kaç kişilik olacağını seç. 2’den 8 kişiye kadar.'],
-  ['Davet et', 'Kodu ya da bağlantıyı WhatsApp’tan gönder. Gelenler listede belirir.'],
+  ['Davet et', 'Bağlantıyı WhatsApp ya da Instagram’dan gönder. Gelen arkadaşın bağlantıya dokunur, odaya düşer.'],
   ['Yarış', 'Başlat’a basınca herkese aynı bulmaca açılır. İlerlemeyi canlı görürsün; ilk bitiren kazanır.'],
 ];
 
@@ -31,11 +32,11 @@ export default function Arkadas() {
     <main>
       <section className="vitrin" style={{ paddingBottom: 48 }}>
         <p className="ust-baslik yukari">Arkadaşınla sudoku oyna</p>
-        <h1 className="dev yukari g1">Aynı bulmaca. Aynı anda.</h1>
+        <h1 className="dev yukari g1">Aynı bulmaca. <span className="mavi-yazi">Aynı anda.</span></h1>
         <p className="alt-metin yukari g2">Bir oda kur, arkadaşlarını çağır. İlk bitiren kazanır.</p>
         <AcikOdalar />
       </section>
-      <div className="kap" style={{ paddingBottom: 24 }}><OdaBaslat /></div>
+      <div className="kap ob-alan" style={{ paddingBottom: 24 }}><OdaBaslat /><AcikMasalar /></div>
       <SonMucadeleler />
 
       <section className="bolum" aria-labelledby="nasil">
@@ -50,10 +51,13 @@ export default function Arkadas() {
       </section>
       <ReklamBolumu />
       <Sss sorular={SSS} />
-      <section className="bolum ortali" style={{ paddingTop: 0 }}>
-        <div className="kap">
-          <p className="orta-metin">Tek başına mı oynamak istersin?</p>
-          <div className="dugmeler" style={{ marginTop: 16 }}><Link href="/gunluk-sudoku-oyna" className="dugme dugme-gri">Günün sudokusu</Link><Link href="/sudoku-siralamasi" className="bag">Sıralama</Link></div>
+      <section className="kap ark-tek">
+        <div className="kart ark-tek-kart">
+          <div>
+            <h2>Tek başına mı oynamak istersin?</h2>
+            <p>Günün sudokusunu çöz ya da sıralamaya göz at.</p>
+          </div>
+          <div className="dugmeler"><Link href="/gunluk-sudoku-oyna" className="dugme">Günün sudokusu</Link><Link href="/sudoku-siralamasi" className="bag">Sıralama</Link></div>
         </div>
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni([yolVerisi([['MaviSudoku', '/'], ['Arkadaşınla oyna', '/arkadasinla-sudoku-oyna']]), { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: SSS.map((x) => ({ '@type': 'Question', name: x.s, acceptedAnswer: { '@type': 'Answer', text: x.c } })) }]) }} />

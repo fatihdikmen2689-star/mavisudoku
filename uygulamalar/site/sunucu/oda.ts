@@ -6,36 +6,62 @@ import { numaraliBulmaca } from './bulmaca.ts';
 import { rastgeleNo, seviyeMi } from '../lib/seviye.ts';
 import { puanHesapla } from '../lib/puan.ts';
 import { gunAnahtari } from '../lib/tarih.ts';
-import { filtrele } from './filtre.ts';
+import { aramizdaki } from './arkadas.ts';
+import { filtrele, kopyaMi } from './filtre.ts';
 import { SEVIYE } from '../lib/seviye.ts';
 
 const HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
 export const EN_FAZLA_UYE = 8;
+/** Rakip arayan boş masa bu kadar dakika sonra listeden kalkar ve kapanır */
+export const MASA_DK = 10;
 export const kodMu = (k: string) => /^[A-Z0-9]{5}$/.test(k);
 
-export async function odaKur(sahip: string, seviye: SeviyeId, kapasite: number): Promise<string> {
+/** Odayı kurar; kurucu (sahip) başlatma yetkisini taşır. katilan verilirse (rövanş) kurucu yerine o oturur,
+ *  kurucunun yeri ona ayrılır ve kurucu Rövanş'a basınca katılır. */
+export async function odaKur(sahip: string, seviye: SeviyeId, kapasite: number, katilan: string = sahip): Promise<string> {
   const kisi = Math.max(2, Math.min(EN_FAZLA_UYE, Math.floor(kapasite) || 2));
   const vt = await veritabani();
   const no = rastgeleNo(seviye, () => randomInt(1_000_000) / 1_000_000);
   for (let k = 0; k < 10; k++) {
     const kod = Array.from({ length: 5 }, () => HARF[randomInt(HARF.length)]).join('');
     const r = await vt.sorgu('INSERT INTO y_oda (kod, no, seviye, sahip, kapasite) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING kod', [kod, no, seviye, sahip, kisi]);
-    if (r.length) { await katil(kod, sahip); return kod; }
+    if (r.length) { await katil(kod, katilan); return kod; }
   }
   throw new Error('Oda kurulamadı');
 }
 
 export async function katil(kod: string, oyuncu: string): Promise<string | null> {
   const vt = await veritabani();
-  const [oda] = await vt.sorgu<{ baslangic: Date | null; kapasite: number }>('SELECT baslangic, kapasite FROM y_oda WHERE kod = $1', [kod]);
+  const [oda] = await vt.sorgu<{ baslangic: Date | null; kapasite: number; sahip: string; eslesme: boolean }>('SELECT baslangic, kapasite, sahip, eslesme FROM y_oda WHERE kod = $1', [kod]);
   if (!oda) return 'Oda bulunamadı.';
   const [uye] = await vt.sorgu('SELECT 1 FROM y_oda_uye WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu]);
   if (uye) return null;
-  if (oda.baslangic) return 'Bu odada oyun başladı.';
-  const [say] = await vt.sorgu<{ n: string }>('SELECT count(*) AS n FROM y_oda_uye WHERE kod = $1', [kod]);
-  if (Number(say.n) >= oda.kapasite) return `Oda dolu (${oda.kapasite} kişilik).`;
+  if (oda.baslangic) return oda.eslesme ? 'Bu masaya başkası oturdu.' : 'Bu odada oyun başladı.';
+  if (oda.eslesme && oyuncu !== oda.sahip) {
+    // Rakip arayan masa: ikinci kişi oturunca yarış hemen başlar. Başlangıcı yalnızca bir istek alabilir, iki kişi aynı anda oturamaz.
+    const r = await vt.sorgu(
+      `UPDATE y_oda SET baslangic = now() + interval '3 seconds'
+       WHERE kod = $1 AND baslangic IS NULL AND olusturma > now() - interval '${MASA_DK} minutes'
+         AND (SELECT count(*) FROM y_oda_uye WHERE kod = $1) = 1 RETURNING kod`, [kod]);
+    if (!r.length) return 'Bu masa artık açık değil.';
+    await vt.sorgu('INSERT INTO y_oda_uye (kod, oyuncu_id) VALUES ($1,$2) ON CONFLICT DO NOTHING', [kod, oyuncu]);
+    return null;
+  }
+  const [say] = await vt.sorgu<{ n: string; sahip_var: boolean }>('SELECT count(*) AS n, bool_or(oyuncu_id = $2) AS sahip_var FROM y_oda_uye WHERE kod = $1', [kod, oda.sahip]);
+  // Rövanş odasında kurucu henüz gelmediyse onun yeri boş tutulur
+  const sinir = oyuncu !== oda.sahip && !say.sahip_var ? oda.kapasite - 1 : oda.kapasite;
+  if (Number(say.n) >= sinir) return `Oda dolu (${oda.kapasite} kişilik).`;
   await vt.sorgu('INSERT INTO y_oda_uye (kod, oyuncu_id) VALUES ($1,$2) ON CONFLICT DO NOTHING', [kod, oyuncu]);
   return null;
+}
+
+/** Kurucu, odada ondan başka kimse yokken ve oyun başlamadan odayı (ya da rakip arayan masasını) kapatabilir. */
+export async function kapat(kod: string, oyuncu: string): Promise<string | null> {
+  const vt = await veritabani();
+  const r = await vt.sorgu(
+    `DELETE FROM y_oda o WHERE o.kod = $1 AND o.sahip = $2 AND o.baslangic IS NULL
+       AND NOT EXISTS (SELECT 1 FROM y_oda_uye u WHERE u.kod = $1 AND u.oyuncu_id <> $2) RETURNING kod`, [kod, oyuncu]);
+  return r.length ? null : 'Odada başkası var ya da oyun başladı, kapatılamaz.';
 }
 
 export async function baslat(kod: string, oyuncu: string): Promise<string | null> {
@@ -44,9 +70,16 @@ export async function baslat(kod: string, oyuncu: string): Promise<string | null
   return r.length ? null : 'Oyunu yalnızca odayı kuran başlatabilir.';
 }
 
-export async function ilerleme(kod: string, oyuncu: string, dolu: number, hata: number) {
+/** Tahta: hücre başına bir rakam (0 = boş). Bitiren oyuncular izlerken bunu görür; kısmi puan da bundan hesaplanır. */
+const tahtaMi = (t: unknown): t is string => typeof t === 'string' && /^[0-9]{16}$|^[0-9]{36}$|^[0-9]{81}$/.test(t);
+
+export async function ilerleme(kod: string, oyuncu: string, dolu: number, hata: number, ipucu = 0, tahta: unknown = null) {
   const vt = await veritabani();
-  await vt.sorgu('UPDATE y_oda_uye SET dolu = GREATEST(dolu, $3), hata = GREATEST(hata, $4), son_gorulme = now() WHERE kod = $1 AND oyuncu_id = $2 AND bitis IS NULL', [kod, oyuncu, Math.max(0, Math.min(81, dolu | 0)), Math.max(0, Math.min(99, hata | 0))]);
+  await vt.sorgu(
+    `UPDATE y_oda_uye SET dolu = GREATEST(dolu, $3), hata = GREATEST(hata, $4), ipucu = GREATEST(ipucu, $5), tahta = COALESCE($6, tahta), son_gorulme = now()
+     WHERE kod = $1 AND oyuncu_id = $2 AND bitis IS NULL AND ayrildi IS NULL
+       AND NOT EXISTS (SELECT 1 FROM y_oda WHERE kod = $1 AND kapanis IS NOT NULL)`,
+    [kod, oyuncu, Math.max(0, Math.min(81, dolu | 0)), Math.max(0, Math.min(99, hata | 0)), Math.max(0, Math.min(99, ipucu | 0)), tahtaMi(tahta) ? tahta : null]);
 }
 
 export async function bitir(kod: string, oyuncu: string, cevap: string, hata: number, ipucu: number): Promise<string | null> {
@@ -58,10 +91,42 @@ export async function bitir(kod: string, oyuncu: string, cevap: string, hata: nu
   const sure = Math.max(1, Math.round((Date.now() - new Date(oda.baslangic).getTime()) / 1000));
   const puan = puanHesapla(oda.seviye, sure, hata, ipucu);
   const n = b.bulmaca.split('').filter((c) => c === '0').length;
-  await vt.sorgu('UPDATE y_oda_uye SET bitis = now(), sure = $3, puan = $4, hata = $5, dolu = $6 WHERE kod = $1 AND oyuncu_id = $2 AND bitis IS NULL', [kod, oyuncu, sure, puan, hata, n]);
+  // Oyun kapandıysa ya da oyuncu bırakmışsa bitiş yazılmaz; puan yalnızca bitiş gerçekten yazıldıysa eklenir
+  const r = await vt.sorgu(
+    `UPDATE y_oda_uye SET bitis = now(), sure = $3, puan = $4, hata = $5, dolu = $6, ipucu = $7, tahta = $8
+     WHERE kod = $1 AND oyuncu_id = $2 AND bitis IS NULL AND ayrildi IS NULL
+       AND NOT EXISTS (SELECT 1 FROM y_oda WHERE kod = $1 AND kapanis IS NOT NULL) RETURNING kod`,
+    [kod, oyuncu, sure, puan, hata, n, ipucu, cevap]);
+  if (!r.length) return 'Bu oyun senin için kapandı.';
   await vt.sorgu('INSERT INTO y_sonuc (oyuncu_id, kimlik, seviye, gunluk, gun, sure, hata, ipucu, puan) VALUES ($1,$2,$3,false,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING',
     [oyuncu, `no:${oda.no}`, oda.seviye, gunAnahtari(), sure, hata, ipucu, puan]);
   return null;
+}
+
+/** "Rakip bitirdi, devam etmek ister misin?" sorusuna "Bitir" denince: oyuncu oyundan çıkar, o ana kadar doğru
+ *  doldurduğu hücre oranında puan alır ve bu puan genel puanına eklenir (y_sonuc'ta yarim = true, çözülen sayılmaz).
+ *  Yalnızca odada en az bir kişi bitirmişken yapılabilir. Puan sunucuda, kayıtlı tahtadan hesaplanır. */
+export async function teslim(kod: string, oyuncu: string, tahta: unknown, hata: number, ipucu: number): Promise<{ puan?: number; hata?: string }> {
+  const vt = await veritabani();
+  const [oda] = await vt.sorgu<{ no: number; seviye: SeviyeId; baslangic: Date | null; kapanis: Date | null }>('SELECT no, seviye, baslangic, kapanis FROM y_oda WHERE kod = $1', [kod]);
+  if (!oda?.baslangic) return { hata: 'Oyun başlamadı.' };
+  if (oda.kapanis) return { hata: 'Oyun kapandı.' };
+  const [biten] = await vt.sorgu('SELECT 1 FROM y_oda_uye WHERE kod = $1 AND oyuncu_id <> $2 AND bitis IS NOT NULL LIMIT 1', [kod, oyuncu]);
+  if (!biten) return { hata: 'Henüz kimse bitirmedi.' };
+  await ilerleme(kod, oyuncu, 0, hata, ipucu, tahta);
+  const [ben] = await vt.sorgu<{ tahta: string | null; hata: number; ipucu: number }>('SELECT tahta, hata, ipucu FROM y_oda_uye WHERE kod = $1 AND oyuncu_id = $2 AND bitis IS NULL AND ayrildi IS NULL', [kod, oyuncu]);
+  if (!ben) return { hata: 'Bu oyun senin için kapandı.' };
+  const b = numaraliBulmaca(oda.no);
+  if (!b) return { hata: 'Bulmaca bulunamadı.' };
+  let bos = 0, dogru = 0;
+  for (let i = 0; i < b.bulmaca.length; i++) if (b.bulmaca[i] === '0') { bos++; if (ben.tahta?.[i] === b.cozum[i]) dogru++; }
+  const sure = Math.max(1, Math.round((Date.now() - new Date(oda.baslangic).getTime()) / 1000));
+  const puan = bos ? Math.round(puanHesapla(oda.seviye, sure, ben.hata, ben.ipucu) * dogru / bos) : 0;
+  const r = await vt.sorgu('UPDATE y_oda_uye SET ayrildi = now(), puan = $3, dolu = $4 WHERE kod = $1 AND oyuncu_id = $2 AND bitis IS NULL AND ayrildi IS NULL RETURNING kod', [kod, oyuncu, puan, dogru]);
+  if (!r.length) return { hata: 'Bu oyun senin için kapandı.' };
+  if (puan > 0) await vt.sorgu('INSERT INTO y_sonuc (oyuncu_id, kimlik, seviye, gunluk, gun, sure, hata, ipucu, puan, yarim) VALUES ($1,$2,$3,false,$4,$5,$6,$7,$8,true) ON CONFLICT DO NOTHING',
+    [oyuncu, `oda:${kod}`, oda.seviye, gunAnahtari(), sure, ben.hata, ben.ipucu, puan]);
+  return { puan };
 }
 
 /** Oyun sırasında "Oyundan çık": oyuncu tabloda kalır, en sona "çıktı" olarak yazılır. Başlamadan çıkan odadan silinir. */
@@ -73,16 +138,19 @@ export async function cik(kod: string, oyuncu: string): Promise<void> {
   else if (oda.sahip !== oyuncu) await vt.sorgu('DELETE FROM y_oda_uye WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu]);
 }
 
-/** Rövanş: aynı seviye ve kişi sayısıyla yeni oda. İlk isteyen kurar, diğerleri aynı odaya katılır. */
+/** Rövanş: aynı seviye ve kişi sayısıyla yeni oda; diğerleri aynı odaya katılır. Kurucu, Rövanş'a ilk basan değil
+ *  önceki odanın kurucusudur. Önceki kurucu oyundan çıktıysa ya da 2 dakikadır görünmüyorsa ilk basan kurucu olur. */
 export async function rovans(kod: string, oyuncu: string): Promise<{ kod?: string; hata?: string }> {
   const vt = await veritabani();
-  const [oda] = await vt.sorgu<{ seviye: string; kapasite: number; sonraki: string | null }>('SELECT seviye, kapasite, sonraki FROM y_oda WHERE kod = $1', [kod]);
+  const [oda] = await vt.sorgu<{ seviye: string; kapasite: number; sonraki: string | null; sahip: string }>('SELECT seviye, kapasite, sonraki, sahip FROM y_oda WHERE kod = $1', [kod]);
   if (!oda || !seviyeMi(oda.seviye)) return { hata: 'Oda bulunamadı.' };
   const [uye] = await vt.sorgu('SELECT 1 FROM y_oda_uye WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu]);
   if (!uye) return { hata: 'Bu odada değilsin.' };
   const katilVar = async (yeni: string) => { const h = await katil(yeni, oyuncu); return h ? { hata: h } : { kod: yeni }; };
   if (oda.sonraki) return katilVar(oda.sonraki);
-  const yeni = await odaKur(oyuncu, oda.seviye, oda.kapasite);
+  const [kurucuBurada] = oda.sahip === oyuncu ? [] : await vt.sorgu(
+    "SELECT 1 FROM y_oda_uye WHERE kod = $1 AND oyuncu_id = $2 AND ayrildi IS NULL AND son_gorulme > now() - interval '2 minutes'", [kod, oda.sahip]);
+  const yeni = await odaKur(kurucuBurada ? oda.sahip : oyuncu, oda.seviye, oda.kapasite, oyuncu);
   const r = await vt.sorgu('UPDATE y_oda SET sonraki = $2 WHERE kod = $1 AND sonraki IS NULL RETURNING kod', [kod, yeni]);
   if (r.length) return { kod: yeni };
   // Aynı anda başkası da kurdu: kendi odamızı silip onunkine katılırız
@@ -98,7 +166,7 @@ export async function rakipBul(oyuncu: string, seviye: SeviyeId): Promise<string
   const adaylar = await vt.sorgu<{ kod: string }>(
     `SELECT o.kod FROM y_oda o JOIN y_oda_uye u ON u.kod = o.kod
      WHERE o.eslesme AND o.baslangic IS NULL AND o.seviye = $1 AND o.sahip <> $2
-       AND o.olusturma > now() - interval '10 minutes'
+       AND o.olusturma > now() - interval '${MASA_DK} minutes'
      GROUP BY o.kod HAVING count(*) = 1 AND max(u.son_gorulme) > now() - interval '10 seconds'
      ORDER BY min(o.olusturma) LIMIT 3`, [seviye, oyuncu]);
   for (const a of adaylar) {
@@ -111,6 +179,25 @@ export async function rakipBul(oyuncu: string, seviye: SeviyeId): Promise<string
   const kod = await odaKur(oyuncu, seviye, 2);
   await vt.sorgu('UPDATE y_oda SET eslesme = true WHERE kod = $1', [kod]);
   return kod;
+}
+
+export interface Masa { kod: string; seviye: SeviyeId; rumuz: string; beklemeSn: number; benim: boolean }
+
+/** Rakip arayan masalar (en yeni üstte): oyun başlamamış, kurucusundan başka kimse yok, kurucusu son 30 sn içinde sayfada
+ *  görülmüş ve masa MASA_DK dakikadan eski değil. Rakip Bul'a basan herkesin masası burada görünür, başkası gelip oturabilir.
+ *  gizle: bu oyuncuların masaları listelenmez (engellenenler için). */
+export async function acikMasalar(oyuncu: string | null, adet = 8, gizle: string[] = []): Promise<Masa[]> {
+  const vt = await veritabani();
+  const r = await vt.sorgu<{ kod: string; seviye: string; rumuz: string; sahip: string; bekleme: string }>(
+    `SELECT o.kod, o.seviye, y.rumuz, o.sahip, EXTRACT(EPOCH FROM (now() - o.olusturma)) AS bekleme
+     FROM y_oda o JOIN y_oda_uye u ON u.kod = o.kod JOIN y_oyuncu y ON y.id = o.sahip
+     WHERE o.eslesme AND o.baslangic IS NULL AND o.olusturma > now() - interval '${MASA_DK} minutes'
+       AND NOT EXISTS (SELECT 1 FROM y_engel e WHERE (e.engelleyen = o.sahip AND e.engellenen = $2) OR (e.engelleyen = $2 AND e.engellenen = o.sahip))
+     GROUP BY o.kod, o.seviye, y.rumuz, o.sahip, o.olusturma
+     HAVING count(*) = 1 AND max(u.son_gorulme) > now() - interval '30 seconds'
+     ORDER BY o.olusturma DESC LIMIT $1`, [adet + gizle.length, oyuncu ?? '']);
+  return r.filter((m) => seviyeMi(m.seviye) && !gizle.includes(m.sahip)).slice(0, adet)
+    .map((m) => ({ kod: m.kod, seviye: m.seviye as SeviyeId, rumuz: m.rumuz, beklemeSn: Math.floor(Number(m.bekleme)), benim: m.sahip === oyuncu }));
 }
 
 export const TEPKILER = ['👋', '🔥', '😅', '💪', '😎', '🍀'] as const;
@@ -156,6 +243,14 @@ export async function mesajGonder(kod: string, oyuncu: string, ham: string): Pro
   const f = filtrele(metin);
   if (f === 'iletisim') return 'Güvenliğin için bağlantı, telefon numarası ya da e-posta paylaşılamaz.';
   if (f !== 'temiz') return 'Bu mesaj gönderilemedi. Lütfen nazik ol.';
+  // Bitiren (ya da bırakan) oyuncu, başkaları hâlâ çözerken sayı ya da yer tarif edemez; hazır mesajlar serbest
+  if (!(HAZIR_MESAJLAR as readonly string[]).includes(metin) && kopyaMi(metin)) {
+    const [izleyen] = await vt.sorgu(
+      `SELECT 1 FROM y_oda o JOIN y_oda_uye u ON u.kod = o.kod AND u.oyuncu_id = $2
+       WHERE o.kod = $1 AND o.baslangic IS NOT NULL AND o.kapanis IS NULL AND (u.bitis IS NOT NULL OR u.ayrildi IS NOT NULL)
+         AND EXISTS (SELECT 1 FROM y_oda_uye x WHERE x.kod = $1 AND x.bitis IS NULL AND x.ayrildi IS NULL)`, [kod, oyuncu]);
+    if (izleyen) return 'Oyun sürerken sayı ya da yer tarif edemezsin. Bitince yazabilirsin.';
+  }
   const [say] = await vt.sorgu<{ son: string; dakika: string }>(
     `SELECT count(*) FILTER (WHERE zaman > now() - interval '2 seconds') AS son, count(*) FILTER (WHERE zaman > now() - interval '1 minute') AS dakika
      FROM y_oda_mesaj WHERE kod = $1 AND oyuncu_id = $2`, [kod, oyuncu]);
@@ -169,52 +264,131 @@ export interface OdaDurumu {
   baslangic: string | null; simdi: string; bosHucre: number;
   /** Oyun başladı ve herkes ya bitirdi ya oyundan çıktı */
   herkesBitti: boolean;
+  /** Son oyuncu da bitirdi ya da ayrıldı: oyun kapandı, sıralama kesinleşti, artık bitiş yazılmaz */
+  kapandi: boolean;
+  /** Ben bitirdim (ya da bıraktım) ve hâlâ çözen var: diğerlerinin tahtasını izleyebilirim, sohbette kopya süzgeci var */
+  izleyici: boolean;
+  /** İki kişilik odada oyun bitince: bu iki kişinin bütün oda karşılaşmalarındaki galibiyet sayıları (profil ile aynı hesap) */
+  aramizda: { ben: number; rakip: number; rakipRumuz: string } | null;
   /** Sohbet: serbest yazı ya da yalnızca hazır mesajlar; son 50 mesaj */
   sohbet: 'serbest' | 'hazir';
   mesajlar: { id: number; rumuz: string; metin: string; ben: boolean }[];
   /** Rastgele rakip eşleşmesi için açılmış oda */
   eslesme: boolean;
+  /** Rakip arayan masa için kapanmasına kalan saniye (oyun başlamadıysa); 0 ise masa kapandı */
+  masaKalanSn: number | null;
   /** Rövanş odası kurulduysa kodu ve kuranın rumuzu */
   sonraki: { kod: string; kuran: string } | null;
-  uyeler: { rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean; tepki: string | null }[];
+  uyeler: {
+    rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; ben: boolean; sahip: boolean; cevrimici: boolean; ayrildi: boolean; tepki: string | null;
+    /** "Rakip bitirdi" sorusunda Bitir'e bastı: puan o ana kadarki kısmi puandır */
+    yarim: boolean;
+    /** Bağlantısı koptu, 2 dakika dolmadı: dönmesi için kalan saniye ("Rakip bekleniyor") */
+    bekleniyorSn: number | null;
+    /** Yalnızca izleyiciye ve yalnızca hâlâ çözen oyuncular için: güncel tahtası */
+    tahta: string | null;
+  }[];
 }
 
 export async function odaDurumu(kod: string, oyuncu: string | null): Promise<OdaDurumu | null> {
   const vt = await veritabani();
-  const [oda] = await vt.sorgu<{ no: number; seviye: string; sahip: string; baslangic: Date | null; kapasite: number; sonraki: string | null; sonraki_kuran: string | null; eslesme: boolean }>(
-    `SELECT o.no, o.seviye, o.sahip, o.baslangic, o.kapasite, o.sonraki, o.eslesme,
+  const [oda] = await vt.sorgu<{ no: number; seviye: string; sahip: string; baslangic: Date | null; kapanis: Date | null; kapasite: number; sonraki: string | null; sonraki_kuran: string | null; eslesme: boolean; yas: string }>(
+    `SELECT o.no, o.seviye, o.sahip, o.baslangic, o.kapanis, o.kapasite, o.sonraki, o.eslesme, EXTRACT(EPOCH FROM (now() - o.olusturma)) AS yas,
        (SELECT y.rumuz FROM y_oda s JOIN y_oyuncu y ON y.id = s.sahip WHERE s.kod = o.sonraki) AS sonraki_kuran
      FROM y_oda o WHERE o.kod = $1`, [kod]);
   if (!oda || !seviyeMi(oda.seviye)) return null;
   if (oyuncu) await vt.sorgu('UPDATE y_oda_uye SET son_gorulme = now() WHERE kod = $1 AND oyuncu_id = $2', [kod, oyuncu]);
-  // Oyun başlamadan kurucu 20 sn'dir görünmüyorsa başlatma yetkisi odadaki en eski çevrimiçi oyuncuya geçer
+  // Başlatma yetkisi her zaman odayı kurandadır; kurucu bir süre görünmese de (ör. daveti paylaşırken) başkasına geçmez.
+  // Tek istisna rövanş odası: önceki kurucu 2 dakika içinde Rövanş'a basıp masaya hiç oturmadıysa yetki ilk oturana geçer.
   if (!oda.baslangic) {
     const yeni = await vt.sorgu<{ oyuncu_id: string }>(
-      `UPDATE y_oda SET sahip = (SELECT u.oyuncu_id FROM y_oda_uye u WHERE u.kod = $1 AND u.oyuncu_id <> $2 AND u.son_gorulme > now() - interval '15 seconds' ORDER BY u.katilma LIMIT 1)
-       WHERE kod = $1 AND sahip = $2 AND baslangic IS NULL
-         AND NOT EXISTS (SELECT 1 FROM y_oda_uye k WHERE k.kod = $1 AND k.oyuncu_id = $2 AND k.son_gorulme > now() - interval '20 seconds')
-         AND EXISTS (SELECT 1 FROM y_oda_uye u WHERE u.kod = $1 AND u.oyuncu_id <> $2 AND u.son_gorulme > now() - interval '15 seconds')
+      `UPDATE y_oda SET sahip = (SELECT u.oyuncu_id FROM y_oda_uye u WHERE u.kod = $1 ORDER BY u.katilma LIMIT 1)
+       WHERE kod = $1 AND sahip = $2 AND baslangic IS NULL AND olusturma < now() - interval '2 minutes'
+         AND NOT EXISTS (SELECT 1 FROM y_oda_uye k WHERE k.kod = $1 AND k.oyuncu_id = $2)
+         AND EXISTS (SELECT 1 FROM y_oda_uye u WHERE u.kod = $1)
        RETURNING sahip AS oyuncu_id`, [kod, oda.sahip]);
     if (yeni.length) oda.sahip = yeni[0].oyuncu_id;
   }
-  const uyeler = await vt.sorgu<{ oyuncu_id: string; rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; bitis: Date | null; ayrildi: Date | null; canli: boolean; kopuk: boolean; tepki: string | null }>(
-    `SELECT u.oyuncu_id, o.rumuz, u.dolu, u.hata, u.sure, u.puan, u.bitis, u.ayrildi, CASE WHEN u.tepki_zaman > now() - interval '4 seconds' THEN u.tepki END AS tepki, (u.son_gorulme > now() - interval '15 seconds') AS canli, (u.son_gorulme < now() - interval '2 minutes') AS kopuk
-     FROM y_oda_uye u JOIN y_oyuncu o ON o.id = u.oyuncu_id WHERE u.kod = $1 ORDER BY u.bitis ASC NULLS LAST, (u.ayrildi IS NOT NULL), u.dolu DESC, o.rumuz`, [kod]);
+  const uyeleriOku = () => vt.sorgu<{ oyuncu_id: string; rumuz: string; dolu: number; hata: number; sure: number | null; puan: number | null; bitis: Date | null; ayrildi: Date | null; canli: boolean; kopuk: boolean; gecen: string; tepki: string | null; tahta: string | null; beni_engelledi: boolean }>(
+    `SELECT u.oyuncu_id, o.rumuz, u.dolu, u.hata, u.sure, u.puan, u.bitis, u.ayrildi, u.tahta, CASE WHEN u.tepki_zaman > now() - interval '4 seconds' THEN u.tepki END AS tepki, (u.son_gorulme > now() - interval '15 seconds') AS canli, (u.son_gorulme < now() - interval '2 minutes') AS kopuk,
+       EXTRACT(EPOCH FROM (now() - u.son_gorulme)) AS gecen,
+       EXISTS (SELECT 1 FROM y_engel e WHERE e.engelleyen = u.oyuncu_id AND e.engellenen = $3) AS beni_engelledi
+     FROM y_oda_uye u JOIN y_oyuncu o ON o.id = u.oyuncu_id WHERE u.kod = $1
+     ORDER BY u.bitis ASC NULLS LAST,
+       -- Oyunu yarıda bırakanlar (Oyundan çık'a basan ya da 2 dakikadır bağlantısı olmayan) en sonda; önce çıkan daha aşağıda
+       COALESCE(u.ayrildi, CASE WHEN $2::timestamptz IS NOT NULL AND u.son_gorulme < now() - interval '2 minutes' THEN u.son_gorulme END) DESC NULLS FIRST,
+       u.dolu DESC, o.rumuz`, [kod, oda.baslangic, oyuncu ?? '']);
+  let uyeler = await uyeleriOku();
+  // Son oyuncu da bitirdi ya da ayrıldı: oyun kapanır, sıralama kesinleşir. 2 dakikadır dönmeyenler "yarıda bıraktı" olarak
+  // yazılır (ayrildi = son görüldüğü an), böylece sonradan dönseler de sıralama değişmez. Koşullu güncellemeler aynı anda gelen
+  // isteklerde oyunu yalnızca bir kez kapatır; hâlâ çözen biri varsa hiçbir şey değişmez.
+  let kapanis = oda.kapanis;
+  if (oda.baslangic && !kapanis && uyeler.length > 0 && uyeler.every((u) => u.bitis || u.ayrildi || u.kopuk)) {
+    await vt.sorgu(
+      `UPDATE y_oda_uye SET ayrildi = son_gorulme WHERE kod = $1 AND bitis IS NULL AND ayrildi IS NULL AND son_gorulme < now() - interval '2 minutes'
+         AND NOT EXISTS (SELECT 1 FROM y_oda_uye x WHERE x.kod = $1 AND x.bitis IS NULL AND x.ayrildi IS NULL AND x.son_gorulme >= now() - interval '2 minutes')`, [kod]);
+    const k = await vt.sorgu<{ kapanis: Date }>(
+      `UPDATE y_oda SET kapanis = now() WHERE kod = $1 AND baslangic IS NOT NULL AND kapanis IS NULL
+         AND NOT EXISTS (SELECT 1 FROM y_oda_uye x WHERE x.kod = $1 AND x.bitis IS NULL AND x.ayrildi IS NULL) RETURNING kapanis`, [kod]);
+    if (k.length) kapanis = k[0].kapanis;
+    else [{ kapanis }] = await vt.sorgu<{ kapanis: Date | null }>('SELECT kapanis FROM y_oda WHERE kod = $1', [kod]);
+    uyeler = await uyeleriOku();
+  }
+  const benUye = uyeler.find((u) => u.oyuncu_id === oyuncu);
+  const cozenVar = uyeler.some((u) => !u.bitis && !u.ayrildi && !u.kopuk);
+  const izleyici = !!oda.baslangic && !kapanis && !!benUye && !!(benUye.bitis || benUye.ayrildi) && cozenVar;
+  // Engellediğim kişilerin mesajları bana gösterilmez
   const mesajlar = await vt.sorgu<{ id: number; rumuz: string; metin: string; oyuncu_id: string }>(
     `SELECT * FROM (SELECT m.id, y.rumuz, m.metin, m.oyuncu_id FROM y_oda_mesaj m JOIN y_oyuncu y ON y.id = m.oyuncu_id
-     WHERE m.kod = $1 ORDER BY m.id DESC LIMIT 50) x ORDER BY id`, [kod]);
+     WHERE m.kod = $1 AND NOT EXISTS (SELECT 1 FROM y_engel e WHERE e.engelleyen = $2 AND e.engellenen = m.oyuncu_id)
+     ORDER BY m.id DESC LIMIT 50) x ORDER BY id`, [kod, oyuncu ?? '']);
+  const herkesBitti = !!kapanis || (!!oda.baslangic && uyeler.length > 0 && uyeler.every((u) => u.bitis || u.ayrildi || u.kopuk));
+  let aramizda: OdaDurumu['aramizda'] = null;
+  const rakip = uyeler.find((u) => u.oyuncu_id !== oyuncu);
+  if (herkesBitti && benUye && rakip && uyeler.length === 2) {
+    const s = await aramizdaki(benUye.oyuncu_id, rakip.oyuncu_id).catch((e: unknown) => { console.error('[aramizda]', e); return null; });
+    if (s) aramizda = { ben: s.sen, rakip: s.o, rakipRumuz: rakip.rumuz };
+  }
   const b = numaraliBulmaca(oda.no);
   return {
+    aramizda,
     sohbet: sohbetModu(oda),
     mesajlar: mesajlar.map((m) => ({ id: m.id, rumuz: m.rumuz, metin: m.metin, ben: m.oyuncu_id === oyuncu })),
     kod, seviye: oda.seviye, no: oda.no, kapasite: oda.kapasite, sahipBen: oda.sahip === oyuncu, uyeyim: uyeler.some((u) => u.oyuncu_id === oyuncu),
     baslangic: oda.baslangic ? new Date(oda.baslangic).toISOString() : null, simdi: new Date().toISOString(),
     bosHucre: b ? [...b.bulmaca].filter((c) => c === '0').length : 81,
     eslesme: oda.eslesme,
+    masaKalanSn: oda.eslesme && !oda.baslangic ? Math.max(0, Math.floor(MASA_DK * 60 - Number(oda.yas))) : null,
     sonraki: oda.sonraki && oda.sonraki_kuran ? { kod: oda.sonraki, kuran: oda.sonraki_kuran } : null,
-    herkesBitti: !!oda.baslangic && uyeler.length > 0 && uyeler.every((u) => u.bitis || u.ayrildi || u.kopuk),
-    uyeler: uyeler.map((u) => ({ rumuz: u.rumuz, dolu: u.dolu, hata: u.hata, sure: u.sure, puan: u.puan, ben: u.oyuncu_id === oyuncu, sahip: u.oyuncu_id === oda.sahip, cevrimici: u.canli, ayrildi: !u.bitis && !!u.ayrildi, tepki: u.tepki })),
+    herkesBitti,
+    kapandi: !!kapanis,
+    izleyici,
+    uyeler: uyeler.map((u) => {
+      const cozuyor = !u.bitis && !u.ayrildi;
+      return {
+        rumuz: u.rumuz, dolu: u.dolu, hata: u.hata, sure: u.sure, puan: u.puan, ben: u.oyuncu_id === oyuncu, sahip: u.oyuncu_id === oda.sahip, cevrimici: u.canli, ayrildi: !u.bitis && !!u.ayrildi, tepki: u.tepki,
+        yarim: !u.bitis && !!u.ayrildi && u.puan != null,
+        bekleniyorSn: oda.baslangic && !kapanis && cozuyor && !u.canli && !u.kopuk ? Math.max(0, Math.ceil(120 - Number(u.gecen))) : null,
+        // İzlenen tahtayı yalnızca bitirmiş oyuncu görür; beni engelleyen oyuncunun tahtası gösterilmez
+        tahta: izleyici && cozuyor && u.oyuncu_id !== oyuncu && !u.beni_engelledi ? u.tahta : null,
+      };
+    }),
   };
+}
+
+/** Oyuncunun sürmekte olan oda maçı: oyun başlamış, oyuncu bitirmemiş, "Oyundan çık"a basmamış ve son 2 dakika içinde
+ *  odada görülmüş. 2 dakikayı geçen oyuncu odaDurumu'nda oyunu yarıda bırakmış sayılır, o yüzden şerit de o an kaybolur.
+ *  kalanSn: bu süreye kalan saniye. Son görülmeyi güncellemez (başka sayfada gezinmek odada olmak sayılmaz). */
+export async function aktifKarsilasma(oyuncu: string): Promise<{ kod: string; seviye: SeviyeId; kalanSn: number } | null> {
+  const vt = await veritabani();
+  const [r] = await vt.sorgu<{ kod: string; seviye: string; kalan: string }>(
+    `SELECT u.kod, o.seviye, EXTRACT(EPOCH FROM (u.son_gorulme + interval '2 minutes' - now())) AS kalan
+     FROM y_oda_uye u JOIN y_oda o ON o.kod = u.kod
+     WHERE u.oyuncu_id = $1 AND o.baslangic IS NOT NULL AND o.baslangic > now() - interval '3 hours'
+       AND u.bitis IS NULL AND u.ayrildi IS NULL AND u.son_gorulme > now() - interval '2 minutes'
+     ORDER BY o.baslangic DESC LIMIT 1`, [oyuncu]);
+  if (!r || !seviyeMi(r.seviye)) return null;
+  return { kod: r.kod, seviye: r.seviye, kalanSn: Math.max(0, Math.floor(Number(r.kalan))) };
 }
 
 export interface Mucadele {
