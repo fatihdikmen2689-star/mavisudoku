@@ -2502,3 +2502,16 @@ body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
 @media (min-width: 901px) {
   .oyun-tahta:has(.tahta[data-n='4']) { max-width: min(520px, max(440px, calc(100dvh - 248px))); }
 }
+
+/* "Meyveli oyna" düğmesi meyveleriyle birlikte biraz daha büyük (Fatih, 18 Aralık 2026) */
+.yan-kubi .kubi-ekler { margin-top: 10px; }
+.yan-kubi .kubi-ekler .mod-dugme { height: 44px; gap: 7px; padding: 0 14px 0 9px; font-size: 14px; }
+.yan-kubi .kubi-ekler .mod-dugme .mod-yazi { max-width: 96px; }
+.yan-kubi .kubi-ekler .mod-demet .mod-meyve { width: 26px; height: 26px; }
+.yan-kubi .kubi-ekler .mod-demet .mod-meyve + .mod-meyve { margin-left: -10px; }
+.yan-kubi .kubi-ekler .mod-dugme .mod-rakam { font-size: 15px; }
+.mod-tek { height: 46px; border-radius: 23px; gap: 5px; padding: 0 11px 0 8px; }
+.mod-tek .mod-yazi { max-width: 50px; font-size: 12px; }
+.mod-tek .mod-rakam { font-size: 14px; }
+.mod-tek .mod-demet .mod-meyve { width: 22px; height: 22px; }
+.mod-tek .mod-demet .mod-meyve + .mod-meyve { margin-left: -9px; }
