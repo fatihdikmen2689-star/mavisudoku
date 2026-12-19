@@ -12,6 +12,9 @@ import { Ogren, Yazi, Cocuk, yaziMetaVerisi } from '../../_sayfalar/Ogren.tsx';
 import { Yazdir } from '../../_sayfalar/Yazdir.tsx';
 import { Yasal } from '../../_sayfalar/Yasal.tsx';
 import type { Icerik } from '../../../../lib/dil/icerik.ts';
+import { SiteneEkle } from '../../../../bilesenler/SiteneEkle.tsx';
+import { ekleMetni } from '../../../../lib/dil/ekle.ts';
+import type { YabanciDil } from '../../../../lib/dil/ayar.ts';
 
 /** Yabancı dillerin bütün sayfaları: /es, /es/sudoku-facil, /es/tecnicas-sudoku/x-wing … */
 export const revalidate = 300;
@@ -32,12 +35,13 @@ async function coz(params: Parametre['params']) {
   return { dil, c, s };
 }
 
-function meta(c: Icerik, s: Sayfa): { title: string | { absolute: string }; description: string } {
+function meta(dil: YabanciDil, c: Icerik, s: Sayfa): { title: string | { absolute: string }; description: string } {
   switch (s.tur) {
     case 'ana': return { title: { absolute: c.ana.baslik }, description: c.ana.aciklama };
     case 'seviye': return { title: c.seviye[s.seviye].baslik, description: c.seviye[s.seviye].aciklama };
     case 'yazi': return yaziMetaVerisi(c, s.id) as { title: string; description: string };
     case 'bulmaca': return { title: c.bulmaca.baslik(s.no), description: c.bulmaca.aciklama };
+    case 'ekle': return { title: ekleMetni(dil).baslik, description: ekleMetni(dil).aciklama };
     default: return { title: c[s.tur].baslik, description: c[s.tur].aciklama };
   }
 }
@@ -46,7 +50,7 @@ export async function generateMetadata({ params }: Parametre): Promise<Metadata>
   const r = await coz(params);
   if (!r) return {};
   const { dil, c, s } = r;
-  const m = meta(c, s);
+  const m = meta(dil, c, s);
   const baslik = typeof m.title === 'string' ? m.title : m.title.absolute;
   if (s.tur === 'bulmaca') {
     return { ...m, robots: { index: false, follow: true }, alternates: { canonical: yol(dil, { tur: 'seviye', seviye: noSeviyesi(s.no) }) } };
@@ -74,6 +78,7 @@ export default async function DilSayfasi({ params }: Parametre) {
     case 'yazdir': return <Yazdir {...p} />;
     case 'cocuk': return <Cocuk {...p} />;
     case 'gizlilik': case 'cerezler': return <Yasal {...p} tur={s.tur} />;
+    case 'ekle': return <SiteneEkle dil={dil} />;
     case 'bulmaca': {
       const sayfa = <Bulmaca {...p} no={s.no} />;
       if (!sayfa) notFound();

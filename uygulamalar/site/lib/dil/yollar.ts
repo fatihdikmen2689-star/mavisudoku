@@ -18,12 +18,14 @@ export type Sayfa =
   | { tur: 'cocuk' }
   | { tur: 'gizlilik' }
   | { tur: 'cerezler' }
+  /** Sitene ekle: günün sudokusu kutusunun kodu */
+  | { tur: 'ekle' }
   /** Numaralı bulmaca (paylaşılabilir, dizine eklenmez) */
   | { tur: 'bulmaca'; no: number };
 
 interface YolTablosu {
   seviye: Record<SeviyeId, string>;
-  gunluk: string; kurallar: string; ogren: string; yazdir: string; cocuk: string; gizlilik: string; cerezler: string; bulmaca: string;
+  gunluk: string; kurallar: string; ogren: string; yazdir: string; cocuk: string; gizlilik: string; cerezler: string; bulmaca: string; ekle: string;
   /** Yazı kimliği → dil içindeki adres (ogren altında ya da kendi başına) */
   yazi: Record<string, string>;
 }
@@ -32,7 +34,7 @@ const TABLO: Record<YabanciDil, YolTablosu> = {
   es: {
     seviye: { mini4: 'sudoku-4x4', mini6: 'sudoku-6x6', kolay: 'sudoku-facil', orta: 'sudoku-medio', zor: 'sudoku-dificil', uzman: 'sudoku-experto', usta: 'sudoku-maestro', ekstrem: 'sudoku-extremo' },
     gunluk: 'sudoku-diario', kurallar: 'reglas-del-sudoku', ogren: 'tecnicas-sudoku', yazdir: 'sudoku-para-imprimir', cocuk: 'sudoku-para-ninos',
-    gizlilik: 'privacidad', cerezler: 'cookies', bulmaca: 'partida',
+    gizlilik: 'privacidad', cerezler: 'cookies', bulmaca: 'partida', ekle: 'sudoku-para-tu-web',
     yazi: {
       'sudoku-nasil-oynanir': 'como-jugar-sudoku',
       'tek-aday': 'tecnicas-sudoku/candidato-unico',
@@ -49,7 +51,7 @@ const TABLO: Record<YabanciDil, YolTablosu> = {
   en: {
     seviye: { mini4: '4x4-sudoku', mini6: '6x6-sudoku', kolay: 'easy-sudoku', orta: 'medium-sudoku', zor: 'hard-sudoku', uzman: 'expert-sudoku', usta: 'master-sudoku', ekstrem: 'extreme-sudoku' },
     gunluk: 'daily-sudoku', kurallar: 'sudoku-rules', ogren: 'sudoku-strategies', yazdir: 'printable-sudoku', cocuk: 'sudoku-for-kids',
-    gizlilik: 'privacy', cerezler: 'cookies', bulmaca: 'puzzle',
+    gizlilik: 'privacy', cerezler: 'cookies', bulmaca: 'puzzle', ekle: 'sudoku-widget',
     yazi: {
       'sudoku-nasil-oynanir': 'how-to-play-sudoku',
       'tek-aday': 'sudoku-strategies/naked-single',
@@ -66,7 +68,7 @@ const TABLO: Record<YabanciDil, YolTablosu> = {
   pt: {
     seviye: { mini4: 'sudoku-4x4', mini6: 'sudoku-6x6', kolay: 'sudoku-facil', orta: 'sudoku-medio', zor: 'sudoku-dificil', uzman: 'sudoku-especialista', usta: 'sudoku-mestre', ekstrem: 'sudoku-extremo' },
     gunluk: 'sudoku-diario', kurallar: 'regras-do-sudoku', ogren: 'tecnicas-de-sudoku', yazdir: 'sudoku-para-imprimir', cocuk: 'sudoku-para-criancas',
-    gizlilik: 'privacidade', cerezler: 'cookies', bulmaca: 'jogo',
+    gizlilik: 'privacidade', cerezler: 'cookies', bulmaca: 'jogo', ekle: 'sudoku-para-seu-site',
     yazi: {
       'sudoku-nasil-oynanir': 'como-jogar-sudoku',
       'tek-aday': 'tecnicas-de-sudoku/candidato-unico',
@@ -83,7 +85,7 @@ const TABLO: Record<YabanciDil, YolTablosu> = {
   it: {
     seviye: { mini4: 'sudoku-4x4', mini6: 'sudoku-6x6', kolay: 'sudoku-facile', orta: 'sudoku-medio', zor: 'sudoku-difficile', uzman: 'sudoku-esperto', usta: 'sudoku-maestro', ekstrem: 'sudoku-diabolico' },
     gunluk: 'sudoku-del-giorno', kurallar: 'regole-del-sudoku', ogren: 'tecniche-sudoku', yazdir: 'sudoku-da-stampare', cocuk: 'sudoku-per-bambini',
-    gizlilik: 'privacy', cerezler: 'cookie', bulmaca: 'partita',
+    gizlilik: 'privacy', cerezler: 'cookie', bulmaca: 'partita', ekle: 'sudoku-per-il-tuo-sito',
     yazi: {
       'sudoku-nasil-oynanir': 'come-si-gioca-a-sudoku',
       'tek-aday': 'tecniche-sudoku/candidato-unico',
@@ -100,7 +102,7 @@ const TABLO: Record<YabanciDil, YolTablosu> = {
   de: {
     seviye: { mini4: 'sudoku-4x4', mini6: 'sudoku-6x6', kolay: 'sudoku-leicht', orta: 'sudoku-mittel', zor: 'sudoku-schwer', uzman: 'sudoku-experte', usta: 'sudoku-meister', ekstrem: 'sudoku-extrem' },
     gunluk: 'sudoku-des-tages', kurallar: 'sudoku-regeln', ogren: 'sudoku-strategien', yazdir: 'sudoku-zum-ausdrucken', cocuk: 'sudoku-fuer-kinder',
-    gizlilik: 'datenschutz', cerezler: 'cookies', bulmaca: 'raetsel',
+    gizlilik: 'datenschutz', cerezler: 'cookies', bulmaca: 'raetsel', ekle: 'sudoku-fuer-deine-webseite',
     yazi: {
       'sudoku-nasil-oynanir': 'sudoku-spielanleitung',
       'tek-aday': 'sudoku-strategien/nackter-einer',
@@ -117,7 +119,7 @@ const TABLO: Record<YabanciDil, YolTablosu> = {
   fr: {
     seviye: { mini4: 'sudoku-4x4', mini6: 'sudoku-6x6', kolay: 'sudoku-facile', orta: 'sudoku-moyen', zor: 'sudoku-difficile', uzman: 'sudoku-expert', usta: 'sudoku-maitre', ekstrem: 'sudoku-diabolique' },
     gunluk: 'sudoku-du-jour', kurallar: 'regles-du-sudoku', ogren: 'techniques-sudoku', yazdir: 'sudoku-a-imprimer', cocuk: 'sudoku-pour-enfants',
-    gizlilik: 'confidentialite', cerezler: 'cookies', bulmaca: 'grille',
+    gizlilik: 'confidentialite', cerezler: 'cookies', bulmaca: 'grille', ekle: 'sudoku-pour-votre-site',
     yazi: {
       'sudoku-nasil-oynanir': 'comment-jouer-au-sudoku',
       'tek-aday': 'techniques-sudoku/singleton-nu',
@@ -146,6 +148,7 @@ const trYolu = (s: Sayfa): string => {
     case 'cocuk': return '/sudoku-taktikleri/cocuklar-icin-sudoku';
     case 'gizlilik': return '/gizlilik';
     case 'cerezler': return '/cerezler';
+    case 'ekle': return '/sitene-sudoku-ekle';
     case 'bulmaca': return `/bulmaca/${s.no}`;
   }
 };
@@ -174,7 +177,7 @@ export function sayfaBul(dil: YabanciDil, parcalar: string[]): Sayfa | null {
   if (!p) return { tur: 'ana' };
   const sv = SEVIYE_SIRASI.find((s) => t.seviye[s] === p);
   if (sv) return { tur: 'seviye', seviye: sv };
-  for (const tur of ['gunluk', 'kurallar', 'ogren', 'yazdir', 'cocuk', 'gizlilik', 'cerezler'] as const) if (t[tur] === p) return { tur };
+  for (const tur of ['gunluk', 'kurallar', 'ogren', 'yazdir', 'cocuk', 'gizlilik', 'cerezler', 'ekle'] as const) if (t[tur] === p) return { tur };
   const yazi = Object.entries(t.yazi).find(([, y]) => y === p);
   if (yazi) return { tur: 'yazi', id: yazi[0] };
   if (parcalar.length === 2 && parcalar[0] === t.bulmaca && /^\d{1,7}$/.test(parcalar[1])) return { tur: 'bulmaca', no: Number(parcalar[1]) };
@@ -188,6 +191,7 @@ export function dilSayfalari(dil: YabanciDil, yazilar: string[]): Sayfa[] {
     ...SEVIYE_SIRASI.map((seviye): Sayfa => ({ tur: 'seviye', seviye })),
     { tur: 'gunluk' }, { tur: 'kurallar' }, { tur: 'ogren' }, { tur: 'yazdir' }, { tur: 'cocuk' },
     ...yazilar.filter((id) => TABLO[dil].yazi[id]).map((id): Sayfa => ({ tur: 'yazi', id })),
+    { tur: 'ekle' },
     { tur: 'gizlilik' }, { tur: 'cerezler' },
   ];
 }

@@ -2895,3 +2895,23 @@ body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
   .muc-sag b { font-size: 17px; }
   .muc-sag .kucuk { font-size: 12px; }
 }
+
+/* ---------- Sitene ekle (günün sudokusu kutusu) ---------- */
+.ekle-duzen { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 56px; align-items: start; margin-top: 8px; }
+.ekle-etiket { font-size: 14px; font-weight: 600; color: var(--mavi); margin-bottom: 12px; letter-spacing: -.01em; }
+.ekle-cerceve { background: var(--gri); border-radius: 28px; padding: 18px; }
+.ekle-cerceve iframe { display: block; width: 100%; max-width: 400px; height: auto; aspect-ratio: 2 / 3; min-height: 540px; margin: 0 auto; border: 0; border-radius: 20px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 28px rgba(0, 0, 0, .06); }
+.ekle-sag { display: flex; flex-direction: column; gap: 48px; padding-top: 30px; }
+.ekle-metin { margin-top: 10px; color: var(--ikincil); }
+.ekle-kod { margin-top: 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.ekle-kod textarea { width: 100%; resize: none; border: 1px solid var(--cizgi); border-radius: 16px; background: #FBFBFD; padding: 16px; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--koyu-gri); word-break: break-all; }
+.ekle-kod textarea:focus { outline: none; border-color: var(--mavi); box-shadow: 0 0 0 3px rgba(0, 102, 214, .15); }
+.ekle-adimlar ol { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.ekle-adimlar li { display: flex; gap: 14px; align-items: flex-start; font-size: 16px; line-height: 1.55; color: var(--koyu-gri); }
+.ekle-no { flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--mavi-acik); color: var(--mavi); font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: -1px; }
+.ekle-sss { margin-top: 88px; max-width: 760px; }
+@media (max-width: 860px) {
+  .ekle-duzen { grid-template-columns: 1fr; gap: 40px; }
+  .ekle-sag { padding-top: 0; }
+  .ekle-cerceve { padding: 12px; border-radius: 22px; }
+}

@@ -36,14 +36,23 @@ const ayar: NextConfig = {
     ];
   },
   async headers() {
-    return [{
-      source: '/:yol*',
-      headers: [
-        { key: 'X-Content-Type-Options', value: 'nosniff' },
-        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-      ],
-    }];
+    const ortak = [
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+    ];
+    return [
+      // Günün sudokusu kutusu (/embed) dışındaki bütün sayfalar başka sitelerde çerçeve içinde açılamaz
+      { source: '/((?!embed(?:/|$)).*)', headers: [...ortak, { key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
+      // Kutu her sitede çerçeve içinde açılabilir ve arama motorlarında dizine eklenmez
+      {
+        source: '/embed/:yol*',
+        headers: [
+          ...ortak,
+          { key: 'Content-Security-Policy', value: 'frame-ancestors *' },
+          { key: 'X-Robots-Tag', value: 'noindex' },
+        ],
+      },
+    ];
   },
 };
 export default ayar;
