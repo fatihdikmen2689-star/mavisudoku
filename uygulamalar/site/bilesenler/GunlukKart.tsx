@@ -19,10 +19,10 @@ export async function GunlukKart({ dil: dilVerilen }: { dil?: Dil }) {
   return (
     <Link href={tr ? '/gunluk-sudoku-oyna' : yol(dil, { tur: 'gunluk' })} className="gunluk-kart">
       <span className="gunluk-kart-yazi">
-        <span className="gunluk-kart-ust"><span className="nabiz" />{g.kartUst}</span>
+        <span className="gunluk-kart-ust"><span className="nabiz" /><Ç>{g.kartUst}</Ç></span>
         <b className="gunluk-kart-bas">#{gun.no} · <Ç>{seviyeAdi}</Ç></b>
-        <span className="gunluk-kart-m">{g.kartSlogan}</span>
-        <span className="gunluk-kart-dugme">{g.kartDugme}</span>
+        <span className="gunluk-kart-m"><Ç>{g.kartSlogan}</Ç></span>
+        <span className="gunluk-kart-dugme"><Ç>{g.kartDugme}</Ç></span>
       </span>
       <span className="gunluk-kart-izgara" aria-hidden="true"><MiniIzgara bulmaca={gun.bulmaca} yaziBoyu="6px" /></span>
     </Link>

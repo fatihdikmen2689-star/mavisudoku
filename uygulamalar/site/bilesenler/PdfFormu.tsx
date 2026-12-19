@@ -31,15 +31,15 @@ export function PdfFormu({ gunluk, secim, dil: dilVerilen }: { gunluk: number; s
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       {secim.tur === 'seviye' && !secim.sabit && (
         <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-          <legend className="kucuk" style={{ marginBottom: 8 }}>{m.seviye}</legend>
+          <legend className="kucuk" style={{ marginBottom: 8 }}><Ç>{m.seviye}</Ç></legend>
           <div className="secenek-grup">
-            {SEVIYELER.map((s) => <label key={s.id}><input type="radio" name="pdf-seviye" checked={seviye === s.id} onChange={() => setSeviye(s.id)} /><span>{t.seviye[s.id].ad}</span></label>)}
+            {SEVIYELER.map((s) => <label key={s.id}><input type="radio" name="pdf-seviye" checked={seviye === s.id} onChange={() => setSeviye(s.id)} /><span><Ç>{t.seviye[s.id].ad}</Ç></span></label>)}
           </div>
         </fieldset>
       )}
       {secim.tur === 'cocuk' && !secim.sabit && (
         <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-          <legend className="kucuk" style={{ marginBottom: 8 }}>{m.boyut}</legend>
+          <legend className="kucuk" style={{ marginBottom: 8 }}><Ç>{m.boyut}</Ç></legend>
           <div className="secenek-grup">
             {BOYUTLAR.map((s) => <label key={s.id}><input type="radio" name="pdf-boyut" checked={boyut === s.id} onChange={() => setBoyut(s.id)} /><span>{s.id === 9 ? m.buyuk : s.ad}</span></label>)}
           </div>
@@ -52,11 +52,11 @@ export function PdfFormu({ gunluk, secim, dil: dilVerilen }: { gunluk: number; s
         </div>
       </fieldset>
       <div className="dugmeler" style={{ gap: 12 }}>
-        <button type="button" className="dugme" onClick={() => indir(gunluk)}>{m.indir}</button>
-        <button type="button" className="dugme dugme-gri" onClick={() => indir(Math.floor(Math.random() * 2 ** 31))}>{m.baska}</button>
+        <button type="button" className="dugme" onClick={() => indir(gunluk)}><Ç>{m.indir}</Ç></button>
+        <button type="button" className="dugme dugme-gri" onClick={() => indir(Math.floor(Math.random() * 2 ** 31))}><Ç>{m.baska}</Ç></button>
         <span role="status" className="kucuk"><Ç>{durum}</Ç></span>
       </div>
-      <p className="kucuk">{m.a4}</p>
+      <p className="kucuk"><Ç>{m.a4}</Ç></p>
     </div>
   );
 }

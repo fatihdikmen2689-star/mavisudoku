@@ -104,7 +104,7 @@ export function RakipBul() {
       </div>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         <select value={seviye} onChange={(e) => setSeviye(e.target.value as SeviyeId)} aria-label="Seviye">
-          {SEVIYE_SIRASI.map((s) => <option key={s} value={s}>{SEVIYE[s].ad}</option>)}
+          {SEVIYE_SIRASI.map((s) => <option key={s} value={s}>{ç(SEVIYE[s].ad)}</option>)}
         </select>
         <button type="button" className="dugme" onClick={bul} disabled={bekle}>{bekle ? ç('Aranıyor…') : ç('Rakip bul')}</button>
       </div>

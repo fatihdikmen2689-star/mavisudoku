@@ -167,7 +167,7 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye, y
             const toplam = toplamHucresi.get(i);
             return (
               <button key={i} type="button" className={sinif} onClick={() => setSecili(i)} tabIndex={-1}
-                aria-label={ç('{0}. satır {1}. sütun{2}{3}', r + 1, c + 1, toplam ? `, kafes toplamı ${toplam}` : '', d.g[i] ? `, ${d.g[i]}` : ', boş')}>
+                aria-label={ç('{0}. satır {1}. sütun{2}{3}', r + 1, c + 1, toplam ? ç(', kafes toplamı {0}', toplam) : '', d.g[i] ? `, ${d.g[i]}` : ç(', boş'))}>
                 <span className={`kafes ${kenar}`} aria-hidden="true" />
                 {toplam !== undefined && <span className="kafes-toplam" aria-hidden="true">{toplam}</span>}
                 {duraklat ? '' : d.g[i] ? d.g[i] : d.n[i] ? (
@@ -191,7 +191,7 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye, y
         <div className="araclar" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
           <button type="button" className="arac" onClick={geriAl} disabled={!gecmis.length || d.bitti}><span className="arac-yuvar"><Simge ad="geri" /></span><Ç>Geri al</Ç></button>
           <button type="button" className="arac" onClick={sil} disabled={d.bitti}><span className="arac-yuvar"><Simge ad="sil" /></span><Ç>Sil</Ç></button>
-          <button type="button" className="arac" aria-pressed={notModu} onClick={() => setNotModu((m) => !m)} disabled={d.bitti}><span className="arac-yuvar"><Simge ad="not" /><i className="rozet">{notModu ? ç('AÇIK') : 'KAPALI'}</i></span><Ç>Not</Ç></button>
+          <button type="button" className="arac" aria-pressed={notModu} onClick={() => setNotModu((m) => !m)} disabled={d.bitti}><span className="arac-yuvar"><Simge ad="not" /><i className="rozet">{notModu ? ç('AÇIK') : ç('KAPALI')}</i></span><Ç>Not</Ç></button>
         </div>
         <div className="tuslar" data-n={9}>
           {Array.from({ length: 9 }, (_, k) => (

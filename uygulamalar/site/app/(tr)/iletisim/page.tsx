@@ -1,5 +1,5 @@
-import { yerelMeta } from '../../../sunucu/meta.ts';
 import { Ç } from '../../../bilesenler/Dil.tsx';
+import { yerelMeta } from '../../../sunucu/meta.ts';
 import { cevirmen } from '../../../sunucu/dil.ts';
 import type { Metadata } from 'next';
 import { SayfaBasi } from '../../../bilesenler/Bolumler.tsx';
@@ -22,9 +22,9 @@ export default async function Iletisim() {
       <div style={{ display: 'grid', gap: 12 }}>
         {KANALLAR.map((k) => (
           <section key={k.baslik} className="kart" style={{ padding: 24 }}>
-            <h2 style={{ fontSize: 19, fontWeight: 600, letterSpacing: '-.015em' }}>{k.baslik}</h2>
-            <p style={{ marginTop: 6 }}><a href={`mailto:${k.eposta}`} style={{ fontSize: 17 }}>{k.eposta}</a></p>
-            {k.not && <p className="kucuk" style={{ marginTop: 6 }}>{k.not}</p>}
+            <h2 style={{ fontSize: 19, fontWeight: 600, letterSpacing: '-.015em' }}><Ç>{k.baslik}</Ç></h2>
+            <p style={{ marginTop: 6 }}><a href={`mailto:${k.eposta}`} style={{ fontSize: 17 }}><Ç>{k.eposta}</Ç></a></p>
+            {k.not && <p className="kucuk" style={{ marginTop: 6 }}><Ç>{k.not}</Ç></p>}
           </section>
         ))}
         {INSTAGRAM_ADRESI && (

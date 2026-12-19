@@ -1,6 +1,7 @@
 import { yerelMeta } from '../../../sunucu/meta.ts';
 import { Ç } from '../../../bilesenler/Dil.tsx';
-import { cevirmen } from '../../../sunucu/dil.ts';
+import { cevirmen, dilAl } from '../../../sunucu/dil.ts';
+import { DIL } from '../../../lib/dil/ayar.ts';
 import { Bag as Link } from '../../../bilesenler/Dil.tsx';
 import type { Metadata } from 'next';
 import { GunlukOyun } from '../../../bilesenler/GunlukOyun.tsx';
@@ -25,14 +26,16 @@ const GUNLER: [string, string][] = [['Pazartesi', 'Kolay'], ['Salı', 'Orta'], [
 
 export default async function Gunluk() {
   const ç = await cevirmen();
-  const anahtar = gunAnahtari();
+  const dil = await dilAl();
+  // Günün sudokusu her dilde o ülkenin gece yarısında değişir
+  const anahtar = gunAnahtari(new Date(), DIL[dil].tz);
   const b = gununBulmacasi(anahtar);
   // Pazartesi 0 ... Pazar 6 (gün anahtarı Türkiye tarihidir)
   // Takvim karosu için gün, kısa ay ve gün adı (Türkiye tarihi)
   const tarihUtc = new Date(`${anahtar}T12:00:00Z`);
   const gunSayi = tarihUtc.getUTCDate();
-  const ayKisa = new Intl.DateTimeFormat('tr-TR', { timeZone: 'UTC', month: 'short' }).format(tarihUtc).toLocaleUpperCase('tr-TR');
-  const gunAdi = new Intl.DateTimeFormat('tr-TR', { timeZone: 'UTC', weekday: 'long' }).format(tarihUtc);
+  const ayKisa = new Intl.DateTimeFormat(DIL[dil].yerel, { timeZone: 'UTC', month: 'short' }).format(tarihUtc).toLocaleUpperCase(DIL[dil].yerel);
+  const gunAdi = new Intl.DateTimeFormat(DIL[dil].yerel, { timeZone: 'UTC', weekday: 'long' }).format(tarihUtc);
   const bugunSira = (new Date(`${anahtar}T12:00:00Z`).getUTCDay() + 6) % 7;
   return (
     <main className="kap-genis oyun-sayfa gunluk-sayfa">
@@ -41,7 +44,7 @@ export default async function Gunluk() {
           <div className="gunluk-karo" aria-hidden="true"><span className="gunluk-karo-gun"><Ç>{gunAdi}</Ç></span><b><Ç>{gunSayi}</Ç></b><span className="gunluk-karo-ay"><Ç>{ayKisa}</Ç></span></div>
           <div>
             <h1 className="h1"><Ç>Günün sudokusu</Ç></h1>
-            <p className="gunluk-karo-alt"><span className="gizli">{uzunTarih(anahtar)} · </span><span className="gunluk-karo-gunadi" aria-hidden="true"><Ç>{gunAdi}</Ç> · </span><span className="gunluk-karo-zor"><Ç>{SEVIYE[b.seviye].ad}</Ç></span> · <span className="gunluk-karo-no">#{b.no}</span></p>
+            <p className="gunluk-karo-alt"><span className="gizli">{uzunTarih(anahtar, DIL[dil].yerel)} · </span><span className="gunluk-karo-gunadi" aria-hidden="true"><Ç>{gunAdi}</Ç> · </span><span className="gunluk-karo-zor"><Ç>{SEVIYE[b.seviye].ad}</Ç></span> · <span className="gunluk-karo-no">#{b.no}</span></p>
           </div>
         </div>
         <div className="gunluk-karo-sag"><GunlukSeriRozeti /><GunlukSayac /></div>
@@ -81,7 +84,7 @@ export default async function Gunluk() {
             </li>
           ))}
         </ol>
-        <p className="kucuk" style={{ marginTop: 14 }}><Ç>Bugünkü bulmaca sana kolay ya da zor geldiyse</Ç> <Link href="/sudoku-seviyeleri">seviyeler</Link> <Ç>sayfasından istediğin zorlukta yeni bir sudoku açabilirsin.</Ç></p>
+        <p className="kucuk" style={{ marginTop: 14 }}><Ç>Bugünkü bulmaca sana kolay ya da zor geldiyse</Ç> <Link href="/sudoku-seviyeleri"><Ç>seviyeler</Ç></Link> <Ç>sayfasından istediğin zorlukta yeni bir sudoku açabilirsin.</Ç></p>
       </section>
 
       <section className="kart gunluk-nedir">

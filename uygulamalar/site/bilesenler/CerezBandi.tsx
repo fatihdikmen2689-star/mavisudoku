@@ -1,5 +1,5 @@
 'use client';
-import { useÇ } from './Dil.tsx';
+import { Ç, useÇ } from './Dil.tsx';
 import { useDil } from './Dil.tsx';
 import { Bag as Link } from './Dil.tsx';
 import { useEffect, useState } from 'react';
@@ -32,10 +32,10 @@ export function CerezBandi({ dil: dilVerilen }: { dil?: Dil }) {
   if (!goster) return null;
   return (
     <div className="cerez" role="dialog" aria-labelledby="cerez-baslik" aria-live="polite">
-      <p><b id="cerez-baslik" style={{ color: '#1D1D1F' }}>{m.baslik}</b>{m.metin}<Link href={yol(dil, { tur: 'cerezler' })}>{m.politika}</Link></p>
+      <p><b id="cerez-baslik" style={{ color: '#1D1D1F' }}><Ç>{m.baslik}</Ç></b><Ç>{m.metin}</Ç><Link href={yol(dil, { tur: 'cerezler' })}><Ç>{m.politika}</Ç></Link></p>
       <div className="dugmeler">
-        <button type="button" className="dugme dugme-gri" onClick={() => sec('gerekli')}>{m.gerekli}</button>
-        <button type="button" className="dugme dugme-gri" onClick={() => sec('tumu')}>{m.tumu}</button>
+        <button type="button" className="dugme dugme-gri" onClick={() => sec('gerekli')}><Ç>{m.gerekli}</Ç></button>
+        <button type="button" className="dugme dugme-gri" onClick={() => sec('tumu')}><Ç>{m.tumu}</Ç></button>
       </div>
     </div>
   );

@@ -17,10 +17,10 @@ export async function OyunTuru({ aktif, dil: dilVerilen }: { aktif: Tur; dil?: D
   const turler: [Tur, string, string][] = [
     ['cocuk', t.cocuk, yol(dil, { tur: 'seviye', seviye: 'mini4' })],
     ['normal', t.normal, yol(dil, { tur: 'seviye', seviye: 'kolay' })],
-    ...(dil === 'tr' ? [['kazik', t.kazik, '/kazik-sudoku-oyna'] as [Tur, string, string]] : []),
+    ['kazik', t.kazik, yol(dil, { tur: 'ek', id: 'kazik' })] as [Tur, string, string],
   ];
   return (
-    <KayanSecici ad={dil === 'tr' ? 'tur' : 'tur-2'} etiket={t.etiket} sinif={ç('segment segment-tur{0}', turler.length === 2 ? ' n2' : '')}>
+    <KayanSecici ad="tur" etiket={t.etiket} sinif={ç('segment segment-tur{0}', turler.length === 2 ? ' n2' : '')}>
       {turler.map(([k, ad, href]) => (
         <Link key={k} href={href} aria-current={k === aktif ? 'page' : undefined}><Ç>{ad}</Ç></Link>
       ))}

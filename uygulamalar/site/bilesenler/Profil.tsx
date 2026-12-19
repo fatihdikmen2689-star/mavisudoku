@@ -1,5 +1,6 @@
 'use client';
-import { Ç, useÇ, useYerel } from './Dil.tsx';
+import { Ç, useÇ } from './Dil.tsx';
+import { useYerel } from './Dil.tsx';
 import { useEffect, useState } from 'react';
 import { Bag as Link } from './Dil.tsx';
 import { SEVIYE } from '../lib/seviye.ts';
@@ -89,7 +90,7 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
   const yol = profilYolu(o.rumuz);
   const paylas = async () => {
     const url = `${location.origin}${yol}`;
-    const metin = ç('MaviSudoku\'da {0} oldum{1}. Benimle yarışır mısın?', unvan.ad, dt?.genelSira ? `, genel sırada ${dt.genelSira}.yim` : '');
+    const metin = ç('MaviSudoku\'da {0} oldum{1}. Benimle yarışır mısın?', ç(unvan.ad), dt?.genelSira ? ç(', genel sırada {0}.yim', dt.genelSira) : '');
     if (navigator.share) { try { await navigator.share({ title: ç('{0} · MaviSudoku', o.rumuz), text: metin, url }); return; } catch { return; } }
     window.open(`https://wa.me/?text=${encodeURIComponent(`${metin} ${url}`)}`, '_blank', 'noopener');
   };
@@ -120,7 +121,7 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
               {dt?.siraRozeti && <span className="hap hap-acik" style={{ paddingLeft: 7 }}><Amblem tur={amblemTuru(null, dt.siraRozeti.rozet.id)} boyut={16} /><Ç>{dt.siraRozeti.rozet.ad}</Ç> · #{dt.siraRozeti.sira}</span>}
             </div>
             <p className="kucuk">
-              {uyelikT ? ç('{0} {1}\'ten beri oyuncu · ', UZUN_AY[uyelikT.getMonth()], uyelikT.getFullYear()) : ''}
+              {uyelikT ? ç('{0} {1}\'ten beri oyuncu · ', ç(UZUN_AY[uyelikT.getMonth()]), uyelikT.getFullYear()) : ''}
               {o.eposta ?? (o.google ? ç('Google hesabın bağlı') : ç('Bu cihazda kayıtlı'))} · <button type="button" className="profil-bag" onClick={() => setDuzenle(true)}><Ç>Rumuzu değiştir</Ç></button>
             </p>
           </div>
@@ -175,7 +176,7 @@ export function Profil({ hataKodu }: { hataKodu?: string }) {
             return (
               <li key={u.id} className={s < 0 ? 'gecti' : s === 0 ? 'simdi' : 'gelecek'}>
                 <span className="unvan-daire" aria-hidden="true"><Amblem tur={amblemTuru(u.id)} boyut={26} /></span>
-                <b>{u.ad}</b><small>{u.esik ? kisaPuan(u.esik) : '0'}</small>
+                <b><Ç>{u.ad}</Ç></b><small>{u.esik ? kisaPuan(u.esik) : '0'}</small>
               </li>
             );
           })}
@@ -254,7 +255,7 @@ function Rozetler({ dt }: { dt: ProfilDetay }) {
   const [secili, setSecili] = useState<string | null>(null);
   const r = dt.rozetler.find((x) => x.id === (secili ?? sonKazanilan?.id)) ?? null;
   const zaman = r ? dt.zamanlar[`rozet:${r.id}`] : undefined;
-  const zamanMetni = zaman && new Date(zaman).getTime() > 0 ? ç('{0} {1}\'da kazandın.', new Date(zaman).getDate(), AYLAR[new Date(zaman).getMonth()]) : ç('Kazandın.');
+  const zamanMetni = zaman && new Date(zaman).getTime() > 0 ? ç('{0} {1}\'da kazandın.', new Date(zaman).getDate(), ç(AYLAR[new Date(zaman).getMonth()])) : ç('Kazandın.');
   return (
     <section className="kart profil-kart pg-rozet" aria-labelledby="rozet-b">
       <div className="profil-baslik"><h3 id="rozet-b" className="profil-etiket mor"><Ç>Rozetler</Ç></h3><span className="kucuk"><Ç>{kazanilan.length}</Ç> / <Ç>{dt.rozetler.length}</Ç></span></div>
@@ -329,7 +330,7 @@ function SeriKarti({ seri, enUzun, gunler }: { seri: number; enUzun: number; gun
         {hafta.map((g, k) => (
           <li key={g.anahtar} className={`${g.dolu ? 'dolu' : ''}${k === 6 ? ' bugun' : ''}`} title={g.anahtar}>
             <i aria-hidden="true">{g.dolu && <svg viewBox="0 0 16 16" width="16" height="16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>}</i>
-            <span>{g.ad}</span>
+            <span><Ç>{g.ad}</Ç></span>
           </li>
         ))}
       </ol>

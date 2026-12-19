@@ -86,7 +86,7 @@ export function SiralamaTablosu({ tur: ilk = 'gun', limit = 10, sekmeli = false,
       {sekme === 'mucadele' ? <MucadeleTablosu limit={fazla ?? limit} />
         : !v ? <p style={{ color: soluk, padding: '12px 10px' }}>{arayuz(dil).genel.yukleniyor}</p>
         : !v.satirlar.length && haftalik.length ? <>
-            <p style={{ color: soluk, padding: '4px 10px 10px', fontSize: 15 }}>{m.haftaOnce}<b style={{ color: koyu ? '#fff' : 'var(--metin)', fontWeight: 600 }}>{m.haftaEniyi}</b>:</p>
+            <p style={{ color: soluk, padding: '4px 10px 10px', fontSize: 15 }}><Ç>{m.haftaOnce}</Ç><b style={{ color: koyu ? '#fff' : 'var(--metin)', fontWeight: 600 }}><Ç>{m.haftaEniyi}</Ç></b>:</p>
             <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>{haftalik.map(satir)}</ol>
           </>
         : !v.satirlar.length ? <p style={{ color: soluk, padding: '12px 10px' }}>{tur === 'gun' ? m.kimseYok : m.sonucYok}</p>

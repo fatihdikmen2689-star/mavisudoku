@@ -1,5 +1,5 @@
-import { yerelMeta } from '../../../sunucu/meta.ts';
 import { Ç } from '../../../bilesenler/Dil.tsx';
+import { yerelMeta } from '../../../sunucu/meta.ts';
 import { cevirmen } from '../../../sunucu/dil.ts';
 import { Bag as Link } from '../../../bilesenler/Dil.tsx';
 import type { Metadata } from 'next';
@@ -40,22 +40,22 @@ export default async function SudokuOrnekleri() {
           <div key={o.seviye}>
             <section className="kart gorun" aria-labelledby={`ornek-${o.seviye}`} style={{ padding: 32, display: 'flex', gap: 40, flexWrap: 'wrap', alignItems: 'center' }}>
               <div style={{ flex: '1 1 300px', minWidth: 0 }}>
-                <h2 id={`ornek-${o.seviye}`} className="h3">{o.baslik}</h2>
-                <p style={{ marginTop: 10, fontSize: 17, color: 'var(--koyu-gri)' }}>{o.yazi}</p>
-                <p className="kucuk" style={{ marginTop: 8 }}>{o.b.ipucuSayisi} <Ç>verilen rakam</Ç></p>
+                <h2 id={`ornek-${o.seviye}`} className="h3"><Ç>{o.baslik}</Ç></h2>
+                <p style={{ marginTop: 10, fontSize: 17, color: 'var(--koyu-gri)' }}><Ç>{o.yazi}</Ç></p>
+                <p className="kucuk" style={{ marginTop: 8 }}><Ç>{o.b.ipucuSayisi}</Ç> <Ç>verilen rakam</Ç></p>
                 <div className="dugmeler" style={{ marginTop: 18, gap: 20 }}>
                   <Link href={o.oyna} className="dugme"><Ç>Bu seviyede oyna</Ç></Link>
-                  {o.rehber && <Link href={o.rehber[1]} className="bag">{o.rehber[0]}</Link>}
+                  {o.rehber && <Link href={o.rehber[1]} className="bag"><Ç>{o.rehber[0]}</Ç></Link>}
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
                 <figure style={{ margin: 0, width: 220 }}>
-                  <MiniIzgara bulmaca={o.b.bulmaca} etiket={ç('{0}: bulmaca', o.baslik)} />
+                  <MiniIzgara bulmaca={o.b.bulmaca} etiket={ç('{0}: bulmaca', ç(o.baslik))} />
                   <figcaption className="kucuk" style={{ marginTop: 8 }}><Ç>Bulmaca</Ç></figcaption>
                 </figure>
                 <details style={{ width: 220 }}>
                   <summary style={{ cursor: 'pointer', fontSize: 15, color: 'var(--mavi)', listStyle: 'none', padding: '0 0 8px' }}><Ç>Çözümü göster ›</Ç></summary>
-                  <MiniIzgara bulmaca={o.b.bulmaca} cozum={o.b.cozum} etiket={ç('{0}: çözüm', o.baslik)} />
+                  <MiniIzgara bulmaca={o.b.bulmaca} cozum={o.b.cozum} etiket={ç('{0}: çözüm', ç(o.baslik))} />
                 </details>
               </div>
             </section>

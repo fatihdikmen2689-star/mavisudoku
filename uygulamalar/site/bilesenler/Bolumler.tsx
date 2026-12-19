@@ -43,7 +43,7 @@ export async function SeviyeKarolari({ dil: dilVerilen }: { dil?: Dil }) {
             <span className="sv-karo-ust"><span>0{k + 1}</span><span>{SEVIYE[s].sure}</span></span>
             <b><Ç>{SEVIYE[s].ad}</Ç></b>
             <span className="sv-karo-alt"><Ç>{SEVIYE[s].teknik}</Ç></span>
-            <span className="sv-karo-ok" aria-hidden="true">{t.genel.oyna}</span>
+            <span className="sv-karo-ok" aria-hidden="true"><Ç>{t.genel.oyna}</Ç></span>
           </Link>
         </li>
       ))}
@@ -65,15 +65,15 @@ export async function Sss({ sorular, baslik, alt, ilk = 4, dil: dilVerilen }: { 
           <h2 id="sss" className="h2">{baslik ?? m.baslik}</h2>
           <p className="orta-metin" style={{ marginTop: 12 }}>{alt ?? m.alt}</p>
           <div className="dugmeler" style={{ marginTop: 20, gap: 20 }}>
-            <Link href={dilYolu(dil, { tur: 'yazi', id: 'sudoku-nasil-oynanir' })} className="bag">{m.nasil}</Link>
-            {dil === 'tr' && <Link href="/iletisim" className="bag">{m.iletisim}</Link>}
+            <Link href={dilYolu(dil, { tur: 'yazi', id: 'sudoku-nasil-oynanir' })} className="bag"><Ç>{m.nasil}</Ç></Link>
+            {<Link href="/iletisim" className="bag"><Ç>{m.iletisim}</Ç></Link>}
           </div>
         </div>
         <div className="sss">
           {sorular.slice(0, ilk).map(soru)}
           {sorular.length > ilk && (
             <details className="sss-daha">
-              <summary><span className="kapali">{m.diger(sorular.length - ilk)}</span><span className="acik">{m.dahaAz}</span></summary>
+              <summary><span className="kapali">{m.diger(sorular.length - ilk)}</span><span className="acik"><Ç>{m.dahaAz}</Ç></span></summary>
               {sorular.slice(ilk).map(soru)}
             </details>
           )}

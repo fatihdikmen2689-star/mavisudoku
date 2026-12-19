@@ -39,14 +39,14 @@ function ReklamIc({ yer, bicim, className, dil }: { yer: ReklamYeri; bicim: Bici
     if (process.env.NODE_ENV === 'production') return null;
     return (
       <aside className={`reklam reklam-${bicim} ${className}`} aria-label={m.alan}>
-        <span className="reklam-etiket">{m.etiket}</span>
-        <div className="reklam-ornek">{m.alan} · <Ç>{bicim}</Ç></div>
+        <span className="reklam-etiket"><Ç>{m.etiket}</Ç></span>
+        <div className="reklam-ornek"><Ç>{m.alan}</Ç> · <Ç>{bicim}</Ç></div>
       </aside>
     );
   }
   return (
     <aside className={`reklam reklam-${bicim} ${className}`} aria-label={m.etiket}>
-      <span className="reklam-etiket">{m.etiket}</span>
+      <span className="reklam-etiket"><Ç>{m.etiket}</Ç></span>
       <ins className="adsbygoogle" style={{ display: 'block' }} data-ad-client={ADSENSE_ISTEMCI} data-ad-slot={slot}
         data-ad-format={bicim === 'dikey' ? 'vertical' : bicim === 'kare' ? 'rectangle' : 'auto'} data-full-width-responsive="true" />
     </aside>

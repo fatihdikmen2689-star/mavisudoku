@@ -396,7 +396,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
                 <UnvanEtiket tur={unvanTur} />
                 {rozetTur && <UnvanEtiket tur={rozetTur} />}
                 {u.ben && !!d.benim?.seri && <span className="oda-seri" title={ç('Günlük seri')}>🔥 {d.benim.seri} <Ç>gün</Ç></span>}
-                {u.tepki && <span key={u.tepki} className="oda-sira-tepki" aria-label={`${u.rumuz}: ${u.tepki}`}>{u.tepki}</span>}
+                {u.tepki && <span key={u.tepki} className="oda-sira-tepki" aria-label={`${u.rumuz}: ${u.tepki}`}><Ç>{u.tepki}</Ç></span>}
               </span>
               {alt && <span className="kucuk oda-sira-alt"><Ç>{alt}</Ç></span>}
             </span>
@@ -450,7 +450,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
     <div className="oda-madalya" role="status">
       <p className="oda-madalya-ust"><Ç>Yeni madalya</Ç></p>
       {yeniMadalyalar.map((m) => (
-        <p key={m.id} className="oda-madalya-satir"><span className="oda-madalya-simge" aria-hidden="true">{m.simge}</span><span><b>{m.ad}</b><span className="kucuk">{m.aciklama}</span></span></p>
+        <p key={m.id} className="oda-madalya-satir"><span className="oda-madalya-simge" aria-hidden="true"><Ç>{m.simge}</Ç></span><span><b><Ç>{m.ad}</Ç></b><span className="kucuk"><Ç>{m.aciklama}</Ç></span></span></p>
       ))}
       <p className="kucuk" style={{ margin: '6px 0 0' }}><Ç>Madalyaların profilinde görünür.</Ç></p>
     </div>
@@ -689,7 +689,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
               <span className="oda-serit-ara" />
               {tepkiSatiri && (
                 <span className="oda-mac-tepki" aria-label={ç('Tepki gönder')}>
-                  {gelenTepkiler.map((u) => <span key={u.rumuz + u.tepki} className="oda-gelen-tepki" role="status">{u.rumuz} {u.tepki}</span>)}
+                  {gelenTepkiler.map((u) => <span key={u.rumuz + u.tepki} className="oda-gelen-tepki" role="status">{u.rumuz} <Ç>{u.tepki}</Ç></span>)}
                   <span className="oda-tepki-yazi"><Ç>Tepki</Ç></span>
                   {OYUN_TEPKI.map((e) => <button key={e} type="button" onClick={() => void tepki(e)} aria-label={ç('{0} gönder', e)}><Ç>{e}</Ç></button>)}
                 </span>
@@ -786,7 +786,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
   );
   const koltukAlt = (u: Uye) => {
     const satirlar: ReactNode[] = [];
-    if (u.galibiyet != null) satirlar.push(<span key="g">{u.galibiyet} <Ç>oda galibiyeti</Ç></span>);
+    if (u.galibiyet != null) satirlar.push(<span key="g"><Ç>{u.galibiyet}</Ç> <Ç>oda galibiyeti</Ç></span>);
     if (u.ben && d.benim?.seri) satirlar.push(<span key="s" className="oda-alev">🔥 {d.benim.seri} <Ç>günlük seri</Ç></span>);
     else if (!u.ben && d.aramizda && d.aramizda.rakipRumuz === u.rumuz) satirlar.push(<span key="a"><Ç>Aranızda</Ç> <b className="sayi"><Ç>{d.aramizda.ben}</Ç> – <Ç>{d.aramizda.rakip}</Ç></b></span>);
     return satirlar;
@@ -842,7 +842,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
                       <div className="lobi2-koltuk-alt oda-genis">{koltukAlt(u)}</div>
                       <div className="lobi2-koltuk-alt oda-dar">{telAlt(u)}</div>
                     </div>
-                    {u.tepki && <span key={u.tepki + u.rumuz} className="lobi-tepki" aria-label={`${u.rumuz}: ${u.tepki}`}>{u.tepki}</span>}
+                    {u.tepki && <span key={u.tepki + u.rumuz} className="lobi-tepki" aria-label={`${u.rumuz}: ${u.tepki}`}><Ç>{u.tepki}</Ç></span>}
                     <span className={`lobi2-hazir oda-genis${u.sahip ? ' sahip' : !u.cevrimici ? ' gitti' : ''}`}>{u.sahip ? ç('Oda sahibi') : u.cevrimici ? ç('✓ Hazır') : ç('Ayrıldı')}</span>
                   </div>
                 );
@@ -1002,8 +1002,8 @@ const SAMPIYON = new Set(['altin', 'gumus', 'bronz', 'elit', 'yildiz', 'ilk100']
 /** Unvan renkli etiket olarak (Çözücü yeşil, Usta mavi, Çaylak gri…); şampiyonluk ve özel rozetler beyaz, çerçeveli hap */
 function UnvanEtiket({ tur }: { tur: AmblemTuru }) {
   const t = AMBLEMLER[tur];
-  if (SAMPIYON.has(tur)) return <span className="oda-sampiyon"><Amblem tur={tur} boyut={13} />{t.ad}</span>;
-  return <span className={`oda-unvan${tur === 'caylak' ? ' acik' : ''}`} style={tur === 'caylak' ? undefined : { background: t.r[1] }}>{t.ad}</span>;
+  if (SAMPIYON.has(tur)) return <span className="oda-sampiyon"><Amblem tur={tur} boyut={13} /><Ç>{t.ad}</Ç></span>;
+  return <span className={`oda-unvan${tur === 'caylak' ? ' acik' : ''}`} style={tur === 'caylak' ? undefined : { background: t.r[1] }}><Ç>{t.ad}</Ç></span>;
 }
 
 /** "Mert" → "Mert'i", "Ayşe" → "Ayşe'yi", "Dalga7" → "Dalga7'yi" (belirtme durumu eki) */

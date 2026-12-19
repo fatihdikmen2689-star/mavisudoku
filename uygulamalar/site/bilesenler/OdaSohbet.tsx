@@ -43,7 +43,7 @@ export function OdaSohbet({ kod, mesajlar, mod, yazabilir, yenile, kapat, izleyi
         {gorunen.map((m) => (
           <div key={m.id} className={`balon${m.ben ? ' ben' : ''}`}>
             {!m.ben && <span className="balon-ad">{m.rumuz}<button type="button" onClick={() => setSessiz((s) => [...s, m.rumuz])} aria-label={ç('{0} adlı oyuncuyu sessize al', m.rumuz)} title={ç('Sessize al')}>🔇</button></span>}
-            <span className="balon-metin">{m.metin}</span>
+            <span className="balon-metin"><Ç>{m.metin}</Ç></span>
           </div>
         ))}
       </div>

@@ -14,7 +14,7 @@ const yuzde = (g: number, m: number) => (m > 0 ? `%${Math.round((g / m) * 100)}`
 /** İsmin yanında en yüksek galibiyet madalyası (yoksa hiçbir şey) */
 export function MadalyaRozeti({ idler }: { idler: readonly string[] }) {
   const m = enYuksekMadalya(idler);
-  return m ? <span className="madalya-rozet" title={`${m.ad} madalya`} aria-label={`${m.ad} madalya`}>{m.simge}</span> : null;
+  return m ? <span className="madalya-rozet" title={`${m.ad} madalya`} aria-label={`${m.ad} madalya`}><Ç>{m.simge}</Ç></span> : null;
 }
 
 /** Mücadele sıralaması: bütün zamanlarda en çok karşılaşma kazananlar */
@@ -37,7 +37,7 @@ export function MucadeleTablosu({ limit = 50 }: { limit?: number }) {
           <span className="muc-isim-yazi">{s.ben ? (s.rumuz ? ç('Sen · {0}', s.rumuz) : 'Sen') : <KisiAdi rumuz={s.rumuz} />}</span>
           {s.madalyalar.length > 0 && (
             <span className="muc-madalyalar" aria-label="Madalyalar">
-              {s.madalyalar.map((id) => { const m = madalyaBul(id); return m ? <span key={id} title={m.ad}>{m.simge}</span> : null; })}
+              {s.madalyalar.map((id) => { const m = madalyaBul(id); return m ? <span key={id} title={m.ad}><Ç>{m.simge}</Ç></span> : null; })}
             </span>
           )}
         </span>
@@ -67,7 +67,7 @@ export function MucadeleTablosu({ limit = 50 }: { limit?: number }) {
 /** Sıralama sayfasının yanında: madalyalar ve nasıl kazanılır */
 export function MadalyaRehberi() {
   const satir = (m: Madalya) => (
-    <li key={m.id}><span className="muc-rehber-simge" aria-hidden="true">{m.simge}</span><span><b>{m.ad}</b><span className="kucuk">{m.esik ? `${m.esik} galibiyet` : m.aciklama}</span></span></li>
+    <li key={m.id}><span className="muc-rehber-simge" aria-hidden="true"><Ç>{m.simge}</Ç></span><span><b><Ç>{m.ad}</Ç></b><span className="kucuk">{m.esik ? `${m.esik} galibiyet` : m.aciklama}</span></span></li>
   );
   return (
     <>
@@ -101,11 +101,11 @@ export function MadalyaRafi({ madalyalar, mac, ben = false }: { madalyalar: { id
             const k = bul(m.id);
             return (
               <li key={m.id} className={k ? 'alindi' : 'yok'}>
-                <span className="madalya-raf-simge" aria-hidden="true">{m.simge}</span>
-                <b>{m.ad}</b>
-                <span className="kucuk">{m.esik} galibiyet</span>
+                <span className="madalya-raf-simge" aria-hidden="true"><Ç>{m.simge}</Ç></span>
+                <b><Ç>{m.ad}</Ç></b>
+                <span className="kucuk"><Ç>{m.esik}</Ç> galibiyet</span>
                 {k ? <span className="madalya-raf-tarih">✓ {tarih(k.zaman)}</span>
-                  : m === sonraki ? <span className="madalya-raf-ilerleme"><i><i style={{ width: `${Math.min(100, (mac.galibiyet / (m.esik ?? 1)) * 100)}%` }} /></i><span className="sayi"><Ç>{mac.galibiyet}</Ç> / {m.esik}</span></span>
+                  : m === sonraki ? <span className="madalya-raf-ilerleme"><i><i style={{ width: `${Math.min(100, (mac.galibiyet / (m.esik ?? 1)) * 100)}%` }} /></i><span className="sayi"><Ç>{mac.galibiyet}</Ç> / <Ç>{m.esik}</Ç></span></span>
                   : null}
               </li>
             );
@@ -120,8 +120,8 @@ export function MadalyaRafi({ madalyalar, mac, ben = false }: { madalyalar: { id
             const k = bul(m.id);
             return (
               <li key={m.id} className={k ? 'alindi' : 'yok'}>
-                <span className="ozel-basari-simge" aria-hidden="true">{m.simge}</span>
-                <span className="ozel-basari-metin"><b>{m.ad}</b><span className="kucuk">{m.aciklama}</span></span>
+                <span className="ozel-basari-simge" aria-hidden="true"><Ç>{m.simge}</Ç></span>
+                <span className="ozel-basari-metin"><b><Ç>{m.ad}</Ç></b><span className="kucuk"><Ç>{m.aciklama}</Ç></span></span>
                 <span className="ozel-basari-durum" aria-label={k ? ç('Kazanıldı: {0}', tarih(k.zaman)) : ç('Henüz kazanılmadı')}>{k ? '✓' : '🔒'}</span>
               </li>
             );

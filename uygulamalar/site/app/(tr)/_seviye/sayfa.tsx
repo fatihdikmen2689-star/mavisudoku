@@ -1,3 +1,5 @@
+import { gunAnahtari } from '../../../lib/tarih.ts';
+import { DIL } from '../../../lib/dil/ayar.ts';
 import { Ç } from '../../../bilesenler/Dil.tsx';
 import { cevirmen, dilAl } from '../../../sunucu/dil.ts';
 import { icerik as dilIcerigi } from '../../../lib/dil/icerik.ts';
@@ -24,11 +26,11 @@ export const seviyeMetaVerisi = (seviye: SeviyeId): Metadata =>
 
 export async function OynaSayfasi({ seviye }: { seviye: SeviyeId }) {
   const ç = await cevirmen();
-  const b = seviyeninGunlukBulmacasi(seviye);
+  const dil = await dilAl();
+  const b = seviyeninGunlukBulmacasi(seviye, gunAnahtari(new Date(), DIL[dil].tz));
   const bilgi = SEVIYE[seviye];
   const icerik = SEVIYE_ICERIK[seviye];
   const reklamli = !bilgi.cocuk;
-  const dil = await dilAl();
   // Yabancı dilde oyunun altındaki anlatım o dilin içerik paketinden (o ülkenin aramasına göre yazılmış)
   const c = dil === 'tr' ? null : dilIcerigi(dil)!;
   const ad = dil === 'tr' ? bilgi.ad : arayuz(dil).seviye[seviye].ad;
@@ -41,18 +43,18 @@ export async function OynaSayfasi({ seviye }: { seviye: SeviyeId }) {
 
       {c ? (
         <section style={{ marginTop: 72, maxWidth: 760 }} className="makale">
-          <h1 className="h1" style={{ color: 'var(--metin)' }}>{c.seviye[seviye].h1}</h1>
-          <p className="giris-metni" style={{ marginTop: 14 }}>{c.seviye[seviye].aciklama}</p>
+          <h1 className="h1" style={{ color: 'var(--metin)' }}><Ç>{c.seviye[seviye].h1}</Ç></h1>
+          <p className="giris-metni" style={{ marginTop: 14 }}><Ç>{c.seviye[seviye].aciklama}</Ç></p>
           <h2>{c.seviyeOrtak.nasil(ad)}</h2>
           {c.seviye[seviye].paragraflar.map((x) => <p key={x}><Metin m={x} dil={dil} /></p>)}
           <h2>{c.seviyeOrtak.rehberler(ad)}</h2>
           <div className="izgara-3" style={{ marginTop: 14 }}>
             {c.seviye[seviye].baglantilar.map(([bas, hedef, alt]) => (
-              <Link key={hedef} href={hedefYolu(dil, hedef)} className="kart-bag"><b>{bas}</b><span>{alt}</span></Link>
+              <Link key={hedef} href={hedefYolu(dil, hedef)} className="kart-bag"><b><Ç>{bas}</Ç></b><span><Ç>{alt}</Ç></span></Link>
             ))}
           </div>
           {c.seviye[seviye].ek?.map((x, i) => <BolumGoster key={i} b={x} dil={dil} />)}
-          <p style={{ marginTop: 28 }}><Link href="/sudoku-seviyeleri" className="bag">{ç('Tüm seviyeleri karşılaştır')}</Link> · <Link href="/puanlama" className="bag">{ç('Puanlama nasıl hesaplanır?')}</Link> · <Link href="/gunluk-sudoku-oyna" className="bag">{c.seviyeOrtak.gunluk}</Link></p>
+          <p style={{ marginTop: 28 }}><Link href="/sudoku-seviyeleri" className="bag">{ç('Tüm seviyeleri karşılaştır')}</Link> · <Link href="/puanlama" className="bag">{ç('Puanlama nasıl hesaplanır?')}</Link> · <Link href="/gunluk-sudoku-oyna" className="bag"><Ç>{c.seviyeOrtak.gunluk}</Ç></Link></p>
         </section>
       ) : (
       <section style={{ marginTop: 72, maxWidth: 760 }} className="makale">

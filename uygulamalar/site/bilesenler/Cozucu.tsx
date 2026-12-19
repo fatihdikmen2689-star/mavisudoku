@@ -92,7 +92,7 @@ export function Cozucu() {
               cakisan.has(i) ? ç('yanlis ipucu-engel') : plan?.hucre === i ? 'ipucu-hedef' : engel.has(i) ? 'ipucu-engel' : vurgu.has(i) ? 'ipucu-vurgu' : '',
               !verilen[i] && acilan[i] ? 'girilen' : '',
               i === secili && !plan ? 'secili' : ''].filter(Boolean).join(' ');
-            return <button key={i} type="button" tabIndex={-1} className={sinif} onClick={() => setSecili(i)} aria-label={ç('Satır {0}, sütun {1}{2}', r + 1, c + 1, v ? `: ${v}` : ', boş')}>{plan?.hucre === i ? '?' : v || ''}</button>;
+            return <button key={i} type="button" tabIndex={-1} className={sinif} onClick={() => setSecili(i)} aria-label={ç('Satır {0}, sütun {1}{2}', r + 1, c + 1, v ? `: ${v}` : ç(', boş'))}>{plan?.hucre === i ? '?' : v || ''}</button>;
           })}
         </div>
       </div>

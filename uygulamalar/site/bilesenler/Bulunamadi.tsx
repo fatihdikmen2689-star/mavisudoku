@@ -1,4 +1,5 @@
 'use client';
+import { Ç } from './Dil.tsx';
 import { useEffect } from 'react';
 import { Bag as Link } from './Dil.tsx';
 import { usePathname } from 'next/navigation';
@@ -22,11 +23,11 @@ export function Bulunamadi({ ust = false }: { ust?: boolean }) {
       </header>}
       <main className="kap ortali" style={{ padding: '120px 22px 140px' }}>
         <p className="ust-baslik">404</p>
-        <h1 className="dev" style={{ fontSize: 'clamp(40px, 6vw, 64px)' }}>{c.h1}</h1>
-        <p className="alt-metin" style={{ margin: '16px auto 0', maxWidth: 520 }}>{c.metin}</p>
+        <h1 className="dev" style={{ fontSize: 'clamp(40px, 6vw, 64px)' }}><Ç>{c.h1}</Ç></h1>
+        <p className="alt-metin" style={{ margin: '16px auto 0', maxWidth: 520 }}><Ç>{c.metin}</Ç></p>
         <div className="dugmeler" style={{ marginTop: 32 }}>
-          <Link href={yol(dil, { tur: 'ana' })} className="dugme">{c.ana}</Link>
-          <Link href={yol(dil, { tur: 'gunluk' })} className="bag">{c.gunluk}</Link>
+          <Link href={yol(dil, { tur: 'ana' })} className="dugme"><Ç>{c.ana}</Ç></Link>
+          <Link href={yol(dil, { tur: 'gunluk' })} className="bag"><Ç>{c.gunluk}</Ç></Link>
         </div>
       </main>
     </>

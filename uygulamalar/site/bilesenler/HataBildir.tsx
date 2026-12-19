@@ -90,7 +90,7 @@ export function HataBildirPenceresi() {
           <label className="hata-etiket" htmlFor="hata-metin"><Ç>Ne oldu?</Ç></label>
           <div className="hata-kutu">
             <textarea id="hata-metin" value={metin} maxLength={HATA_EN_UZUN} rows={4} placeholder={ç('Ne yaptın, ne bekliyordun, ne oldu?')} onChange={(e) => setMetin(e.target.value)} />
-            <span className="hata-sayac">{metin.length} / <Ç>{HATA_EN_UZUN}</Ç></span>
+            <span className="hata-sayac"><Ç>{metin.length}</Ç> / <Ç>{HATA_EN_UZUN}</Ç></span>
           </div>
           <div className="hata-oto">
             <b><Ç>Bunlar da otomatik eklenir:</Ç></b>

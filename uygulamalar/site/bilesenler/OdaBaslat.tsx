@@ -46,7 +46,7 @@ export function OdaBaslat() {
         <button key={s} type="button" role="radio" aria-checked={seviye === s} className={seviye === s ? 'secili' : ''} onClick={() => setSeviye(s)}>
           <Basamak k={k} />
           <b><Ç>{SEVIYE[s].ad}</Ç></b>
-          <small>{SEVIYE[s].sure}</small>
+          <small><Ç>{SEVIYE[s].sure}</Ç></small>
         </button>
       ))}
     </div>

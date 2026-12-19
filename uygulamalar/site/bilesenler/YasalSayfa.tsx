@@ -1,22 +1,25 @@
-import Link from 'next/link';
+import { Ç } from './Dil.tsx';
+import { cevirmen } from '../sunucu/dil.ts';
+import { Bag as Link } from './Dil.tsx';
 import { SON_GUNCELLEME, eksikBilgiVar } from '../lib/icerik/yasal.ts';
 
 /** Yasal metin sayfalarının ortak düzeni */
-export function YasalSayfa({ baslik, ozet, bolumler, children }: { baslik: string; ozet: string; bolumler: { id: string; ad: string }[]; children: React.ReactNode }) {
+export async function YasalSayfa({ baslik, ozet, bolumler, children }: { baslik: string; ozet: string; bolumler: { id: string; ad: string }[]; children: React.ReactNode }) {
+  const ç = await cevirmen();
   return (
     <main className="kap-dar" style={{ padding: '64px 22px 96px' }}>
       <article className="makale">
-        <h1 className="h1" style={{ color: 'var(--metin)' }}>{baslik}</h1>
-        <p className="giris-metni" style={{ marginTop: 14 }}>{ozet}</p>
-        <p className="kucuk" style={{ marginBottom: 18 }}>Son güncelleme: {SON_GUNCELLEME}</p>
-        {eksikBilgiVar() && <p className="uyari" role="note" style={{ marginBottom: 18 }}>Bu metin yayına alınmadan önce veri sorumlusunun adı ve adresi eklenecek.</p>}
-        <nav aria-label="İçindekiler" className="icindekiler">
-          <b>İçindekiler</b>
-          <ol>{bolumler.map((b) => <li key={b.id}><a href={`#${b.id}`}>{b.ad}</a></li>)}</ol>
+        <h1 className="h1" style={{ color: 'var(--metin)' }}><Ç>{baslik}</Ç></h1>
+        <p className="giris-metni" style={{ marginTop: 14 }}><Ç>{ozet}</Ç></p>
+        <p className="kucuk" style={{ marginBottom: 18 }}><Ç>Son güncelleme:</Ç> <Ç>{SON_GUNCELLEME}</Ç></p>
+        {eksikBilgiVar() && <p className="uyari" role="note" style={{ marginBottom: 18 }}><Ç>Bu metin yayına alınmadan önce veri sorumlusunun adı ve adresi eklenecek.</Ç></p>}
+        <nav aria-label={ç('İçindekiler')} className="icindekiler">
+          <b><Ç>İçindekiler</Ç></b>
+          <ol>{bolumler.map((b) => <li key={b.id}><a href={`#${b.id}`}><Ç>{b.ad}</Ç></a></li>)}</ol>
         </nav>
         {children}
         <p className="kucuk" style={{ marginTop: 32 }}>
-          Diğer metinler: <Link href="/gizlilik">Gizlilik ve KVKK</Link> · <Link href="/cerezler">Çerez politikası</Link> · <Link href="/kullanim-kosullari">Kullanım koşulları</Link>
+          <Ç>Diğer metinler:</Ç> <Link href="/gizlilik"><Ç>Gizlilik ve KVKK</Ç></Link> · <Link href="/cerezler"><Ç>Çerez politikası</Ç></Link> · <Link href="/kullanim-kosullari"><Ç>Kullanım koşulları</Ç></Link>
         </p>
       </article>
     </main>

@@ -35,8 +35,8 @@ export function CanliMaclar() {
           <li key={m.kod} className="canli-mac">
             <div className="canli-ust">
               <span className="canli-etiket"><Ç>Canlı</Ç></span>
-              <span className="canli-bilgi"><Ç>{SEVIYE[m.seviye].ad}</Ç> · {m.oyuncular.length} <Ç>kişi ·</Ç> {m.dakika} dk</span>
-              {m.izleyen > 0 && <span className="canli-izleyen"><GozSimge boyut={15} />{m.izleyen}</span>}
+              <span className="canli-bilgi"><Ç>{SEVIYE[m.seviye].ad}</Ç> · <Ç>{m.oyuncular.length}</Ç> <Ç>kişi ·</Ç> <Ç>{m.dakika}</Ç> dk</span>
+              {m.izleyen > 0 && <span className="canli-izleyen"><GozSimge boyut={15} /><Ç>{m.izleyen}</Ç></span>}
             </div>
             <div className="canli-govde">
               <ul className="canli-oyuncular">

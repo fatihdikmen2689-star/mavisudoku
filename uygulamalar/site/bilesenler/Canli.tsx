@@ -93,7 +93,7 @@ export function GunlukSayac({ dil: dilVerilen }: { dil?: Dil }) {
   return (
     <p className="gunluk-karo-sayac" aria-label={g.kalanEtiket} style={{ '--dolu': dolu } as CSSProperties}>
       <span className="gunluk-saat" aria-hidden="true" />
-      <span><small>{g.yeniBulmacaya}</small><GeriSayim kisa dil={dil} /><span className="gunluk-karo-cubuk" aria-hidden="true"><i /></span></span>
+      <span><small><Ç>{g.yeniBulmacaya}</Ç></small><GeriSayim kisa dil={dil} /><span className="gunluk-karo-cubuk" aria-hidden="true"><i /></span></span>
     </p>
   );
 }
@@ -114,7 +114,7 @@ export function KisiselDegerler({ dil: dilVerilen }: { dil?: Dil }) {
     <dl>
       <div><dt>{c.seri}</dt><dd>{s ? c.gun(seri) : '—'}</dd></div>
       <div><dt>{c.puan}</dt><dd>{s ? puan.toLocaleString(DIL[dil].yerel) : '—'}</dd></div>
-      <div><dt>{c.enIyi}</dt><dd>{enIyi != null ? sureMetni(enIyi) : '—'}</dd></div>
+      <div><dt><Ç>{c.enIyi}</Ç></dt><dd>{enIyi != null ? sureMetni(enIyi) : '—'}</dd></div>
     </dl>
   );
 }
@@ -135,7 +135,7 @@ export function HaftaTakvimi({ dil: dilVerilen }: { dil?: Dil }) {
   const cozulen = new Set([...(s?.gunler ?? []), ...(h?.gunler ?? [])]);
   return (
     <div className="takvim suzul" aria-label={arayuz(dil).canli.sonYedi}>
-      {gunler.map((g) => <span key={g.anahtar} className={cozulen.has(g.anahtar) ? 'dolu' : ''} title={g.anahtar}>{g.ad}</span>)}
+      {gunler.map((g) => <span key={g.anahtar} className={cozulen.has(g.anahtar) ? 'dolu' : ''} title={g.anahtar}><Ç>{g.ad}</Ç></span>)}
     </div>
   );
 }

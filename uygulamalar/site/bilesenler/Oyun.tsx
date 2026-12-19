@@ -139,7 +139,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
   const [kaydedildi, setKaydedildi] = useState(false);
   // Giriş yapmış oyuncuya tuşların altındaki not sonuçların hesaba kaydedildiğini söyler (yarım oyun yine bu cihazda kalır)
   const [hesapli, setHesapli] = useState(false);
-  useEffect(() => { if (dil === 'tr') hesapSerisi().then((h) => setHesapli(!!h)); }, [dil]);
+  useEffect(() => { hesapSerisi().then((h) => setHesapli(!!h)); }, [dil]);
 
   /** Sıralama kaydı: oyun bittiği an gönderilir, sonuç penceresine bağlı değildir. Sunucu her bulmacada yalnızca ilk kaydı tutar. */
   const sonucGonder = useCallback((s: { cevap: string; sure: number; hata: number; ipucu: number }) => {
@@ -411,7 +411,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
 
   const basBilgi = (
     <div className="bilgi-satir">
-      <span className="bilgi-hata"><svg className="bilgi-simge" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.1 10 17 10 17Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg><em>{o.hata}</em> <b><Ç>{hataMetni}</Ç></b></span>
+      <span className="bilgi-hata"><svg className="bilgi-simge" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.1 10 17 10 17Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg><em><Ç>{o.hata}</Ç></em> <b><Ç>{hataMetni}</Ç></b></span>
       <span className="bilgi-puan"><em>{o.puan}</em> <b>{puan}</b></span>
       {bitti || oda ? (
         /* Odada süre herkes için aynıdır, duraklatılamaz */
@@ -446,29 +446,29 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
         </div>
         {duraklat && (
           <div className="perde">
-            <p className="h3">{o.duraklatildi}</p>
+            <p className="h3"><Ç>{o.duraklatildi}</Ç></p>
             <p className="kucuk">{sureMetni(sure)} · <Ç>{SEVIYE[seviye].ad}</Ç></p>
-            <button type="button" className="dugme" onClick={() => setDuraklat(false)}>{o.devamEt}</button>
+            <button type="button" className="dugme" onClick={() => setDuraklat(false)}><Ç>{o.devamEt}</Ç></button>
           </div>
         )}
         {cikSor && oda && !bitti && (
           <div className="perde" role="alertdialog" aria-labelledby="cik-baslik">
-            <p className="h3" id="cik-baslik">{o.cikBaslik}</p>
+            <p className="h3" id="cik-baslik"><Ç>{o.cikBaslik}</Ç></p>
             <p className="orta-metin" style={{ fontSize: 17, maxWidth: 340 }}>{oda.cikMetni ?? o.cikMetin}</p>
             <div className="dugmeler" style={{ justifyContent: 'center', gap: 12 }}>
-              <button type="button" className="dugme" onClick={() => setCikSor(false)}>{o.oynamayaDevam}</button>
-              <button type="button" className="dugme dugme-gri" onClick={oda.cik}>{o.evetCik}</button>
+              <button type="button" className="dugme" onClick={() => setCikSor(false)}><Ç>{o.oynamayaDevam}</Ç></button>
+              <button type="button" className="dugme dugme-gri" onClick={oda.cik}><Ç>{o.evetCik}</Ç></button>
             </div>
           </div>
         )}
         {oda?.perde && !bitti && !cikSor && <div className="perde oda-perde"><Ç>{oda.perde}</Ç></div>}
         {hakBitti && !bitti && (
           <div className="perde" role="alertdialog" aria-labelledby="hak-baslik">
-            <p className="h3" id="hak-baslik">{o.hakBitti}</p>
+            <p className="h3" id="hak-baslik"><Ç>{o.hakBitti}</Ç></p>
             <p className="orta-metin" style={{ fontSize: 17, maxWidth: 340 }}>{o.hakBittiMetin(hataHakki)}</p>
             <div className="dugmeler" style={{ justifyContent: 'center', gap: 12 }}>
               <button type="button" className="dugme" onClick={reklamlaHata} disabled={reklamda}>{reklamda ? o.reklamAciliyor : o.reklamIzle}</button>
-              <button type="button" className="dugme dugme-gri" onClick={bastanBasla}>{o.bastanBasla}</button>
+              <button type="button" className="dugme dugme-gri" onClick={bastanBasla}><Ç>{o.bastanBasla}</Ç></button>
             </div>
           </div>
         )}
@@ -476,15 +476,15 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
 
       <div className="oyun-panel">
         {panelUst && <div className="oyun-panel-ust"><Ç>{panelUst}</Ç></div>}
-        {oda ? (bitti || oda.cikSeritte ? null : <button type="button" className="dugme dugme-gri yeni-oyun" onClick={() => setCikSor(true)}>{o.oyundanCik}</button>) : gunluk
-          ? <Link href={yol(dil, { tur: 'seviye', seviye })} className="dugme yeni-oyun">{o.yeniOyun}</Link>
-          : <button type="button" className="dugme yeni-oyun" onClick={yeniBulmaca}>{o.yeniOyun}</button>}
+        {oda ? (bitti || oda.cikSeritte ? null : <button type="button" className="dugme dugme-gri yeni-oyun" onClick={() => setCikSor(true)}><Ç>{o.oyundanCik}</Ç></button>) : gunluk
+          ? <Link href={yol(dil, { tur: 'seviye', seviye })} className="dugme yeni-oyun"><Ç>{o.yeniOyun}</Ç></Link>
+          : <button type="button" className="dugme yeni-oyun" onClick={yeniBulmaca}><Ç>{o.yeniOyun}</Ç></button>}
 
         <div className="araclar">
-          <button type="button" className="arac" onClick={geriAl} disabled={!gecmis.length || bitti}><span className="arac-yuvar"><Simge ad="geri" /></span>{o.geriAl}</button>
-          <button type="button" className="arac" onClick={sil} disabled={bitti}><span className="arac-yuvar"><Simge ad="sil" /></span>{o.sil}</button>
-          <button type="button" className="arac" aria-pressed={notModu} onClick={() => setNotModu((m) => !m)} disabled={bitti}><span className="arac-yuvar"><Simge ad="not" /><i className="rozet">{notModu ? o.acik : o.kapali}</i></span>{o.not}</button>
-          <button type="button" className="arac" onClick={ipucuIste} disabled={bitti || reklamda}><span className="arac-yuvar"><Simge ad="ipucu" /><i className="rozet">{ipucu >= ipucuHakki ? '▶' : ipucuHakki - ipucu}</i></span>{o.ipucu}</button>
+          <button type="button" className="arac" onClick={geriAl} disabled={!gecmis.length || bitti}><span className="arac-yuvar"><Simge ad="geri" /></span><Ç>{o.geriAl}</Ç></button>
+          <button type="button" className="arac" onClick={sil} disabled={bitti}><span className="arac-yuvar"><Simge ad="sil" /></span><Ç>{o.sil}</Ç></button>
+          <button type="button" className="arac" aria-pressed={notModu} onClick={() => setNotModu((m) => !m)} disabled={bitti}><span className="arac-yuvar"><Simge ad="not" /><i className="rozet">{notModu ? o.acik : o.kapali}</i></span><Ç>{o.not}</Ç></button>
+          <button type="button" className="arac" onClick={ipucuIste} disabled={bitti || reklamda}><span className="arac-yuvar"><Simge ad="ipucu" /><i className="rozet">{ipucu >= ipucuHakki ? '▶' : ipucuHakki - ipucu}</i></span><Ç>{o.ipucu}</Ç></button>
         </div>
 
         {plan && plAdim ? (
@@ -493,7 +493,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
             <p>{kalinParcala(plAdim.metin).map((p, k) => (p.kalin ? <strong key={k}><Ç>{p.metin}</Ç></strong> : <span key={k}><Ç>{p.metin}</Ç></span>))}</p>
             <div className="dugmeler">
               <button type="button" className="dugme" onClick={ipucuIlerle}>{adim < plan.adimlar.length - 1 ? o.devam : resim ? <span className="yerlestir-resim"><Ç>{kubiMetni(dil).yerlestir}</Ç> <Meyve v={plan.rakam} /></span> : o.yerlestir(plan.rakam)}</button>
-              <button type="button" className="dugme dugme-gri" onClick={() => setPlan(null)}>{o.kapat}</button>
+              <button type="button" className="dugme dugme-gri" onClick={() => setPlan(null)}><Ç>{o.kapat}</Ç></button>
             </div>
           </div>
         ) : (
@@ -507,33 +507,33 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
         )}
 
         <div className="panel-alt">
-          <span>{o.kalan} <b><Ç>{kalan}</Ç></b></span>
-          {dil === 'tr' && <HataBildirDugme cesit="panel" />}
+          <span><Ç>{o.kalan}</Ç> <b><Ç>{kalan}</Ç></b></span>
+          <HataBildirDugme cesit="panel" />
         </div>
-        {dil === 'tr' && <HataBildirDugme cesit="satir" />}
+        <HataBildirDugme cesit="satir" />
         {kubi ? <div className="yan-kart yan-kubi"><KubiKose durum={kubiDurum} cesit="kose" ek={modSecici} dil={dil} kostum={kostum} /></div> : yanKart && <div className="yan-kart"><Ç>{yanKart}</Ç></div>}
-        <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>{dil === 'tr' ? (hesapli ? ç('Sonuçların hesabına, yarım oyunun bu cihaza kaydedilir.') : ç('İlerlemen bu cihazda kaydedilir.')) : o.klavye(n)}</p>
+        <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>{hesapli ? ç('Sonuçların hesabına, yarım oyunun bu cihaza kaydedilir.') : ç('İlerlemen bu cihazda kaydedilir.')}</p>
         {oda?.yanPanel && <div className="oda-yan-panel"><Ç>{oda.yanPanel}</Ç></div>}
       </div>
 
       {!oda && <dialog ref={diyalog} className={`diyalog${kubi ? ' diyalog-kubi' : ''}`} aria-labelledby="bitti-baslik" onClose={() => { if (!sayfadanCikiyor.current) sonucKapandi?.(); }}>
         {kubi && <KubiSevinc kostum={kostum} />}
         <p className="ust-baslik" style={{ marginBottom: 4 }}><Ç>{SEVIYE[seviye].ad}</Ç> · <Ç>{baslik}</Ç></p>
-        <p id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>{kubi && dil === 'tr' ? ç('Çözdün!') : o.cozdun}</p>
+        <p id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>{kubi ? ç('Çözdün!') : o.cozdun}</p>
         <dl>
           <div><dt>{o.sure}</dt><dd>{sureMetni(sure)}</dd></div>
-          <div><dt>{o.seviye}</dt><dd style={{ fontSize: 18 }}><Ç>{SEVIYE[seviye].ad}</Ç></dd></div>
+          <div><dt><Ç>{o.seviye}</Ç></dt><dd style={{ fontSize: 18 }}><Ç>{SEVIYE[seviye].ad}</Ç></dd></div>
           <div><dt>{o.puan}</dt><dd style={{ color: 'var(--mavi)' }}>{puan}</dd></div>
         </dl>
-        {sunucu?.sira && <p style={{ margin: '-6px 0 10px', fontSize: 17 }}><b>{o.sira(sunucu.sira, sunucu.toplam)[0]}</b>{o.sira(sunucu.sira, sunucu.toplam)[1]}{dil === 'tr' ? <Link href="/sudoku-siralamasi">{sunucu.rumuz}</Link> : sunucu.rumuz}</p>}
+        {sunucu?.sira && <p style={{ margin: '-6px 0 10px', fontSize: 17 }}><b>{o.sira(sunucu.sira, sunucu.toplam)[0]}</b>{o.sira(sunucu.sira, sunucu.toplam)[1]}<Link href="/sudoku-siralamasi">{sunucu.rumuz}</Link></p>}
         {albumVar && kazanim && <CikartmaKutusu kazanim={kazanim} ac={albumAc} dil={dil} />}
-        {sunucu?.kazanim?.yeniler.length && dil === 'tr' ? <Kutlama yeniler={sunucu.kazanim.yeniler} /> : null}
-        {dil === 'tr' && <SonucSeri st={st} gunluk={gunluk} rozetGosterildi={!!sunucu?.kazanim?.yeniler.length} hesap={sunucu?.seri} />}
+        {sunucu?.kazanim?.yeniler.length ? <Kutlama yeniler={sunucu.kazanim.yeniler} /> : null}
+        {<SonucSeri st={st} gunluk={gunluk} rozetGosterildi={!!sunucu?.kazanim?.yeniler.length} hesap={sunucu?.seri} />}
         <p className="kucuk" style={{ marginBottom: 18 }}>{o.hataIpucu(hata, ipucu)}{enIyi != null ? o.enIyi(sureMetni(enIyi)) : ''}</p>
-        {dil === 'tr' && <MisafirUyarisi acik={bitti && !!sunucu} />}
+        <MisafirUyarisi acik={bitti && !!sunucu} />
         <div className="dugmeler">
-          <button type="button" className="dugme" autoFocus onClick={() => { yeniBulmaca(); diyalog.current?.close(); }}>{dil === 'tr' ? ç('Sıradaki: {0} ›', SEVIYE[seviye].ad) : o.yeniBulmaca}</button>
-          <button type="button" className="dugme dugme-gri" onClick={() => diyalog.current?.close()}>{o.kapat}</button>
+          <button type="button" className="dugme" autoFocus onClick={() => { yeniBulmaca(); diyalog.current?.close(); }}>{ç('Sıradaki: {0} ›', ç(SEVIYE[seviye].ad))}</button>
+          <button type="button" className="dugme dugme-gri" onClick={() => diyalog.current?.close()}><Ç>{o.kapat}</Ç></button>
         </div>
       </dialog>}
       {albumVar && <AlbumPencere acik={!!albumAcik} sayfa={albumAcik?.sayfa} kapat={() => setAlbumAcik(null)} dil={dil} />}
@@ -560,7 +560,7 @@ function Kutlama({ yeniler }: { yeniler: { kod: string; tur: 'unvan' | 'rozet'; 
         </span>
         <div className="kutlama-metin">
           <small><Ç>YENİ UNVAN</Ç></small>
-          <b>{ç('Artık {0}sın', unvan.ad)}</b>
+          <b>{ç('Artık {0}sın', ç(unvan.ad))}</b>
           {bilgi && bilgi.esik > 0 && <span>{bilgi.esik.toLocaleString('tr-TR')} <Ç>puanı geçtin</Ç></span>}
           <Ç>{digerSatir}</Ç>
         </div>
