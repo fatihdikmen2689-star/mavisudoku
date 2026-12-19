@@ -1,0 +1,46 @@
+/* Günün sudokusu kutusu (/embed): başka sitelerde iframe içinde, sitenin görünüşüyle */
+:root {
+  --metin: #1D1D1F; --ikincil: #6E6E73; --zemin: #FFFFFF; --gri: #F5F5F7; --cizgi: #E5E5EA; --cizgi-koyu: #8E8E93;
+  --mavi: #0066D6; --mavi-koyu: #0055B3; --mavi-acik: #EEF3FC; --mavi-vurgu: #C9DCF8; --kirmizi: #D70015;
+  --font: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--zemin); }
+body { color: var(--metin); font: 400 15px/1.4 var(--font); letter-spacing: -.011em; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; }
+.sayi { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid rgba(0, 102, 214, .45); outline-offset: 2px; }
+
+.kutu { max-width: 480px; min-height: 100vh; margin: 0 auto; padding: 16px 14px 12px; display: flex; flex-direction: column; gap: 12px; }
+.kutu-bas { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.kutu-bas b { font-size: 19px; font-weight: 700; letter-spacing: -.025em; }
+.kutu-bilgi { font-size: 13px; color: var(--ikincil); white-space: nowrap; }
+
+.kutu-tahta { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); aspect-ratio: 1; border: 2px solid var(--metin); border-radius: 10px; overflow: hidden; outline-offset: 3px; }
+.kutu-tahta .h { appearance: none; border: 0; margin: 0; padding: 0; min-width: 0; background: #fff; border-right: 1px solid var(--cizgi); border-bottom: 1px solid var(--cizgi); font-size: clamp(16px, 5.6vw, 26px); font-weight: 400; color: var(--mavi); cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; transition: background .12s; }
+.kutu-tahta .h:nth-child(9n) { border-right: 0; }
+.kutu-tahta .h:nth-child(n+73) { border-bottom: 0; }
+.kutu-tahta .h.sk { border-right: 2px solid var(--metin); }
+.kutu-tahta .h.ak { border-bottom: 2px solid var(--metin); }
+.kutu-tahta .h.sabit { color: var(--metin); font-weight: 500; }
+.kutu-tahta .h.yanlis { color: var(--kirmizi); }
+.kutu-tahta .h.bolge { background: var(--gri); }
+.kutu-tahta .h.ayni { background: var(--mavi-vurgu); }
+.kutu-tahta .h.secili { background: var(--mavi); color: #fff; }
+
+.kutu-tuslar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.kutu-tuslar button { appearance: none; border: 0; border-radius: 12px; background: var(--gri); height: 44px; font-size: 20px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .15s, transform .15s; }
+.kutu-tuslar button:hover { background: #E8E8ED; }
+.kutu-tuslar button:active { transform: scale(.95); }
+.kutu-sil { color: var(--ikincil); }
+
+.kutu-bitti { background: var(--mavi-acik); border-radius: 14px; padding: 14px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.kutu-bitti p { margin: 0; font-weight: 600; }
+.kutu-dugme { display: inline-flex; border-radius: 999px; background: var(--mavi); color: #fff; padding: 9px 18px; text-decoration: none; font-size: 15px; }
+.kutu-dugme:hover { background: var(--mavi-koyu); }
+
+.kutu-alt { margin-top: auto; display: flex; align-items: center; gap: 7px; padding-top: 10px; border-top: 1px solid var(--cizgi); color: var(--metin); text-decoration: none; font-size: 14px; }
+.kutu-alt b { font-weight: 600; }
+.kutu-alt-ok { margin-left: auto; color: var(--mavi); }
+.kutu-alt:hover .kutu-alt-ok { text-decoration: underline; }
