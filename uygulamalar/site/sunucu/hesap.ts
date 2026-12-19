@@ -8,6 +8,10 @@ import { promisify } from 'node:util';
 import { veritabani } from './db.ts';
 import { mevcutOyuncu, oyuncuAc, oturumAc, ozet } from './oyuncu.ts';
 import { postaGonder } from './posta.ts';
+import { acikDilMi } from '../lib/dil/ayar.ts';
+import { yerelAdres } from '../lib/dil/yollar.ts';
+import { sozluk } from '../lib/dil/sozluk/index.ts';
+import { cevirici } from '../lib/dil/cevir.ts';
 
 const scrypt = promisify(scryptCb) as (s: string, t: Buffer, n: number) => Promise<Buffer>;
 const EPOSTA = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
@@ -68,7 +72,7 @@ export async function girisYap(epostaHam: string, sifre: string, ip: string): Pr
 }
 
 /** Her durumda aynı yanıt döner (hangi e-postaların kayıtlı olduğu anlaşılmasın) */
-export async function sifirlamaIste(epostaHam: string, kok: string, ip: string): Promise<void> {
+export async function sifirlamaIste(epostaHam: string, kok: string, ip: string, dilHam?: string): Promise<void> {
   const eposta = epostaDuzelt(epostaHam);
   if (!EPOSTA.test(eposta) || sinirda('s:' + ip, 5) || sinirda('se:' + eposta, 3)) return;
   const vt = await veritabani();
@@ -77,9 +81,12 @@ export async function sifirlamaIste(epostaHam: string, kok: string, ip: string):
   const jeton = randomBytes(32).toString('base64url');
   await vt.sorgu('DELETE FROM y_sifirlama WHERE oyuncu_id = $1 OR son < now()', [o.id]);
   await vt.sorgu("INSERT INTO y_sifirlama (ozet, oyuncu_id, son) VALUES ($1, $2, now() + interval '1 hour')", [ozet(jeton), o.id]);
-  const baglanti = `${kok}/sifre-yenile?t=${jeton}`;
-  void postaGonder(eposta, 'MaviSudoku şifre sıfırlama',
-    `Merhaba ${o.rumuz},\n\nMaviSudoku şifreni sıfırlamak için aşağıdaki bağlantıya tıkla. Bağlantı 1 saat geçerlidir.\n\n${baglanti}\n\nBu isteği sen yapmadıysan bu e-postayı yok sayabilirsin; şifren değişmez.\n\nMaviSudoku`);
+  // E-posta, isteğin yapıldığı dilde gider; bağlantı da o dilin sayfasını açar
+  const dil = acikDilMi(dilHam) ? dilHam : 'tr';
+  const ç = cevirici(sozluk(dil));
+  const baglanti = `${kok}${yerelAdres(dil, '/sifre-yenile')}?t=${jeton}`;
+  void postaGonder(eposta, ç('MaviSudoku şifre sıfırlama'),
+    `${ç('Merhaba {0},', o.rumuz)}\n\n${ç('MaviSudoku şifreni sıfırlamak için aşağıdaki bağlantıya tıkla. Bağlantı 1 saat geçerlidir.')}\n\n${baglanti}\n\n${ç('Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin; şifren değişmez.')}\n\nMaviSudoku`);
 }
 
 export async function sifreYenile(jeton: string, sifre: string): Promise<{ hata?: string }> {

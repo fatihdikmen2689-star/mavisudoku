@@ -1,5 +1,6 @@
 'use client';
 import { Ç } from './Dil.tsx';
+import { trKarsiligi } from '../lib/dil/yollar.ts';
 import { useEffect, useState } from 'react';
 import { Bag as Link } from './Dil.tsx';
 import { usePathname } from 'next/navigation';
@@ -13,7 +14,7 @@ const kodMu = (k: unknown): k is string => typeof k === 'string' && /^[A-Z0-9]{5
  *  "Oyundan çık"a basan, bitiren ya da 2 dakikadır odaya dönmeyen için görünmez. Oda sayfasının kendisinde görünmez. */
 export function KarsilasmayaDon() {
   const yol = usePathname();
-  const odaSayfasi = /^\/arkadasinla-sudoku-oyna\/([A-Za-z0-9]{5})\/?$/.exec(yol ?? '')?.[1]?.toUpperCase() ?? null;
+  const odaSayfasi = /^\/arkadasinla-sudoku-oyna\/([A-Za-z0-9]{5})\/?$/.exec(trKarsiligi(yol ?? '/'))?.[1]?.toUpperCase() ?? null;
   const [a, setA] = useState<Aktif | null>(null);
   const [simdi, setSimdi] = useState(() => Date.now());
 

@@ -1,5 +1,5 @@
 'use client';
-import { Ç, useÇ } from './Dil.tsx';
+import { Ç, useÇ, useYerel } from './Dil.tsx';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Bag as Link } from './Dil.tsx';
 import { Oyun } from './Oyun.tsx';
@@ -51,6 +51,7 @@ const MADALYA_SIRA = ['🥇', '🥈', '🥉'];
 /** Oda: bekleme salonu → geri sayım → oyun + canlı tablo → sonuç */
 export function OdaEkrani({ kod }: { kod: string }) {
   const ç = useÇ();
+  const yerel = useYerel();
   const [d, setD] = useState<Durum | null>(null);
   const [hata, setHata] = useState('');
   const [fark, setFark] = useState(0); // sunucu saati − cihaz saati
@@ -230,13 +231,13 @@ export function OdaEkrani({ kod }: { kod: string }) {
   const izinDegistir = async (acik: boolean) => { await gonder(kod, { islem: 'izin', acik }); void yenile(); };
   const basla = async () => { const r = await gonder(kod, { islem: 'basla' }); if (r.hata) setHata(r.hata); void yenile(); };
   const paylas = async () => {
-    const adres = `${location.origin}/arkadasinla-sudoku-oyna/${kod}`;
+    const adres = `${location.origin}${yerel(`/arkadasinla-sudoku-oyna/${kod}`)}`;
     try {
       await navigator.clipboard.writeText(adres); setKopyalandi(true); setTimeout(() => setKopyalandi(false), 2000);
     } catch { /* iptal */ }
   };
 
-  const davetAdresi = () => `${location.origin}/arkadasinla-sudoku-oyna/${kod}`;
+  const davetAdresi = () => `${location.origin}${yerel(`/arkadasinla-sudoku-oyna/${kod}`)}`;
   const davetMetni = () => ç('MaviSudoku\'da benimle sudoku oynar mısın? Bağlantıya dokun, odaya gel:\n{0}', davetAdresi());
   const whatsapp = () => window.open(`https://wa.me/?text=${encodeURIComponent(davetMetni())}`, '_blank', 'noopener');
   // Instagram'ın bağlantı paylaşma adresi yok: telefonda paylaş menüsü açılır (Instagram oradan seçilir), açılmazsa bağlantı kopyalanır
@@ -268,7 +269,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
     setKapaniyor(true);
     const r = await gonder(kod, { islem: 'kapat' });
     if (r.hata) { setHata(r.hata); setKapaniyor(false); void yenile(); return; }
-    window.location.assign('/arkadasinla-sudoku-oyna');
+    window.location.assign(yerel('/arkadasinla-sudoku-oyna'));
   };
 
   // Bekleme salonu: telefonda sohbet tek satır (dokununca açılır), kurucu seviye ve kişi sayısını değiştirebilir
@@ -290,14 +291,14 @@ export function OdaEkrani({ kod }: { kod: string }) {
   const rovansYap = useCallback(async () => {
     setRovansBekle(true); setRovansHata('');
     const r = await gonder(kod, { islem: 'rovans' });
-    if (r.kod) { window.location.assign(`/arkadasinla-sudoku-oyna/${r.kod}`); return; }
+    if (r.kod) { window.location.assign(yerel(`/arkadasinla-sudoku-oyna/${r.kod}`)); return; }
     setRovansHata(r.hata ?? ç('Rövanş odası açılamadı.')); setRovansBekle(false);
   }, [kod]);
   const cik = useCallback(async () => {
     setCikiliyor(true);
     aktifOdaSil(kod);
     await gonder(kod, { islem: 'cik' });
-    window.location.assign('/arkadasinla-sudoku-oyna');
+    window.location.assign(yerel('/arkadasinla-sudoku-oyna'));
   }, [kod]);
   const [teslimBekle, setTeslimBekle] = useState(false);
   const teslimEt = useCallback(async () => {
@@ -970,8 +971,9 @@ export function OdaEkrani({ kod }: { kod: string }) {
 /** Lobide davet bağlantısının karekodu: bilgisayarda telefonla okutup odaya gelmek için (telefonda gizli) */
 function OdaQr({ kod }: { kod: string }) {
   const ç = useÇ();
+  const yerel = useYerel();
   const [adres, setAdres] = useState('');
-  useEffect(() => { setAdres(`${location.origin}/arkadasinla-sudoku-oyna/${kod}`); }, [kod]);
+  useEffect(() => { setAdres(`${location.origin}${yerel(`/arkadasinla-sudoku-oyna/${kod}`)}`); }, [kod]);
   const yolu = useMemo(() => (adres ? qrYol(adres) : null), [adres]);
   if (!yolu) return null;
   return (

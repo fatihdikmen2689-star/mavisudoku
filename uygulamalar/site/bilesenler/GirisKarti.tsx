@@ -36,7 +36,7 @@ export function GirisKarti({ hataKodu, ilkMod = 'giris' }: { hataKodu?: string; 
   const gonder = async (e: React.FormEvent) => {
     e.preventDefault();
     setBekle(true); setMesaj(null);
-    const r = await fetch('/api/hesap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ islem: mod, eposta, sifre }) }).then((x) => x.json()).catch(() => ({ hata: ç('Bağlantı sorunu, tekrar dene.') }));
+    const r = await fetch('/api/hesap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ islem: mod, eposta, sifre, dil }) }).then((x) => x.json()).catch(() => ({ hata: ç('Bağlantı sorunu, tekrar dene.') }));
     setBekle(false);
     if (r.hata) { setMesaj({ tur: 'hata', metin: r.hata }); return; }
     if (mod === 'unuttum') { setMesaj({ tur: 'bilgi', metin: ç('Bu e-postayla bir hesap varsa, şifre sıfırlama bağlantısı gönderdik. Gelen kutunu (ve gereksiz klasörünü) kontrol et.') }); return; }

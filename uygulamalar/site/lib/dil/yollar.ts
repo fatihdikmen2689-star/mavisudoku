@@ -280,6 +280,14 @@ export function yerelAdres(dil: Dil, href: string): string {
   return y ? y + m[2] : href;
 }
 
+/** Yabancı dildeki adresin Türkçe karşılığı (aktif menü, oda sayfası tanıma); karşılığı yoksa adres olduğu gibi kalır */
+export function trKarsiligi(yolAdi: string): string {
+  const p = yolAdi.split('/').filter(Boolean);
+  if (!p.length || !(ACIK_DILLER as readonly string[]).includes(p[0])) return yolAdi;
+  const s = sayfaBul(p[0] as YabanciDil, p.slice(1));
+  return (s && yolu('tr', s)) ?? yolAdi;
+}
+
 /** Dizine eklenen sayfalar (site haritası ve statik üretim) */
 export function dilSayfalari(dil: YabanciDil, yazilar: string[]): Sayfa[] {
   return [
