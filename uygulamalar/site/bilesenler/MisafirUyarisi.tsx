@@ -1,5 +1,5 @@
 'use client';
-import { Ç } from './Dil.tsx';
+import { Ç, useDil } from './Dil.tsx';
 import { useEffect, useState } from 'react';
 import { GoogleG } from './GirisKarti.tsx';
 
@@ -14,6 +14,7 @@ const ANAHTAR = 'ms:misafirUyari';
  * acik: sonuç kaydedildikten sonra true olur (sayı ona göre okunur). Odada sonuç ayrıca gönderildiği için kısa gecikmeyle okunur.
  */
 export function MisafirUyarisi({ acik, gecikme = 0 }: { acik: boolean; gecikme?: number }) {
+  const dil = useDil();
   const [d, setD] = useState<{ oyun: number; rumuz: string } | null>(null);
   useEffect(() => {
     if (!acik) return;
@@ -38,7 +39,7 @@ export function MisafirUyarisi({ acik, gecikme = 0 }: { acik: boolean; gecikme?:
         <div><small><Ç>{d.oyun}</Ç> <Ç>oyun oynadın</Ç></small><b>{d.rumuz}</b></div>
       </div>
       <p><Ç>Puanların rumuzunla eşleşsin diye Google ile giriş yap.</Ç></p>
-      <a href="/api/google" className="misafir-uyari-google"><GoogleG /> <Ç>Google ile giriş yap</Ç></a>
+      <a href={dil === 'tr' ? '/api/google' : `/api/google?dil=${dil}`} className="misafir-uyari-google"><GoogleG /> <Ç>Google ile giriş yap</Ç></a>
       <button type="button" className="misafir-uyari-devam" onClick={devam}><Ç>Rumuzla devam et</Ç></button>
     </div>
   );

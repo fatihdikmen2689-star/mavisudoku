@@ -1,5 +1,5 @@
 'use client';
-import { Ç, useÇ, useYerel } from './Dil.tsx';
+import { Ç, useÇ, useYerel, useDil } from './Dil.tsx';
 import { useEffect, useState } from 'react';
 import { Bag as Link } from './Dil.tsx';
 
@@ -22,6 +22,7 @@ const POSTA_HAZIR = process.env.NEXT_PUBLIC_POSTA_HAZIR === '1';
 
 export function GirisKarti({ hataKodu, ilkMod = 'giris' }: { hataKodu?: string; ilkMod?: Mod }) {
   const ç = useÇ();
+  const dil = useDil();
   const yerel = useYerel();
   const [ben, setBen] = useState<{ rumuz: string; google: boolean; eposta?: string | null } | null | undefined>(undefined);
   const [mod, setMod] = useState<Mod>(ilkMod);
@@ -88,7 +89,7 @@ export function GirisKarti({ hataKodu, ilkMod = 'giris' }: { hataKodu?: string; 
       {mod !== 'unuttum' && (
         <>
           <div className="giris-ayrac"><span><Ç>ya da</Ç></span></div>
-          <a href="/api/google" className="giris-google"><GoogleG /><Ç>Google ile devam et</Ç></a>
+          <a href={dil === 'tr' ? '/api/google' : `/api/google?dil=${dil}`} className="giris-google"><GoogleG /><Ç>Google ile devam et</Ç></a>
           <Link href="/" className="profil-bag" style={{ fontSize: 14, textAlign: 'center' }}><Ç>Üye olmadan oyna</Ç></Link>
           {ben && <p className="kucuk" style={{ fontSize: 13, textAlign: 'center' }}><Ç>Şu an</Ç> <b style={{ color: 'var(--metin)' }}>{ben.rumuz}</b> <Ç>olarak oynuyorsun. Kaydolursan puanların bu hesaba geçer.</Ç></p>}
         </>
