@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { YAZILAR, ONE_CIKAN, KONULAR, type Yazi } from '../../../lib/blog.ts';
 import { Reklam } from '../../../bilesenler/Reklam.tsx';
+import { ldMetni, yolVerisi } from '../../../lib/icerik/seo.ts';
 
 export const metadata: Metadata = {
   title: 'Sudoku blogu: rehberler, teknikler ve ipuçları',
@@ -62,6 +63,7 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ k
         ))}
       </div>
       <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 72 }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(yolVerisi([['MaviSudoku', '/'], ['Blog', '/sudoku-blog']])) }} />
     </main>
   );
 }

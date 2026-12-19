@@ -5,10 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "next dev -p 3100",
+    "prebuild": "node betikler/sayfa-tarihleri.mjs",
     "build": "next build",
     "start": "next start",
     "tip": "tsc --noEmit",
-    "test": "node --test test/*.test.ts"
+    "test": "node --test test/*.test.ts",
+    "tarihler": "node betikler/sayfa-tarihleri.mjs",
+    "indexnow": "node betikler/indexnow.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.0",

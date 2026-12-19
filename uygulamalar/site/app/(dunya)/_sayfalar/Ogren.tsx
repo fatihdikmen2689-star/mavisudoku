@@ -2,12 +2,13 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { TAKTIKLER, REHBERLER } from '../../../lib/icerik/taktikler.ts';
 import { arayuz } from '../../../lib/dil/arayuz.ts';
-import { ldMetni, kurumVerisi, siteKokAdresi, yolVerisi } from '../../../lib/icerik/seo.ts';
+import { ldMetni, makaleVerisi } from '../../../lib/icerik/seo.ts';
+import { dilKaynaklari, ilkYayin, sonDegisiklik } from '../../../lib/icerik/tarih.ts';
 import { SayfaBasi } from '../../../bilesenler/Bolumler.tsx';
 import { Reklam, ReklamBolumu } from '../../../bilesenler/Reklam.tsx';
 import { BolumGoster } from '../../../bilesenler/DilMetin.tsx';
 import { y, type SayfaProps } from './ortak.ts';
-import type { YabanciDil } from '../../../lib/dil/ayar.ts';
+import { DIL, type YabanciDil } from '../../../lib/dil/ayar.ts';
 import type { Icerik } from '../../../lib/dil/icerik.ts';
 
 const TEKNIK_IDLERI = TAKTIKLER.map((t) => t.slug);
@@ -22,7 +23,7 @@ export function Ogren({ dil, c }: SayfaProps) {
   return (
     <main>
       <div className="kap">
-        <SayfaBasi dil={dil} yol={[['MaviSudoku', y(dil, { tur: 'ana' })], [o.h1, y(dil, { tur: 'ogren' })]]} baslik={o.h1} aciklama={o.ozet} />
+        <SayfaBasi dil={dil} yol={[['MaviSudoku', y(dil, { tur: 'ana' })], [o.kisaAd, y(dil, { tur: 'ogren' })]]} baslik={o.h1} aciklama={o.ozet} />
       </div>
       <section className="kap ogren-bolum" aria-labelledby="adimlar">
         <h2 id="adimlar" className="ogren-baslik">{o.teknikler}</h2>
@@ -87,12 +88,13 @@ export function Yazi({ dil, c, id }: SayfaProps & { id: string }) {
   const dizi = rehber ? rehberler(c) : teknikler(c);
   const sonraki = dizi[dizi.indexOf(id) + 1];
   const adres = y(dil, { tur: 'yazi', id });
-  const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: t.baslik, description: t.ozet, inLanguage: dil, mainEntityOfPage: siteKokAdresi() + adres, author: kurumVerisi(), publisher: kurumVerisi() };
+  const kaynak = dilKaynaklari(dil, 'yazi');
+  const ld = makaleVerisi({ baslik: t.baslik, ozet: t.ozet, dil: DIL[dil].hreflang, adres, gorsel: `/api/paylasim/${dil}`, yayin: ilkYayin(...kaynak), guncelleme: sonDegisiklik(...kaynak) });
   const ortaReklam = Math.min(1, t.bolumler.length - 1);
   const yo = c.yaziOrtak;
   return (
     <main className="kap-dar" style={{ paddingBottom: 96 }}>
-      <SayfaBasi dil={dil} yol={[['MaviSudoku', y(dil, { tur: 'ana' })], [c.ogren.h1, y(dil, { tur: 'ogren' })], [t.kisaAd, adres]]} ust={rehber ? yo.rehber : yo.teknik(ad)} baslik={t.baslik} />
+      <SayfaBasi dil={dil} yol={[['MaviSudoku', y(dil, { tur: 'ana' })], [c.ogren.kisaAd, y(dil, { tur: 'ogren' })], [t.kisaAd, adres]]} ust={rehber ? yo.rehber : yo.teknik(ad)} baslik={t.baslik} />
       <article className="makale">
         <p className="giris-metni">{t.giris}</p>
         {t.bolumler.map((b, i) => (
@@ -123,13 +125,14 @@ export function Cocuk({ dil, c }: SayfaProps) {
   const t = c.cocuk.yazi;
   const sv = arayuz(dil).seviye;
   const adres = y(dil, { tur: 'cocuk' });
-  const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: t.baslik, description: t.ozet, inLanguage: dil, mainEntityOfPage: siteKokAdresi() + adres, author: kurumVerisi(), publisher: kurumVerisi() };
+  const kaynak = dilKaynaklari(dil, 'cocuk');
+  const ld = makaleVerisi({ baslik: t.baslik, ozet: t.ozet, dil: DIL[dil].hreflang, adres, gorsel: `/api/paylasim/${dil}`, yayin: ilkYayin(...kaynak), guncelleme: sonDegisiklik(...kaynak) });
   const kart = (href: string, b: string, m: string) => (
     <Link href={href} className="kart-bag" style={{ padding: 24 }}><b style={{ fontSize: 19 }}>{b}</b><span style={{ marginTop: 8 }}>{m}</span></Link>
   );
   return (
     <main className="kap-dar" style={{ paddingBottom: 96 }}>
-      <SayfaBasi dil={dil} yol={[['MaviSudoku', y(dil, { tur: 'ana' })], [c.ogren.h1, y(dil, { tur: 'ogren' })], [t.kisaAd, adres]]} ust={c.yaziOrtak.rehber} baslik={t.baslik} />
+      <SayfaBasi dil={dil} yol={[['MaviSudoku', y(dil, { tur: 'ana' })], [c.ogren.kisaAd, y(dil, { tur: 'ogren' })], [t.kisaAd, adres]]} ust={c.yaziOrtak.rehber} baslik={t.baslik} />
       <article className="makale">
         <p className="giris-metni">{t.giris}</p>
         {t.bolumler.map((b, i) => <BolumGoster key={i} b={b} dil={dil} />)}
@@ -144,7 +147,6 @@ export function Cocuk({ dil, c }: SayfaProps) {
         </div>
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(ld) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(yolVerisi([['MaviSudoku', y(dil, { tur: 'ana' })], [t.kisaAd, adres]])) }} />
     </main>
   );
 }

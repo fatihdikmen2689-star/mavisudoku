@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { CerezTercihi } from '../../../bilesenler/CerezBandi.tsx';
 import { BolumGoster } from '../../../bilesenler/DilMetin.tsx';
+import { ldMetni, yolVerisi } from '../../../lib/icerik/seo.ts';
 import { y, type SayfaProps } from './ortak.ts';
 
 /** Gizlilik ve çerez metinleri (yabancı diller) */
@@ -25,6 +26,7 @@ export function Yasal({ dil, c, tur }: SayfaProps & { tur: 'gizlilik' | 'cerezle
           {l.diger}: <Link href={y(dil, { tur: 'gizlilik' })}>{c.gizlilik.h1}</Link> · <Link href={y(dil, { tur: 'cerezler' })}>{c.cerezler.h1}</Link>
         </p>
       </article>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(yolVerisi([['MaviSudoku', y(dil, { tur: 'ana' })], [m.h1, y(dil, { tur })]])) }} />
     </main>
   );
 }

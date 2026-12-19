@@ -216,6 +216,7 @@ export const ES_ICERIK: Icerik = {
   },
 
   ogren: {
+    kisaAd: 'Técnicas de sudoku',
     baslik: 'Técnicas de sudoku: cómo resolver un sudoku',
     aciklama: 'Cómo resolver un sudoku paso a paso: candidato único, único oculto, candidatos bloqueados, parejas desnudas y X-Wing, con cuadrículas de ejemplo.',
     h1: '¿Cómo se resuelve un sudoku?',

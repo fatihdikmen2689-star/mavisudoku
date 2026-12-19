@@ -82,7 +82,8 @@ Yeni sohbette bu dosyayı ekle ve "buradan devam edelim" de. Depo: github.com/fa
 - **Google ile giriş:** Google Cloud projesi "MaviSudoku" (id `mavisudoku`), OAuth uygulaması yayında (In production), Web istemcisi "MaviSudoku Web". Dönüş adresi https://mavisudoku.com/api/google/donus. Tek dokunuşla giriş de açık.
 - **Google Search Console:** mavisudoku.com alan mülkü doğrulandı (TXT kaydı DNS'te, silinmemeli), sitemap.xml gönderildi, ana sayfa için dizine ekleme istendi.
 - **Bing Webmaster:** Search Console'dan aktarıldı, sitemap gönderildi.
-- **IndexNow:** anahtar dosyası `public/94da08a223bb77c177d4a778f7f94e18.txt`. Yeni sayfalar `https://api.indexnow.org/indexnow?url=<adres>&key=94da08a223bb77c177d4a778f7f94e18` ile bildirilir (Bing + Yandex).
+- **IndexNow:** anahtar dosyası `uygulamalar/site/public/94da08a223bb77c177d4a778f7f94e18.txt` (kökte yayında). Yayından sonra elle: `cd uygulamalar/site && npm run indexnow` (canlı site haritasında son 7 günde değişenler; `-- --tumu`, `-- --gun 2`, `-- /en/easy-sudoku`, `-- --dene`). Bing + Yandex.
+- **Site haritası lastmod:** `lib/icerik/sayfa-tarihleri.ts` git geçmişinden üretilir. Sayfa metni değişince commit'ten sonra `npm run tarihler` çalıştırıp çıkan dosyayı da commit'leyin; yoksa lastmod eski kalır. Blog yazılarında yazının `tarih` alanı kullanılır.
 
 ## Son yapılan SEO (commit 974caeb)
 - Paylaşım görselleri (`opengraph-image.tsx`: site, seviye, yazı).

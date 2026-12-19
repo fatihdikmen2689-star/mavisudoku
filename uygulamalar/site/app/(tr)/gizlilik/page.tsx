@@ -19,7 +19,7 @@ const BOLUMLER = [
 
 export default function Gizlilik() {
   return (
-    <YasalSayfa baslik="Gizlilik ve KVKK aydınlatma metni" ozet="6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında, MaviSudoku’yu kullanırken hangi verilerinizin neden ve nasıl işlendiğini açıklıyoruz." bolumler={BOLUMLER}>
+    <YasalSayfa baslik="Gizlilik ve KVKK aydınlatma metni" ozet="6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında, MaviSudoku’yu kullanırken hangi verilerinizin neden ve nasıl işlendiğini açıklıyoruz." bolumler={BOLUMLER} adres="/gizlilik">
       <h2 id="kisaca">Kısaca</h2>
       <ul>
         <li>Üye olmadan oynayabilirsiniz. Ad, soyad, telefon ya da doğum tarihi istemeyiz. E-postayla kaydolursanız yalnızca <strong>e-posta adresinizi</strong> ve şifrenizin geri çevrilemez özetini saklarız; size reklam ya da bülten e-postası göndermeyiz.</li>

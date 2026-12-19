@@ -7,7 +7,8 @@ import { TAKTIKLER, REHBERLER, taktikBul, yaziDizisi } from '../../../../lib/ice
 import { SEKILLER } from '../../../../lib/icerik/sekiller.ts';
 import { SINIFLAR } from '../../../../lib/icerik/siniflar.ts';
 import { SEVIYE, oynaYolu } from '../../../../lib/seviye.ts';
-import { ldMetni, kurumVerisi, siteKokAdresi } from '../../../../lib/icerik/seo.ts';
+import { ldMetni, makaleVerisi } from '../../../../lib/icerik/seo.ts';
+import { ilkYayin, sonDegisiklik } from '../../../../lib/icerik/tarih.ts';
 import { SayfaBasi } from '../../../../bilesenler/Bolumler.tsx';
 import { TaktikSekil } from '../../../../bilesenler/TaktikSekil.tsx';
 import { Reklam } from '../../../../bilesenler/Reklam.tsx';
@@ -28,7 +29,8 @@ export default async function TaktikSayfasi({ params }: { params: Promise<{ slug
   const dizi = yaziDizisi(t);
   const rehber = dizi === REHBERLER;
   const sonraki = dizi[dizi.indexOf(t) + 1];
-  const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: t.baslik, description: t.ozet, inLanguage: 'tr', mainEntityOfPage: `${siteKokAdresi()}/sudoku-taktikleri/${t.slug}`, author: kurumVerisi(), publisher: kurumVerisi() };
+  const kaynak = ['app/(tr)/sudoku-taktikleri', `lib/icerik/${rehber ? 'rehberler' : 'taktikler'}.ts`];
+  const ld = makaleVerisi({ baslik: t.baslik, ozet: t.ozet, dil: 'tr', adres: `/sudoku-taktikleri/${t.slug}`, gorsel: '/simge/mavisudoku-512.png', yayin: ilkYayin(...kaynak), guncelleme: sonDegisiklik(...kaynak) });
   const ortaReklam = Math.min(1, t.bolumler.length - 1);
   return (
     <main className="kap-dar" style={{ paddingBottom: 96 }}>

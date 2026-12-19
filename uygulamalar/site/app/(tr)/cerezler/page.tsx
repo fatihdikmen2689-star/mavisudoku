@@ -10,7 +10,7 @@ const BOLUMLER = [{ id: 'nedir', ad: 'Çerez nedir?' }, { id: 'zorunlu', ad: 'Zo
 
 export default function Cerezler() {
   return (
-    <YasalSayfa baslik="Çerez politikası" ozet="Siteyi çalıştırmak için birkaç zorunlu çerez kullanırız. Reklam çerezleri yalnızca izin verirseniz kişiselleştirme için kullanılır." bolumler={BOLUMLER}>
+    <YasalSayfa baslik="Çerez politikası" ozet="Siteyi çalıştırmak için birkaç zorunlu çerez kullanırız. Reklam çerezleri yalnızca izin verirseniz kişiselleştirme için kullanılır." bolumler={BOLUMLER} adres="/cerezler">
       <h2 id="nedir">Çerez nedir?</h2>
       <p>Çerez, bir sitenin tarayıcınıza kaydettiği küçük bir metin dosyasıdır. Sizi tekrar tanımak, tercihlerinizi hatırlamak ya da güvenliği sağlamak için kullanılır.</p>
 
