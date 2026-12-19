@@ -5,13 +5,12 @@ import { INSTAGRAM, INSTAGRAM_ADRESI } from '../lib/icerik/seo.ts';
 import { arayuz } from '../lib/dil/arayuz.ts';
 import { yol } from '../lib/dil/yollar.ts';
 import { ACIK_DILLER, DIL, type Dil } from '../lib/dil/ayar.ts';
-import { ekleMetni } from '../lib/dil/ekle.ts';
 
 const SUTUNLAR: [string, [string, string][]][] = [
   ['Oyna', [['Günün sudokusu', '/gunluk-sudoku-oyna'], ['Kolay sudoku', '/kolay-sudoku-oyna'], ['Zor sudoku', '/zor-sudoku-oyna'], ['Kazık sudoku', '/kazik-sudoku-oyna'], ['Arkadaşınla oyna', '/arkadasinla-sudoku-oyna']]],
   ['Öğren', [['Sudoku nasıl oynanır', '/sudoku-taktikleri/sudoku-nasil-oynanir'], ['Sudoku kuralları', '/sudoku-kurallari'], ['Çözme yöntemleri', '/sudoku-taktikleri'], ['Sudoku örnekleri', '/sudoku-ornekleri'], ['Sudoku çözücü', '/sudoku-cozucu']]],
   ['Yazdır', [['Sudoku PDF', '/yazdirilabilir-sudoku'], ['Kolay sudoku PDF', '/yazdirilabilir/kolay-sudoku-pdf'], ['Sudoku kitabı', '/sudoku-kitabi'], ['Okul öncesi sudoku', '/okul-oncesi-sudoku'], ['1. sınıf sudoku', '/1-sinif-sudoku'], ['2. sınıf sudoku', '/2-sinif-sudoku'], ['3. sınıf sudoku', '/3-sinif-sudoku']]],
-  ['MaviSudoku', [['Blog', '/sudoku-blog'], ['Puanlama', '/puanlama'], ['Hakkımızda', '/hakkimizda'], ['İletişim', '/iletisim'], ['Mini sudoku 4×4', '/4x4-sudoku-oyna'], ['Mini sudoku 6×6', '/6x6-sudoku-oyna'], ['Sitene sudoku ekle', '/sitene-sudoku-ekle']]],
+  ['MaviSudoku', [['Blog', '/sudoku-blog'], ['Puanlama', '/puanlama'], ['Hakkımızda', '/hakkimizda'], ['İletişim', '/iletisim'], ['Mini sudoku 4×4', '/4x4-sudoku-oyna'], ['Mini sudoku 6×6', '/6x6-sudoku-oyna']]],
 ];
 
 /** Dil bağlantıları: her dilin ana sayfası (alt bilgide, bütün dillerde) */
@@ -30,7 +29,7 @@ function DilAlt({ dil }: { dil: Dil }) {
   const sutunlar: [string, [string, string][]][] = [
     [a.oyna, [[a.gunluk, yol(dil, { tur: 'gunluk' })], sv('kolay'), sv('orta'), sv('zor'), sv('uzman'), sv('ekstrem')]],
     [a.ogren, [[a.nasil, yol(dil, { tur: 'yazi', id: 'sudoku-nasil-oynanir' })], [a.kurallar, yol(dil, { tur: 'kurallar' })], [a.teknikler, yol(dil, { tur: 'ogren' })], [a.ipuclari, yol(dil, { tur: 'yazi', id: 'sudoku-ipuclari' })]]],
-    [a.yazdir, [[a.pdf, yol(dil, { tur: 'yazdir' })], [a.cocuk, yol(dil, { tur: 'cocuk' })], sv('mini4'), sv('mini6'), [ekleMetni(dil).kisaAd, yol(dil, { tur: 'ekle' })]]],
+    [a.yazdir, [[a.pdf, yol(dil, { tur: 'yazdir' })], [a.cocuk, yol(dil, { tur: 'cocuk' })], sv('mini4'), sv('mini6')]],
   ];
   return (
     <footer className="alt">
