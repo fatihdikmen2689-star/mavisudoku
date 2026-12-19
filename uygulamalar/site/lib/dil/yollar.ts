@@ -278,7 +278,8 @@ export function yerelAdres(dil: Dil, href: string): string {
   if (dil === 'tr' || !href.startsWith('/') || href.startsWith('//') || href.startsWith('/api/')) return href;
   const m = href.match(/^([^?#]*)(.*)$/)!;
   const s = trSayfaBul(m[1]);
-  const y = s ? yolu(dil, s) : null;
+  // Yazının o dilde karşılığı yoksa (ör. sudoku-cozme-yontemleri) o dilin teknikler sayfasına gider
+  const y = s ? (yolu(dil, s) ?? (s.tur === 'yazi' ? yolu(dil, { tur: 'ogren' }) : null)) : null;
   return y ? y + m[2] : href;
 }
 

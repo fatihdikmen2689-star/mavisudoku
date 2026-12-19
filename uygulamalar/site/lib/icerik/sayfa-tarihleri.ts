@@ -123,6 +123,10 @@ export const KAYNAK_TARIHLERI: Record<string, readonly [string, string]> = {
     "2026-12-12T20:27:28Z",
     "2026-12-19T15:39:49Z"
   ],
+  "app/(tr)/sitene-sudoku-ekle": [
+    "2026-12-19T21:35:26Z",
+    "2026-12-19T21:35:26Z"
+  ],
   "app/(tr)/sudoku-blog": [
     "2026-12-12T14:22:49Z",
     "2026-12-19T20:42:09Z"

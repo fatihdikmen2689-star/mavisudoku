@@ -1488,5 +1488,6 @@
  "💬 {0} sohbeti yeniden açtı.": "💬 {0} reabriu o chat.",
  "🔔 {0} odaya geldi": "🔔 {0} entrou na sala",
  "🔕 {0} sohbeti kapattı, mesajlarını görmüyor.": "🔕 {0} fechou o chat e não vê suas mensagens.",
- "🔕 {0} sohbeti kapattı. Mesajlarını görmeyecek.": "🔕 {0} fechou o chat. Não verá suas mensagens."
+ "🔕 {0} sohbeti kapattı. Mesajlarını görmeyecek.": "🔕 {0} fechou o chat. Não verá suas mensagens.",
+ "Yenisi {0} sonra": "Novo em {0}"
 }
