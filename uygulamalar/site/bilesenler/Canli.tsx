@@ -1,4 +1,6 @@
 'use client';
+import { Ç } from './Dil.tsx';
+import { useDil } from './Dil.tsx';
 /** Sayfadaki küçük canlı parçalar: gece yarısına geri sayım, seri (giriş yapılmışsa hesaptan, değilse bu cihazdan) ve süreler */
 import { useEffect, useState, type CSSProperties } from 'react';
 import { istatistikOku, type Istatistik } from '../lib/kayit.ts';
@@ -15,7 +17,9 @@ function kalanSaniye(tz: string) {
 const iki = (x: number) => String(x).padStart(2, '0');
 
 /** Yeni günün bulmacasına kalan süre (dilin saat diliminde gece yarısı; Türkçe için TSİ) */
-export function GeriSayim({ dil = 'tr', kisa = false }: { dil?: Dil; kisa?: boolean }) {
+export function GeriSayim({ dil: dilVerilen, kisa = false }: { dil?: Dil; kisa?: boolean }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const tz = DIL[dil].tz;
   const [k, setK] = useState<number | null>(null);
   useEffect(() => {
@@ -49,7 +53,9 @@ function useHesapSerisi() {
 const ALEV = <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.6 2.2c.5 3.3-1.9 4.8-1.9 7.3 0 1.3.9 2.3 2.1 2.3 1.5 0 2.3-1.2 2.1-2.9 2.1 1.6 3.3 4 3.3 6.3A6.2 6.2 0 0 1 12 21.4 6.2 6.2 0 0 1 5.8 15c0-4.7 4.6-7.4 6.8-12.8z" /></svg>;
 
 /** Günün sudokusu başlığındaki seri (bilgisayarda kutu, telefonda küçük hap). Yalnızca okur. */
-export function GunlukSeriRozeti({ dil = 'tr' }: { dil?: Dil }) {
+export function GunlukSeriRozeti({ dil: dilVerilen }: { dil?: Dil }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const g = arayuz(dil).gunlukBas;
   const s = useIstatistik();
   const h = useHesapSerisi();
@@ -63,16 +69,18 @@ export function GunlukSeriRozeti({ dil = 'tr' }: { dil?: Dil }) {
   return (
     <>
       <div className="gunluk-karo-seri">
-        <span className="gunluk-karo-alev">{ALEV}</span>
-        <span><small>{alt}</small><b>{seri ? g.seri(seri) : g.basla}</b></span>
+        <span className="gunluk-karo-alev"><Ç>{ALEV}</Ç></span>
+        <span><small><Ç>{alt}</Ç></small><b>{seri ? g.seri(seri) : g.basla}</b></span>
       </div>
-      <span className="gunluk-karo-seri-hap">{ALEV}{seri ? g.hap(seri) : g.basla}</span>
+      <span className="gunluk-karo-seri-hap"><Ç>{ALEV}</Ç>{seri ? g.hap(seri) : g.basla}</span>
     </>
   );
 }
 
 /** Günün sudokusu başlığındaki sayaç: kalan süre ve günün ilerleme çubuğu (telefonda hap içi dolar) */
-export function GunlukSayac({ dil = 'tr' }: { dil?: Dil }) {
+export function GunlukSayac({ dil: dilVerilen }: { dil?: Dil }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const g = arayuz(dil).gunlukBas;
   const tz = DIL[dil].tz;
   const [k, setK] = useState<number | null>(null);
@@ -85,13 +93,15 @@ export function GunlukSayac({ dil = 'tr' }: { dil?: Dil }) {
   return (
     <p className="gunluk-karo-sayac" aria-label={g.kalanEtiket} style={{ '--dolu': dolu } as CSSProperties}>
       <span className="gunluk-saat" aria-hidden="true" />
-      <span><small>{g.yeniBulmacaya}</small><GeriSayim kisa dil={dil} /><span className="gunluk-karo-cubuk" aria-hidden="true"><i /></span></span>
+      <span><small><Ç>{g.yeniBulmacaya}</Ç></small><GeriSayim kisa dil={dil} /><span className="gunluk-karo-cubuk" aria-hidden="true"><i /></span></span>
     </p>
   );
 }
 
 /** Mavi banttaki seri / puan / en iyi değerleri (giriş yapılmışsa üçü de hesaptan, değilse bu cihazdan) */
-export function KisiselDegerler({ dil = 'tr' }: { dil?: Dil }) {
+export function KisiselDegerler({ dil: dilVerilen }: { dil?: Dil }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const s = useIstatistik();
   const h = useHesapSerisi();
   const c = arayuz(dil).canli;
@@ -104,13 +114,15 @@ export function KisiselDegerler({ dil = 'tr' }: { dil?: Dil }) {
     <dl>
       <div><dt>{c.seri}</dt><dd>{s ? c.gun(seri) : '—'}</dd></div>
       <div><dt>{c.puan}</dt><dd>{s ? puan.toLocaleString(DIL[dil].yerel) : '—'}</dd></div>
-      <div><dt>{c.enIyi}</dt><dd>{enIyi != null ? sureMetni(enIyi) : '—'}</dd></div>
+      <div><dt><Ç>{c.enIyi}</Ç></dt><dd>{enIyi != null ? sureMetni(enIyi) : '—'}</dd></div>
     </dl>
   );
 }
 
 /** Son 7 günde çözülen günler */
-export function HaftaTakvimi({ dil = 'tr' }: { dil?: Dil }) {
+export function HaftaTakvimi({ dil: dilVerilen }: { dil?: Dil }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const s = useIstatistik();
   const h = useHesapSerisi();
   const { tz, yerel } = DIL[dil];
@@ -123,7 +135,7 @@ export function HaftaTakvimi({ dil = 'tr' }: { dil?: Dil }) {
   const cozulen = new Set([...(s?.gunler ?? []), ...(h?.gunler ?? [])]);
   return (
     <div className="takvim suzul" aria-label={arayuz(dil).canli.sonYedi}>
-      {gunler.map((g) => <span key={g.anahtar} className={cozulen.has(g.anahtar) ? 'dolu' : ''} title={g.anahtar}>{g.ad}</span>)}
+      {gunler.map((g) => <span key={g.anahtar} className={cozulen.has(g.anahtar) ? 'dolu' : ''} title={g.anahtar}><Ç>{g.ad}</Ç></span>)}
     </div>
   );
 }

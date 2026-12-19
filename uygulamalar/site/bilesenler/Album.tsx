@@ -1,4 +1,6 @@
 'use client';
+import { Ç } from './Dil.tsx';
+import { useDil } from './Dil.tsx';
 /**
  * Kübi çıkartma albümü: oyun ekranındaki albüm düğmesi, albüm penceresi ve
  * Çözdün penceresindeki "Yeni çıkartma!" kutusu. Yalnızca çocuk modunda kullanılır.
@@ -40,7 +42,9 @@ function AlbumSimge() {
 }
 
 /** Kübi kartındaki (tek=false) ya da telefon şeridindeki (tek=true) albüm düğmesi */
-export function AlbumDugme({ durum, ac, tek = false, dil = 'tr' }: { durum: AlbumDurum | null; ac: () => void; tek?: boolean; dil?: Dil }) {
+export function AlbumDugme({ durum, ac, tek = false, dil: dilVerilen }: { durum: AlbumDurum | null; ac: () => void; tek?: boolean; dil?: Dil }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const m = albumMetin(dil);
   const n = durum?.cozulen.length ?? 0;
   const yeni = durum?.yeni ?? 0;
@@ -56,7 +60,7 @@ export function AlbumDugme({ durum, ac, tek = false, dil = 'tr' }: { durum: Albu
   return (
     <button type="button" className="album-dugme" onClick={ac} aria-label={etiket} title={m.baslik}>
       <AlbumSimge />
-      <span aria-hidden="true">{n}/{TOPLAM}</span>
+      <span aria-hidden="true">{n}/<Ç>{TOPLAM}</Ç></span>
       {yeni > 0 && <i className="album-nokta" aria-hidden="true" />}
     </button>
   );
@@ -67,7 +71,9 @@ function Kapatma() {
 }
 
 /** Albüm penceresi. sayfa: açılınca gösterilecek sayfa (verilmezse dolmakta olan sayfa) */
-export function AlbumPencere({ acik, sayfa, kapat, dil = 'tr' }: { acik: boolean; sayfa?: number; kapat: () => void; dil?: Dil }) {
+export function AlbumPencere({ acik, sayfa, kapat, dil: dilVerilen }: { acik: boolean; sayfa?: number; kapat: () => void; dil?: Dil }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const m = albumMetin(dil);
   const ref = useRef<HTMLDialogElement>(null);
   const durum = useAlbum();
@@ -96,7 +102,7 @@ export function AlbumPencere({ acik, sayfa, kapat, dil = 'tr' }: { acik: boolean
     <dialog ref={ref} className="diyalog album-pencere" aria-labelledby="album-baslik" onClose={kapat} style={{ ['--sayfa' as string]: s.renk }}>
       <div className="album-ust">
         <div>
-          <p id="album-baslik" className="h3">{m.baslik}</p>
+          <p id="album-baslik" className="h3"><Ç>{m.baslik}</Ç></p>
           <p className="kucuk">{m.sayac(n, TOPLAM)}</p>
         </div>
         <button type="button" className="album-kapat" onClick={() => ref.current?.close()} aria-label={m.kapat}><Kapatma /></button>
@@ -106,7 +112,7 @@ export function AlbumPencere({ acik, sayfa, kapat, dil = 'tr' }: { acik: boolean
           const d = Math.max(0, Math.min(SAYFA_BOYU, n - i * SAYFA_BOYU));
           return (
             <button key={a.id} type="button" role="tab" aria-selected={i === sekme} onClick={() => setSekme(i)} style={{ ['--sayfa' as string]: a.renk }}>
-              <b>{m.sayfalar[a.id].ad}</b><span>{d}/{SAYFA_BOYU}</span>
+              <b><Ç>{m.sayfalar[a.id].ad}</Ç></b><span>{d}/<Ç>{SAYFA_BOYU}</Ç></span>
             </button>
           );
         })}
@@ -130,11 +136,11 @@ export function AlbumPencere({ acik, sayfa, kapat, dil = 'tr' }: { acik: boolean
           <b>{m.odul(sm.kostum)}</b>
           {kazanildi ? (
             <>
-              <span>{m.odulKazanildi}</span>
+              <span><Ç>{m.odulKazanildi}</Ç></span>
               <button type="button" className="album-giydir" onClick={() => kostumSec(giyiyor ? null : s.kostum)} aria-pressed={giyiyor}>
                 {giyiyor ? m.cikar : m.giydir}
               </button>
-              {giyiyor && <span className="album-giyiyor">{m.giyiyor}</span>}
+              {giyiyor && <span className="album-giyiyor"><Ç>{m.giyiyor}</Ç></span>}
             </>
           ) : (
             <span>{m.odulKalan(SAYFA_BOYU - dolu, sm.kostumTaksin)}</span>
@@ -147,13 +153,15 @@ export function AlbumPencere({ acik, sayfa, kapat, dil = 'tr' }: { acik: boolean
           {!kazanildi && <span className="album-kilit" aria-label={m.kilitli}><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2.5" fill="currentColor" /><path d="M7 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="2" /></svg></span>}
         </div>
       </div>
-      <p className="kucuk album-dipnot">{m.dipnot[0]}<br />{m.dipnot[1]}</p>
+      <p className="kucuk album-dipnot"><Ç>{m.dipnot[0]}</Ç><br /><Ç>{m.dipnot[1]}</Ç></p>
     </dialog>
   );
 }
 
 /** Çözdün penceresinde: yeni çıkartma (ya da sayfa doldu kutlaması) */
-export function CikartmaKutusu({ kazanim, ac, dil = 'tr' }: { kazanim: Kazanim; ac: (sayfa?: number) => void; dil?: Dil }) {
+export function CikartmaKutusu({ kazanim, ac, dil: dilVerilen }: { kazanim: Kazanim; ac: (sayfa?: number) => void; dil?: Dil }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const m = albumMetin(dil);
   const { cikartma, sayfa, sayfaNo, sira } = cikartmaBul(kazanim.i);
   const sm = m.sayfalar[sayfa.id];
@@ -163,12 +171,12 @@ export function CikartmaKutusu({ kazanim, ac, dil = 'tr' }: { kazanim: Kazanim; 
     return (
       <div className="cikartma-kutu sayfa-doldu" style={{ ['--sayfa' as string]: sayfa.renk }}>
         <p className="cikartma-ust">{m.sayfaDoldu(sm.ad)}</p>
-        <p className="cikartma-buyuk">{sm.kostumTakti}</p>
+        <p className="cikartma-buyuk"><Ç>{sm.kostumTakti}</Ç></p>
         <ul className="cikartma-sira" aria-label={sm.ad}>
           {sayfa.cikartmalar.map((c) => <li key={c.id}><CikartmaResmi c={c} /></li>)}
         </ul>
         <p className="cikartma-not">{m.artikKubinin(sm.kostum)}<br /><span>{sonraki ? m.siradakiSayfa(m.sayfalar[sonraki.id].ad) : m.albumBitti}</span></p>
-        <button type="button" className="dugme dugme-gri album-ac" onClick={() => ac(sayfaNo)}>{m.kostumDegistir}</button>
+        <button type="button" className="dugme dugme-gri album-ac" onClick={() => ac(sayfaNo)}><Ç>{m.kostumDegistir}</Ç></button>
       </div>
     );
   }
@@ -177,13 +185,13 @@ export function CikartmaKutusu({ kazanim, ac, dil = 'tr' }: { kazanim: Kazanim; 
     <div className="cikartma-kutu" style={{ ['--sayfa' as string]: sayfa.renk }}>
       <div className="cikartma-yeni"><CikartmaResmi c={cikartma} /></div>
       <div className="cikartma-bilgi">
-        <p className="cikartma-ust"><span aria-hidden="true">★ </span>{m.yeniCikartma}</p>
+        <p className="cikartma-ust"><span aria-hidden="true">★ </span><Ç>{m.yeniCikartma}</Ç></p>
         <p className="cikartma-ad">{m.yapisti(ad)}</p>
         <ul className="cikartma-yerler" aria-hidden="true">
           {sayfa.cikartmalar.map((c, i) => <li key={c.id} className={i <= sira ? 'dolu' : ''}>{i <= sira && <CikartmaResmi c={c} />}</li>)}
         </ul>
         <p className="cikartma-kalan">{m.kalanKostum(kalan, sm.kostumTakacak)}</p>
-        <button type="button" className="album-ac-bag" onClick={() => ac(sayfaNo)}>{m.albumuAc} ›</button>
+        <button type="button" className="album-ac-bag" onClick={() => ac(sayfaNo)}><Ç>{m.albumuAc}</Ç> ›</button>
       </div>
     </div>
   );

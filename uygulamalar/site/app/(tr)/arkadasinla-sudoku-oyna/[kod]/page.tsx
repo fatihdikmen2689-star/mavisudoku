@@ -1,3 +1,4 @@
+import { cevirmen } from '../../../../sunucu/dil.ts';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { OdaEkrani } from '../../../../bilesenler/OdaEkrani.tsx';
@@ -8,8 +9,9 @@ export async function generateMetadata({ params }: { params: Promise<{ kod: stri
   const kod = (await params).kod.toUpperCase();
   const d = /^[A-Z0-9]{5}$/.test(kod) ? await odaDurumu(kod, null).catch(() => null) : null;
   const kurucu = d?.uyeler.find((u) => u.sahip)?.rumuz;
-  const title = kurucu ? `${kurucu} seni sudokuya çağırıyor · Oda ${kod}` : `Sudoku odası ${kod}`;
-  const description = d ? `${SEVIYE[d.seviye].ad} seviye, ${d.kapasite} kişilik oda. Aynı bulmaca, aynı anda: ilk bitiren kazanır. Üyelik gerekmez.` : 'Arkadaşlarınla aynı sudokuyu aynı anda çöz.';
+  const ç = await cevirmen();
+  const title = kurucu ? ç('{0} seni sudokuya çağırıyor · Oda {1}', kurucu, kod) : ç('Sudoku odası {0}', kod);
+  const description = d ? ç('{0} seviye, {1} kişilik oda. Aynı bulmaca, aynı anda: ilk bitiren kazanır. Üyelik gerekmez.', ç(SEVIYE[d.seviye].ad), d.kapasite) : ç('Arkadaşlarınla aynı sudokuyu aynı anda çöz.');
   return { title, description, robots: { index: false, follow: false }, openGraph: { title, description }, twitter: { card: 'summary_large_image', title, description } };
 }
 

@@ -1,7 +1,8 @@
 'use client';
+import { Ç, useÇ, useYerel } from './Dil.tsx';
 /** İsme dokununca açılan alt sayfa: Profili görüntüle, Mücadeleye davet et, Arkadaş olarak ekle, Engelle · Bildir */
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import { Bag as Link } from './Dil.tsx';
 import type { KisiOzeti, Durum } from '../sunucu/arkadas.ts';
 import { CerceveliAvatar, UnvanSatiri, amblemTuru, type AmblemTuru } from './Amblem.tsx';
 
@@ -37,6 +38,8 @@ export function Avatar({ rumuz, renk, durum, boyut = 44, tur }: { rumuz: string;
 }
 
 export function KisiMenusu() {
+  const ç = useÇ();
+  const yerel = useYerel();
   const dlg = useRef<HTMLDialogElement>(null);
   const [k, setK] = useState<KisiOzeti | null>(null);
   const [benUye, setBenUye] = useState(false);
@@ -52,7 +55,7 @@ export function KisiMenusu() {
       if (!dlg.current?.open) dlg.current?.showModal();
       const r = await fetch(`/api/arkadas?kisi=${encodeURIComponent(rumuz)}`, { cache: 'no-store' }).then((x) => x.json()).catch(() => null);
       setYukleniyor(false);
-      if (!r?.kisi) { setMesaj('Bu oyuncu bulunamadı.'); return; }
+      if (!r?.kisi) { setMesaj(ç('Bu oyuncu bulunamadı.')); return; }
       setK(r.kisi); setBenUye(!!r.benUye);
     };
     window.addEventListener('ms:kisi', ac);
@@ -66,7 +69,7 @@ export function KisiMenusu() {
     const r = await arkadasIslem(ad, k.rumuz, ek);
     setMesgul(false);
     if (r.hata) { setMesaj(r.hata); return; }
-    if (r.kod) { location.href = `/arkadasinla-sudoku-oyna/${r.kod}`; return; }
+    if (r.kod) { location.href = yerel(`/arkadasinla-sudoku-oyna/${r.kod}`); return; }
     if (r.iliski) setK({ ...k, iliski: r.iliski });
     setMesaj(basari); setMod('ana');
   };
@@ -81,39 +84,39 @@ export function KisiMenusu() {
     <dialog ref={dlg} className="kisi-sayfa" aria-label="Oyuncu" onClick={(e) => { if (e.target === dlg.current) kapat(); }}>
       <div className="kisi-sayfa-ic">
         <i className="kisi-tutamak" aria-hidden="true" />
-        {yukleniyor && <p className="kucuk" style={{ padding: '24px 0' }}>Yükleniyor…</p>}
+        {yukleniyor && <p className="kucuk" style={{ padding: '24px 0' }}><Ç>Yükleniyor…</Ç></p>}
         {k && (
           <>
             <div className="kisi-ust">
               <Avatar rumuz={k.rumuz} renk={k.renk} durum={k.durum} boyut={56} tur={kTur} />
               <div style={{ minWidth: 0 }}>
                 <b className="kisi-ad">{k.rumuz}</b>
-                <span className="kucuk">{altSatir}</span>
+                <span className="kucuk"><Ç>{altSatir}</Ç></span>
               </div>
             </div>
 
             {mod === 'ana' && (
               <div className="kisi-secenekler">
                 <Link href={ben ? '/profil' : profilYolu(k.rumuz)} className="kisi-secenek" onClick={kapat}>
-                  <i aria-hidden="true">👤</i><span><b>Profili görüntüle</b><small>Unvan, rozetler{ben ? '' : ', aranızdaki skor'}</small></span>
+                  <i aria-hidden="true">👤</i><span><b><Ç>Profili görüntüle</Ç></b><small><Ç>Unvan, rozetler</Ç>{ben ? '' : ç(', aranızdaki skor')}</small></span>
                 </Link>
                 {!ben && k.iliski !== 'engelledin' && (
                   <button type="button" className="kisi-secenek" disabled={!!kayitIste || !!karsiMisafir} onClick={() => setMod('davet')}>
-                    <i aria-hidden="true">⚔️</i><span><b>Mücadeleye davet et</b><small>{karsiMisafir ? 'Henüz kayıtlı değil. Oda bağlantısını paylaşabilirsin' : 'Oda açılır, davet bildirim olarak gider'}</small></span>
+                    <i aria-hidden="true">⚔️</i><span><b><Ç>Mücadeleye davet et</Ç></b><small>{karsiMisafir ? ç('Henüz kayıtlı değil. Oda bağlantısını paylaşabilirsin') : ç('Oda açılır, davet bildirim olarak gider')}</small></span>
                   </button>
                 )}
                 {!ben && k.iliski !== 'engelledin' && <ArkadasSecenegi k={k} mesgul={mesgul} kapali={!!kayitIste || !!karsiMisafir} islem={islem} />}
-                {kayitIste && <p className="kisi-not">Arkadaş eklemek ve davet göndermek için <Link href="/giris?kayit=1">ücretsiz kaydol</Link>.</p>}
+                {kayitIste && <p className="kisi-not"><Ç>Arkadaş eklemek ve davet göndermek için</Ç> <Link href="/giris?kayit=1"><Ç>ücretsiz kaydol</Ç></Link>.</p>}
                 {k.iliski === 'engelledin' && (
-                  <button type="button" className="kisi-secenek" disabled={mesgul} onClick={() => void islem('engelKaldir', {}, 'Engel kaldırıldı.')}>
-                    <i aria-hidden="true">🔓</i><span><b>Engeli kaldır</b><small>Bu oyuncuyu engelledin</small></span>
+                  <button type="button" className="kisi-secenek" disabled={mesgul} onClick={() => void islem('engelKaldir', {}, ç('Engel kaldırıldı.'))}>
+                    <i aria-hidden="true">🔓</i><span><b><Ç>Engeli kaldır</Ç></b><small><Ç>Bu oyuncuyu engelledin</Ç></small></span>
                   </button>
                 )}
                 {!ben && benUye && (
                   <div className="kisi-alt">
-                    {k.iliski !== 'engelledin' && <button type="button" className="kirmizi" onClick={() => setMod('engel')}>Engelle</button>}
+                    {k.iliski !== 'engelledin' && <button type="button" className="kirmizi" onClick={() => setMod('engel')}><Ç>Engelle</Ç></button>}
                     {k.iliski !== 'engelledin' && <span aria-hidden="true">·</span>}
-                    <button type="button" onClick={() => setMod('bildir')}>Bildir</button>
+                    <button type="button" onClick={() => setMod('bildir')}><Ç>Bildir</Ç></button>
                   </div>
                 )}
               </div>
@@ -121,36 +124,36 @@ export function KisiMenusu() {
 
             {mod === 'davet' && (
               <div className="kisi-secenekler">
-                <p className="kisi-soru">{k.rumuz} ile hangi seviyede yarışalım?</p>
+                <p className="kisi-soru">{k.rumuz} <Ç>ile hangi seviyede yarışalım?</Ç></p>
                 <div className="kisi-seviyeler">
-                  {DAVET_SEVIYE.map(([id, ad]) => <button key={id} type="button" className="dugme dugme-gri" disabled={mesgul || !!kayitIste} onClick={() => void islem('davet', { seviye: id })}>{ad}</button>)}
+                  {DAVET_SEVIYE.map(([id, ad]) => <button key={id} type="button" className="dugme dugme-gri" disabled={mesgul || !!kayitIste} onClick={() => void islem('davet', { seviye: id })}><Ç>{ad}</Ç></button>)}
                 </div>
-                <p className="kisi-not">İki kişilik oda açılır, {k.rumuz} bildirimden katılır. İlk bitiren kazanır.</p>
-                <button type="button" className="profil-bag" onClick={() => setMod('ana')}>Geri</button>
+                <p className="kisi-not"><Ç>İki kişilik oda açılır,</Ç> {k.rumuz} <Ç>bildirimden katılır. İlk bitiren kazanır.</Ç></p>
+                <button type="button" className="profil-bag" onClick={() => setMod('ana')}><Ç>Geri</Ç></button>
               </div>
             )}
 
             {mod === 'engel' && (
               <div className="kisi-secenekler">
-                <p className="kisi-soru">{k.rumuz} engellensin mi?</p>
-                <p className="kisi-not">Arkadaşlığınız biter. Sana istek ve davet gönderemez, seni aramada bulamaz. Bunu ona bildirmeyiz.</p>
+                <p className="kisi-soru">{k.rumuz} <Ç>engellensin mi?</Ç></p>
+                <p className="kisi-not"><Ç>Arkadaşlığınız biter. Sana istek ve davet gönderemez, seni aramada bulamaz. Bunu ona bildirmeyiz.</Ç></p>
                 <div className="kisi-seviyeler">
-                  <button type="button" className="dugme" style={{ background: 'var(--kirmizi)' }} disabled={mesgul} onClick={() => void islem('engelle', {}, `${k.rumuz} engellendi.`)}>Engelle</button>
-                  <button type="button" className="dugme dugme-gri" onClick={() => setMod('ana')}>Vazgeç</button>
+                  <button type="button" className="dugme" style={{ background: 'var(--kirmizi)' }} disabled={mesgul} onClick={() => void islem('engelle', {}, `${k.rumuz} engellendi.`)}><Ç>Engelle</Ç></button>
+                  <button type="button" className="dugme dugme-gri" onClick={() => setMod('ana')}><Ç>Vazgeç</Ç></button>
                 </div>
               </div>
             )}
 
             {mod === 'bildir' && (
               <div className="kisi-secenekler">
-                <p className="kisi-soru">{k.rumuz} neden bildiriliyor?</p>
-                {NEDENLER.map(([id, ad]) => <button key={id} type="button" className="kisi-secenek kisi-neden" disabled={mesgul} onClick={() => void islem('bildir', { neden: id }, 'Teşekkürler, bildirimini aldık.')}>{ad}</button>)}
-                <button type="button" className="profil-bag" onClick={() => setMod('ana')}>Geri</button>
+                <p className="kisi-soru">{k.rumuz} <Ç>neden bildiriliyor?</Ç></p>
+                {NEDENLER.map(([id, ad]) => <button key={id} type="button" className="kisi-secenek kisi-neden" disabled={mesgul} onClick={() => void islem('bildir', { neden: id }, ç('Teşekkürler, bildirimini aldık.'))}><Ç>{ad}</Ç></button>)}
+                <button type="button" className="profil-bag" onClick={() => setMod('ana')}><Ç>Geri</Ç></button>
               </div>
             )}
           </>
         )}
-        {mesaj && <p role="status" className="kisi-mesaj">{mesaj}</p>}
+        {mesaj && <p role="status" className="kisi-mesaj"><Ç>{mesaj}</Ç></p>}
         <button type="button" className="kisi-kapat" onClick={kapat} aria-label="Kapat">×</button>
       </div>
     </dialog>
@@ -158,30 +161,31 @@ export function KisiMenusu() {
 }
 
 function ArkadasSecenegi({ k, mesgul, kapali, islem }: { k: KisiOzeti; mesgul: boolean; kapali: boolean; islem: (ad: string, ek?: Record<string, unknown>, basari?: string) => Promise<void> }) {
+  const ç = useÇ();
   if (k.iliski === 'arkadas') {
     return (
       <div className="kisi-secenek kisi-durum">
-        <i aria-hidden="true">✓</i><span><b>Arkadaşsınız</b><small><button type="button" className="profil-bag kirmizi" disabled={mesgul} onClick={() => { if (window.confirm(`${k.rumuz} arkadaş listenden çıkarılsın mı?`)) void islem('sil', {}, 'Arkadaşlıktan çıkarıldı.'); }}>Arkadaşlıktan çıkar</button></small></span>
+        <i aria-hidden="true">✓</i><span><b><Ç>Arkadaşsınız</Ç></b><small><button type="button" className="profil-bag kirmizi" disabled={mesgul} onClick={() => { if (window.confirm(ç('{0} arkadaş listenden çıkarılsın mı?', k.rumuz))) void islem('sil', {}, ç('Arkadaşlıktan çıkarıldı.')); }}><Ç>Arkadaşlıktan çıkar</Ç></button></small></span>
       </div>
     );
   }
   if (k.iliski === 'gonderildi') {
     return (
-      <button type="button" className="kisi-secenek" disabled={mesgul} onClick={() => void islem('sil', {}, 'İstek geri alındı.')}>
-        <i aria-hidden="true">⏳</i><span><b>İstek gönderildi</b><small>Geri almak için dokun</small></span>
+      <button type="button" className="kisi-secenek" disabled={mesgul} onClick={() => void islem('sil', {}, ç('İstek geri alındı.'))}>
+        <i aria-hidden="true">⏳</i><span><b><Ç>İstek gönderildi</Ç></b><small><Ç>Geri almak için dokun</Ç></small></span>
       </button>
     );
   }
   if (k.iliski === 'geldi') {
     return (
-      <button type="button" className="kisi-secenek vurgu" disabled={mesgul} onClick={() => void islem('yanitla', { kabul: true }, 'Artık arkadaşsınız.')}>
-        <i aria-hidden="true">🤝</i><span><b>İsteği kabul et</b><small>{k.rumuz} arkadaşın olmak istiyor</small></span>
+      <button type="button" className="kisi-secenek vurgu" disabled={mesgul} onClick={() => void islem('yanitla', { kabul: true }, ç('Artık arkadaşsınız.'))}>
+        <i aria-hidden="true">🤝</i><span><b><Ç>İsteği kabul et</Ç></b><small>{k.rumuz} <Ç>arkadaşın olmak istiyor</Ç></small></span>
       </button>
     );
   }
   return (
-    <button type="button" className="kisi-secenek" disabled={mesgul || kapali} onClick={() => void islem('istek', {}, 'Arkadaşlık isteği gönderildi.')}>
-      <i aria-hidden="true">➕</i><span><b>Arkadaş olarak ekle</b><small>Kabul ederse arkadaş olursunuz</small></span>
+    <button type="button" className="kisi-secenek" disabled={mesgul || kapali} onClick={() => void islem('istek', {}, ç('Arkadaşlık isteği gönderildi.'))}>
+      <i aria-hidden="true">➕</i><span><b><Ç>Arkadaş olarak ekle</Ç></b><small><Ç>Kabul ederse arkadaş olursunuz</Ç></small></span>
     </button>
   );
 }

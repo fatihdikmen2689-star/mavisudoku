@@ -6,7 +6,7 @@ import { PDF_SAYFALARI } from '../lib/icerik/pdf-sayfalari.ts';
 import { SINIFLAR } from '../lib/icerik/siniflar.ts';
 import { ACIK_DILLER } from '../lib/dil/ayar.ts';
 import { acikYazilar, dilYazilari } from '../lib/dil/icerik.ts';
-import { dilAlternatifleri, dilSayfalari, yol, type Sayfa } from '../lib/dil/yollar.ts';
+import { dilAlternatifleri, dilSayfalari, yol, yolu, type Sayfa } from '../lib/dil/yollar.ts';
 import { sonDegisiklik, dilKaynaklari } from '../lib/icerik/tarih.ts';
 
 export const revalidate = 86400;
@@ -29,35 +29,35 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const trYazi = (slug: string): Sayfa => (slug === 'cocuklar-icin-sudoku' ? { tur: 'cocuk' } : { tur: 'yazi', id: slug });
   /** Yabancı dillerin sayfaları; öncelik Türkçe karşılığıyla aynı */
   const oncelik = (x: Sayfa): [number, Siklik] =>
-    x.tur === 'ana' ? [1, 'daily'] : x.tur === 'seviye' || x.tur === 'gunluk' ? [0.9, 'daily'] : x.tur === 'yazdir' ? [0.8, 'daily'] : x.tur === 'gizlilik' || x.tur === 'cerezler' ? [0.2, 'yearly'] : x.tur === 'yazi' || x.tur === 'cocuk' ? [0.6, 'monthly'] : [0.7, 'monthly'];
-  const yabanci = ACIK_DILLER.flatMap((d) => dilSayfalari(d, dilYazilari(d)).map((x) => s(yol(d, x), ...oncelik(x), x, sonDegisiklik(...dilKaynaklari(d, x.tur)))));
+    x.tur === 'ana' ? [1, 'daily'] : x.tur === 'seviye' || x.tur === 'gunluk' ? [0.9, 'daily'] : x.tur === 'yazdir' ? [0.8, 'daily'] : x.tur === 'pdf' ? [0.7, 'daily'] : x.tur === 'ek' ? (x.id === 'kazik' ? [0.8, 'daily'] : x.id === 'cozucu' ? [0.8, 'monthly'] : x.id === 'siralama' || x.id === 'ornekler' || x.id === 'kitap' ? [0.6, 'daily'] : ['hakkimizda', 'iletisim', 'kosullar'].includes(x.id) ? [0.3, 'yearly'] : [0.7, 'monthly']) : x.tur === 'gizlilik' || x.tur === 'cerezler' ? [0.2, 'yearly'] : x.tur === 'yazi' || x.tur === 'cocuk' ? [0.6, 'monthly'] : [0.7, 'monthly'];
+  const yabanci = ACIK_DILLER.flatMap((d) => dilSayfalari(d, dilYazilari(d)).map((x) => s(yol(d, x), ...oncelik(x), x, sonDegisiklik(...dilKaynaklari(d, x.tur, yolu('tr', x))))));
   return [
     s('/', 1, 'daily', { tur: 'ana' }, trTarih('/', 'seo')),
     s('/gunluk-sudoku-oyna', 0.9, 'daily', { tur: 'gunluk' }),
     ...SEVIYE_SIRASI.map((v) => s(oynaYolu(v), 0.9, 'daily', { tur: 'seviye', seviye: v }, sonDegisiklik(`app/(tr)${oynaYolu(v)}`, 'app/(tr)/_seviye', 'lib/icerik/seo.ts'))),
-    s('/sudoku-seviyeleri', 0.7),
-    s('/kazik-sudoku-oyna', 0.8, 'daily'),
-    s('/sudoku-cozucu', 0.8, 'monthly'),
-    s('/sudoku-ornekleri', 0.7, 'daily'),
+    s('/sudoku-seviyeleri', 0.7, 'weekly', { tur: 'ek', id: 'seviyeler' }),
+    s('/kazik-sudoku-oyna', 0.8, 'daily', { tur: 'ek', id: 'kazik' }),
+    s('/sudoku-cozucu', 0.8, 'monthly', { tur: 'ek', id: 'cozucu' }),
+    s('/sudoku-ornekleri', 0.7, 'daily', { tur: 'ek', id: 'ornekler' }),
     s('/sudoku-kurallari', 0.7, 'monthly', { tur: 'kurallar' }),
     s('/sudoku-taktikleri', 0.7, 'monthly', { tur: 'ogren' }, trTarih('/sudoku-taktikleri', 'taktikler', 'rehberler')),
     s('/sudoku-blog', 0.6, 'weekly', undefined, trTarih('/sudoku-blog', 'blog-yazilari')),
-    s('/arkadasinla-sudoku-oyna', 0.7, 'monthly'),
-    s('/sudoku-siralamasi', 0.6, 'daily'),
+    s('/arkadasinla-sudoku-oyna', 0.7, 'monthly', { tur: 'ek', id: 'arkadas' }),
+    s('/sudoku-siralamasi', 0.6, 'daily', { tur: 'ek', id: 'siralama' }),
     ...TAKTIKLER.map((t) => s(`/sudoku-taktikleri/${t.slug}`, 0.6, 'monthly', trYazi(t.slug), trTarih('/sudoku-taktikleri', 'taktikler'))),
     ...REHBERLER.map((t) => s(`/sudoku-taktikleri/${t.slug}`, 0.6, 'monthly', trYazi(t.slug), trTarih('/sudoku-taktikleri', 'rehberler'))),
     ...BLOG_YAZILARI.map((y) => s(`/blog/${y.slug}`, 0.6, 'monthly', undefined, y.tarih)),
     s('/yazdirilabilir-sudoku', 0.8, 'daily', { tur: 'yazdir' }, trTarih('/yazdirilabilir-sudoku', 'pdf-sayfalari')),
-    ...PDF_SAYFALARI.map((p) => s(`/yazdirilabilir/${p.slug}`, 0.7, 'daily', undefined, trTarih('/yazdirilabilir', 'pdf-sayfalari'))),
+    ...PDF_SAYFALARI.map((p) => s(`/yazdirilabilir/${p.slug}`, 0.7, 'daily', { tur: 'pdf', slug: p.slug }, trTarih('/yazdirilabilir', 'pdf-sayfalari'))),
     ...SINIFLAR.map((x) => s(`/${x.slug}`, 0.7, 'monthly', undefined, sonDegisiklik(`app/(tr)/${x.slug}`, 'lib/icerik/siniflar.ts', 'bilesenler/SinifSayfasi.tsx'))),
     s('/okul-oncesi-sudoku', 0.7, 'monthly'),
-    s('/sudoku-kitabi', 0.7, 'daily'),
-    s('/hakkimizda', 0.3, 'yearly'),
-    s('/puanlama', 0.4, 'monthly'),
-    s('/iletisim', 0.3, 'yearly'),
+    s('/sudoku-kitabi', 0.7, 'daily', { tur: 'ek', id: 'kitap' }),
+    s('/hakkimizda', 0.3, 'yearly', { tur: 'ek', id: 'hakkimizda' }),
+    s('/puanlama', 0.4, 'monthly', { tur: 'ek', id: 'puanlama' }),
+    s('/iletisim', 0.3, 'yearly', { tur: 'ek', id: 'iletisim' }),
     s('/gizlilik', 0.2, 'yearly', { tur: 'gizlilik' }, yasal('/gizlilik')),
     s('/cerezler', 0.2, 'yearly', { tur: 'cerezler' }, yasal('/cerezler')),
-    s('/kullanim-kosullari', 0.2, 'yearly', undefined, yasal('/kullanim-kosullari')),
+    s('/kullanim-kosullari', 0.2, 'yearly', { tur: 'ek', id: 'kosullar' }, yasal('/kullanim-kosullari')),
     ...yabanci,
   ];
 }

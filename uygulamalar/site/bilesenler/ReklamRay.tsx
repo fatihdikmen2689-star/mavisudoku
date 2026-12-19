@@ -1,4 +1,5 @@
 'use client';
+import { useÇ } from './Dil.tsx';
 import { useEffect, useState } from 'react';
 import { Reklam } from './Reklam.tsx';
 import type { ReklamYeri } from '../lib/icerik/reklam.ts';
@@ -8,9 +9,10 @@ import type { ReklamYeri } from '../lib/icerik/reklam.ts';
  * Dar ekranda hiç yüklenmez; gizli bir reklam istenmesin diye ekran genişliği tutunca eklenir.
  */
 export function ReklamRay({ yer }: { yer: ReklamYeri }) {
+  const ç = useÇ();
   const [genis, setGenis] = useState(false);
   useEffect(() => {
-    const m = window.matchMedia('(min-width: 1280px)');
+    const m = window.matchMedia(ç('(min-width: 1280px)'));
     const guncelle = () => setGenis(m.matches);
     guncelle();
     m.addEventListener('change', guncelle);

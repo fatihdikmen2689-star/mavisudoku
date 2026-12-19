@@ -1,5 +1,8 @@
+import { yerelMeta } from '../../../sunucu/meta.ts';
+import { Ç } from '../../../bilesenler/Dil.tsx';
+import { cevirmen } from '../../../sunucu/dil.ts';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Bag as Link } from '../../../bilesenler/Dil.tsx';
 import { AcikOdalar } from '../../../bilesenler/OdaGiris.tsx';
 import { OdaBaslat } from '../../../bilesenler/OdaBaslat.tsx';
 import { AcikMasalar } from '../../../bilesenler/AcikMasalar.tsx';
@@ -10,11 +13,11 @@ import { ReklamBolumu } from '../../../bilesenler/Reklam.tsx';
 import { ReklamRay } from '../../../bilesenler/ReklamRay.tsx';
 import { ldMetni, yolVerisi } from '../../../lib/icerik/seo.ts';
 
-export const metadata: Metadata = {
+export const generateMetadata = () => yerelMeta({
   title: 'Arkadaşınla sudoku oyna: aynı bulmaca, aynı anda',
   description: 'Arkadaşlarınla birlikte su doku oyna: oda kur, kaç kişilik olacağını seç, WhatsApp ya da Instagram’dan paylaş. Aynı sudokuyu aynı anda çözün, ilk bitiren kazanır. Ücretsiz, üyelik gerekmez.',
   alternates: { canonical: '/arkadasinla-sudoku-oyna' },
-};
+}, '/arkadasinla-sudoku-oyna');
 
 const ADIMLAR = [
   ['Oda kur', 'Seviyeyi ve odanın kaç kişilik olacağını seç. 2’den 8 kişiye kadar.'],
@@ -29,13 +32,14 @@ const SSS = [
   { s: 'Oyun başladıktan sonra biri katılabilir mi?', c: 'Hayır. Herkes eşit şartlarda başlasın diye oyun başlayınca oda kapanır. Yeni bir oda kurabilirsin.' },
 ];
 
-export default function Arkadas() {
+export default async function Arkadas() {
+  const ç = await cevirmen();
   return (
     <main>
       <section className="vitrin" style={{ paddingBottom: 48 }}>
-        <p className="ust-baslik yukari">Arkadaşınla sudoku oyna</p>
-        <h1 className="dev yukari g1">Aynı bulmaca. <span className="mavi-yazi">Aynı anda.</span></h1>
-        <p className="alt-metin yukari g2">Bir oda kur, arkadaşlarını çağır. İlk bitiren kazanır.</p>
+        <p className="ust-baslik yukari"><Ç>Arkadaşınla sudoku oyna</Ç></p>
+        <h1 className="dev yukari g1"><Ç>Aynı bulmaca.</Ç> <span className="mavi-yazi"><Ç>Aynı anda.</Ç></span></h1>
+        <p className="alt-metin yukari g2"><Ç>Bir oda kur, arkadaşlarını çağır. İlk bitiren kazanır.</Ç></p>
         <AcikOdalar />
       </section>
       <div className="ob-cerceve">
@@ -49,10 +53,10 @@ export default function Arkadas() {
 
       <section className="bolum" aria-labelledby="nasil">
         <div className="kap">
-          <h2 id="nasil" className="h2 gorun" style={{ marginBottom: 32 }}>Nasıl çalışır?</h2>
+          <h2 id="nasil" className="h2 gorun" style={{ marginBottom: 32 }}><Ç>Nasıl çalışır?</Ç></h2>
           <ol className="oda-adimlar">
             {ADIMLAR.map(([b, m], k) => (
-              <li key={b} className="kart gorun"><span>{k + 1}</span><b>{b}</b><p>{m}</p></li>
+              <li key={b} className="kart gorun"><span>{k + 1}</span><b><Ç>{b}</Ç></b><p><Ç>{m}</Ç></p></li>
             ))}
           </ol>
         </div>
@@ -62,13 +66,13 @@ export default function Arkadas() {
       <section className="kap ark-tek">
         <div className="kart ark-tek-kart">
           <div>
-            <h2>Tek başına mı oynamak istersin?</h2>
-            <p>Günün sudokusunu çöz ya da sıralamaya göz at.</p>
+            <h2><Ç>Tek başına mı oynamak istersin?</Ç></h2>
+            <p><Ç>Günün sudokusunu çöz ya da sıralamaya göz at.</Ç></p>
           </div>
-          <div className="dugmeler"><Link href="/gunluk-sudoku-oyna" className="dugme">Günün sudokusu</Link><Link href="/sudoku-siralamasi" className="bag">Sıralama</Link></div>
+          <div className="dugmeler"><Link href="/gunluk-sudoku-oyna" className="dugme"><Ç>Günün sudokusu</Ç></Link><Link href="/sudoku-siralamasi" className="bag"><Ç>Sıralama</Ç></Link></div>
         </div>
       </section>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni([yolVerisi([['MaviSudoku', '/'], ['Arkadaşınla oyna', '/arkadasinla-sudoku-oyna']]), { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: SSS.map((x) => ({ '@type': 'Question', name: x.s, acceptedAnswer: { '@type': 'Answer', text: x.c } })) }]) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni([yolVerisi([['MaviSudoku', '/'], [ç('Arkadaşınla oyna'), '/arkadasinla-sudoku-oyna']]), { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: SSS.map((x) => ({ '@type': 'Question', name: x.s, acceptedAnswer: { '@type': 'Answer', text: x.c } })) }]) }} />
     </main>
   );
 }

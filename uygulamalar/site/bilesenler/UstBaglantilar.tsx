@@ -1,5 +1,7 @@
 'use client';
-import Link from 'next/link';
+import { Ç } from './Dil.tsx';
+import { useDil } from './Dil.tsx';
+import { Bag as Link } from './Dil.tsx';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { arayuz } from '../lib/dil/arayuz.ts';
@@ -21,19 +23,23 @@ const yabanciOyun = (yol: string, href: string) => {
 };
 const aktifMi = (yol: string, href: string) => href === '/' ? oyunSayfasi(yol) : dilKoku(href) ? yabanciOyun(yol, href) : yol === href || yol.startsWith(href + '/') || (href in ALT_ONEK && yol.startsWith(ALT_ONEK[href] + '/'));
 
-export function UstBaglantilar({ menu, dil = 'tr' }: { menu: [string, string][]; dil?: Dil }) {
+export function UstBaglantilar({ menu, dil: dilVerilen }: { menu: [string, string][]; dil?: Dil }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const yol = usePathname() ?? '/';
   return (
     <nav aria-label={arayuz(dil).genel.anaMenu} className="ust-menu">
       {menu.map(([ad, href]) => (
-        <Link key={href} href={href} aria-current={aktifMi(yol, href) ? 'page' : undefined}>{ad}</Link>
+        <Link key={href} href={href} aria-current={aktifMi(yol, href) ? 'page' : undefined}><Ç>{ad}</Ç></Link>
       ))}
     </nav>
   );
 }
 
 /** Telefonda açılır menü; sayfa değişince kendiliğinden kapanır */
-export function MobilMenu({ menu, dil = 'tr' }: { menu: [string, string][]; dil?: Dil }) {
+export function MobilMenu({ menu, dil: dilVerilen }: { menu: [string, string][]; dil?: Dil }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const yol = usePathname();
   const g = arayuz(dil).genel;
   const kok = dil === 'tr' ? '/' : `/${dil}`;
@@ -45,8 +51,8 @@ export function MobilMenu({ menu, dil = 'tr' }: { menu: [string, string][]; dil?
         <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 6h14M2 12h14" stroke="#1D1D1F" strokeWidth="1.6" strokeLinecap="round" /></svg>
       </summary>
       <nav className="menu-panel" aria-label={g.mobilMenu}>
-        {!menu.some(([, href]) => href === kok) && <Link href={kok} aria-current={yol === kok ? 'page' : undefined}>{g.anaSayfa}</Link>}
-        {menu.map(([ad, href]) => <Link key={href} href={href} aria-current={aktifMi(yol, href) ? 'page' : undefined}>{ad}</Link>)}
+        {!menu.some(([, href]) => href === kok) && <Link href={kok} aria-current={yol === kok ? 'page' : undefined}><Ç>{g.anaSayfa}</Ç></Link>}
+        {menu.map(([ad, href]) => <Link key={href} href={href} aria-current={aktifMi(yol, href) ? 'page' : undefined}><Ç>{ad}</Ç></Link>)}
         <DilDugmeleri dil={dil} />
       </nav>
     </details>

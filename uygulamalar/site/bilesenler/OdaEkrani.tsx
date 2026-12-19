@@ -1,6 +1,7 @@
 'use client';
+import { Ç, useÇ } from './Dil.tsx';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import Link from 'next/link';
+import { Bag as Link } from './Dil.tsx';
 import { Oyun } from './Oyun.tsx';
 import { SEVIYE, SEVIYE_SIRASI, type SeviyeId } from '../lib/seviye.ts';
 import { sureMetni } from '../lib/tarih.ts';
@@ -49,6 +50,7 @@ const MADALYA_SIRA = ['🥇', '🥈', '🥉'];
 
 /** Oda: bekleme salonu → geri sayım → oyun + canlı tablo → sonuç */
 export function OdaEkrani({ kod }: { kod: string }) {
+  const ç = useÇ();
   const [d, setD] = useState<Durum | null>(null);
   const [hata, setHata] = useState('');
   const [fark, setFark] = useState(0); // sunucu saati − cihaz saati
@@ -118,7 +120,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
   useEffect(() => {
     if (!gelen) return;
     const eski = document.title;
-    document.title = `🔔 ${gelen} odaya geldi`;
+    document.title = ç('🔔 {0} odaya geldi', gelen);
     const t = setTimeout(() => setGelen(''), 6000);
     return () => { clearTimeout(t); document.title = eski; };
   }, [gelen]);
@@ -143,13 +145,13 @@ export function OdaEkrani({ kod }: { kod: string }) {
     setSohbetKapali(true); setSohbetAcik(false); setBalon(null);
     try { sessionStorage.setItem(`oda-sohbet-kapali:${kod}`, '1'); } catch { /* gizli sekme */ }
     void gonder(kod, { islem: 'sohbet', acik: false });
-    bildiriGoster('Sohbet kapandı. Yeni mesajlar gelmeyecek, rakiplerin de sohbeti kapattığını görür.');
+    bildiriGoster(ç('Sohbet kapandı. Yeni mesajlar gelmeyecek, rakiplerin de sohbeti kapattığını görür.'));
   };
   const sohbetiAc = () => {
     setSohbetKapali(false); setSohbetAcik(true);
     try { sessionStorage.removeItem(`oda-sohbet-kapali:${kod}`); } catch { /* gizli sekme */ }
     void gonder(kod, { islem: 'sohbet', acik: true });
-    bildiriGoster('Sohbet yeniden açıldı.');
+    bildiriGoster(ç('Sohbet yeniden açıldı.'));
   };
   useEffect(() => {
     if (!sohbetAcik) return;
@@ -181,7 +183,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
     const oynuyorum = !!ben && ben.sure == null && !ben.ayrildi;
     if (oncekiAyrilan.current !== null && oynuyorum && d.uyeler.length >= 3 && !d.kazananBen) {
       const yeni = ayrilanlar.filter((r) => !oncekiAyrilan.current!.includes(r));
-      if (yeni.length) bildiriGoster(`${yeni.join(', ')} oyundan çıktı. Son sıraya düştü, oyun sürüyor.`);
+      if (yeni.length) bildiriGoster(ç('{0} oyundan çıktı. Son sıraya düştü, oyun sürüyor.', yeni.join(', ')));
     }
     oncekiAyrilan.current = ayrilanlar;
   }, [d, bildiriGoster]);
@@ -195,13 +197,13 @@ export function OdaEkrani({ kod }: { kod: string }) {
     if (oncekiKapatan.current !== null) {
       const kapatan = simdi.filter((r) => !oncekiKapatan.current!.includes(r));
       const acan = oncekiKapatan.current.filter((r) => !simdi.includes(r) && d.uyeler.some((u) => u.rumuz === r && !u.ayrildi));
-      if (kapatan.length) bildiriGoster(`🔕 ${kapatan.join(', ')} sohbeti kapattı. Mesajlarını görmeyecek.`);
-      else if (acan.length) bildiriGoster(`💬 ${acan.join(', ')} sohbeti yeniden açtı.`);
+      if (kapatan.length) bildiriGoster(ç('🔕 {0} sohbeti kapattı. Mesajlarını görmeyecek.', kapatan.join(', ')));
+      else if (acan.length) bildiriGoster(ç('💬 {0} sohbeti yeniden açtı.', acan.join(', ')));
     }
     oncekiKapatan.current = simdi;
   }, [d, bildiriGoster]);
   const kapaliNotu = sohbetiKapatanlar.length
-    ? `🔕 ${sohbetiKapatanlar.join(', ')} sohbeti kapattı, mesajlarını görmüyor.`
+    ? ç('🔕 {0} sohbeti kapattı, mesajlarını görmüyor.', sohbetiKapatanlar.join(', '))
     : undefined;
 
   // Rakipler çıkınca masada kalan kazanır: bir kez sorulur (bu sekmede hatırlanır), istersen bitirip puanını da alırsın
@@ -235,14 +237,14 @@ export function OdaEkrani({ kod }: { kod: string }) {
   };
 
   const davetAdresi = () => `${location.origin}/arkadasinla-sudoku-oyna/${kod}`;
-  const davetMetni = () => `MaviSudoku'da benimle sudoku oynar mısın? Bağlantıya dokun, odaya gel:\n${davetAdresi()}`;
+  const davetMetni = () => ç('MaviSudoku\'da benimle sudoku oynar mısın? Bağlantıya dokun, odaya gel:\n{0}', davetAdresi());
   const whatsapp = () => window.open(`https://wa.me/?text=${encodeURIComponent(davetMetni())}`, '_blank', 'noopener');
   // Instagram'ın bağlantı paylaşma adresi yok: telefonda paylaş menüsü açılır (Instagram oradan seçilir), açılmazsa bağlantı kopyalanır
   const [igNot, setIgNot] = useState(false);
   const instagram = async () => {
-    const dokunmatik = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+    const dokunmatik = typeof window !== 'undefined' && window.matchMedia(ç('(pointer: coarse)')).matches;
     if (dokunmatik && navigator.share) {
-      try { await navigator.share({ title: 'MaviSudoku', text: "MaviSudoku'da benimle sudoku oynar mısın?", url: davetAdresi() }); return; } catch { /* iptal ya da desteklenmiyor */ }
+      try { await navigator.share({ title: 'MaviSudoku', text: ç('MaviSudoku\'da benimle sudoku oynar mısın?'), url: davetAdresi() }); return; } catch { /* iptal ya da desteklenmiyor */ }
     }
     try { await navigator.clipboard.writeText(davetAdresi()); } catch { /* izin yok */ }
     setIgNot(true); setTimeout(() => setIgNot(false), 5000);
@@ -257,8 +259,8 @@ export function OdaEkrani({ kod }: { kod: string }) {
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor" /></svg>
         Instagram
       </button>
-      <button type="button" className="dugme dugme-gri" onClick={paylas}>{kopyalandi ? 'Kopyalandı' : 'Bağlantıyı kopyala'}</button>
-      {igNot && <p className="kucuk" role="status" style={{ flexBasis: '100%', margin: 0 }}>Bağlantı kopyalandı. Instagram’da mesaja yapıştırıp gönder.</p>}
+      <button type="button" className="dugme dugme-gri" onClick={paylas}>{kopyalandi ? ç('Kopyalandı') : ç('Bağlantıyı kopyala')}</button>
+      {igNot && <p className="kucuk" role="status" style={{ flexBasis: '100%', margin: 0 }}><Ç>Bağlantı kopyalandı. Instagram’da mesaja yapıştırıp gönder.</Ç></p>}
     </div>
   );
   const [kapaniyor, setKapaniyor] = useState(false);
@@ -278,7 +280,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
     void yenile();
   };
   const davetPaylas = async () => {
-    if (navigator.share) { try { await navigator.share({ title: 'MaviSudoku', text: "MaviSudoku'da benimle sudoku oynar mısın?", url: davetAdresi() }); return; } catch { /* iptal */ } }
+    if (navigator.share) { try { await navigator.share({ title: 'MaviSudoku', text: ç('MaviSudoku\'da benimle sudoku oynar mısın?'), url: davetAdresi() }); return; } catch { /* iptal */ } }
     await paylas();
   };
 
@@ -289,7 +291,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
     setRovansBekle(true); setRovansHata('');
     const r = await gonder(kod, { islem: 'rovans' });
     if (r.kod) { window.location.assign(`/arkadasinla-sudoku-oyna/${r.kod}`); return; }
-    setRovansHata(r.hata ?? 'Rövanş odası açılamadı.'); setRovansBekle(false);
+    setRovansHata(r.hata ?? ç('Rövanş odası açılamadı.')); setRovansBekle(false);
   }, [kod]);
   const cik = useCallback(async () => {
     setCikiliyor(true);
@@ -358,8 +360,8 @@ export function OdaEkrani({ kod }: { kod: string }) {
     return () => { iptal = true; window.removeEventListener('ms:kisi-degisti', degisti); };
   }, [sonucModuHam, rakipAnahtar]);
 
-  if (hata && !d) return <div className="kart" style={{ padding: 32 }}><p style={{ fontSize: 19 }}>{hata}</p><p style={{ marginTop: 16 }}><Link href="/arkadasinla-sudoku-oyna" className="bag">Yeni oda kur</Link></p></div>;
-  if (!d) return <p className="kucuk">Oda yükleniyor…</p>;
+  if (hata && !d) return <div className="kart" style={{ padding: 32 }}><p style={{ fontSize: 19 }}><Ç>{hata}</Ç></p><p style={{ marginTop: 16 }}><Link href="/arkadasinla-sudoku-oyna" className="bag"><Ç>Yeni oda kur</Ç></Link></p></div>;
+  if (!d) return <p className="kucuk"><Ç>Oda yükleniyor…</Ç></p>;
 
   const baslangic = d.baslangic ? new Date(d.baslangic).getTime() - fark : null;
   const kalanSn = baslangic ? Math.ceil((baslangic - simdi) / 1000) : null;
@@ -375,33 +377,33 @@ export function OdaEkrani({ kod }: { kod: string }) {
       {d.uyeler.map((u, k) => {
         const unvanTur = amblemTuru(u.unvan, null);
         const rozetTur = u.rozet ? amblemTuru(null, u.rozet) : null;
-        const durum = u.kazandi && u.sure == null ? `kazandı, ${d.uyeler.length > 2 ? 'rakipleri' : 'rakibi'} çıktı`
-          : u.yarim ? 'bitirmeden puanını aldı'
-          : u.ayrildi ? 'oyundan çıktı'
+        const durum = u.kazandi && u.sure == null ? ç('kazandı, {0} çıktı', d.uyeler.length > 2 ? 'rakipleri' : 'rakibi')
+          : u.yarim ? ç('bitirmeden puanını aldı')
+          : u.ayrildi ? ç('oyundan çıktı')
           : u.bekleniyorSn != null ? `bekleniyor ${dakikaSn(u.bekleniyorSn)}`
-          : !u.cevrimici && u.sure == null && basladi ? (d.herkesBitti ? 'bağlantısı koptu' : 'bağlantısı koptu, çıktı sayıldı') : '';
-        const alt = [u.galibiyet != null ? `${u.galibiyet} oda galibiyeti` : '', basladi && !u.ayrildi ? `${u.hata} hata` : '', u.sahip ? 'kurucu' : '', durum].filter(Boolean).join(' · ');
-        const sag = u.sure != null ? `${sureMetni(u.sure)} · ${u.puan} p` : u.kazandi && !d.herkesBitti ? `%${yuzde(u)}` : u.kazandi ? 'kazandı' : u.yarim ? `${u.puan} p` : u.ayrildi ? '—' : d.herkesBitti ? 'bitirmedi' : basladi ? `%${yuzde(u)}` : 'hazır';
+          : !u.cevrimici && u.sure == null && basladi ? (d.herkesBitti ? ç('bağlantısı koptu') : ç('bağlantısı koptu, çıktı sayıldı')) : '';
+        const alt = [u.galibiyet != null ? ç('{0} oda galibiyeti', u.galibiyet) : '', basladi && !u.ayrildi ? `${u.hata} hata` : '', u.sahip ? 'kurucu' : '', durum].filter(Boolean).join(' · ');
+        const sag = u.sure != null ? `${sureMetni(u.sure)} · ${u.puan} p` : u.kazandi && !d.herkesBitti ? `%${yuzde(u)}` : u.kazandi ? ç('kazandı') : u.yarim ? `${u.puan} p` : u.ayrildi ? '—' : d.herkesBitti ? 'bitirmedi' : basladi ? `%${yuzde(u)}` : ç('hazır');
         const foto = <Avatar rumuz={u.rumuz} renk={u.ben ? '#0066D6' : '#1D1D1F'} tur={amblemTuru(u.unvan, u.rozet)} boyut={44} durum={u.cevrimici && !u.ayrildi ? 'cevrimici' : undefined} />;
         return (
           <li key={u.rumuz} className={`oda-sira-satir${u.ben ? ' ben' : ''}${u.ayrildi ? ' cikti' : ''}`}>
             <span className="oda-sira-no sayi">{(u.sure != null || u.kazandi) && k < 3 ? MADALYA_SIRA[k] : `${k + 1}.`}</span>
-            {u.ben ? <span className="oda-sira-foto">{foto}</span>
-              : <button type="button" className="kisi-foto oda-sira-foto" onClick={() => kisiAc(u.rumuz)} aria-label={`${u.rumuz}: profil ve seçenekler`}>{foto}</button>}
+            {u.ben ? <span className="oda-sira-foto"><Ç>{foto}</Ç></span>
+              : <button type="button" className="kisi-foto oda-sira-foto" onClick={() => kisiAc(u.rumuz)} aria-label={ç('{0}: profil ve seçenekler', u.rumuz)}><Ç>{foto}</Ç></button>}
             <span className="oda-sira-ad">
               <span className="oda-sira-ust">
                 <b>{u.ben ? `${u.rumuz} (sen)` : <KisiAdi rumuz={u.rumuz} />}</b>
                 <UnvanEtiket tur={unvanTur} />
                 {rozetTur && <UnvanEtiket tur={rozetTur} />}
-                {u.ben && !!d.benim?.seri && <span className="oda-seri" title="Günlük seri">🔥 {d.benim.seri} gün</span>}
-                {u.tepki && <span key={u.tepki} className="oda-sira-tepki" aria-label={`${u.rumuz}: ${u.tepki}`}>{u.tepki}</span>}
+                {u.ben && !!d.benim?.seri && <span className="oda-seri" title={ç('Günlük seri')}>🔥 {d.benim.seri} <Ç>gün</Ç></span>}
+                {u.tepki && <span key={u.tepki} className="oda-sira-tepki" aria-label={`${u.rumuz}: ${u.tepki}`}><Ç>{u.tepki}</Ç></span>}
               </span>
-              {alt && <span className="kucuk oda-sira-alt">{alt}</span>}
+              {alt && <span className="kucuk oda-sira-alt"><Ç>{alt}</Ç></span>}
             </span>
             {basladi && !u.ayrildi && u.sure == null && !d.herkesBitti && <span className="oda-sira-cubuk" aria-hidden="true"><i style={{ width: `${yuzde(u)}%` }} /></span>}
             <span className="oda-sira-sag sayi">
-              {d.izleyici && u.tahta && <button type="button" className="izle-dugme" onClick={() => izleAc(u.rumuz)}>İzle</button>}
-              {sag}
+              {d.izleyici && u.tahta && <button type="button" className="izle-dugme" onClick={() => izleAc(u.rumuz)}><Ç>İzle</Ç></button>}
+              <Ç>{sag}</Ç>
             </span>
           </li>
         );
@@ -412,23 +414,23 @@ export function OdaEkrani({ kod }: { kod: string }) {
   const benAyrildim = d.uyeler.some((u) => u.ben && u.ayrildi);
   const kazananAd = d.kazanan ?? (bitenler.length ? bitenler[0].rumuz : null);
   const kazananBen = d.kazanan ? !!d.kazananBen : !!bitenler[0]?.ben;
-  const tabloBaslik = d.herkesBitti ? (kazananAd ? `Sonuç: ${kazananBen ? 'kazandın! 🏆' : `${kazananAd} kazandı`}` : 'Oyun bitti')
-    : bitenler.length ? `${bitenler[0].ben ? 'İlk sen bitirdin' : `${bitenler[0].rumuz} ilk bitirdi`} · diğerleri çözüyor`
-    : d.kazanan ? (d.kazananBen ? `${d.uyeler.length > 2 ? 'Rakiplerin' : 'Rakibin'} oyundan çıktı · kazandın 🏆` : `${d.kazanan} kazandı`) : 'Canlı sıralama';
+  const tabloBaslik = d.herkesBitti ? (kazananAd ? ç('Sonuç: {0}', kazananBen ? 'kazandın! 🏆' : `${kazananAd} kazandı`) : ç('Oyun bitti'))
+    : bitenler.length ? ç('{0} · diğerleri çözüyor', bitenler[0].ben ? 'İlk sen bitirdin' : `${bitenler[0].rumuz} ilk bitirdi`)
+    : d.kazanan ? (d.kazananBen ? ç('{0} oyundan çıktı · kazandın 🏆', d.uyeler.length > 2 ? 'Rakiplerin' : 'Rakibin') : ç('{0} kazandı', d.kazanan)) : ç('Canlı sıralama');
   const benSira = kazananBen ? 1 : bitenler.findIndex((u) => u.ben) + 1;
-  const paylasMetni = benSira === 1 ? `MaviSudoku'da ${d.uyeler.length} kişilik odada birinci oldum! 🏆 Sen de arkadaşlarınla dene:` : benSira > 1 ? `MaviSudoku'da ${d.uyeler.length} kişilik odada ${benSira}. oldum. Sen de arkadaşlarınla dene:` : `MaviSudoku'da arkadaşlarımla sudoku yarışı yaptık. Sen de dene:`;
+  const paylasMetni = benSira === 1 ? ç('MaviSudoku\'da {0} kişilik odada birinci oldum! 🏆 Sen de arkadaşlarınla dene:', d.uyeler.length) : benSira > 1 ? ç('MaviSudoku\'da {0} kişilik odada {1}. oldum. Sen de arkadaşlarınla dene:', d.uyeler.length, benSira) : ç('MaviSudoku\'da arkadaşlarımla sudoku yarışı yaptık. Sen de dene:');
   const sonucEylem = d.uyeyim && (bitenler.length > 0 || !!d.kazanan) && (benBittim || benAyrildim || d.herkesBitti) ? (
     <div className="oda-eylem">
       <button type="button" className="dugme" onClick={() => void rovansYap()} disabled={rovansBekle}>
-        <Simge ad="tekrar" boyut={17} />{rovansBekle ? 'Açılıyor…' : d.sonraki ? `Rövanşa katıl · ${d.sonraki.kuran} kurdu` : 'Rövanş'}
+        <Simge ad="tekrar" boyut={17} />{rovansBekle ? ç('Açılıyor…') : d.sonraki ? ç('Rövanşa katıl · {0} kurdu', d.sonraki.kuran) : ç('Rövanş')}
       </button>
       <OdaPaylas kod={kod} metin={paylasMetni} />
       {arkadasOl && (
-        <button type="button" className="dugme oda-beyaz" onClick={() => kisiAc(arkadasOl)} aria-label={`${belirtme(arkadasOl)} arkadaş ekle`}>
-          <Simge ad="kisi" boyut={16} /><span className="oda-genis">{belirtme(arkadasOl)} arkadaş ekle</span><span className="oda-dar">{arkadasOl}</span>
+        <button type="button" className="dugme oda-beyaz" onClick={() => kisiAc(arkadasOl)} aria-label={ç('{0} arkadaş ekle', belirtme(arkadasOl))}>
+          <Simge ad="kisi" boyut={16} /><span className="oda-genis">{belirtme(arkadasOl)} <Ç>arkadaş ekle</Ç></span><span className="oda-dar"><Ç>{arkadasOl}</Ç></span>
         </button>
       )}
-      {rovansHata && <p className="kucuk" role="alert" style={{ color: 'var(--kirmizi)', flexBasis: '100%' }}>{rovansHata}</p>}
+      {rovansHata && <p className="kucuk" role="alert" style={{ color: 'var(--kirmizi)', flexBasis: '100%' }}><Ç>{rovansHata}</Ç></p>}
     </div>
   ) : null;
   const ben = d.uyeler.find((u) => u.ben);
@@ -438,41 +440,41 @@ export function OdaEkrani({ kod }: { kod: string }) {
   // İki kişilik odada rakip bitirdiyse ve ben hâlâ çözüyorsam: devam et ya da o ana kadarki puanını al
   const rakipBitirdi = !!rakip && rakip.sure != null && benOynuyorum && !d.kapandi;
   const aramizdaSatiri = d.aramizda && d.herkesBitti ? (
-    <p className="aramizda" aria-label="Aranızdaki skor">
-      <span className="kucuk">Aranızdaki skor</span>
-      <b className="sayi">Sen {d.aramizda.ben}</b><span aria-hidden="true">·</span><b className="sayi">{d.aramizda.rakipRumuz} {d.aramizda.rakip}</b>
+    <p className="aramizda" aria-label={ç('Aranızdaki skor')}>
+      <span className="kucuk"><Ç>Aranızdaki skor</Ç></span>
+      <b className="sayi"><Ç>Sen</Ç> <Ç>{d.aramizda.ben}</Ç></b><span aria-hidden="true">·</span><b className="sayi"><Ç>{d.aramizda.rakipRumuz}</Ç> <Ç>{d.aramizda.rakip}</Ç></b>
     </p>
   ) : null;
   const yeniMadalyalar = (d.yeniMadalyalar ?? []).map(madalyaBul).filter((m): m is NonNullable<typeof m> => !!m);
   const madalyaKutusu = yeniMadalyalar.length ? (
     <div className="oda-madalya" role="status">
-      <p className="oda-madalya-ust">Yeni madalya</p>
+      <p className="oda-madalya-ust"><Ç>Yeni madalya</Ç></p>
       {yeniMadalyalar.map((m) => (
-        <p key={m.id} className="oda-madalya-satir"><span className="oda-madalya-simge" aria-hidden="true">{m.simge}</span><span><b>{m.ad}</b><span className="kucuk">{m.aciklama}</span></span></p>
+        <p key={m.id} className="oda-madalya-satir"><span className="oda-madalya-simge" aria-hidden="true"><Ç>{m.simge}</Ç></span><span><b><Ç>{m.ad}</Ç></b><span className="kucuk"><Ç>{m.aciklama}</Ç></span></span></p>
       ))}
-      <p className="kucuk" style={{ margin: '6px 0 0' }}>Madalyaların profilinde görünür.</p>
+      <p className="kucuk" style={{ margin: '6px 0 0' }}><Ç>Madalyaların profilinde görünür.</Ç></p>
     </div>
   ) : null;
-  const kapanisNotu = d.kapandi ? <p className="kucuk" style={{ margin: '2px 0 4px' }}>Herkes bitirdi, sıralama kesinleşti.</p> : null;
+  const kapanisNotu = d.kapandi ? <p className="kucuk" style={{ margin: '2px 0 4px' }}><Ç>Herkes bitirdi, sıralama kesinleşti.</Ç></p> : null;
   const rakipPerde = rakipBitirdi && !devamEdiyorum ? (
     <>
       <p className="h3" id="rakip-bitirdi">{rakip!.rumuz} bitirdi</p>
-      <p className="orta-metin" style={{ fontSize: 17, maxWidth: 340 }}>Devam etmek ister misin? Bitirirsen şu ana kadar doğru doldurduğun hücrelerin puanı genel puanına eklenir.</p>
+      <p className="orta-metin" style={{ fontSize: 17, maxWidth: 340 }}><Ç>Devam etmek ister misin? Bitirirsen şu ana kadar doğru doldurduğun hücrelerin puanı genel puanına eklenir.</Ç></p>
       <div className="dugmeler" style={{ justifyContent: 'center', gap: 12 }}>
-        <button type="button" className="dugme" onClick={devamEt}>Devam et</button>
-        <button type="button" className="dugme dugme-gri" onClick={() => void teslimEt()} disabled={teslimBekle}>{teslimBekle ? 'Kaydediliyor…' : 'Bitir, puanımı al'}</button>
+        <button type="button" className="dugme" onClick={devamEt}><Ç>Devam et</Ç></button>
+        <button type="button" className="dugme dugme-gri" onClick={() => void teslimEt()} disabled={teslimBekle}>{teslimBekle ? 'Kaydediliyor…' : ç('Bitir, puanımı al')}</button>
       </div>
     </>
   ) : undefined;
   // Rakip(ler) çıktı, masada ben kaldım: galibiyet yazıldı. Devam edip bitirirsem puanım da eklenir.
   const kalanPerde = !rakipPerde && d.kazananBen && benOynuyorum && !kazandimGordum && !d.kapandi ? (
     <>
-      <p className="h3" id="rakip-cikti">🏆 {ikiKisi && rakip ? `${rakip.rumuz} oyundan çıktı` : 'Rakiplerin oyundan çıktı'}</p>
-      <p className="orta-metin" style={{ fontSize: 19, fontWeight: 600, margin: '2px 0 0' }}>Kazandın, galibiyetin yazıldı.</p>
-      <p className="orta-metin" style={{ fontSize: 17, maxWidth: 340 }}>Bitirmene gerek yok. Devam edip bitirirsen aldığın puan genel puanına eklenir.</p>
+      <p className="h3" id="rakip-cikti">🏆 {ikiKisi && rakip ? ç('{0} oyundan çıktı', rakip.rumuz) : ç('Rakiplerin oyundan çıktı')}</p>
+      <p className="orta-metin" style={{ fontSize: 19, fontWeight: 600, margin: '2px 0 0' }}><Ç>Kazandın, galibiyetin yazıldı.</Ç></p>
+      <p className="orta-metin" style={{ fontSize: 17, maxWidth: 340 }}><Ç>Bitirmene gerek yok. Devam edip bitirirsen aldığın puan genel puanına eklenir.</Ç></p>
       <div className="dugmeler" style={{ justifyContent: 'center', gap: 12 }}>
-        <button type="button" className="dugme" onClick={kazandimKapat}>Devam et</button>
-        <button type="button" className="dugme dugme-gri" onClick={() => { kazandimKapat(); void cik(); }} disabled={cikiliyor}>{cikiliyor ? 'Çıkılıyor…' : 'Bitir'}</button>
+        <button type="button" className="dugme" onClick={kazandimKapat}><Ç>Devam et</Ç></button>
+        <button type="button" className="dugme dugme-gri" onClick={() => { kazandimKapat(); void cik(); }} disabled={cikiliyor}>{cikiliyor ? ç('Çıkılıyor…') : 'Bitir'}</button>
       </div>
     </>
   ) : undefined;
@@ -484,10 +486,10 @@ export function OdaEkrani({ kod }: { kod: string }) {
   const odaProp = {
     ...odaIslem,
     cik: () => { if (cikiliyor || teslimBekle) return; if (rakipBitirdi) void teslimEt(); else void cik(); },
-    cikMetni: rakipBitirdi ? 'Rakibin bitirdi. Çıkarsan şu ana kadar doğru doldurduğun hücrelerin puanı genel puanına eklenir.'
-      : d.kazananBen ? 'Galibiyetin yazıldı. Çıkarsan puan almazsın, bitirirsen puanın genel puanına eklenir.'
-      : ikiKisi && bitenler.length === 0 ? 'Çıkarsan bu karşılaşmayı kaybedersin. Galibiyet rakibine yazılır.'
-      : d.uyeler.length > 2 ? 'Çıkarsan en sona düşersin, oyun diğerleri için sürer.' : undefined,
+    cikMetni: rakipBitirdi ? ç('Rakibin bitirdi. Çıkarsan şu ana kadar doğru doldurduğun hücrelerin puanı genel puanına eklenir.')
+      : d.kazananBen ? ç('Galibiyetin yazıldı. Çıkarsan puan almazsın, bitirirsen puanın genel puanına eklenir.')
+      : ikiKisi && bitenler.length === 0 ? ç('Çıkarsan bu karşılaşmayı kaybedersin. Galibiyet rakibine yazılır.')
+      : d.uyeler.length > 2 ? ç('Çıkarsan en sona düşersin, oyun diğerleri için sürer.') : undefined,
     perde: rakipPerde ?? kalanPerde,
     cikSeritte: true,
     baslangic: baslangic ?? undefined,
@@ -497,10 +499,10 @@ export function OdaEkrani({ kod }: { kod: string }) {
   const izlenebilir = d.izleyici && d.bulmaca ? d.uyeler.filter((u) => u.tahta) : [];
   const izleSecili = izlenebilir.find((u) => u.rumuz === izlenen) ?? izlenebilir[0];
   const izleKart = izleSecili && d.bulmaca ? (
-    <section className="kart izle-kart" id="oda-izle" aria-label="Oyunu izle">
+    <section className="kart izle-kart" id="oda-izle" aria-label={ç('Oyunu izle')}>
       <div className="sohbet-ust">
-        <h2 style={{ fontSize: 19, fontWeight: 600 }}>İzliyorsun: {izleSecili.rumuz} <span className="izle-canli">Canlı</span></h2>
-        <span className="kucuk">%{Math.round((izleSecili.dolu / d.bosHucre) * 100)} · {izleSecili.hata} hata</span>
+        <h2 style={{ fontSize: 19, fontWeight: 600 }}><Ç>İzliyorsun:</Ç> {izleSecili.rumuz} <span className="izle-canli"><Ç>Canlı</Ç></span></h2>
+        <span className="kucuk">%{Math.round((izleSecili.dolu / d.bosHucre) * 100)} · <Ç>{izleSecili.hata}</Ç> hata</span>
       </div>
       {izlenebilir.length > 1 && (
         <div className="izle-secim" role="tablist">
@@ -508,7 +510,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
         </div>
       )}
       <IzleTahta tahta={izleSecili.tahta!} bulmaca={d.bulmaca.bulmaca} yanlis={yanlisMaskesi(d.bulmaca.bulmaca, d.bulmaca.cozum, izleSecili.tahta!)} />
-      <p className="kucuk" style={{ margin: '10px 0 0' }}>Yalnızca izleyebilirsin; tahtaya dokunamazsın. Sohbette sayı ya da yer tarif edemezsin.</p>
+      <p className="kucuk" style={{ margin: '10px 0 0' }}><Ç>Yalnızca izleyebilirsin; tahtaya dokunamazsın. Sohbette sayı ya da yer tarif edemezsin.</Ç></p>
     </section>
   ) : null;
 
@@ -516,28 +518,28 @@ export function OdaEkrani({ kod }: { kod: string }) {
   const bekleyenler = d.uyeler.filter((u) => !u.ben && u.bekleniyorSn != null);
   const bekleniyorEtiket = bekleyenler.length ? (
     <span className="oda-hap bekleniyor" role="status">
-      <i className="nabiz" />{ikiKisi ? 'Rakip' : bekleyenler[0].rumuz} bekleniyor · {dakikaSn(bekleyenler[0].bekleniyorSn!)}{bekleyenler.length > 1 ? ` (+${bekleyenler.length - 1})` : ''}
+      <i className="nabiz" />{ikiKisi ? 'Rakip' : bekleyenler[0].rumuz} <Ç>bekleniyor ·</Ç> {dakikaSn(bekleyenler[0].bekleniyorSn!)}{bekleyenler.length > 1 ? ` (+${bekleyenler.length - 1})` : ''}
     </span>
   ) : null;
   const sohbetDugme = d.uyeyim ? (
     <span className="sohbet-capa">
       {sohbetKapali ? (
-        <button type="button" className="oda-hap sohbet-ac kapali" onClick={sohbetiAc} title="Dokununca sohbet yeniden açılır">
-          <span aria-hidden="true">🔕</span><span className="sohbet-yazi">Sohbet kapalı</span>
+        <button type="button" className="oda-hap sohbet-ac kapali" onClick={sohbetiAc} title={ç('Dokununca sohbet yeniden açılır')}>
+          <span aria-hidden="true">🔕</span><span className="sohbet-yazi"><Ç>Sohbet kapalı</Ç></span>
         </button>
       ) : (
         <button type="button" className="oda-hap sohbet-ac" title="Sohbet" aria-expanded={sohbetAcik} onClick={() => { setSohbetAcik((x) => !x); setBalon(null); }}>
-          <Simge ad="sohbet" boyut={19} /><span className="sohbet-yazi">Sohbet</span>{sohbetiKapatanlar.length > 0 && <span className="sohbet-rakip-kapali" title={kapaliNotu} aria-label={kapaliNotu}>🔕</span>}{okunmamis > 0 && <b className="okunmamis" aria-label={`${okunmamis} yeni mesaj`}>{okunmamis}</b>}
+          <Simge ad="sohbet" boyut={19} /><span className="sohbet-yazi"><Ç>Sohbet</Ç></span>{sohbetiKapatanlar.length > 0 && <span className="sohbet-rakip-kapali" title={kapaliNotu} aria-label={kapaliNotu}>🔕</span>}{okunmamis > 0 && <b className="okunmamis" aria-label={ç('{0} yeni mesaj', okunmamis)}><Ç>{okunmamis}</Ç></b>}
         </button>
       )}
     </span>
   ) : null;
   const balonGoster = balon && !sohbetAcik ? (
     <div key={balon.id} className="sohbet-balon" role="status">
-      <button type="button" className="sohbet-balon-ac" onClick={() => { setSohbetAcik(true); setBalon(null); }} aria-label={`${balon.rumuz}: ${balon.metin}. Sohbeti aç`}>
-        <b>{balon.rumuz}</b> {balon.metin}
+      <button type="button" className="sohbet-balon-ac" onClick={() => { setSohbetAcik(true); setBalon(null); }} aria-label={ç('{0}: {1}. Sohbeti aç', balon.rumuz, balon.metin)}>
+        <b>{balon.rumuz}</b> <Ç>{balon.metin}</Ç>
       </button>
-      <button type="button" className="sohbet-balon-kapat" onClick={() => setBalon(null)} aria-label="Bildirimi kapat">✕</button>
+      <button type="button" className="sohbet-balon-kapat" onClick={() => setBalon(null)} aria-label={ç('Bildirimi kapat')}>✕</button>
     </div>
   ) : null;
 
@@ -547,21 +549,21 @@ export function OdaEkrani({ kod }: { kod: string }) {
   if (basladi && (!d.uyeyim || benAyrildim)) {
     return (
       <div className="oda-alt-izgara">
-      <section className="kart" aria-label="Oda sıralaması">
-        <p className="ust-baslik" style={{ fontSize: 15 }}>Oda {kod} · {SEVIYE[d.seviye].ad}</p>
-        <h1 className="h3" style={{ fontSize: 28, margin: '4px 0 12px' }}>{ben?.kazandi ? 'Kazandın 🏆' : ben?.yarim ? 'Puanını aldın' : benAyrildim ? 'Oyundan çıktın' : 'Bu odada oyun başladı'}</h1>
-        {ben?.kazandi && <p style={{ margin: '-4px 0 14px', fontSize: 17 }}>{ikiKisi ? 'Rakibin' : 'Rakiplerin'} oyundan çıktı, galibiyetin yazıldı.</p>}
-        {madalyaKutusu}
-        {ben?.yarim && <p style={{ margin: '-4px 0 14px', fontSize: 17 }}>{ben.puan ? <><b className="sayi" style={{ color: 'var(--mavi)' }}>{ben.puan} puan</b> genel puanına eklendi.</> : 'Doğru doldurulmuş hücre olmadığı için puan eklenmedi.'}</p>}
-        <h2 style={{ fontSize: 17, fontWeight: 600 }}>{tabloBaslik}</h2>
-        {kapanisNotu}
-        {aramizdaSatiri}
-        {siralama}
-        {sonucEylem}
-        <p style={{ marginTop: 16 }}><Link href="/arkadasinla-sudoku-oyna" className="bag">Yeni oda kur</Link></p>
+      <section className="kart" aria-label={ç('Oda sıralaması')}>
+        <p className="ust-baslik" style={{ fontSize: 15 }}><Ç>Oda</Ç> {kod} · <Ç>{SEVIYE[d.seviye].ad}</Ç></p>
+        <h1 className="h3" style={{ fontSize: 28, margin: '4px 0 12px' }}>{ben?.kazandi ? ç('Kazandın 🏆') : ben?.yarim ? ç('Puanını aldın') : benAyrildim ? ç('Oyundan çıktın') : ç('Bu odada oyun başladı')}</h1>
+        {ben?.kazandi && <p style={{ margin: '-4px 0 14px', fontSize: 17 }}>{ikiKisi ? 'Rakibin' : 'Rakiplerin'} <Ç>oyundan çıktı, galibiyetin yazıldı.</Ç></p>}
+        <Ç>{madalyaKutusu}</Ç>
+        {ben?.yarim && <p style={{ margin: '-4px 0 14px', fontSize: 17 }}>{ben.puan ? <><b className="sayi" style={{ color: 'var(--mavi)' }}>{ben.puan} puan</b> <Ç>genel puanına eklendi.</Ç></> : ç('Doğru doldurulmuş hücre olmadığı için puan eklenmedi.')}</p>}
+        <h2 style={{ fontSize: 17, fontWeight: 600 }}><Ç>{tabloBaslik}</Ç></h2>
+        <Ç>{kapanisNotu}</Ç>
+        <Ç>{aramizdaSatiri}</Ç>
+        <Ç>{siralama}</Ç>
+        <Ç>{sonucEylem}</Ç>
+        <p style={{ marginTop: 16 }}><Link href="/arkadasinla-sudoku-oyna" className="bag"><Ç>Yeni oda kur</Ç></Link></p>
       </section>
-      {izleKart}
-      {sohbet}
+      <Ç>{izleKart}</Ç>
+      <Ç>{sohbet}</Ç>
       </div>
     );
   }
@@ -574,7 +576,7 @@ export function OdaEkrani({ kod }: { kod: string }) {
     const kazananUye = d.uyeler.find((u) => u.rumuz === kazananAd);
     const sonSure = ben?.sure ?? kazananUye?.sure ?? null;
     const saat = sonucModu ? (sonSure != null ? saatSn(sonSure) : '--:--') : saatSn(ortakSn);
-    const saatAlt = !sonucModu ? null : d.herkesBitti ? 'Maç bitti' : benBittim ? 'Bitirdin · diğerleri çözüyor' : 'Maç bitti';
+    const saatAlt = !sonucModu ? null : d.herkesBitti ? ç('Maç bitti') : benBittim ? ç('Bitirdin · diğerleri çözüyor') : ç('Maç bitti');
     const gelenTepkiler = d.uyeler.filter((u) => !u.ben && u.tepki);
     const tepkiSatiri = d.uyeler.length >= 2 && !d.herkesBitti;
     const izleyenSayi = d.izleme?.acik ? d.izleme.izleyen : 0;
@@ -586,67 +588,67 @@ export function OdaEkrani({ kod }: { kod: string }) {
     const siradaki = galibiyetim != null ? sonrakiMadalya(galibiyetim) : null;
     const var_ = (id: string) => !!benim?.madalyalar.includes(id);
     const hedefler = benim && ben && d.uyeler.length >= 2 && !sonucModu ? [
-      siradaki && galibiyetim != null ? { id: 'galibiyet', simge: siradaki.madalya.simge, ad: `${siradaki.madalya.ad} madalya`, alt: `Kazanırsan ${galibiyetim + 1} / ${siradaki.madalya.esik}`, oran: (galibiyetim + 1) / (siradaki.madalya.esik ?? 1), tamam: false } : null,
-      { id: 'hatasiz', simge: '🎯', ad: 'Hatasız galibiyet', alt: var_('hatasiz') ? 'Kazanılmış' : ben.hata > 0 ? `${ben.hata} hata yaptın, bu maçta yok` : 'Hiç hata yapmadan kazan', tamam: var_('hatasiz'), oran: null },
-      { id: 'hizli', simge: '⚡', ad: 'Hızlı galibiyet', alt: var_('hizli') ? 'Kazanılmış' : ortakSn >= 300 ? '5 dakika geçti, bu maçta yok' : `${dakikaSn(300 - ortakSn)} içinde bitirip kazan`, tamam: var_('hizli'), oran: null },
-      { id: 'kalabalik', simge: '👥', ad: 'Kalabalık masa', alt: var_('kalabalik') ? 'Kazanılmış' : d.uyeler.length >= 4 ? 'Birinci olursan kazanırsın' : '4+ kişilik odada birinci ol', tamam: var_('kalabalik'), oran: null },
+      siradaki && galibiyetim != null ? { id: 'galibiyet', simge: siradaki.madalya.simge, ad: `${siradaki.madalya.ad} madalya`, alt: ç('Kazanırsan {0} / {1}', galibiyetim + 1, siradaki.madalya.esik), oran: (galibiyetim + 1) / (siradaki.madalya.esik ?? 1), tamam: false } : null,
+      { id: 'hatasiz', simge: '🎯', ad: ç('Hatasız galibiyet'), alt: var_('hatasiz') ? ç('Kazanılmış') : ben.hata > 0 ? ç('{0} hata yaptın, bu maçta yok', ben.hata) : ç('Hiç hata yapmadan kazan'), tamam: var_('hatasiz'), oran: null },
+      { id: 'hizli', simge: '⚡', ad: ç('Hızlı galibiyet'), alt: var_('hizli') ? ç('Kazanılmış') : ortakSn >= 300 ? ç('5 dakika geçti, bu maçta yok') : ç('{0} içinde bitirip kazan', dakikaSn(300 - ortakSn)), tamam: var_('hizli'), oran: null },
+      { id: 'kalabalik', simge: '👥', ad: ç('Kalabalık masa'), alt: var_('kalabalik') ? ç('Kazanılmış') : d.uyeler.length >= 4 ? ç('Birinci olursan kazanırsın') : ç('4+ kişilik odada birinci ol'), tamam: var_('kalabalik'), oran: null },
     ].filter((x): x is NonNullable<typeof x> => !!x) : [];
 
     // Sonuç: kazandıklarım ve ilerlemem (gerçek veriden; olmayan gösterilmez)
     const kazanimlar = benim ? [
-      ...yeniMadalyalar.map((m) => ({ id: m.id, simge: m.simge, ad: m.ad, alt: 'Yeni madalya, profiline eklendi', vurgu: true, oran: null as number | null })),
-      ...(siradaki && galibiyetim != null ? [{ id: 'ilerleme', simge: siradaki.madalya.simge, ad: `${siradaki.madalya.ad} madalyaya ${siradaki.kalan}`, alt: `${galibiyetim} / ${siradaki.madalya.esik} galibiyet`, vurgu: false, oran: galibiyetim / (siradaki.madalya.esik ?? 1) }] : []),
-      ...(benim.haftaSira ? [{ id: 'hafta', simge: '🏆', ad: `Bu hafta ${benim.haftaSira}. sıradasın`, alt: 'Haftanın oda şampiyonlarında', vurgu: false, oran: null }] : []),
-      ...(benim.seri > 0 ? [{ id: 'seri', simge: '🔥', ad: `Günlük seri ${benim.seri} gün`, alt: 'Günün sudokusunu çözdükçe sürer', vurgu: false, oran: null }] : []),
+      ...yeniMadalyalar.map((m) => ({ id: m.id, simge: m.simge, ad: m.ad, alt: ç('Yeni madalya, profiline eklendi'), vurgu: true, oran: null as number | null })),
+      ...(siradaki && galibiyetim != null ? [{ id: 'ilerleme', simge: siradaki.madalya.simge, ad: `${siradaki.madalya.ad} madalyaya ${siradaki.kalan}`, alt: ç('{0} / {1} galibiyet', galibiyetim, siradaki.madalya.esik), vurgu: false, oran: galibiyetim / (siradaki.madalya.esik ?? 1) }] : []),
+      ...(benim.haftaSira ? [{ id: 'hafta', simge: '🏆', ad: ç('Bu hafta {0}. sıradasın', benim.haftaSira), alt: ç('Haftanın oda şampiyonlarında'), vurgu: false, oran: null }] : []),
+      ...(benim.seri > 0 ? [{ id: 'seri', simge: '🔥', ad: ç('Günlük seri {0} gün', benim.seri), alt: ç('Günün sudokusunu çözdükçe sürer'), vurgu: false, oran: null }] : []),
     ] : [];
 
-    const sonucBuyuk = d.herkesBitti ? (kazananAd ? (kazananBen ? 'Kazandın! 🏆' : `${kazananAd} kazandı`) : 'Oyun bitti')
-      : kazananBen ? (bitenler[0]?.ben ? 'İlk sen bitirdin 🏁' : 'Kazandın! 🏆')
-      : benSira > 0 ? `${benSira}. bitirdin` : 'Oyun bitti';
+    const sonucBuyuk = d.herkesBitti ? (kazananAd ? (kazananBen ? ç('Kazandın! 🏆') : ç('{0} kazandı', kazananAd)) : ç('Oyun bitti'))
+      : kazananBen ? (bitenler[0]?.ben ? ç('İlk sen bitirdin 🏁') : ç('Kazandın! 🏆'))
+      : benSira > 0 ? ç('{0}. bitirdin', benSira) : ç('Oyun bitti');
     const sonucKart = sonucModu ? (
       <section className="oda-sonuc2" id="oda-sonuc" aria-labelledby="oda-sonuc-bas">
-        <p className="oda-sonuc2-ust"><b>Sonuç</b> <span>· {d.herkesBitti ? 'Herkes bitirdi' : 'Diğerleri hâlâ çözüyor, sıralama canlı'}</span></p>
+        <p className="oda-sonuc2-ust"><b><Ç>Sonuç</Ç></b> <span>· {d.herkesBitti ? ç('Herkes bitirdi') : ç('Diğerleri hâlâ çözüyor, sıralama canlı')}</span></p>
         <div className="oda-sonuc2-bas">
-          <h2 id="oda-sonuc-bas">{sonucBuyuk}</h2>
-          {ben?.sure != null && <span className="kucuk">{sureMetni(ben.sure)} · {ben.puan} puan · {ben.hata ? `${ben.hata} hata` : 'hatasız'}</span>}
+          <h2 id="oda-sonuc-bas"><Ç>{sonucBuyuk}</Ç></h2>
+          {ben?.sure != null && <span className="kucuk">{sureMetni(ben.sure)} · {ben.puan} <Ç>puan ·</Ç> {ben.hata ? `${ben.hata} hata` : ç('hatasız')}</span>}
         </div>
         <ol className="oda-podyum">
           {d.uyeler.map((u, k) => (
             <li key={u.rumuz} className={`${u.ben ? 'ben' : ''}${k === 0 && (u.sure != null || u.kazandi) ? ' bir' : ''}`} style={{ opacity: u.ayrildi ? 0.6 : 1 }}>
               {u.ben ? <span className="oda-sira-foto"><Avatar rumuz={u.rumuz} renk="#0066D6" tur={amblemTuru(u.unvan, u.rozet)} boyut={44} /></span>
-                : <button type="button" className="kisi-foto oda-sira-foto" onClick={() => kisiAc(u.rumuz)} aria-label={`${u.rumuz}: profil ve seçenekler`}><Avatar rumuz={u.rumuz} renk="#1D1D1F" tur={amblemTuru(u.unvan, u.rozet)} boyut={44} /></button>}
+                : <button type="button" className="kisi-foto oda-sira-foto" onClick={() => kisiAc(u.rumuz)} aria-label={ç('{0}: profil ve seçenekler', u.rumuz)}><Avatar rumuz={u.rumuz} renk="#1D1D1F" tur={amblemTuru(u.unvan, u.rozet)} boyut={44} /></button>}
               <span className="oda-podyum-m" aria-hidden="true">{(u.sure != null || u.kazandi) && k < 3 ? MADALYA_SIRA[k] : `${k + 1}.`}</span>
               <span className="oda-podyum-ad">
-                <b><span className="oda-genis">{(u.sure != null || u.kazandi) && k < 3 ? `${MADALYA_SIRA[k]} ` : `${k + 1}. `}</span>{u.rumuz}{u.ben ? <span className="oda-genis"> (sen)</span> : ''}</b>
+                <b><span className="oda-genis">{(u.sure != null || u.kazandi) && k < 3 ? `${MADALYA_SIRA[k]} ` : `${k + 1}. `}</span>{u.rumuz}{u.ben ? <span className="oda-genis"> <Ç>(sen)</Ç></span> : ''}</b>
                 <span className="kucuk sayi">
-                  {u.sure != null ? `${sureMetni(u.sure)} · ${u.puan} p` : u.kazandi ? 'kazandı' : u.yarim ? `${u.puan} p · bitirmeden` : u.ayrildi ? 'oyundan çıktı' : d.herkesBitti ? 'bitirmedi' : `çözüyor · %${yuzde(u)}`}
+                  {u.sure != null ? `${sureMetni(u.sure)} · ${u.puan} p` : u.kazandi ? ç('kazandı') : u.yarim ? ç('{0} p · bitirmeden', u.puan) : u.ayrildi ? ç('oyundan çıktı') : d.herkesBitti ? 'bitirmedi' : ç('çözüyor · %{0}', yuzde(u))}
                 </span>
               </span>
-              {d.izleyici && u.tahta && <button type="button" className="izle-dugme" onClick={() => izleAc(u.rumuz)}>İzle</button>}
+              {d.izleyici && u.tahta && <button type="button" className="izle-dugme" onClick={() => izleAc(u.rumuz)}><Ç>İzle</Ç></button>}
             </li>
           ))}
         </ol>
-        {d.aramizda && <p className="oda-sonuc-aramizda">{d.aramizda.rakipRumuz} ile aranızda <b className="sayi">{d.aramizda.ben} – {d.aramizda.rakip}</b></p>}
+        {d.aramizda && <p className="oda-sonuc-aramizda"><Ç>{d.aramizda.rakipRumuz}</Ç> <Ç>ile aranızda</Ç> <b className="sayi"><Ç>{d.aramizda.ben}</Ç> – <Ç>{d.aramizda.rakip}</Ç></b></p>}
         {kazanimlar.length > 0 && (
           <>
-            <h3 className="oda-sonuc2-alt">{yeniMadalyalar.length ? <><span className="oda-genis">Bu maçta k</span><span className="oda-dar">K</span>azandıkların</> : 'İlerlemen'}</h3>
+            <h3 className="oda-sonuc2-alt">{yeniMadalyalar.length ? <><span className="oda-genis"><Ç>Bu maçta k</Ç></span><span className="oda-dar">K</span><Ç>azandıkların</Ç></> : ç('İlerlemen')}</h3>
             <ul className="oda-kazanim">
               {kazanimlar.map((x) => (
                 <li key={x.id} className={x.vurgu ? 'vurgu' : ''}>
-                  <b><span aria-hidden="true">{x.simge}</span> {x.ad}</b>
+                  <b><span aria-hidden="true"><Ç>{x.simge}</Ç></span> <Ç>{x.ad}</Ç></b>
                   {x.oran != null && <span className="oda-hedef-cubuk" aria-hidden="true"><i style={{ width: `${Math.min(100, Math.round(x.oran * 100))}%` }} /></span>}
-                  <span className="kucuk">{x.alt}</span>
+                  <span className="kucuk"><Ç>{x.alt}</Ç></span>
                 </li>
               ))}
             </ul>
           </>
         )}
-        {sonucEylem}
+        <Ç>{sonucEylem}</Ç>
         <MisafirUyarisi acik={benBittim} gecikme={1500} />
         <p className="oda-sonuc2-bag">
-          <Link href="/arkadasinla-sudoku-oyna" className="oda-bag">Yeni oda kur</Link>
-          <Link href="/arkadasinla-sudoku-oyna#mucadele-b" className="oda-bag oda-genis">Haftalık sıralamayı gör</Link>
-          {!sohbetKapali && <button type="button" className="oda-sonuc2-sohbet" onClick={sohbetiKapat}>Sohbeti kapat</button>}
+          <Link href="/arkadasinla-sudoku-oyna" className="oda-bag"><Ç>Yeni oda kur</Ç></Link>
+          <Link href="/arkadasinla-sudoku-oyna#mucadele-b" className="oda-bag oda-genis"><Ç>Haftalık sıralamayı gör</Ç></Link>
+          {!sohbetKapali && <button type="button" className="oda-sonuc2-sohbet" onClick={sohbetiKapat}><Ç>Sohbeti kapat</Ç></button>}
         </p>
       </section>
     ) : null;
@@ -655,70 +657,70 @@ export function OdaEkrani({ kod }: { kod: string }) {
         <header className="oda-mac">
           <div className="oda-serit">
             <div className="oda-mac-kod">
-              <span className="oda-mac-etiket">Oda</span>
+              <span className="oda-mac-etiket"><Ç>Oda</Ç></span>
               <b className="sayi">{kod}</b>
-              <span className="kucuk">{SEVIYE[d.seviye].ad} · {d.uyeler.length} kişi</span>
+              <span className="kucuk"><Ç>{SEVIYE[d.seviye].ad}</Ç> · <Ç>{d.uyeler.length}</Ç> <Ç>kişi</Ç></span>
             </div>
-            <div className="oda-mac-sure" aria-label={sonucModu ? `Süre ${saat}` : `Ortak süre ${saat}`}>
+            <div className="oda-mac-sure" aria-label={sonucModu ? ç('Süre {0}', saat) : ç('Ortak süre {0}', saat)}>
               <b className="sayi">{saat}</b>
-              <span className="kucuk">{saatAlt ?? <><i className="canli-nokta" aria-hidden="true" /> Canlı<span className="oda-genis"> · ortak süre</span></>}</span>
+              <span className="kucuk">{saatAlt ?? <><i className="canli-nokta" aria-hidden="true" /> <Ç>Canlı</Ç><span className="oda-genis"> <Ç>· ortak süre</Ç></span></>}</span>
             </div>
-            {bekleniyorEtiket}
+            <Ç>{bekleniyorEtiket}</Ç>
             <span className="oda-serit-ara" />
-            {sohbetDugme && <span className="oda-sohbet-yer">{sohbetDugme}{balonGoster}{sohbetPencere}</span>}
-            <button type="button" className="oda-hap oda-ses" aria-pressed={ses} aria-label={ses ? 'Sesi kapat' : 'Sesi aç'} title={ses ? 'Ses açık' : 'Ses kapalı'} onClick={() => { const y = !ses; setSes(y); sesAyarla(y); if (y) bip(660, 0.1); }}><Simge ad={ses ? 'ses' : 'sessiz'} /></button>
+            {sohbetDugme && <span className="oda-sohbet-yer"><Ç>{sohbetDugme}</Ç><Ç>{balonGoster}</Ç><Ç>{sohbetPencere}</Ç></span>}
+            <button type="button" className="oda-hap oda-ses" aria-pressed={ses} aria-label={ses ? ç('Sesi kapat') : ç('Sesi aç')} title={ses ? ç('Ses açık') : ç('Ses kapalı')} onClick={() => { const y = !ses; setSes(y); sesAyarla(y); if (y) bip(660, 0.1); }}><Simge ad={ses ? 'ses' : 'sessiz'} /></button>
             {benOynuyorum ? (
-              <button type="button" className="oda-cik" onClick={() => { setSohbetAcik(false); setBalon(null); window.dispatchEvent(new Event('oda-cik-sor')); }} aria-label="Oyundan çık">
+              <button type="button" className="oda-cik" onClick={() => { setSohbetAcik(false); setBalon(null); window.dispatchEvent(new Event('oda-cik-sor')); }} aria-label={ç('Oyundan çık')}>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></svg>
-                <span className="oda-cik-yazi">Oyundan çık</span>
+                <span className="oda-cik-yazi"><Ç>Oyundan çık</Ç></span>
               </button>
             ) : (
-              <Link href="/arkadasinla-sudoku-oyna" className="oda-cik" aria-label="Odadan çık">
+              <Link href="/arkadasinla-sudoku-oyna" className="oda-cik" aria-label={ç('Odadan çık')}>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></svg>
-                <span className="oda-cik-yazi">Odadan çık</span>
+                <span className="oda-cik-yazi"><Ç>Odadan çık</Ç></span>
               </Link>
             )}
           </div>
           {ustAlt && (
             <div className="oda-mac-alt">
-              {d.aramizda && <span className="oda-mac-skor">{d.aramizda.rakipRumuz} ile<span className="oda-genis"> aranızda</span> <b className="sayi">{d.aramizda.ben} – {d.aramizda.rakip}</b></span>}
+              {d.aramizda && <span className="oda-mac-skor"><Ç>{d.aramizda.rakipRumuz}</Ç> ile<span className="oda-genis"> <Ç>aranızda</Ç></span> <b className="sayi"><Ç>{d.aramizda.ben}</Ç> – <Ç>{d.aramizda.rakip}</Ç></b></span>}
               {d.aramizda && izleyenSayi > 0 && <span className="oda-mac-ayrac" aria-hidden="true">|</span>}
-              {izleyenSayi > 0 && <span className="oda-mac-izleyen" role="status"><Simge ad="goz" boyut={17} /><span><b className="sayi">{izleyenSayi}</b> izliyor</span></span>}
+              {izleyenSayi > 0 && <span className="oda-mac-izleyen" role="status"><Simge ad="goz" boyut={17} /><span><b className="sayi"><Ç>{izleyenSayi}</Ç></b> izliyor</span></span>}
               <span className="oda-serit-ara" />
               {tepkiSatiri && (
-                <span className="oda-mac-tepki" aria-label="Tepki gönder">
-                  {gelenTepkiler.map((u) => <span key={u.rumuz + u.tepki} className="oda-gelen-tepki" role="status">{u.rumuz} {u.tepki}</span>)}
-                  <span className="oda-tepki-yazi">Tepki</span>
-                  {OYUN_TEPKI.map((e) => <button key={e} type="button" onClick={() => void tepki(e)} aria-label={`${e} gönder`}>{e}</button>)}
+                <span className="oda-mac-tepki" aria-label={ç('Tepki gönder')}>
+                  {gelenTepkiler.map((u) => <span key={u.rumuz + u.tepki} className="oda-gelen-tepki" role="status">{u.rumuz} <Ç>{u.tepki}</Ç></span>)}
+                  <span className="oda-tepki-yazi"><Ç>Tepki</Ç></span>
+                  {OYUN_TEPKI.map((e) => <button key={e} type="button" onClick={() => void tepki(e)} aria-label={ç('{0} gönder', e)}><Ç>{e}</Ç></button>)}
                 </span>
               )}
             </div>
           )}
         </header>
-        {bildiri && <div key={bildiri.id} className="oda-toast oda-bildiri" role="status">{bildiri.metin}</div>}
-        {sonucKart}
+        {bildiri && <div key={bildiri.id} className="oda-toast oda-bildiri" role="status"><Ç>{bildiri.metin}</Ç></div>}
+        <Ç>{sonucKart}</Ç>
         <Oyun key={`oda:${kod}`} kimlik={`oda:${kod}`} baslik={`Oda ${kod}`} seviye={d.seviye} bulmaca={d.bulmaca.bulmaca} cozum={d.bulmaca.cozum} oda={odaProp} />
-        {izleKart && <div className="oda-alt-oyun">{izleKart}</div>}
+        {izleKart && <div className="oda-alt-oyun"><Ç>{izleKart}</Ç></div>}
         {!sonucModu && (
           <section className="oda-sira2" aria-labelledby="oda-siralama">
             <div className="oda-blok-bas">
-              <h2 id="oda-siralama">{tabloBaslik}</h2>
-              {d.uyeler.length > 1 && <span className="kucuk">Bir oyuncuya dokununca profili açılır</span>}
+              <h2 id="oda-siralama"><Ç>{tabloBaslik}</Ç></h2>
+              {d.uyeler.length > 1 && <span className="kucuk"><Ç>Bir oyuncuya dokununca profili açılır</Ç></span>}
             </div>
-            {madalyaKutusu}
-            {siralama}
+            <Ç>{madalyaKutusu}</Ç>
+            <Ç>{siralama}</Ç>
           </section>
         )}
         {hedefler.length > 0 && (
           <section className="oda-hedef" aria-labelledby="oda-hedef-bas">
-            <h2 id="oda-hedef-bas">Bu maçın hedefleri</h2>
+            <h2 id="oda-hedef-bas"><Ç>Bu maçın hedefleri</Ç></h2>
             <ul>
               {hedefler.map((h) => (
                 <li key={h.id} className={h.tamam ? 'tamam' : ''}>
-                  <span className="oda-hedef-ik" aria-hidden="true">{h.simge}</span>
+                  <span className="oda-hedef-ik" aria-hidden="true"><Ç>{h.simge}</Ç></span>
                   <span className="oda-hedef-govde">
-                    <b>{h.ad}</b>
-                    <span className="kucuk">{h.tamam ? '✓ ' : ''}{h.alt}</span>
+                    <b><Ç>{h.ad}</Ç></b>
+                    <span className="kucuk">{h.tamam ? '✓ ' : ''}<Ç>{h.alt}</Ç></span>
                     {h.oran != null && <span className="oda-hedef-cubuk" aria-hidden="true"><i style={{ width: `${Math.min(100, Math.round(h.oran * 100))}%` }} /></span>}
                   </span>
                 </li>
@@ -736,10 +738,10 @@ export function OdaEkrani({ kod }: { kod: string }) {
     if (kalan === 0) {
       return (
         <div className="kart arama" role="status">
-          <h1 className="h2">Masan kapandı</h1>
-          <p className="alt-metin" style={{ maxWidth: 480 }}>10 dakika içinde kimse oturmadı. Yeniden rakip arayabilirsin.</p>
+          <h1 className="h2"><Ç>Masan kapandı</Ç></h1>
+          <p className="alt-metin" style={{ maxWidth: 480 }}><Ç>10 dakika içinde kimse oturmadı. Yeniden rakip arayabilirsin.</Ç></p>
           <div className="dugmeler" style={{ justifyContent: 'center' }}>
-            <Link href="/arkadasinla-sudoku-oyna" className="dugme">Yeniden rakip bul</Link>
+            <Link href="/arkadasinla-sudoku-oyna" className="dugme"><Ç>Yeniden rakip bul</Ç></Link>
           </div>
         </div>
       );
@@ -747,54 +749,54 @@ export function OdaEkrani({ kod }: { kod: string }) {
     return (
       <div className="kart arama" role="status" aria-live="polite">
         <div className="arama-halka" aria-hidden="true" />
-        <p className="ust-baslik" style={{ fontSize: 15 }}>{SEVIYE[d.seviye].ad} · bire bir</p>
-        <h1 className="h2">Masan açık, rakip bekleniyor</h1>
-        <p className="alt-metin" style={{ maxWidth: 480 }}>Masan “Rakip arayan masalar” listesinde görünüyor. Biri oturunca yarış kendiliğinden başlar, sesli haber veririz.</p>
-        {kalan !== null && <p className="sayi arama-sure">{Math.floor(kalan / 60)}:{String(kalan % 60).padStart(2, '0')}<small> sonra masa kapanır</small></p>}
+        <p className="ust-baslik" style={{ fontSize: 15 }}><Ç>{SEVIYE[d.seviye].ad}</Ç> <Ç>· bire bir</Ç></p>
+        <h1 className="h2"><Ç>Masan açık, rakip bekleniyor</Ç></h1>
+        <p className="alt-metin" style={{ maxWidth: 480 }}><Ç>Masan “Rakip arayan masalar” listesinde görünüyor. Biri oturunca yarış kendiliğinden başlar, sesli haber veririz.</Ç></p>
+        {kalan !== null && <p className="sayi arama-sure">{Math.floor(kalan / 60)}:{String(kalan % 60).padStart(2, '0')}<small> <Ç>sonra masa kapanır</Ç></small></p>}
         <div className="dugmeler" style={{ justifyContent: 'center' }}>
-          <button type="button" className="dugme dugme-gri" onClick={() => void kapat()} disabled={kapaniyor}>{kapaniyor ? 'Kapatılıyor…' : 'Masayı kapat'}</button>
+          <button type="button" className="dugme dugme-gri" onClick={() => void kapat()} disabled={kapaniyor}>{kapaniyor ? ç('Kapatılıyor…') : ç('Masayı kapat')}</button>
         </div>
         <div className="arama-davet">
-          <p className="kucuk">Beklemek istemezsen arkadaşını çağır:</p>
-          {paylasDugmeleri}
+          <p className="kucuk"><Ç>Beklemek istemezsen arkadaşını çağır:</Ç></p>
+          <Ç>{paylasDugmeleri}</Ç>
         </div>
         <ArkadasiniEkle kod={kod} />
-        {hata && <p role="alert" style={{ color: 'var(--kirmizi)' }}>{hata}</p>}
+        {hata && <p role="alert" style={{ color: 'var(--kirmizi)' }}><Ç>{hata}</Ç></p>}
       </div>
     );
   }
 
   // Bekleme salonu
-  const sahip = d.uyeler.find((u) => u.sahip)?.rumuz ?? 'Arkadaşın';
+  const sahip = d.uyeler.find((u) => u.sahip)?.rumuz ?? ç('Arkadaşın');
   const geriSayim = kalanSn !== null && kalanSn > 0;
   const dolu = d.uyeler.length >= d.kapasite;
-  const baslik = geriSayim ? 'Başlıyor…' : !d.uyeyim ? (d.eslesme ? `${sahip} rakip arıyor.` : `${sahip} seni sudokuya çağırıyor.`) : d.sahipBen ? 'Odan hazır.' : 'Odadasın.';
-  const alt = geriSayim ? 'Tahta birazdan açılacak. Hazır ol.'
-    : !d.uyeyim ? (d.eslesme ? `${SEVIYE[d.seviye].ad} seviyede bire bir. Masaya oturunca yarış hemen başlar.` : `${SEVIYE[d.seviye].ad} seviyede, ${d.kapasite} kişilik bir oda. Katıl, kurucu başlatınca herkese aynı bulmaca açılır.`)
-    : d.sahipBen ? 'Bağlantıyı arkadaşlarına gönder. Gelen olunca sesli haber veririz. Herkes gelince Başlat’a bas.'
-    : `${sahip} başlatınca bulmaca herkese aynı anda açılacak.`;
+  const baslik = geriSayim ? ç('Başlıyor…') : !d.uyeyim ? (d.eslesme ? ç('{0} rakip arıyor.', sahip) : ç('{0} seni sudokuya çağırıyor.', sahip)) : d.sahipBen ? ç('Odan hazır.') : ç('Odadasın.');
+  const alt = geriSayim ? ç('Tahta birazdan açılacak. Hazır ol.')
+    : !d.uyeyim ? (d.eslesme ? ç('{0} seviyede bire bir. Masaya oturunca yarış hemen başlar.', SEVIYE[d.seviye].ad) : ç('{0} seviyede, {1} kişilik bir oda. Katıl, kurucu başlatınca herkese aynı bulmaca açılır.', SEVIYE[d.seviye].ad, d.kapasite))
+    : d.sahipBen ? ç('Bağlantıyı arkadaşlarına gönder. Gelen olunca sesli haber veririz. Herkes gelince Başlat’a bas.')
+    : ç('{0} başlatınca bulmaca herkese aynı anda açılacak.', sahip);
   const bos = Math.max(0, d.kapasite - d.uyeler.length);
   const masadakiler = [...d.uyeler].sort((x, y) => Number(y.sahip) - Number(x.sahip));
   const sonMesaj = [...d.mesajlar].reverse().find((m) => !m.ben) ?? d.mesajlar.at(-1);
-  const baslik2 = geriSayim ? 'Başlıyor…' : !d.uyeyim ? baslik : 'Maç masası kuruldu.';
-  const izlemeAlt = !d.izleme ? '' : !d.izleme.ayar ? (d.sahipBen ? 'Kapalıysa yalnızca oyuncular görür' : 'Odayı kuran izlemeyi açmadı')
-    : d.izleme.acik ? 'Biri istemezse maç kimseye gösterilmez' : 'Biri izlenmek istemedi, maç kimseye gösterilmez';
+  const baslik2 = geriSayim ? ç('Başlıyor…') : !d.uyeyim ? baslik : ç('Maç masası kuruldu.');
+  const izlemeAlt = !d.izleme ? '' : !d.izleme.ayar ? (d.sahipBen ? ç('Kapalıysa yalnızca oyuncular görür') : ç('Odayı kuran izlemeyi açmadı'))
+    : d.izleme.acik ? ç('Biri istemezse maç kimseye gösterilmez') : ç('Biri izlenmek istemedi, maç kimseye gösterilmez');
   const anahtar = (acik: boolean, etiket: string, degis: () => void) => (
     <button type="button" role="switch" aria-checked={acik} aria-label={etiket} className="oda-anahtar" onClick={degis}><i /></button>
   );
   const koltukAlt = (u: Uye) => {
     const satirlar: ReactNode[] = [];
-    if (u.galibiyet != null) satirlar.push(<span key="g">{u.galibiyet} oda galibiyeti</span>);
-    if (u.ben && d.benim?.seri) satirlar.push(<span key="s" className="oda-alev">🔥 {d.benim.seri} günlük seri</span>);
-    else if (!u.ben && d.aramizda && d.aramizda.rakipRumuz === u.rumuz) satirlar.push(<span key="a">Aranızda <b className="sayi">{d.aramizda.ben} – {d.aramizda.rakip}</b></span>);
+    if (u.galibiyet != null) satirlar.push(<span key="g"><Ç>{u.galibiyet}</Ç> <Ç>oda galibiyeti</Ç></span>);
+    if (u.ben && d.benim?.seri) satirlar.push(<span key="s" className="oda-alev">🔥 {d.benim.seri} <Ç>günlük seri</Ç></span>);
+    else if (!u.ben && d.aramizda && d.aramizda.rakipRumuz === u.rumuz) satirlar.push(<span key="a"><Ç>Aranızda</Ç> <b className="sayi"><Ç>{d.aramizda.ben}</Ç> – <Ç>{d.aramizda.rakip}</Ç></b></span>);
     return satirlar;
   };
   const telAlt = (u: Uye) => {
     const p: ReactNode[] = [];
-    if (u.sahip) p.push('Oda sahibi');
-    if (u.ben && d.benim?.seri) p.push(<span key="s" className="oda-alev">🔥 {d.benim.seri} gün</span>);
-    if (!u.ben && d.aramizda && d.aramizda.rakipRumuz === u.rumuz) p.push(`Aranızda ${d.aramizda.ben} – ${d.aramizda.rakip}`);
-    if (!u.sahip) p.push(u.cevrimici ? '✓ Hazır' : 'Ayrıldı');
+    if (u.sahip) p.push(ç('Oda sahibi'));
+    if (u.ben && d.benim?.seri) p.push(<span key="s" className="oda-alev">🔥 {d.benim.seri} <Ç>gün</Ç></span>);
+    if (!u.ben && d.aramizda && d.aramizda.rakipRumuz === u.rumuz) p.push(ç('Aranızda {0} – {1}', d.aramizda.ben, d.aramizda.rakip));
+    if (!u.sahip) p.push(u.cevrimici ? ç('✓ Hazır') : ç('Ayrıldı'));
     return p.flatMap((x, i) => (i ? [' · ', x] : [x]));
   };
 
@@ -802,21 +804,21 @@ export function OdaEkrani({ kod }: { kod: string }) {
     <div className="lobi2">
       <header className="lobi2-bas">
         <div>
-          <p className="ust-baslik">Arkadaşınla oyna · {SEVIYE[d.seviye].ad}</p>
-          <h1>{!d.uyeyim && !geriSayim && d.eslesme && d.uyeler.some((u) => u.sahip) ? <><KisiAdi rumuz={sahip} /> rakip arıyor.</> : baslik2}</h1>
-          {(!d.uyeyim || geriSayim) && <p className="alt-metin lobi2-alt-metin">{alt}</p>}
+          <p className="ust-baslik"><Ç>Arkadaşınla oyna ·</Ç> <Ç>{SEVIYE[d.seviye].ad}</Ç></p>
+          <h1>{!d.uyeyim && !geriSayim && d.eslesme && d.uyeler.some((u) => u.sahip) ? <><KisiAdi rumuz={sahip} /> <Ç>rakip arıyor.</Ç></> : baslik2}</h1>
+          {(!d.uyeyim || geriSayim) && <p className="alt-metin lobi2-alt-metin"><Ç>{alt}</Ç></p>}
         </div>
-        <span className="kucuk lobi2-kod">Oda kodu {kod} · {d.kapasite} kişilik</span>
+        <span className="kucuk lobi2-kod"><Ç>Oda kodu</Ç> {kod} · <Ç>{d.kapasite}</Ç> <Ç>kişilik</Ç></span>
       </header>
 
       {geriSayim ? (
-        <div className="kart lobi-sayac"><span key={kalanSn} className="sayi">{kalanSn}</span></div>
+        <div className="kart lobi-sayac"><span key={kalanSn} className="sayi"><Ç>{kalanSn}</Ç></span></div>
       ) : (
         <div className="lobi2-izgara">
           <section className="lobi2-masa" aria-labelledby="oda-masa-bas">
             <div className="lobi2-masa-bas">
-              <h2 id="oda-masa-bas">Masadakiler</h2>
-              <span className="kucuk sayi">{d.uyeler.length} / {d.kapasite}</span>
+              <h2 id="oda-masa-bas"><Ç>Masadakiler</Ç></h2>
+              <span className="kucuk sayi"><Ç>{d.uyeler.length}</Ç> / <Ç>{d.kapasite}</Ç></span>
             </div>
             <div className="lobi2-koltuklar">
               {masadakiler.map((u) => {
@@ -826,11 +828,11 @@ export function OdaEkrani({ kod }: { kod: string }) {
                 return (
                   <div key={u.rumuz} className="lobi2-koltuk">
                     {u.ben ? <span className="lobi2-foto">{foto(64)}</span>
-                      : <button type="button" className="kisi-foto lobi2-foto" onClick={() => kisiAc(u.rumuz)} aria-label={`${u.rumuz}: profil ve seçenekler`}>{foto(64)}</button>}
+                      : <button type="button" className="kisi-foto lobi2-foto" onClick={() => kisiAc(u.rumuz)} aria-label={ç('{0}: profil ve seçenekler', u.rumuz)}>{foto(64)}</button>}
                     <span className="lobi2-tel-foto" aria-hidden="true">{foto(44)}</span>
                     <div className="lobi2-koltuk-govde">
                       <div className="lobi2-koltuk-ad">
-                        <b>{u.ben ? u.rumuz : <KisiAdi rumuz={u.rumuz} />}</b>{u.ben && <span className="kucuk oda-genis"> (sen)</span>}
+                        <b>{u.ben ? u.rumuz : <KisiAdi rumuz={u.rumuz} />}</b>{u.ben && <span className="kucuk oda-genis"> <Ç>(sen)</Ç></span>}
                         <span className="oda-dar"><UnvanEtiket tur={amblemTuru(u.unvan, null)} /></span>
                       </div>
                       <div className="lobi2-rozetler oda-genis">
@@ -840,8 +842,8 @@ export function OdaEkrani({ kod }: { kod: string }) {
                       <div className="lobi2-koltuk-alt oda-genis">{koltukAlt(u)}</div>
                       <div className="lobi2-koltuk-alt oda-dar">{telAlt(u)}</div>
                     </div>
-                    {u.tepki && <span key={u.tepki + u.rumuz} className="lobi-tepki" aria-label={`${u.rumuz}: ${u.tepki}`}>{u.tepki}</span>}
-                    <span className={`lobi2-hazir oda-genis${u.sahip ? ' sahip' : !u.cevrimici ? ' gitti' : ''}`}>{u.sahip ? 'Oda sahibi' : u.cevrimici ? '✓ Hazır' : 'Ayrıldı'}</span>
+                    {u.tepki && <span key={u.tepki + u.rumuz} className="lobi-tepki" aria-label={`${u.rumuz}: ${u.tepki}`}><Ç>{u.tepki}</Ç></span>}
+                    <span className={`lobi2-hazir oda-genis${u.sahip ? ' sahip' : !u.cevrimici ? ' gitti' : ''}`}>{u.sahip ? ç('Oda sahibi') : u.cevrimici ? ç('✓ Hazır') : ç('Ayrıldı')}</span>
                   </div>
                 );
               })}
@@ -849,44 +851,44 @@ export function OdaEkrani({ kod }: { kod: string }) {
                 <div key={`bos${k}`} className="lobi2-koltuk bos">
                   <span className="lobi2-tel-foto lobi2-arti" aria-hidden="true">+</span>
                   <div className="lobi2-koltuk-govde">
-                    <b className="lobi2-bos-bas">Boş koltuk</b>
+                    <b className="lobi2-bos-bas"><Ç>Boş koltuk</Ç></b>
                     {k === 0 && d.uyeyim
-                      ? <span className="kucuk">Arkadaşlarını odaya çağır:</span>
-                      : <span className="kucuk">Bekleniyor<span className="noktalar" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>}
+                      ? <span className="kucuk"><Ç>Arkadaşlarını odaya çağır:</Ç></span>
+                      : <span className="kucuk"><Ç>Bekleniyor</Ç><span className="noktalar" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>}
                   </div>
                   {k === 0 && d.uyeyim && <ArkadasiniEkle kod={kod} koltuk haric={d.uyeler.map((u) => u.rumuz)} />}
-                  {k === 0 && d.uyeyim && <button type="button" className="oda-dav lobi2-cagir oda-dar" onClick={() => void davetPaylas()}>Arkadaş çağır</button>}
+                  {k === 0 && d.uyeyim && <button type="button" className="oda-dav lobi2-cagir oda-dar" onClick={() => void davetPaylas()}><Ç>Arkadaş çağır</Ç></button>}
                 </div>
               ))}
             </div>
             <div className="lobi2-basla">
               {!d.uyeyim ? (
-                <button type="button" className="dugme" onClick={katil}>{d.eslesme ? 'Masaya otur' : 'Odaya katıl'}</button>
+                <button type="button" className="dugme" onClick={katil}>{d.eslesme ? ç('Masaya otur') : ç('Odaya katıl')}</button>
               ) : d.sahipBen ? (
                 <>
-                  <button type="button" className="dugme" onClick={basla}>Maçı başlat</button>
-                  <span className="kucuk">{d.uyeler.length < 2 ? 'Tek başına da başlatabilirsin, ama arkadaşını beklemek daha eğlenceli.' : dolu ? 'Herkes hazır, başlatabilirsin.' : 'Herkes hazır olunca başlat. Boş koltuk beklemeden de başlayabilirsin.'}</span>
+                  <button type="button" className="dugme" onClick={basla}><Ç>Maçı başlat</Ç></button>
+                  <span className="kucuk">{d.uyeler.length < 2 ? ç('Tek başına da başlatabilirsin, ama arkadaşını beklemek daha eğlenceli.') : dolu ? ç('Herkes hazır, başlatabilirsin.') : ç('Herkes hazır olunca başlat. Boş koltuk beklemeden de başlayabilirsin.')}</span>
                 </>
               ) : (
-                <p className="lobi-bekle"><i className="nabiz" />{sahip} başlatmayı bekliyor…</p>
+                <p className="lobi-bekle"><i className="nabiz" /><Ç>{sahip}</Ç> <Ç>başlatmayı bekliyor…</Ç></p>
               )}
             </div>
           </section>
 
           {d.uyeyim && !dolu && (
             <section className="lobi2-davet" aria-label="Davet">
-              <h2>Davet kodu</h2>
-              <p className="lobi2-davet-kod sayi" aria-label={`Oda kodu ${kod.split('').join(' ')}`}>{kod}</p>
-              <p className="lobi2-davet-metin">Kodu söyle, bağlantıyı gönder ya da QR kodu okut.</p>
+              <h2><Ç>Davet kodu</Ç></h2>
+              <p className="lobi2-davet-kod sayi" aria-label={ç('Oda kodu {0}', kod.split('').join(' '))}>{kod}</p>
+              <p className="lobi2-davet-metin"><Ç>Kodu söyle, bağlantıyı gönder ya da QR kodu okut.</Ç></p>
               <OdaQr kod={kod} />
-              <p className="lobi2-baglanti" title="Davet bağlantısı">
+              <p className="lobi2-baglanti" title={ç('Davet bağlantısı')}>
                 <span>{typeof window !== 'undefined' ? davetAdresi().replace(/^https?:\/\//, '') : ''}</span>
-                <button type="button" className="lobi2-kopyala" onClick={() => void paylas()}><Simge ad="kopya" boyut={16} />{kopyalandi ? 'Kopyalandı' : 'Kopyala'}</button>
+                <button type="button" className="lobi2-kopyala" onClick={() => void paylas()}><Simge ad="kopya" boyut={16} />{kopyalandi ? ç('Kopyalandı') : 'Kopyala'}</button>
               </p>
               <div className="lobi2-davet-alt">
-                <button type="button" className="lobi2-kopyala oda-dar" onClick={() => void paylas()}><Simge ad="kopya" boyut={16} />{kopyalandi ? 'Kopyalandı' : 'Kopyala'}</button>
+                <button type="button" className="lobi2-kopyala oda-dar" onClick={() => void paylas()}><Simge ad="kopya" boyut={16} />{kopyalandi ? ç('Kopyalandı') : 'Kopyala'}</button>
                 <button type="button" className="dugme dugme-wp" onClick={whatsapp}>WhatsApp</button>
-                <button type="button" className="dugme oda-beyaz" onClick={() => void davetPaylas()} aria-label="Paylaş"><Simge ad="paylas" boyut={17} /><span className="oda-genis">Paylaş</span></button>
+                <button type="button" className="dugme oda-beyaz" onClick={() => void davetPaylas()} aria-label={ç('Paylaş')}><Simge ad="paylas" boyut={17} /><span className="oda-genis"><Ç>Paylaş</Ç></span></button>
               </div>
             </section>
           )}
@@ -896,85 +898,86 @@ export function OdaEkrani({ kod }: { kod: string }) {
       {!geriSayim && d.uyeyim && (
         <div className="lobi2-izgara lobi2-alt">
           <div className={`lobi2-sohbet${lobiSohbet ? ' acik' : ''}`}>
-            <button type="button" className="kart lobi2-sohbet-satir" onClick={() => setLobiSohbet(true)} aria-label="Sohbeti aç">
+            <button type="button" className="kart lobi2-sohbet-satir" onClick={() => setLobiSohbet(true)} aria-label={ç('Sohbeti aç')}>
               <Simge ad="sohbet" boyut={20} />
-              <span>{sonMesaj ? <><b>{sonMesaj.ben ? 'Sen' : sonMesaj.rumuz}:</b> {sonMesaj.metin}</> : 'Sohbet · ilk selamı sen ver'}</span>
-              {d.mesajlar.filter((m) => !m.ben).length > 0 && <b className="okunmamis">{d.mesajlar.filter((m) => !m.ben).length}</b>}
+              <span>{sonMesaj ? <><b>{sonMesaj.ben ? 'Sen' : sonMesaj.rumuz}:</b> <Ç>{sonMesaj.metin}</Ç></> : ç('Sohbet · ilk selamı sen ver')}</span>
+              {d.mesajlar.filter((m) => !m.ben).length > 0 && <b className="okunmamis"><Ç>{d.mesajlar.filter((m) => !m.ben).length}</Ç></b>}
             </button>
-            <OdaSohbet kod={kod} mesajlar={d.mesajlar} mod={d.sohbet} yazabilir izleyici={d.izleyici} yenile={() => void yenile()} not={kapaliNotu} baslikNot="Maç başlayınca düğmeye taşınır" />
+            <OdaSohbet kod={kod} mesajlar={d.mesajlar} mod={d.sohbet} yazabilir izleyici={d.izleyici} yenile={() => void yenile()} not={kapaliNotu} baslikNot={ç('Maç başlayınca düğmeye taşınır')} />
           </div>
           <section className="kart lobi2-ayarlar" aria-labelledby="oda-ayarlar-bas">
-            <h2 id="oda-ayarlar-bas">Oda ayarları</h2>
+            <h2 id="oda-ayarlar-bas"><Ç>Oda ayarları</Ç></h2>
             {d.izleme && (
               <div className="lobi2-ayar">
                 <span className="lobi2-ayar-metin">
-                  {d.sahipBen ? 'Maç dışarıdan izlenebilsin' : d.izleme.ayar ? (d.izleme.acik ? 'Bu maç izlemeye açık' : 'Bu maç izlemeye kapalı') : 'Dışarıdan izleme kapalı'}
-                  <small className="oda-genis">{izlemeAlt}</small>
+                  {d.sahipBen ? ç('Maç dışarıdan izlenebilsin') : d.izleme.ayar ? (d.izleme.acik ? ç('Bu maç izlemeye açık') : ç('Bu maç izlemeye kapalı')) : ç('Dışarıdan izleme kapalı')}
+                  <small className="oda-genis"><Ç>{izlemeAlt}</Ç></small>
                 </span>
-                {d.sahipBen && anahtar(d.izleme.ayar, 'Maç dışarıdan izlenebilsin', () => void izlemeDegistir(!d.izleme!.ayar))}
+                {d.sahipBen && anahtar(d.izleme.ayar, ç('Maç dışarıdan izlenebilsin'), () => void izlemeDegistir(!d.izleme!.ayar))}
               </div>
             )}
             {d.izleme?.ayar && (
               <div className="lobi2-ayar lobi2-ayar-izin">
                 <span className="lobi2-ayar-metin">
-                  İzlenmeye izin veriyorum
-                  <small>{d.uyeler.filter((u) => u.izlenmesin).length ? `İstemeyen: ${d.uyeler.filter((u) => u.izlenmesin).map((u) => u.rumuz).join(', ')}` : 'Herkes izin verdi'}</small>
+                  <Ç>İzlenmeye izin veriyorum</Ç>
+                  <small>{d.uyeler.filter((u) => u.izlenmesin).length ? ç('İstemeyen: {0}', d.uyeler.filter((u) => u.izlenmesin).map((u) => u.rumuz).join(', ')) : ç('Herkes izin verdi')}</small>
                 </span>
-                {anahtar(!d.izleme.benIstemiyorum, 'İzlenmeye izin veriyorum', () => void izinDegistir(d.izleme!.benIstemiyorum))}
+                {anahtar(!d.izleme.benIstemiyorum, ç('İzlenmeye izin veriyorum'), () => void izinDegistir(d.izleme!.benIstemiyorum))}
               </div>
             )}
             <div className="lobi2-ayar">
-              <span className="lobi2-ayar-metin">Ses ve titreşim</span>
-              {anahtar(ses, 'Ses ve titreşim', () => { const y = !ses; setSes(y); sesAyarla(y); if (y) bip(660, 0.1); })}
+              <span className="lobi2-ayar-metin"><Ç>Ses ve titreşim</Ç></span>
+              {anahtar(ses, ç('Ses ve titreşim'), () => { const y = !ses; setSes(y); sesAyarla(y); if (y) bip(660, 0.1); })}
             </div>
             {d.rumuz && (
               <div className="lobi2-ayar">
-                <span className="lobi2-ayar-metin"><span>Rumuzun <b>{d.rumuz}</b></span></span>
-                <Link href="/profil" className="lobi2-ayar-bag">Değiştir</Link>
+                <span className="lobi2-ayar-metin"><span><Ç>Rumuzun</Ç> <b>{d.rumuz}</b></span></span>
+                <Link href="/profil" className="lobi2-ayar-bag"><Ç>Değiştir</Ç></Link>
               </div>
             )}
             {d.sahipBen && !d.eslesme && (
               <div className="lobi2-ayar oda-genis-blok">
-                <span className="lobi2-ayar-metin"><span>Seviye <b>{SEVIYE[d.seviye].ad}</b> · <b className="sayi">{d.kapasite}</b> kişi</span></span>
-                <button type="button" className="lobi2-ayar-bag" aria-expanded={ayarAcik} onClick={() => setAyarAcik((x) => !x)}>{ayarAcik ? 'Tamam' : 'Değiştir'}</button>
+                <span className="lobi2-ayar-metin"><span><Ç>Seviye</Ç> <b><Ç>{SEVIYE[d.seviye].ad}</Ç></b> · <b className="sayi"><Ç>{d.kapasite}</Ç></b> <Ç>kişi</Ç></span></span>
+                <button type="button" className="lobi2-ayar-bag" aria-expanded={ayarAcik} onClick={() => setAyarAcik((x) => !x)}>{ayarAcik ? 'Tamam' : ç('Değiştir')}</button>
               </div>
             )}
             {d.sahipBen && !d.eslesme && ayarAcik && (
               <div className="lobi2-ayar-sec oda-genis-blok">
                 <div role="radiogroup" aria-label="Seviye">
-                  {SEVIYE_SIRASI.map((s) => <button key={s} type="button" role="radio" aria-checked={d.seviye === s} onClick={() => void ayarKaydet(s, d.kapasite)}>{SEVIYE[s].ad}</button>)}
+                  {SEVIYE_SIRASI.map((s) => <button key={s} type="button" role="radio" aria-checked={d.seviye === s} onClick={() => void ayarKaydet(s, d.kapasite)}><Ç>{SEVIYE[s].ad}</Ç></button>)}
                 </div>
-                <div role="radiogroup" aria-label="Kişi sayısı">
-                  {[2, 3, 4, 5, 6, 7, 8].map((n) => <button key={n} type="button" role="radio" aria-checked={d.kapasite === n} disabled={n < d.uyeler.length} onClick={() => void ayarKaydet(d.seviye, n)}>{n} kişi</button>)}
+                <div role="radiogroup" aria-label={ç('Kişi sayısı')}>
+                  {[2, 3, 4, 5, 6, 7, 8].map((n) => <button key={n} type="button" role="radio" aria-checked={d.kapasite === n} disabled={n < d.uyeler.length} onClick={() => void ayarKaydet(d.seviye, n)}>{n} <Ç>kişi</Ç></button>)}
                 </div>
               </div>
             )}
             {d.sahipBen && d.uyeler.length < 2 && (
               <div className="lobi2-ayar oda-genis-blok">
-                <button type="button" className="lobi2-ayar-kapat" onClick={() => void kapat()} disabled={kapaniyor}>{kapaniyor ? 'Kapatılıyor…' : 'Odayı kapat'}</button>
+                <button type="button" className="lobi2-ayar-kapat" onClick={() => void kapat()} disabled={kapaniyor}>{kapaniyor ? ç('Kapatılıyor…') : ç('Odayı kapat')}</button>
               </div>
             )}
           </section>
         </div>
       )}
 
-      {gelen && <div className="oda-toast" role="status">🔔 <b>{gelen}</b> odaya geldi</div>}
-      {hata && <p role="alert" style={{ marginTop: 14, color: 'var(--kirmizi)' }}>{hata}</p>}
-      {d.rumuz && !d.uyeyim && <p className="kucuk" style={{ marginTop: 24 }}>Rumuzun: <b>{d.rumuz}</b> · <Link href="/profil">değiştir</Link></p>}
+      {gelen && <div className="oda-toast" role="status">🔔 <b><Ç>{gelen}</Ç></b> <Ç>odaya geldi</Ç></div>}
+      {hata && <p role="alert" style={{ marginTop: 14, color: 'var(--kirmizi)' }}><Ç>{hata}</Ç></p>}
+      {d.rumuz && !d.uyeyim && <p className="kucuk" style={{ marginTop: 24 }}>Rumuzun: <b>{d.rumuz}</b> · <Link href="/profil"><Ç>değiştir</Ç></Link></p>}
     </div>
   );
 }
 
 /** Lobide davet bağlantısının karekodu: bilgisayarda telefonla okutup odaya gelmek için (telefonda gizli) */
 function OdaQr({ kod }: { kod: string }) {
+  const ç = useÇ();
   const [adres, setAdres] = useState('');
   useEffect(() => { setAdres(`${location.origin}/arkadasinla-sudoku-oyna/${kod}`); }, [kod]);
   const yolu = useMemo(() => (adres ? qrYol(adres) : null), [adres]);
   if (!yolu) return null;
   return (
     <div className="lobi-qr">
-      <svg viewBox={`-2 -2 ${yolu.n + 4} ${yolu.n + 4}`} shapeRendering="crispEdges" role="img" aria-label="Davet bağlantısının karekodu"><path d={yolu.d} fill="#1D1D1F" /></svg>
-      <span>Telefonla okut</span>
+      <svg viewBox={`-2 -2 ${yolu.n + 4} ${yolu.n + 4}`} shapeRendering="crispEdges" role="img" aria-label={ç('Davet bağlantısının karekodu')}><path d={yolu.d} fill="#1D1D1F" /></svg>
+      <span><Ç>Telefonla okut</Ç></span>
     </div>
   );
 }
@@ -992,15 +995,15 @@ function Simge({ ad, boyut = 18 }: { ad: 'sohbet' | 'ses' | 'sessiz' | 'cik' | '
     tekrar: <><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" /></>,
     kisi: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6M22 11h-6" /></>,
   };
-  return <svg width={boyut} height={boyut} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{yol[ad]}</svg>;
+  return <svg width={boyut} height={boyut} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><Ç>{yol[ad]}</Ç></svg>;
 }
 
 const SAMPIYON = new Set(['altin', 'gumus', 'bronz', 'elit', 'yildiz', 'ilk100']);
 /** Unvan renkli etiket olarak (Çözücü yeşil, Usta mavi, Çaylak gri…); şampiyonluk ve özel rozetler beyaz, çerçeveli hap */
 function UnvanEtiket({ tur }: { tur: AmblemTuru }) {
   const t = AMBLEMLER[tur];
-  if (SAMPIYON.has(tur)) return <span className="oda-sampiyon"><Amblem tur={tur} boyut={13} />{t.ad}</span>;
-  return <span className={`oda-unvan${tur === 'caylak' ? ' acik' : ''}`} style={tur === 'caylak' ? undefined : { background: t.r[1] }}>{t.ad}</span>;
+  if (SAMPIYON.has(tur)) return <span className="oda-sampiyon"><Amblem tur={tur} boyut={13} /><Ç>{t.ad}</Ç></span>;
+  return <span className={`oda-unvan${tur === 'caylak' ? ' acik' : ''}`} style={tur === 'caylak' ? undefined : { background: t.r[1] }}><Ç>{t.ad}</Ç></span>;
 }
 
 /** "Mert" → "Mert'i", "Ayşe" → "Ayşe'yi", "Dalga7" → "Dalga7'yi" (belirtme durumu eki) */

@@ -1,4 +1,5 @@
 'use client';
+import { Ç, useÇ, Bag as Link } from './Dil.tsx';
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { coz, cozumSay, cakismaVarMi, doluSayisi, duzen, ipucuPlani, kalinParcala, zorlukAnalizi, seviyeBelirle, bulmacaUret, TEKNIK_ADI, type Boyut, type IpucuPlani, type Teknik } from '@mavisudoku/motor';
 import { SEVIYE } from '../lib/seviye.ts';
@@ -12,6 +13,7 @@ type Durum = { tur: 'bos' } | { tur: 'hata'; metin: string } | { tur: 'hazir'; c
 
 /** Bulmacayı gir; adım adım açıklamalı ya da tek seferde çözüm. Her şey tarayıcıda çalışır. */
 export function Cozucu() {
+  const ç = useÇ();
   const [n, setN] = useState<Boyut>(9);
   const [verilen, setVerilen] = useState<number[]>(() => bos(9));
   const [acilan, setAcilan] = useState<number[]>(() => bos(9));
@@ -22,11 +24,11 @@ export function Cozucu() {
 
   const durum: Durum = useMemo(() => {
     if (doluSayisi(verilen) === 0) return { tur: 'bos' };
-    if (cakismaVarMi(verilen)) return { tur: 'hata', metin: 'Aynı satırda, sütunda ya da kutuda tekrar eden bir rakam var. Kırmızı hücrelere bak.' };
+    if (cakismaVarMi(verilen)) return { tur: 'hata', metin: ç('Aynı satırda, sütunda ya da kutuda tekrar eden bir rakam var. Kırmızı hücrelere bak.') };
     const sayi = cozumSay(verilen, 2);
-    if (sayi === 0) return { tur: 'hata', metin: 'Bu bulmacanın çözümü yok. Rakamları yeniden kontrol et.' };
+    if (sayi === 0) return { tur: 'hata', metin: ç('Bu bulmacanın çözümü yok. Rakamları yeniden kontrol et.') };
     const c = coz(verilen);
-    return c ? { tur: 'hazir', cozum: c, coklu: sayi > 1 } : { tur: 'hata', metin: 'Bu bulmacanın çözümü yok.' };
+    return c ? { tur: 'hazir', cozum: c, coklu: sayi > 1 } : { tur: 'hata', metin: ç('Bu bulmacanın çözümü yok.') };
   }, [verilen]);
 
   const zorluk = useMemo(() => {
@@ -81,51 +83,51 @@ export function Cozucu() {
   return (
     <div className="oyun">
       <div className="oyun-tahta">
-        <div className="tahta" data-n={n} style={{ ['--n' as string]: n }} tabIndex={0} onKeyDown={tusla} aria-label="Sudoku ızgarası: bir hücre seç ve rakam yaz">
+        <div className="tahta" data-n={n} style={{ ['--n' as string]: n }} tabIndex={0} onKeyDown={tusla} aria-label={ç('Sudoku ızgarası: bir hücre seç ve rakam yaz')}>
           {mevcut.map((v, i) => {
             const r = d.satirOf[i], c = d.sutunOf[i];
             const sinif = ['hucre',
               (c + 1) % d.kutuSutun === 0 && c < n - 1 ? 'sk' : '', (r + 1) % d.kutuSatir === 0 && r < n - 1 ? 'ak' : '',
               c === n - 1 ? 'sonS' : '', r === n - 1 ? 'sonA' : '',
-              cakisan.has(i) ? 'yanlis ipucu-engel' : plan?.hucre === i ? 'ipucu-hedef' : engel.has(i) ? 'ipucu-engel' : vurgu.has(i) ? 'ipucu-vurgu' : '',
+              cakisan.has(i) ? ç('yanlis ipucu-engel') : plan?.hucre === i ? 'ipucu-hedef' : engel.has(i) ? 'ipucu-engel' : vurgu.has(i) ? 'ipucu-vurgu' : '',
               !verilen[i] && acilan[i] ? 'girilen' : '',
               i === secili && !plan ? 'secili' : ''].filter(Boolean).join(' ');
-            return <button key={i} type="button" tabIndex={-1} className={sinif} onClick={() => setSecili(i)} aria-label={`Satır ${r + 1}, sütun ${c + 1}${v ? `: ${v}` : ', boş'}`}>{plan?.hucre === i ? '?' : v || ''}</button>;
+            return <button key={i} type="button" tabIndex={-1} className={sinif} onClick={() => setSecili(i)} aria-label={ç('Satır {0}, sütun {1}{2}', r + 1, c + 1, v ? `: ${v}` : ç(', boş'))}>{plan?.hucre === i ? '?' : v || ''}</button>;
           })}
         </div>
       </div>
       <div className="oyun-panel">
         <div className="dugmeler" style={{ gap: 8 }}>
-          <div className="secenek-grup" role="group" aria-label="Izgara boyutu">
+          <div className="secenek-grup" role="group" aria-label={ç('Izgara boyutu')}>
             {([9, 6, 4] as const).map((b) => (
-              <button key={b} type="button" onClick={() => sifirla(b)} aria-pressed={b === n} className={`dugme ${b === n ? 'dugme-koyu' : 'dugme-gri'}`} style={{ padding: '8px 16px', fontSize: 15 }}>{b}×{b}</button>
+              <button key={b} type="button" onClick={() => sifirla(b)} aria-pressed={b === n} className={`dugme ${b === n ? 'dugme-koyu' : 'dugme-gri'}`} style={{ padding: '8px 16px', fontSize: 15 }}><Ç>{b}</Ç>×<Ç>{b}</Ç></button>
             ))}
           </div>
-          <button type="button" className="dugme dugme-gri" style={{ padding: '8px 16px', fontSize: 15 }} onClick={() => sifirla(n, ornek(n) || undefined)}>Örnek yükle</button>
-          <button type="button" className="dugme dugme-gri" style={{ padding: '8px 16px', fontSize: 15 }} onClick={() => sifirla(n)}>Temizle</button>
+          <button type="button" className="dugme dugme-gri" style={{ padding: '8px 16px', fontSize: 15 }} onClick={() => sifirla(n, ornek(n) || undefined)}><Ç>Örnek yükle</Ç></button>
+          <button type="button" className="dugme dugme-gri" style={{ padding: '8px 16px', fontSize: 15 }} onClick={() => sifirla(n)}><Ç>Temizle</Ç></button>
         </div>
         <div className="tuslar" data-n={n}>
           {Array.from({ length: n }, (_, k) => <button key={k} type="button" className="tus" onClick={() => yaz(secili, k + 1)}>{k + 1}</button>)}
         </div>
         <div className="dugmeler" style={{ gap: 10 }}>
-          <button type="button" className="dugme" disabled={durum.tur !== 'hazir' || bitti} onClick={sonrakiAdim} style={{ opacity: durum.tur !== 'hazir' || bitti ? 0.4 : 1 }}>{plan ? 'Uygula, sonraki adım' : 'Adım adım çöz'}</button>
-          <button type="button" className="dugme dugme-gri" disabled={durum.tur !== 'hazir' || bitti} onClick={hepsiniCoz}>Tümünü çöz</button>
-          <button type="button" className="dugme dugme-gri" onClick={() => yaz(secili, 0)}>Sil</button>
+          <button type="button" className="dugme" disabled={durum.tur !== 'hazir' || bitti} onClick={sonrakiAdim} style={{ opacity: durum.tur !== 'hazir' || bitti ? 0.4 : 1 }}>{plan ? ç('Uygula, sonraki adım') : ç('Adım adım çöz')}</button>
+          <button type="button" className="dugme dugme-gri" disabled={durum.tur !== 'hazir' || bitti} onClick={hepsiniCoz}><Ç>Tümünü çöz</Ç></button>
+          <button type="button" className="dugme dugme-gri" onClick={() => yaz(secili, 0)}><Ç>Sil</Ç></button>
         </div>
         <div role="status" style={{ fontSize: 16, lineHeight: 1.55, color: 'var(--koyu-gri)' }}>
-          {durum.tur === 'bos' && <p>Bulmacadaki rakamları gir: bir hücreye dokun, rakamı yaz. Ya da “Örnek yükle” ile dene.</p>}
-          {durum.tur === 'hata' && <p style={{ color: 'var(--kirmizi)' }}>{durum.metin}</p>}
-          {durum.tur === 'hazir' && durum.coklu && <p className="uyari">Bu bulmacanın birden fazla çözümü var; gerçek bir sudokuda tek çözüm olur. Gösterilen çözümlerden yalnızca biri.</p>}
-          {durum.tur === 'hazir' && !durum.coklu && !zorluk && !plan && !bitti && adimSayisi === 0 && <p>Bulmaca hazır. “Adım adım çöz” ile başla ya da cevabı tek seferde gör.</p>}
-          {zorluk && !plan && !bitti && <p><strong style={{ color: 'var(--metin)' }}>Zorluk: {zorluk.seviye}.</strong>{zorluk.teknikler.length ? ` Gereken teknikler: ${zorluk.teknikler.join(', ')}.` : ''}</p>}
+          {durum.tur === 'bos' && <p><Ç>Bulmacadaki rakamları gir: bir hücreye dokun, rakamı yaz. Ya da “Örnek yükle” ile dene.</Ç></p>}
+          {durum.tur === 'hata' && <p style={{ color: 'var(--kirmizi)' }}><Ç>{durum.metin}</Ç></p>}
+          {durum.tur === 'hazir' && durum.coklu && <p className="uyari"><Ç>Bu bulmacanın birden fazla çözümü var; gerçek bir sudokuda tek çözüm olur. Gösterilen çözümlerden yalnızca biri.</Ç></p>}
+          {durum.tur === 'hazir' && !durum.coklu && !zorluk && !plan && !bitti && adimSayisi === 0 && <p><Ç>Bulmaca hazır. “Adım adım çöz” ile başla ya da cevabı tek seferde gör.</Ç></p>}
+          {zorluk && !plan && !bitti && <p><strong style={{ color: 'var(--metin)' }}>Zorluk: <Ç>{zorluk.seviye}</Ç>.</strong>{zorluk.teknikler.length ? ç(' Gereken teknikler: {0}.', zorluk.teknikler.join(', ')) : ''}</p>}
           {plan && (
             <div className="ipucu-kutu">
-              <b className="bas">{plan.adimlar[0].baslik}</b>
-              {plan.adimlar.map((a, k) => <p key={k}>{kalinParcala(a.metin).map((x, j) => (x.kalin ? <strong key={j}>{x.metin}</strong> : <span key={j}>{x.metin}</span>))}</p>)}
+              <b className="bas"><Ç>{plan.adimlar[0].baslik}</Ç></b>
+              {plan.adimlar.map((a, k) => <p key={k}>{kalinParcala(a.metin).map((x, j) => (x.kalin ? <strong key={j}><Ç>{x.metin}</Ç></strong> : <span key={j}><Ç>{x.metin}</Ç></span>))}</p>)}
             </div>
           )}
-          {adimSayisi > 0 && !bitti && <p className="kucuk" style={{ marginTop: 8 }}>{adimSayisi} adım uygulandı.</p>}
-          {bitti && <p style={{ color: 'var(--metin)', fontWeight: 600 }}>Çözüldü. Benzer bulmacaları <a href="/orta-sudoku-oyna">ekranda çözmeyi</a> dene.</p>}
+          {adimSayisi > 0 && !bitti && <p className="kucuk" style={{ marginTop: 8 }}><Ç>{adimSayisi}</Ç> <Ç>adım uygulandı.</Ç></p>}
+          {bitti && <p style={{ color: 'var(--metin)', fontWeight: 600 }}><Ç>Çözüldü. Benzer bulmacaları</Ç> <Link href="/orta-sudoku-oyna"><Ç>ekranda çözmeyi</Ç></Link> dene.</p>}
         </div>
       </div>
     </div>

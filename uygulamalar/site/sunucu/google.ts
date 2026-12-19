@@ -5,6 +5,8 @@
  * Dönüş adresi eski siteyle aynı: /api/google/donus (Google Cloud'daki ayar değişmeden çalışır).
  */
 export const DURUM_CEREZ = 'ms_g_durum';
+/** Google girişine başlanan dil (yabancı dilde); dönüşte o dilin sayfasına gidilir */
+export const GIRIS_DIL_CEREZ = 'ms_giris_dil';
 export const googleAyarli = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
 export function siteKoku(istek: Request): string {
