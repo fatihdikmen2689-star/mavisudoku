@@ -5,13 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "next dev -p 3100",
-    "prebuild": "node betikler/sayfa-tarihleri.mjs",
+    "prebuild": "node betikler/sayfa-tarihleri.mjs && node betikler/ceviri.mjs",
     "build": "next build",
     "start": "next start",
     "tip": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
     "tarihler": "node betikler/sayfa-tarihleri.mjs",
-    "indexnow": "node betikler/indexnow.mjs"
+    "indexnow": "node betikler/indexnow.mjs",
+    "ceviri": "node betikler/ceviri.mjs",
+    "ceviri:kontrol": "node betikler/ceviri.mjs --kontrol"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.0",

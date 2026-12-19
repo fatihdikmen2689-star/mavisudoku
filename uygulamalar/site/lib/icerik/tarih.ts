@@ -19,7 +19,7 @@ export function dilKaynaklari(dil: string, tur: string, trYolu?: string | null):
   switch (tur) {
     case 'ana': return ['app/(tr)/page.tsx', ana, sozluk];
     case 'seviye': return ['app/(tr)/_seviye', ana, sozluk];
-    case 'gunluk': case 'yazdir': case 'ek': case 'pdf': case 'bulmaca': return [...(tr ? [tr] : []), sozluk];
+    case 'gunluk': case 'yazdir': case 'ek': case 'pdf': case 'bulmaca': case 'blog': return [...(tr ? [tr] : []), sozluk];
     case 'kurallar': return [s('Kurallar'), ana];
     case 'ogren': return [s('Ogren'), ana, `lib/dil/icerik/${dil}-yazilar.ts`];
     case 'yazi': return [s('Ogren'), `lib/dil/icerik/${dil}-yazilar.ts`];

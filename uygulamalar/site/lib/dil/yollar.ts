@@ -4,6 +4,12 @@
  */
 import { SEVIYE_SIRASI, oynaYolu, type SeviyeId } from '../seviye.ts';
 import { ACIK_DILLER, DIL, type Dil, type YabanciDil } from './ayar.ts';
+import ADRESLER from './sozluk/adresler.json' with { type: 'json' };
+
+/** Çevrilmiş blog yazılarının o dildeki adresleri: dil → Türkçe slug → yerel slug */
+const BLOG_ADRES = ADRESLER as Partial<Record<YabanciDil, Record<string, string>>>;
+export const blogCevrildiMi = (dil: YabanciDil, slug: string) => !!BLOG_ADRES[dil]?.[slug];
+export const cevrilenBloglar = (dil: YabanciDil) => Object.keys(BLOG_ADRES[dil] ?? {});
 
 /** Bir sayfanın dilden bağımsız kimliği */
 export type Sayfa =
@@ -23,7 +29,9 @@ export type Sayfa =
   /** Türkçe sayfanın her dilde aynısı (arkadaşla oyna, kazık, sıralama …); alt: alt adres (oda kodu, rumuz) */
   | { tur: 'ek'; id: EkId; alt?: string }
   /** Seviye seviye yazdırılabilir PDF sayfası; slug Türkçe adresteki (kolay-sudoku-pdf …) */
-  | { tur: 'pdf'; slug: string };
+  | { tur: 'pdf'; slug: string }
+  /** Blog yazısı; slug Türkçe adresteki. O dilde yalnız çevrildiyse vardır (lib/dil/sozluk/adresler.json) */
+  | { tur: 'blog'; slug: string };
 
 /** PDF sayfalarının adresleri (yazdır sayfasının altında: /en/printable-sudoku/easy-sudoku-pdf) */
 const PDF: Record<YabanciDil, Record<string, string>> = {
@@ -40,7 +48,7 @@ export const PDF_SLUGLARI = Object.keys(PDF.en);
 export const EK_TR = {
   arkadas: '/arkadasinla-sudoku-oyna', kazik: '/kazik-sudoku-oyna', siralama: '/sudoku-siralamasi', puanlama: '/puanlama',
   cozucu: '/sudoku-cozucu', ornekler: '/sudoku-ornekleri', seviyeler: '/sudoku-seviyeleri', kitap: '/sudoku-kitabi',
-  hakkimizda: '/hakkimizda', iletisim: '/iletisim', kosullar: '/kullanim-kosullari',
+  hakkimizda: '/hakkimizda', iletisim: '/iletisim', kosullar: '/kullanim-kosullari', blog: '/sudoku-blog',
   giris: '/giris', profil: '/profil', arkadaslar: '/arkadaslar', sifre: '/sifre-yenile', oyuncu: '/oyuncu',
 } as const;
 export type EkId = keyof typeof EK_TR;
@@ -50,12 +58,12 @@ const EK_DIZINSIZ: EkId[] = ['giris', 'profil', 'arkadaslar', 'sifre', 'oyuncu']
 const EK_ALTLI: EkId[] = ['arkadas', 'oyuncu'];
 
 const EK: Record<YabanciDil, Record<EkId, string>> = {
-  en: { arkadas: 'play-sudoku-with-friends', kazik: 'killer-sudoku', siralama: 'sudoku-leaderboard', puanlama: 'sudoku-scoring', cozucu: 'sudoku-solver', ornekler: 'sudoku-examples', seviyeler: 'sudoku-levels', kitap: 'sudoku-book', hakkimizda: 'about', iletisim: 'contact', kosullar: 'terms', giris: 'login', profil: 'profile', arkadaslar: 'friends', sifre: 'reset-password', oyuncu: 'player' },
-  es: { arkadas: 'jugar-sudoku-con-amigos', kazik: 'sudoku-killer', siralama: 'clasificacion-sudoku', puanlama: 'puntuacion-sudoku', cozucu: 'resolver-sudoku', ornekler: 'ejemplos-de-sudoku', seviyeler: 'niveles-de-sudoku', kitap: 'libro-de-sudoku', hakkimizda: 'sobre-nosotros', iletisim: 'contacto', kosullar: 'terminos', giris: 'iniciar-sesion', profil: 'perfil', arkadaslar: 'amigos', sifre: 'restablecer-contrasena', oyuncu: 'jugador' },
-  pt: { arkadas: 'jogar-sudoku-com-amigos', kazik: 'sudoku-killer', siralama: 'ranking-sudoku', puanlama: 'pontuacao-sudoku', cozucu: 'resolver-sudoku', ornekler: 'exemplos-de-sudoku', seviyeler: 'niveis-de-sudoku', kitap: 'livro-de-sudoku', hakkimizda: 'sobre-nos', iletisim: 'contato', kosullar: 'termos', giris: 'entrar', profil: 'perfil', arkadaslar: 'amigos', sifre: 'redefinir-senha', oyuncu: 'jogador' },
-  it: { arkadas: 'giocare-a-sudoku-con-amici', kazik: 'killer-sudoku', siralama: 'classifica-sudoku', puanlama: 'punteggio-sudoku', cozucu: 'risolutore-sudoku', ornekler: 'esempi-di-sudoku', seviyeler: 'livelli-sudoku', kitap: 'libro-di-sudoku', hakkimizda: 'chi-siamo', iletisim: 'contatti', kosullar: 'termini', giris: 'accedi', profil: 'profilo', arkadaslar: 'amici', sifre: 'reimposta-password', oyuncu: 'giocatore' },
-  de: { arkadas: 'sudoku-mit-freunden-spielen', kazik: 'killer-sudoku', siralama: 'sudoku-rangliste', puanlama: 'sudoku-punkte', cozucu: 'sudoku-loeser', ornekler: 'sudoku-beispiele', seviyeler: 'sudoku-schwierigkeitsgrade', kitap: 'sudoku-buch', hakkimizda: 'ueber-uns', iletisim: 'kontakt', kosullar: 'nutzungsbedingungen', giris: 'anmelden', profil: 'profil', arkadaslar: 'freunde', sifre: 'passwort-zuruecksetzen', oyuncu: 'spieler' },
-  fr: { arkadas: 'jouer-au-sudoku-entre-amis', kazik: 'killer-sudoku', siralama: 'classement-sudoku', puanlama: 'score-sudoku', cozucu: 'solveur-sudoku', ornekler: 'exemples-de-sudoku', seviyeler: 'niveaux-de-sudoku', kitap: 'livre-de-sudoku', hakkimizda: 'a-propos', iletisim: 'contact', kosullar: 'conditions-utilisation', giris: 'connexion', profil: 'profil', arkadaslar: 'amis', sifre: 'reinitialiser-mot-de-passe', oyuncu: 'joueur' },
+  en: { arkadas: 'play-sudoku-with-friends', kazik: 'killer-sudoku', siralama: 'sudoku-leaderboard', puanlama: 'sudoku-scoring', cozucu: 'sudoku-solver', ornekler: 'sudoku-examples', seviyeler: 'sudoku-levels', kitap: 'sudoku-book', hakkimizda: 'about', iletisim: 'contact', kosullar: 'terms', giris: 'login', profil: 'profile', arkadaslar: 'friends', sifre: 'reset-password', oyuncu: 'player', blog: 'sudoku-blog' },
+  es: { arkadas: 'jugar-sudoku-con-amigos', kazik: 'sudoku-killer', siralama: 'clasificacion-sudoku', puanlama: 'puntuacion-sudoku', cozucu: 'resolver-sudoku', ornekler: 'ejemplos-de-sudoku', seviyeler: 'niveles-de-sudoku', kitap: 'libro-de-sudoku', hakkimizda: 'sobre-nosotros', iletisim: 'contacto', kosullar: 'terminos', giris: 'iniciar-sesion', profil: 'perfil', arkadaslar: 'amigos', sifre: 'restablecer-contrasena', oyuncu: 'jugador', blog: 'blog-de-sudoku' },
+  pt: { arkadas: 'jogar-sudoku-com-amigos', kazik: 'sudoku-killer', siralama: 'ranking-sudoku', puanlama: 'pontuacao-sudoku', cozucu: 'resolver-sudoku', ornekler: 'exemplos-de-sudoku', seviyeler: 'niveis-de-sudoku', kitap: 'livro-de-sudoku', hakkimizda: 'sobre-nos', iletisim: 'contato', kosullar: 'termos', giris: 'entrar', profil: 'perfil', arkadaslar: 'amigos', sifre: 'redefinir-senha', oyuncu: 'jogador', blog: 'blog-de-sudoku' },
+  it: { arkadas: 'giocare-a-sudoku-con-amici', kazik: 'killer-sudoku', siralama: 'classifica-sudoku', puanlama: 'punteggio-sudoku', cozucu: 'risolutore-sudoku', ornekler: 'esempi-di-sudoku', seviyeler: 'livelli-sudoku', kitap: 'libro-di-sudoku', hakkimizda: 'chi-siamo', iletisim: 'contatti', kosullar: 'termini', giris: 'accedi', profil: 'profilo', arkadaslar: 'amici', sifre: 'reimposta-password', oyuncu: 'giocatore', blog: 'blog-sudoku' },
+  de: { arkadas: 'sudoku-mit-freunden-spielen', kazik: 'killer-sudoku', siralama: 'sudoku-rangliste', puanlama: 'sudoku-punkte', cozucu: 'sudoku-loeser', ornekler: 'sudoku-beispiele', seviyeler: 'sudoku-schwierigkeitsgrade', kitap: 'sudoku-buch', hakkimizda: 'ueber-uns', iletisim: 'kontakt', kosullar: 'nutzungsbedingungen', giris: 'anmelden', profil: 'profil', arkadaslar: 'freunde', sifre: 'passwort-zuruecksetzen', oyuncu: 'spieler', blog: 'sudoku-blog' },
+  fr: { arkadas: 'jouer-au-sudoku-entre-amis', kazik: 'killer-sudoku', siralama: 'classement-sudoku', puanlama: 'score-sudoku', cozucu: 'solveur-sudoku', ornekler: 'exemples-de-sudoku', seviyeler: 'niveaux-de-sudoku', kitap: 'livre-de-sudoku', hakkimizda: 'a-propos', iletisim: 'contact', kosullar: 'conditions-utilisation', giris: 'connexion', profil: 'profil', arkadaslar: 'amis', sifre: 'reinitialiser-mot-de-passe', oyuncu: 'joueur', blog: 'blog-sudoku' },
 };
 
 interface YolTablosu {
@@ -186,6 +194,7 @@ const trYolu = (s: Sayfa): string => {
     case 'bulmaca': return `/bulmaca/${s.no}`;
     case 'ek': return EK_TR[s.id] + (s.alt ? `/${s.alt}` : '');
     case 'pdf': return `/yazdirilabilir/${s.slug}`;
+    case 'blog': return `/blog/${s.slug}`;
   }
 };
 
@@ -201,6 +210,7 @@ export function yolu(dil: Dil, s: Sayfa): string | null {
     case 'bulmaca': return `${kok}/${t.bulmaca}/${s.no}`;
     case 'ek': return `${kok}/${EK[dil][s.id]}${s.alt ? `/${s.alt}` : ''}`;
     case 'pdf': return PDF[dil][s.slug] ? `${kok}/${t.yazdir}/${PDF[dil][s.slug]}` : null;
+    case 'blog': return BLOG_ADRES[dil]?.[s.slug] ? `${kok}/${EK[dil].blog}/${BLOG_ADRES[dil]![s.slug]}` : null;
     default: return `${kok}/${t[s.tur]}`;
   }
 }
@@ -223,6 +233,10 @@ export function sayfaBul(dil: YabanciDil, parcalar: string[]): Sayfa | null {
     const pdf = Object.entries(PDF[dil]).find(([, y]) => y === parcalar[1]);
     if (pdf) return { tur: 'pdf', slug: pdf[0] };
   }
+  if (parcalar.length === 2 && parcalar[0] === EK[dil].blog) {
+    const b = Object.entries(BLOG_ADRES[dil] ?? {}).find(([, y]) => y === parcalar[1]);
+    return b ? { tur: 'blog', slug: b[0] } : null;
+  }
   const ek = (Object.keys(EK_TR) as EkId[]).find((id) => EK[dil][id] === parcalar[0]);
   if (ek) {
     if (parcalar.length === 1) return ek === 'oyuncu' ? null : { tur: 'ek', id: ek };
@@ -243,6 +257,8 @@ export function trSayfaBul(yolAdi: string): Sayfa | null {
   if (m) return { tur: 'bulmaca', no: Number(m[1]) };
   m = p.match(/^\/yazdirilabilir\/([a-z0-9-]+)$/);
   if (m && PDF_SLUGLARI.includes(m[1])) return { tur: 'pdf', slug: m[1] };
+  m = p.match(/^\/blog\/([a-z0-9-]+)$/);
+  if (m) return { tur: 'blog', slug: m[1] };
   m = p.match(/^\/sudoku-taktikleri\/([a-z0-9-]+)$/);
   if (m) return { tur: 'yazi', id: m[1] };
   for (const id of Object.keys(EK_TR) as EkId[]) {
@@ -253,7 +269,7 @@ export function trSayfaBul(yolAdi: string): Sayfa | null {
 }
 
 /** Yabancı dilde, Türkçe sayfanın aynısı çizilen sayfa mı (proxy bunları Türkçe rotaya yönlendirir) */
-export const ortakMi = (s: Sayfa) => s.tur === 'ana' || s.tur === 'seviye' || s.tur === 'gunluk' || s.tur === 'yazdir' || s.tur === 'bulmaca' || s.tur === 'ek' || s.tur === 'pdf';
+export const ortakMi = (s: Sayfa) => s.tur === 'ana' || s.tur === 'seviye' || s.tur === 'gunluk' || s.tur === 'yazdir' || s.tur === 'bulmaca' || s.tur === 'ek' || s.tur === 'pdf' || s.tur === 'blog';
 
 /** Türkçe bağlantıyı dile çevirir (sorgu ve # korunur); o dilde karşılığı yoksa Türkçe adres kalır */
 export function yerelAdres(dil: Dil, href: string): string {
@@ -273,6 +289,7 @@ export function dilSayfalari(dil: YabanciDil, yazilar: string[]): Sayfa[] {
     ...yazilar.filter((id) => TABLO[dil].yazi[id]).map((id): Sayfa => ({ tur: 'yazi', id })),
     { tur: 'gizlilik' }, { tur: 'cerezler' },
     ...PDF_SLUGLARI.map((slug): Sayfa => ({ tur: 'pdf', slug })),
+    ...cevrilenBloglar(dil).map((slug): Sayfa => ({ tur: 'blog', slug })),
     ...(Object.keys(EK_TR) as EkId[]).filter((id) => !EK_DIZINSIZ.includes(id)).map((id): Sayfa => ({ tur: 'ek', id })),
   ];
 }

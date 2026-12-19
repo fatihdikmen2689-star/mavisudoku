@@ -8,6 +8,7 @@ import type { EkId } from './yollar.ts';
 type M = [baslik: string, aciklama: string];
 export const EK_META: Record<YabanciDil, Partial<Record<EkId, M>>> = {
   en: {
+    blog: ['Sudoku blog: tips, strategies and guides', 'Sudoku blog: articles on sudoku strategies, tips to solve faster, sudoku for kids, the history of sudoku and the benefits of puzzles.'],
     arkadas: ['Play sudoku with friends online', 'Play sudoku with friends online: create a room, share the link and race 2–8 players on the same puzzle. Free, no sign-up needed.'],
     kazik: ['Killer sudoku online free', 'Play killer sudoku online free: cages with sums, 9×9 grids from easy to hard, notes and hints. A new puzzle every day.'],
     siralama: ['Sudoku leaderboard', 'Daily, weekly and all-time sudoku leaderboard. See the top players on MaviSudoku and how points are earned.'],
@@ -23,6 +24,7 @@ export const EK_META: Record<YabanciDil, Partial<Record<EkId, M>>> = {
     profil: ['Profile', ''], arkadaslar: ['Your friends', ''], sifre: ['New password', ''],
   },
   es: {
+    blog: ['Blog de sudoku: trucos, técnicas y guías', 'Blog de sudoku: artículos sobre técnicas, trucos para resolver más rápido, sudoku para niños, la historia del sudoku y sus beneficios.'],
     arkadas: ['Jugar sudoku con amigos online', 'Juega sudoku con amigos online: crea una sala, comparte el enlace y compite con 2 a 8 jugadores en el mismo sudoku. Gratis y sin registro.'],
     kazik: ['Sudoku killer online gratis', 'Juega sudoku killer online gratis: jaulas con sumas, cuadrículas 9×9 de fácil a difícil, notas y pistas. Un sudoku nuevo cada día.'],
     siralama: ['Clasificación de sudoku', 'Clasificación diaria, semanal y general de sudoku. Mira los mejores jugadores de MaviSudoku y cómo se ganan los puntos.'],
@@ -38,6 +40,7 @@ export const EK_META: Record<YabanciDil, Partial<Record<EkId, M>>> = {
     profil: ['Perfil', ''], arkadaslar: ['Tus amigos', ''], sifre: ['Nueva contraseña', ''],
   },
   pt: {
+    blog: ['Blog de sudoku: dicas, técnicas e guias', 'Blog de sudoku: artigos sobre técnicas, dicas para resolver mais rápido, sudoku para crianças, a história do sudoku e seus benefícios.'],
     arkadas: ['Jogar sudoku com amigos online', 'Jogue sudoku com amigos online: crie uma sala, compartilhe o link e dispute com 2 a 8 jogadores o mesmo sudoku. Grátis, sem cadastro.'],
     kazik: ['Sudoku killer online grátis', 'Jogue sudoku killer online grátis: gaiolas com somas, grades 9×9 do fácil ao difícil, notas e dicas. Um sudoku novo todo dia.'],
     siralama: ['Ranking de sudoku', 'Ranking diário, semanal e geral de sudoku. Veja os melhores jogadores do MaviSudoku e como os pontos são ganhos.'],
@@ -53,6 +56,7 @@ export const EK_META: Record<YabanciDil, Partial<Record<EkId, M>>> = {
     profil: ['Perfil', ''], arkadaslar: ['Seus amigos', ''], sifre: ['Nova senha', ''],
   },
   it: {
+    blog: ['Blog sul sudoku: trucchi, tecniche e guide', 'Blog sul sudoku: articoli su tecniche, trucchi per risolvere più in fretta, sudoku per bambini, la storia del sudoku e i suoi benefici.'],
     arkadas: ['Giocare a sudoku con gli amici online', 'Gioca a sudoku con gli amici online: crea una stanza, condividi il link e sfida da 2 a 8 giocatori sullo stesso sudoku. Gratis, senza registrazione.'],
     kazik: ['Killer sudoku online gratis', 'Gioca a killer sudoku online gratis: gabbie con somme, griglie 9×9 da facile a difficile, note e suggerimenti. Un sudoku nuovo ogni giorno.'],
     siralama: ['Classifica sudoku', 'Classifica sudoku giornaliera, settimanale e generale. Scopri i migliori giocatori di MaviSudoku e come si guadagnano i punti.'],
@@ -68,6 +72,7 @@ export const EK_META: Record<YabanciDil, Partial<Record<EkId, M>>> = {
     profil: ['Profilo', ''], arkadaslar: ['I tuoi amici', ''], sifre: ['Nuova password', ''],
   },
   de: {
+    blog: ['Sudoku Blog: Tipps, Strategien und Anleitungen', 'Sudoku-Blog: Artikel über Lösungsstrategien, Tipps zum schnelleren Lösen, Sudoku für Kinder, die Geschichte des Sudoku und Gehirnjogging.'],
     arkadas: ['Sudoku mit Freunden online spielen', 'Sudoku mit Freunden online spielen: Raum erstellen, Link teilen und mit 2 bis 8 Spielern dasselbe Sudoku lösen. Kostenlos, ohne Anmeldung.'],
     kazik: ['Killer Sudoku online spielen kostenlos', 'Killer Sudoku online kostenlos spielen: Käfige mit Summen, 9×9-Rätsel von leicht bis schwer, Notizen und Tipps. Jeden Tag ein neues Rätsel.'],
     siralama: ['Sudoku Rangliste', 'Tägliche, wöchentliche und ewige Sudoku-Rangliste. Sieh die besten Spieler auf MaviSudoku und wie Punkte vergeben werden.'],
@@ -83,6 +88,7 @@ export const EK_META: Record<YabanciDil, Partial<Record<EkId, M>>> = {
     profil: ['Profil', ''], arkadaslar: ['Deine Freunde', ''], sifre: ['Neues Passwort', ''],
   },
   fr: {
+    blog: ['Blog sudoku : astuces, techniques et guides', 'Blog sudoku : articles sur les techniques, astuces pour résoudre plus vite, sudoku pour enfants, histoire du sudoku et bienfaits des grilles.'],
     arkadas: ['Jouer au sudoku entre amis en ligne', 'Jouez au sudoku entre amis en ligne : créez une salle, partagez le lien et affrontez 2 à 8 joueurs sur la même grille. Gratuit, sans inscription.'],
     kazik: ['Killer sudoku en ligne gratuit', 'Jouez au killer sudoku en ligne gratuitement : cages et sommes, grilles 9×9 de facile à difficile, notes et indices. Une nouvelle grille chaque jour.'],
     siralama: ['Classement sudoku', 'Classement sudoku du jour, de la semaine et de tous les temps. Découvrez les meilleurs joueurs de MaviSudoku et le calcul des points.'],

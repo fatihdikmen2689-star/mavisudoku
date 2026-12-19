@@ -1,0 +1,38 @@
+{
+ "en": {
+  "sudoku-beyne-iyi-gelir-mi": "is-sudoku-good-for-your-brain",
+  "yeni-baslayanlar-icin-sudoku-ipuclari": "sudoku-tips-for-beginners",
+  "su-doku-mu-sudoku-mu": "sudoku-meaning",
+  "gunde-10-dakika-sudoku": "10-minutes-of-sudoku-a-day"
+ },
+ "es": {
+  "sudoku-beyne-iyi-gelir-mi": "el-sudoku-es-bueno-para-el-cerebro",
+  "yeni-baslayanlar-icin-sudoku-ipuclari": "consejos-de-sudoku-para-principiantes",
+  "su-doku-mu-sudoku-mu": "que-significa-sudoku",
+  "gunde-10-dakika-sudoku": "sudoku-10-minutos-al-dia"
+ },
+ "pt": {
+  "sudoku-beyne-iyi-gelir-mi": "sudoku-faz-bem-para-o-cerebro",
+  "yeni-baslayanlar-icin-sudoku-ipuclari": "dicas-de-sudoku-para-iniciantes",
+  "su-doku-mu-sudoku-mu": "o-que-significa-sudoku",
+  "gunde-10-dakika-sudoku": "sudoku-10-minutos-por-dia"
+ },
+ "it": {
+  "sudoku-beyne-iyi-gelir-mi": "il-sudoku-fa-bene-al-cervello",
+  "yeni-baslayanlar-icin-sudoku-ipuclari": "consigli-sudoku-per-principianti",
+  "su-doku-mu-sudoku-mu": "significato-di-sudoku",
+  "gunde-10-dakika-sudoku": "10-minuti-di-sudoku-al-giorno"
+ },
+ "de": {
+  "sudoku-beyne-iyi-gelir-mi": "ist-sudoku-gut-fuers-gehirn",
+  "yeni-baslayanlar-icin-sudoku-ipuclari": "sudoku-tipps-fuer-anfaenger",
+  "su-doku-mu-sudoku-mu": "sudoku-bedeutung",
+  "gunde-10-dakika-sudoku": "10-minuten-sudoku-am-tag"
+ },
+ "fr": {
+  "sudoku-beyne-iyi-gelir-mi": "le-sudoku-est-il-bon-pour-le-cerveau",
+  "yeni-baslayanlar-icin-sudoku-ipuclari": "astuces-sudoku-pour-debutants",
+  "su-doku-mu-sudoku-mu": "signification-de-sudoku",
+  "gunde-10-dakika-sudoku": "10-minutes-de-sudoku-par-jour"
+ }
+}
