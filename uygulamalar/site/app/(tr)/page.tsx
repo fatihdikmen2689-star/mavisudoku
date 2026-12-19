@@ -49,6 +49,8 @@ const YAZILAR: [string, string, string][] = [
 
 export default async function AnaSayfa() {
   const ç = await cevirmen();
+  /** Sayaç yazısı dile göre: "Yenisi 07:15 sonra" / "New one in 07:15" */
+  const yenisi = ç('Yenisi {0} sonra').split('{0}');
   const dil = await dilAl();
   const gunKey = gunAnahtari(new Date(), DIL[dil].tz);
   const b = seviyeninGunlukBulmacasi('kolay', gunKey);
@@ -80,7 +82,7 @@ export default async function AnaSayfa() {
               <span className="bk-ust"><Ç>Günün sudokusu</Ç></span>
               <b className="bk-dev sayi">#{gun.no}</b>
               <span className="bk-m"><Ç>{SEVIYE[gun.seviye].ad}</Ç> <Ç>· herkes aynı bulmaca</Ç></span>
-              <span className="bk-k"><Ç>Yenisi</Ç> <GeriSayim /> sonra</span>
+              <span className="bk-k">{yenisi[0]}<GeriSayim />{yenisi[1]}</span>
               <span className="dugme dugme-kucuk bk-dugme"><Ç>Hemen çöz</Ç></span>
             </div>
             <div className="bk-gunluk-izgara" aria-hidden="true"><MiniIzgara bulmaca={gun.bulmaca} yaziBoyu="11px" /></div>

@@ -1488,5 +1488,6 @@
  "💬 {0} sohbeti yeniden açtı.": "💬 {0} turned the chat back on.",
  "🔔 {0} odaya geldi": "🔔 {0} joined the room",
  "🔕 {0} sohbeti kapattı, mesajlarını görmüyor.": "🔕 {0} turned off the chat and isn’t seeing your messages.",
- "🔕 {0} sohbeti kapattı. Mesajlarını görmeyecek.": "🔕 {0} turned off the chat. They won’t see your messages."
+ "🔕 {0} sohbeti kapattı. Mesajlarını görmeyecek.": "🔕 {0} turned off the chat. They won’t see your messages.",
+ "Yenisi {0} sonra": "New one in {0}"
 }
