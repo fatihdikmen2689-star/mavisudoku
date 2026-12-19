@@ -6,7 +6,7 @@ import { HataBildirDugme } from './HataBildir.tsx';
 import { INSTAGRAM, INSTAGRAM_ADRESI } from '../lib/icerik/seo.ts';
 import { arayuz } from '../lib/dil/arayuz.ts';
 import { yol, yolu, trSayfaBul } from '../lib/dil/yollar.ts';
-import { ACIK_DILLER, DIL, type Dil } from '../lib/dil/ayar.ts';
+import { ACIK_DILLER, DIL, SECICI_SIRASI, type Dil } from '../lib/dil/ayar.ts';
 
 const SUTUNLAR: [string, [string, string][]][] = [
   ['Oyna', [['Günün sudokusu', '/gunluk-sudoku-oyna'], ['Kolay sudoku', '/kolay-sudoku-oyna'], ['Zor sudoku', '/zor-sudoku-oyna'], ['Kazık sudoku', '/kazik-sudoku-oyna'], ['Arkadaşınla oyna', '/arkadasinla-sudoku-oyna']]],
@@ -17,10 +17,10 @@ const SUTUNLAR: [string, [string, string][]][] = [
 
 /** Dil bağlantıları: her dilin ana sayfası (alt bilgide, bütün dillerde) */
 function DilBaglantilari({ dil }: { dil: Dil }) {
-  const diller: Dil[] = ['tr', ...ACIK_DILLER];
+  const diller: Dil[] = SECICI_SIRASI.filter((d) => d === 'tr' || (ACIK_DILLER as Dil[]).includes(d));
   return (
     <nav aria-label={arayuz(dil).alt.diller} className="alt-diller" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px', marginTop: 28 }}>
-      {diller.map((d) => <Link key={d} href={yol(d, { tur: 'ana' })} hrefLang={DIL[d].hreflang} lang={DIL[d].hreflang} aria-current={d === dil ? 'true' : undefined}>{DIL[d].ad}</Link>)}
+      {diller.map((d) => <a key={d} href={yol(d, { tur: 'ana' })} hrefLang={DIL[d].hreflang} lang={DIL[d].hreflang} aria-current={d === dil ? 'true' : undefined}>{DIL[d].ad}</a>)}
     </nav>
   );
 }

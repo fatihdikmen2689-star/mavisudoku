@@ -10,6 +10,9 @@ export const YABANCI_DILLER = DILLER.filter((d): d is YabanciDil => d !== 'tr');
 /** Şu an yayında olan diller (çevirisi tamamlananlar). Sırayla açılır. */
 export const ACIK_DILLER: YabanciDil[] = ['es', 'en', 'pt', 'it', 'de', 'fr'];
 
+/** Dil seçicideki sıra: dünyada konuşan sayısına göre (İngilizce, İspanyolca, Fransızca, Portekizce, Almanca, Türkçe, İtalyanca) */
+export const SECICI_SIRASI: Dil[] = ['en', 'es', 'fr', 'pt', 'de', 'tr', 'it'];
+
 export interface DilBilgisi {
   /** <html lang> ve hreflang */
   hreflang: string;

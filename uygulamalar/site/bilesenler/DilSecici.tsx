@@ -1,12 +1,12 @@
+// Dil bağlantıları düz <a>: dil değişince sayfa baştan yüklenir (düzen, html lang ve sözlük dile bağlı; istemci geçişinde yenilenmez)
 'use client';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { arayuz } from '../lib/dil/arayuz.ts';
 import { yol } from '../lib/dil/yollar.ts';
-import { ACIK_DILLER, DIL, type Dil } from '../lib/dil/ayar.ts';
+import { ACIK_DILLER, DIL, SECICI_SIRASI, type Dil } from '../lib/dil/ayar.ts';
 
-const DILLER: Dil[] = ['tr', ...ACIK_DILLER];
+const DILLER: Dil[] = SECICI_SIRASI.filter((d) => d === 'tr' || (ACIK_DILLER as Dil[]).includes(d));
 const kisaltma = (d: Dil) => d.toUpperCase();
 
 /** Her dilin hedefi: sayfanın o dildeki karşılığı (head'deki hreflang bağlantılarından), yoksa o dilin ana sayfası */
@@ -63,9 +63,9 @@ export function DilSecici({ dil }: { dil: Dil }) {
       <nav className="dil-panel" aria-label={baslik}>
         <p className="dil-baslik" aria-hidden="true">{baslik}</p>
         {DILLER.map((d) => (
-          <Link key={d} href={adresler[d]} hrefLang={DIL[d].hreflang} lang={DIL[d].hreflang} aria-current={d === dil ? 'true' : undefined}>
+          <a key={d} href={adresler[d]} hrefLang={DIL[d].hreflang} lang={DIL[d].hreflang} aria-current={d === dil ? 'true' : undefined}>
             <span>{DIL[d].ad}</span>{d === dil && <Tik />}
-          </Link>
+          </a>
         ))}
       </nav>
     </details>
@@ -81,7 +81,7 @@ export function DilDugmeleri({ dil }: { dil: Dil }) {
       <p className="dil-baslik"><Dunya />{baslik}</p>
       <div className="menu-dil-liste">
         {DILLER.map((d) => (
-          <Link key={d} href={adresler[d]} className="dil-cip" hrefLang={DIL[d].hreflang} lang={DIL[d].hreflang} aria-current={d === dil ? 'true' : undefined}>{DIL[d].ad}</Link>
+          <a key={d} href={adresler[d]} className="dil-cip" hrefLang={DIL[d].hreflang} lang={DIL[d].hreflang} aria-current={d === dil ? 'true' : undefined}>{DIL[d].ad}</a>
         ))}
       </div>
     </div>
