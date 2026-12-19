@@ -1,6 +1,7 @@
 'use client';
+import { Ç, useÇ } from './Dil.tsx';
 import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
+import { Bag as Link } from './Dil.tsx';
 import { SEVIYE, type SeviyeId } from '../lib/seviye.ts';
 import { GozSimge } from './IzleTahta.tsx';
 
@@ -9,6 +10,7 @@ interface Mac { kod: string; seviye: SeviyeId; dakika: number; izleyen: number; 
 /** "Şu an oynananlar": oyuncuların izin verdiği, süren maçlar. Liste boşsa bölüm hiç görünmez.
  *  Engellediğin ya da seni engelleyen birinin maçı burada çıkmaz (sunucu süzer). */
 export function CanliMaclar() {
+  const ç = useÇ();
   const [maclar, setMaclar] = useState<Mac[]>([]);
   const [hepsi, setHepsi] = useState(false);
 
@@ -25,15 +27,15 @@ export function CanliMaclar() {
   if (!maclar.length) return null;
   const gorunen = hepsi ? maclar : maclar.slice(0, 3);
   return (
-    <section className="canli-maclar" aria-label="Şu an oynananlar">
-      <h2>Şu an oynananlar</h2>
-      <p className="canli-alt">Oyuncuların izin verdiği maçlar. İzleyen yazamaz, karışamaz.</p>
+    <section className="canli-maclar" aria-label={ç('Şu an oynananlar')}>
+      <h2><Ç>Şu an oynananlar</Ç></h2>
+      <p className="canli-alt"><Ç>Oyuncuların izin verdiği maçlar. İzleyen yazamaz, karışamaz.</Ç></p>
       <ul>
         {gorunen.map((m) => (
           <li key={m.kod} className="canli-mac">
             <div className="canli-ust">
-              <span className="canli-etiket">Canlı</span>
-              <span className="canli-bilgi">{SEVIYE[m.seviye].ad} · {m.oyuncular.length} kişi · {m.dakika} dk</span>
+              <span className="canli-etiket"><Ç>Canlı</Ç></span>
+              <span className="canli-bilgi"><Ç>{SEVIYE[m.seviye].ad}</Ç> · {m.oyuncular.length} <Ç>kişi ·</Ç> {m.dakika} dk</span>
               {m.izleyen > 0 && <span className="canli-izleyen"><GozSimge boyut={15} />{m.izleyen}</span>}
             </div>
             <div className="canli-govde">
@@ -45,14 +47,14 @@ export function CanliMaclar() {
                     <span className="canli-yuzde sayi">{o.bitti ? 'Bitti' : `%${o.yuzde}`}</span>
                   </li>
                 ))}
-                {m.oyuncular.length > 4 && <li className="canli-fazla">+{m.oyuncular.length - 4} kişi</li>}
+                {m.oyuncular.length > 4 && <li className="canli-fazla">+{m.oyuncular.length - 4} <Ç>kişi</Ç></li>}
               </ul>
-              <Link href={`/arkadasinla-sudoku-oyna/${m.kod}/izle`} className="masalar-dugme">İzle</Link>
+              <Link href={`/arkadasinla-sudoku-oyna/${m.kod}/izle`} className="masalar-dugme"><Ç>İzle</Ç></Link>
             </div>
           </li>
         ))}
       </ul>
-      {maclar.length > 3 && !hepsi && <button type="button" className="canli-daha" onClick={() => setHepsi(true)}>Daha fazla göster</button>}
+      {maclar.length > 3 && !hepsi && <button type="button" className="canli-daha" onClick={() => setHepsi(true)}><Ç>Daha fazla göster</Ç></button>}
     </section>
   );
 }

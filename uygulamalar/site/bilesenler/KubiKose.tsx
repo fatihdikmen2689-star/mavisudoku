@@ -1,4 +1,6 @@
 'use client';
+import { Ç } from './Dil.tsx';
+import { useDil } from './Dil.tsx';
 /**
  * Robot Kübi: çocuk modunun (Mini 4×4 / 6×6) maskotu. Yalnızca görünüş; oyunun
  * işleyişine dokunmaz. Oyun durumuna göre poz ve kısa bir konuşma balonu seçer.
@@ -48,7 +50,9 @@ export function kubiSec(d: KubiDurum, olmadi: boolean, dusunuyor: boolean, dil: 
   return { poz: 'idle', bas: m.gidiyorsun, metin: m.bosKaldi(d.kalan) };
 }
 
-export function KubiKose({ durum, cesit, ek, dil = 'tr', kostum }: { durum: KubiDurum; cesit: 'kose' | 'serit'; ek?: ReactNode; dil?: Dil; kostum?: KostumId | null }) {
+export function KubiKose({ durum, cesit, ek, dil: dilVerilen, kostum }: { durum: KubiDurum; cesit: 'kose' | 'serit'; ek?: ReactNode; dil?: Dil; kostum?: KostumId | null }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const [olmadi, setOlmadi] = useState(false);
   // Pozlar değişince beklemesin diye resimleri önceden yükle
   useEffect(() => {
@@ -82,7 +86,7 @@ export function KubiKose({ durum, cesit, ek, dil = 'tr', kostum }: { durum: Kubi
   const { poz, bas, metin } = kubiSec(durum, olmadi, dusunuyor, dil);
   return (
     <div className={`kubi kubi-${cesit}`} data-poz={poz}>
-      <div className="kubi-balon"><b aria-hidden="true">{bas}</b><span aria-hidden="true">{metin}</span>{cesit === 'kose' && ek}</div>
+      <div className="kubi-balon"><b aria-hidden="true"><Ç>{bas}</Ç></b><span aria-hidden="true"><Ç>{metin}</Ç></span>{cesit === 'kose' && ek}</div>
       {cesit === 'serit' && ek}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img key={`${kostum ?? ''}${poz}`} className={`kubi-resim${kostum ? ' kubi-kostumlu' : ''}`} src={resimYolu(poz, kostum)} alt="" width={120} height={160} decoding="async" />

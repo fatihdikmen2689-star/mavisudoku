@@ -1,4 +1,6 @@
 'use client';
+import { Ç } from './Dil.tsx';
+import { useDil } from './Dil.tsx';
 import { useState } from 'react';
 import { arayuz } from '../lib/dil/arayuz.ts';
 import type { Dil } from '../lib/dil/ayar.ts';
@@ -9,7 +11,9 @@ const BOYUTLAR = [{ id: 4, ad: '4×4' }, { id: 6, ad: '6×6' }, { id: 9, ad: '' 
 type Secim = { tur: 'seviye'; sabit?: (typeof SEVIYELER)[number]['id'] } | { tur: 'cocuk'; sabit?: 4 | 6 | 9 };
 
 /** PDF indirme: bugünün seti (herkese aynı) ya da "Başka bulmacalar" ile rastgele bir set */
-export function PdfFormu({ gunluk, secim, dil = 'tr' }: { gunluk: number; secim: Secim; dil?: Dil }) {
+export function PdfFormu({ gunluk, secim, dil: dilVerilen }: { gunluk: number; secim: Secim; dil?: Dil }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const t = arayuz(dil);
   const m = t.pdf;
   const [seviye, setSeviye] = useState<string>(secim.tur === 'seviye' ? secim.sabit ?? 'kolay' : 'kolay');
@@ -44,13 +48,13 @@ export function PdfFormu({ gunluk, secim, dil = 'tr' }: { gunluk: number; secim:
       <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
         <legend className="kucuk" style={{ marginBottom: 8 }}>{m.adet}</legend>
         <div className="secenek-grup">
-          {adetler.map((a) => <label key={a}><input type="radio" name={`pdf-adet-${secim.tur}`} checked={adet === a} onChange={() => setAdet(a)} /><span>{a}</span></label>)}
+          {adetler.map((a) => <label key={a}><input type="radio" name={`pdf-adet-${secim.tur}`} checked={adet === a} onChange={() => setAdet(a)} /><span><Ç>{a}</Ç></span></label>)}
         </div>
       </fieldset>
       <div className="dugmeler" style={{ gap: 12 }}>
         <button type="button" className="dugme" onClick={() => indir(gunluk)}>{m.indir}</button>
         <button type="button" className="dugme dugme-gri" onClick={() => indir(Math.floor(Math.random() * 2 ** 31))}>{m.baska}</button>
-        <span role="status" className="kucuk">{durum}</span>
+        <span role="status" className="kucuk"><Ç>{durum}</Ç></span>
       </div>
       <p className="kucuk">{m.a4}</p>
     </div>

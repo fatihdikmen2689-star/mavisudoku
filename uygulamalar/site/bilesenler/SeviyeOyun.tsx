@@ -1,4 +1,5 @@
 'use client';
+import { useDil } from './Dil.tsx';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { Oyun } from './Oyun.tsx';
@@ -26,7 +27,9 @@ function cozulmemisBulmaca(b: OyunBulmacasi): OyunBulmacasi {
  * sonuç penceresi kapanınca ya da çözülmüş bulmacanın sayfasına geri gelinince yerine
  * aynı seviyede yeni bir bulmaca açılır. Numaralı bulmaca sayfasında (adresle) adres de yeni numaraya geçer.
  */
-export function SeviyeOyun({ ilk, dil = 'tr', adresle = false, panelUst, yanKart }: { ilk: OyunBulmacasi; dil?: Dil; adresle?: boolean; panelUst?: ReactNode; yanKart?: ReactNode }) {
+export function SeviyeOyun({ ilk, dil: dilVerilen, adresle = false, panelUst, yanKart }: { ilk: OyunBulmacasi; dil?: Dil; adresle?: boolean; panelUst?: ReactNode; yanKart?: ReactNode }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const router = useRouter();
   const [b, setB] = useState(ilk);
   const yenisiniAc = () => {

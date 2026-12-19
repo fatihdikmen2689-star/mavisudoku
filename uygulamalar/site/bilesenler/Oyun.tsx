@@ -1,6 +1,8 @@
 'use client';
+import { Ç, useÇ } from './Dil.tsx';
+import { useDil } from './Dil.tsx';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import Link from 'next/link';
+import { Bag as Link } from './Dil.tsx';
 import { useRouter } from 'next/navigation';
 import { duzen, ipucuPlani, kalinParcala, type SeviyeId, type IpucuPlani, type Boyut } from '@mavisudoku/motor';
 import { HATA_HAKKI, IPUCU_HAKKI, puanHesapla } from '../lib/puan.ts';
@@ -73,7 +75,10 @@ export function Simge({ ad }: { ad: 'geri' | 'sil' | 'not' | 'ipucu' }) {
   return <svg viewBox="0 0 20 20" aria-hidden="true"><path {...ortak} d="M10 2.5a5.5 5.5 0 0 0-3 10.1V15h6v-2.4a5.5 5.5 0 0 0-3-10.1Z" /><path {...ortak} d="M8 17.5h4" /></svg>;
 }
 
-export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, oda, sonucKapandi, panelUst, yanKart, dil = 'tr' }: OyunProps) {
+export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, oda, sonucKapandi, panelUst, yanKart, dil: dilVerilen }: OyunProps) {
+  const ç = useÇ();
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const router = useRouter();
   const t = arayuz(dil);
   const o = t.oyun;
@@ -406,18 +411,18 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
 
   const basBilgi = (
     <div className="bilgi-satir">
-      <span className="bilgi-hata"><svg className="bilgi-simge" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.1 10 17 10 17Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg><em>{o.hata}</em> <b>{hataMetni}</b></span>
+      <span className="bilgi-hata"><svg className="bilgi-simge" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s-6.5-3.9-6.5-8.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.4C16.5 13.1 10 17 10 17Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg><em>{o.hata}</em> <b><Ç>{hataMetni}</Ç></b></span>
       <span className="bilgi-puan"><em>{o.puan}</em> <b>{puan}</b></span>
       {bitti || oda ? (
         /* Odada süre herkes için aynıdır, duraklatılamaz */
-        <span className="bilgi-sure"><em className="bilgi-seviye">{SEVIYE[seviye].ad} ·</em><em className="bilgi-sure-ad">{o.sure}</em> <b aria-live="off">{sureMetni(sure)}</b></span>
+        <span className="bilgi-sure"><em className="bilgi-seviye"><Ç>{SEVIYE[seviye].ad}</Ç> ·</em><em className="bilgi-sure-ad">{o.sure}</em> <b aria-live="off">{sureMetni(sure)}</b></span>
       ) : (
         /* Süre kutusunun tamamı duraklat düğmesi: mavi zemin, beyaz simge ve süre */
         <button type="button" className="bilgi-sure durdur-kutu" onClick={() => setDuraklat((x) => !x)} aria-label={duraklat ? o.devamEt : o.duraklat} aria-pressed={duraklat}>
           {duraklat
             ? <svg className="durdur-simge" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor" /></svg>
             : <svg className="durdur-simge" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>}
-          <em className="bilgi-seviye">{SEVIYE[seviye].ad} ·</em><em className="bilgi-sure-ad">{o.sure}</em> <b aria-live="off">{sureMetni(sure)}</b>
+          <em className="bilgi-seviye"><Ç>{SEVIYE[seviye].ad}</Ç> ·</em><em className="bilgi-sure-ad">{o.sure}</em> <b aria-live="off">{sureMetni(sure)}</b>
         </button>
       )}
     </div>
@@ -427,7 +432,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
     <div className={`oyun${oda && bitti ? ' oyun-oda-bitti' : ''}`} ref={oyunKutu}>
       <div className="oyun-tahta">
         {kubi && <KubiKose durum={kubiDurum} cesit="serit" ek={modSeciciTek} dil={dil} kostum={kostum} />}
-        {basBilgi}
+        <Ç>{basBilgi}</Ç>
         <div className={`tahta${duraklat ? ' bulanik' : ''}${resim ? ' resimli' : ''}`} data-n={n} style={{ ['--n' as string]: n }} role="grid" aria-label={`${baslik}, ${SEVIYE[seviye].ad}`}>
           {Array.from({ length: n * n }, (_, i) => (
             <button key={i} type="button" className={sinif(i)} onClick={() => { setPlan(null); setSecili(i); }} aria-label={etiket(i)} aria-pressed={i === secili} tabIndex={i === Math.max(secili, 0) ? 0 : -1}>
@@ -442,7 +447,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
         {duraklat && (
           <div className="perde">
             <p className="h3">{o.duraklatildi}</p>
-            <p className="kucuk">{sureMetni(sure)} · {SEVIYE[seviye].ad}</p>
+            <p className="kucuk">{sureMetni(sure)} · <Ç>{SEVIYE[seviye].ad}</Ç></p>
             <button type="button" className="dugme" onClick={() => setDuraklat(false)}>{o.devamEt}</button>
           </div>
         )}
@@ -456,7 +461,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
             </div>
           </div>
         )}
-        {oda?.perde && !bitti && !cikSor && <div className="perde oda-perde">{oda.perde}</div>}
+        {oda?.perde && !bitti && !cikSor && <div className="perde oda-perde"><Ç>{oda.perde}</Ç></div>}
         {hakBitti && !bitti && (
           <div className="perde" role="alertdialog" aria-labelledby="hak-baslik">
             <p className="h3" id="hak-baslik">{o.hakBitti}</p>
@@ -470,7 +475,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
       </div>
 
       <div className="oyun-panel">
-        {panelUst && <div className="oyun-panel-ust">{panelUst}</div>}
+        {panelUst && <div className="oyun-panel-ust"><Ç>{panelUst}</Ç></div>}
         {oda ? (bitti || oda.cikSeritte ? null : <button type="button" className="dugme dugme-gri yeni-oyun" onClick={() => setCikSor(true)}>{o.oyundanCik}</button>) : gunluk
           ? <Link href={yol(dil, { tur: 'seviye', seviye })} className="dugme yeni-oyun">{o.yeniOyun}</Link>
           : <button type="button" className="dugme yeni-oyun" onClick={yeniBulmaca}>{o.yeniOyun}</button>}
@@ -484,10 +489,10 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
 
         {plan && plAdim ? (
           <div className="ipucu-kutu" role="status">
-            <b className="bas">{plAdim.baslik}</b>
-            <p>{kalinParcala(plAdim.metin).map((p, k) => (p.kalin ? <strong key={k}>{p.metin}</strong> : <span key={k}>{p.metin}</span>))}</p>
+            <b className="bas"><Ç>{plAdim.baslik}</Ç></b>
+            <p>{kalinParcala(plAdim.metin).map((p, k) => (p.kalin ? <strong key={k}><Ç>{p.metin}</Ç></strong> : <span key={k}><Ç>{p.metin}</Ç></span>))}</p>
             <div className="dugmeler">
-              <button type="button" className="dugme" onClick={ipucuIlerle}>{adim < plan.adimlar.length - 1 ? o.devam : resim ? <span className="yerlestir-resim">{kubiMetni(dil).yerlestir} <Meyve v={plan.rakam} /></span> : o.yerlestir(plan.rakam)}</button>
+              <button type="button" className="dugme" onClick={ipucuIlerle}>{adim < plan.adimlar.length - 1 ? o.devam : resim ? <span className="yerlestir-resim"><Ç>{kubiMetni(dil).yerlestir}</Ç> <Meyve v={plan.rakam} /></span> : o.yerlestir(plan.rakam)}</button>
               <button type="button" className="dugme dugme-gri" onClick={() => setPlan(null)}>{o.kapat}</button>
             </div>
           </div>
@@ -495,29 +500,29 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
           <div className="tuslar" data-n={n}>
             {rakamlar(n).map((v) => (
               <button key={v} type="button" className="tus" onClick={() => yaz(v)} disabled={adet[v] >= n || bitti} aria-label={`${resim ? meyveAdi(v, dil) : v}${notModu ? ` ${o.tusNot}` : ''}`}>
-                {adet[v] >= n ? <span className="tus-tamam" aria-hidden="true">✓</span> : goster(v, 'meyve tus-meyve')}<small aria-hidden="true">{n - adet[v] > 0 ? n - adet[v] : ''}</small>
+                {adet[v] >= n ? <span className="tus-tamam" aria-hidden="true">✓</span> : goster(v, ç('meyve tus-meyve'))}<small aria-hidden="true">{n - adet[v] > 0 ? n - adet[v] : ''}</small>
               </button>
             ))}
           </div>
         )}
 
         <div className="panel-alt">
-          <span>{o.kalan} <b>{kalan}</b></span>
+          <span>{o.kalan} <b><Ç>{kalan}</Ç></b></span>
           {dil === 'tr' && <HataBildirDugme cesit="panel" />}
         </div>
         {dil === 'tr' && <HataBildirDugme cesit="satir" />}
-        {kubi ? <div className="yan-kart yan-kubi"><KubiKose durum={kubiDurum} cesit="kose" ek={modSecici} dil={dil} kostum={kostum} /></div> : yanKart && <div className="yan-kart">{yanKart}</div>}
-        <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>{dil === 'tr' ? (hesapli ? 'Sonuçların hesabına, yarım oyunun bu cihaza kaydedilir.' : 'İlerlemen bu cihazda kaydedilir.') : o.klavye(n)}</p>
-        {oda?.yanPanel && <div className="oda-yan-panel">{oda.yanPanel}</div>}
+        {kubi ? <div className="yan-kart yan-kubi"><KubiKose durum={kubiDurum} cesit="kose" ek={modSecici} dil={dil} kostum={kostum} /></div> : yanKart && <div className="yan-kart"><Ç>{yanKart}</Ç></div>}
+        <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>{dil === 'tr' ? (hesapli ? ç('Sonuçların hesabına, yarım oyunun bu cihaza kaydedilir.') : ç('İlerlemen bu cihazda kaydedilir.')) : o.klavye(n)}</p>
+        {oda?.yanPanel && <div className="oda-yan-panel"><Ç>{oda.yanPanel}</Ç></div>}
       </div>
 
       {!oda && <dialog ref={diyalog} className={`diyalog${kubi ? ' diyalog-kubi' : ''}`} aria-labelledby="bitti-baslik" onClose={() => { if (!sayfadanCikiyor.current) sonucKapandi?.(); }}>
         {kubi && <KubiSevinc kostum={kostum} />}
-        <p className="ust-baslik" style={{ marginBottom: 4 }}>{SEVIYE[seviye].ad} · {baslik}</p>
-        <p id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>{kubi && dil === 'tr' ? 'Çözdün!' : o.cozdun}</p>
+        <p className="ust-baslik" style={{ marginBottom: 4 }}><Ç>{SEVIYE[seviye].ad}</Ç> · <Ç>{baslik}</Ç></p>
+        <p id="bitti-baslik" className="h3" style={{ fontSize: 34 }}>{kubi && dil === 'tr' ? ç('Çözdün!') : o.cozdun}</p>
         <dl>
           <div><dt>{o.sure}</dt><dd>{sureMetni(sure)}</dd></div>
-          <div><dt>{o.seviye}</dt><dd style={{ fontSize: 18 }}>{SEVIYE[seviye].ad}</dd></div>
+          <div><dt>{o.seviye}</dt><dd style={{ fontSize: 18 }}><Ç>{SEVIYE[seviye].ad}</Ç></dd></div>
           <div><dt>{o.puan}</dt><dd style={{ color: 'var(--mavi)' }}>{puan}</dd></div>
         </dl>
         {sunucu?.sira && <p style={{ margin: '-6px 0 10px', fontSize: 17 }}><b>{o.sira(sunucu.sira, sunucu.toplam)[0]}</b>{o.sira(sunucu.sira, sunucu.toplam)[1]}{dil === 'tr' ? <Link href="/sudoku-siralamasi">{sunucu.rumuz}</Link> : sunucu.rumuz}</p>}
@@ -527,7 +532,7 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
         <p className="kucuk" style={{ marginBottom: 18 }}>{o.hataIpucu(hata, ipucu)}{enIyi != null ? o.enIyi(sureMetni(enIyi)) : ''}</p>
         {dil === 'tr' && <MisafirUyarisi acik={bitti && !!sunucu} />}
         <div className="dugmeler">
-          <button type="button" className="dugme" autoFocus onClick={() => { yeniBulmaca(); diyalog.current?.close(); }}>{dil === 'tr' ? `Sıradaki: ${SEVIYE[seviye].ad} ›` : o.yeniBulmaca}</button>
+          <button type="button" className="dugme" autoFocus onClick={() => { yeniBulmaca(); diyalog.current?.close(); }}>{dil === 'tr' ? ç('Sıradaki: {0} ›', SEVIYE[seviye].ad) : o.yeniBulmaca}</button>
           <button type="button" className="dugme dugme-gri" onClick={() => diyalog.current?.close()}>{o.kapat}</button>
         </div>
       </dialog>}
@@ -538,11 +543,12 @@ export function Oyun({ kimlik, baslik, seviye, bulmaca, cozum, gunluk = false, o
 
 /** Oyun sonu kutlaması: yeni unvan önce, sonra yeni rozetler. Profilde gör bağlantısı. */
 function Kutlama({ yeniler }: { yeniler: { kod: string; tur: 'unvan' | 'rozet'; ad: string; simge: string; aciklama?: string }[] }) {
+  const ç = useÇ();
   const unvan = yeniler.find((y) => y.tur === 'unvan');
   const rozetler = yeniler.filter((y) => y.tur === 'rozet');
   const ana = unvan ?? rozetler[0];
   const diger = rozetler.filter((r) => r !== ana);
-  const digerSatir = diger.length > 0 && <span>Bir de {diger.map((d) => `${d.simge} ${d.ad}`).join(', ')} rozeti</span>;
+  const digerSatir = diger.length > 0 && <span><Ç>Bir de</Ç> {diger.map((d) => `${d.simge} ${d.ad}`).join(', ')} rozeti</span>;
   if (unvan) {
     // Yeni unvan: ortada, ışıltılı amblem; kutu unvanın rengini alır
     const bilgi = UNVANLAR.find((u) => u.id === unvan.kod.slice(6));
@@ -553,25 +559,25 @@ function Kutlama({ yeniler }: { yeniler: { kod: string; tur: 'unvan' | 'rozet'; 
           <Amblem tur={unvan.kod.slice(6) as AmblemTuru} boyut={56} />
         </span>
         <div className="kutlama-metin">
-          <small>YENİ UNVAN</small>
-          <b>{`Artık ${unvan.ad}sın`}</b>
-          {bilgi && bilgi.esik > 0 && <span>{bilgi.esik.toLocaleString('tr-TR')} puanı geçtin</span>}
-          {digerSatir}
+          <small><Ç>YENİ UNVAN</Ç></small>
+          <b>{ç('Artık {0}sın', unvan.ad)}</b>
+          {bilgi && bilgi.esik > 0 && <span>{bilgi.esik.toLocaleString('tr-TR')} <Ç>puanı geçtin</Ç></span>}
+          <Ç>{digerSatir}</Ç>
         </div>
-        <Link href="/profil" className="kutlama-bag">Profilde gör ›</Link>
+        <Link href="/profil" className="kutlama-bag"><Ç>Profilde gör ›</Ç></Link>
       </div>
     );
   }
   return (
     <div className="kutlama" role="status">
-      <span className="kutlama-simge" aria-hidden="true">{ana.simge}</span>
+      <span className="kutlama-simge" aria-hidden="true"><Ç>{ana.simge}</Ç></span>
       <div className="kutlama-metin">
-        <small>YENİ ROZET</small>
-        <b>{ana.ad}</b>
-        {ana.aciklama && <span>{ana.aciklama}</span>}
-        {digerSatir}
+        <small><Ç>YENİ ROZET</Ç></small>
+        <b><Ç>{ana.ad}</Ç></b>
+        {ana.aciklama && <span><Ç>{ana.aciklama}</Ç></span>}
+        <Ç>{digerSatir}</Ç>
       </div>
-      <Link href="/profil" className="kutlama-bag">Profilde gör ›</Link>
+      <Link href="/profil" className="kutlama-bag"><Ç>Profilde gör ›</Ç></Link>
     </div>
   );
 }

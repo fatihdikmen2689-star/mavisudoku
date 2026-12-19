@@ -1,3 +1,4 @@
+import { Ç } from './Dil.tsx';
 /**
  * Unvan ve genel sıralama (İlk 100) amblemleri: profil fotoğrafının çevresindeki çerçeve ve sağ alttaki tek amblem.
  * Unvan ve rozet sunucuda hesaplanır; burada yalnızca gelen kimliğe göre çizilir.
@@ -128,8 +129,8 @@ export function CerceveliAvatar({ harf, renk, tur, boyut, durum, amblem = true }
         {t.cift && <circle cx={c} cy={c} r={R - 0.5 * olc} fill="none" stroke={F} strokeWidth={olc} opacity=".55" />}
         <circle cx={c} cy={c} r={ri} fill="none" stroke={F} strokeWidth={w} />
         <circle cx={c} cy={c} r={ic} fill={renk} />
-        <text x={c} y={c + ic * 0.36} textAnchor="middle" fontWeight="600" fontSize={ic * 0.95} fill="#fff" fontFamily="inherit">{harf}</text>
-        {centikler}
+        <text x={c} y={c + ic * 0.36} textAnchor="middle" fontWeight="600" fontSize={ic * 0.95} fill="#fff" fontFamily="inherit"><Ç>{harf}</Ç></text>
+        <Ç>{centikler}</Ç>
         {amblem && <g transform={`translate(${ex - d / 2} ${ey - d / 2}) scale(${d / 24})`}><AmblemIc tur={tur} F={F} /></g>}
         {durum && <circle cx={c + da * Math.SQRT1_2} cy={c - da * Math.SQRT1_2} r={dr} fill={DURUM_RENK[durum]} stroke="#fff" strokeWidth={Math.max(1.6, S * 0.045)} />}
       </svg>

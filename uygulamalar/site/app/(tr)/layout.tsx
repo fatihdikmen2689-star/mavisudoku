@@ -1,19 +1,16 @@
 import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/inter';
 import '../globals.css';
-import { Ust } from '../../bilesenler/Ust.tsx';
-import { Alt } from '../../bilesenler/Alt.tsx';
-import { CerezBandi } from '../../bilesenler/CerezBandi.tsx';
-import { Olcum } from '../../bilesenler/Olcum.tsx';
-import { KarsilasmayaDon } from '../../bilesenler/KarsilasmayaDon.tsx';
-import { KisiMenusu } from '../../bilesenler/Kisi.tsx';
-import { HataBildirPenceresi } from '../../bilesenler/HataBildir.tsx';
-import { ADSENSE_ISTEMCI, ANALYTICS_KIMLIK, ONAY_BETIGI } from '../../lib/icerik/reklam.ts';
+import { Govde } from '../../bilesenler/Govde.tsx';
+import { dilAl } from '../../sunucu/dil.ts';
+import { icerik } from '../../lib/dil/icerik.ts';
+import { DIL } from '../../lib/dil/ayar.ts';
+import { ADSENSE_ISTEMCI } from '../../lib/icerik/reklam.ts';
 
 const site = process.env.SITE_URL ?? 'https://mavisudoku.com';
 const testSunucusu = !/mavisudoku\.com/.test(site);
 
-export const metadata: Metadata = {
+const TR_META: Metadata = {
   metadataBase: new URL(site),
   title: { default: 'Sudoku (su doku) oyna: ücretsiz online sudoku · MaviSudoku', template: '%s · MaviSudoku' },
   description: 'Ücretsiz online sudoku (su doku) oyna: her gün yeni bulmaca, 8 seviye, açıklamalı ipucu ve not modu. Üyelik gerekmez, telefonda ve bilgisayarda oynanır.',
@@ -28,28 +25,16 @@ export const metadata: Metadata = {
   ...(testSunucusu ? { robots: { index: false, follow: false } } : {}),
 };
 
+/** Yabancı dilde site başlığı, açıklama ve anahtar kelimeler o dilin içerik paketinden */
+export async function generateMetadata(): Promise<Metadata> {
+  const dil = await dilAl();
+  if (dil === 'tr') return TR_META;
+  const c = icerik(dil)!;
+  return { ...TR_META, title: { default: c.site.baslik, template: '%s · MaviSudoku' }, description: c.site.aciklama, keywords: c.site.anahtar, openGraph: { siteName: 'MaviSudoku', locale: DIL[dil].og, type: 'website', images: [{ url: `/api/paylasim/${dil}`, width: 1200, height: 630 }] } };
+}
+
 export const viewport: Viewport = { themeColor: '#FFFFFF', width: 'device-width', initialScale: 1 };
 
 export default function KokDuzen({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="tr">
-      <head>
-        {(ADSENSE_ISTEMCI || ANALYTICS_KIMLIK) && <script dangerouslySetInnerHTML={{ __html: ONAY_BETIGI }} />}
-        {ANALYTICS_KIMLIK && <script async src={`https://www.googletagmanager.com/gtag/js?id=${ANALYTICS_KIMLIK}`} />}
-        {ANALYTICS_KIMLIK && <script dangerouslySetInnerHTML={{ __html: `gtag('js',new Date());gtag('config','${ANALYTICS_KIMLIK}');` }} />}
-        {ADSENSE_ISTEMCI && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_ISTEMCI}`} crossOrigin="anonymous" />}
-      </head>
-      <body>
-        <a href="#icerik" className="atla">İçeriğe geç</a>
-        <Ust />
-        <KarsilasmayaDon />
-        <div id="icerik">{children}</div>
-        <Alt />
-        <KisiMenusu />
-        <HataBildirPenceresi />
-        <CerezBandi />
-        <Olcum />
-      </body>
-    </html>
-  );
+  return <Govde>{children}</Govde>;
 }

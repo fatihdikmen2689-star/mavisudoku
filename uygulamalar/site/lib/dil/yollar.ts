@@ -19,7 +19,31 @@ export type Sayfa =
   | { tur: 'gizlilik' }
   | { tur: 'cerezler' }
   /** Numaralı bulmaca (paylaşılabilir, dizine eklenmez) */
-  | { tur: 'bulmaca'; no: number };
+  | { tur: 'bulmaca'; no: number }
+  /** Türkçe sayfanın her dilde aynısı (arkadaşla oyna, kazık, sıralama …); alt: alt adres (oda kodu, rumuz) */
+  | { tur: 'ek'; id: EkId; alt?: string };
+
+/** Her dilde Türkçesiyle aynı çizilen ek sayfalar ve Türkçe adresleri */
+export const EK_TR = {
+  arkadas: '/arkadasinla-sudoku-oyna', kazik: '/kazik-sudoku-oyna', siralama: '/sudoku-siralamasi', puanlama: '/puanlama',
+  cozucu: '/sudoku-cozucu', ornekler: '/sudoku-ornekleri', seviyeler: '/sudoku-seviyeleri', kitap: '/sudoku-kitabi',
+  hakkimizda: '/hakkimizda', iletisim: '/iletisim', kosullar: '/kullanim-kosullari',
+  giris: '/giris', profil: '/profil', arkadaslar: '/arkadaslar', sifre: '/sifre-yenile', oyuncu: '/oyuncu',
+} as const;
+export type EkId = keyof typeof EK_TR;
+/** Arama motoruna verilmeyen (hesaba bağlı) ek sayfalar */
+const EK_DIZINSIZ: EkId[] = ['giris', 'profil', 'arkadaslar', 'sifre', 'oyuncu'];
+/** Alt adresi olan ek sayfalar (oda kodu, rumuz) */
+const EK_ALTLI: EkId[] = ['arkadas', 'oyuncu'];
+
+const EK: Record<YabanciDil, Record<EkId, string>> = {
+  en: { arkadas: 'play-sudoku-with-friends', kazik: 'killer-sudoku', siralama: 'sudoku-leaderboard', puanlama: 'sudoku-scoring', cozucu: 'sudoku-solver', ornekler: 'sudoku-examples', seviyeler: 'sudoku-levels', kitap: 'sudoku-book', hakkimizda: 'about', iletisim: 'contact', kosullar: 'terms', giris: 'login', profil: 'profile', arkadaslar: 'friends', sifre: 'reset-password', oyuncu: 'player' },
+  es: { arkadas: 'jugar-sudoku-con-amigos', kazik: 'sudoku-killer', siralama: 'clasificacion-sudoku', puanlama: 'puntuacion-sudoku', cozucu: 'resolver-sudoku', ornekler: 'ejemplos-de-sudoku', seviyeler: 'niveles-de-sudoku', kitap: 'libro-de-sudoku', hakkimizda: 'sobre-nosotros', iletisim: 'contacto', kosullar: 'terminos', giris: 'iniciar-sesion', profil: 'perfil', arkadaslar: 'amigos', sifre: 'restablecer-contrasena', oyuncu: 'jugador' },
+  pt: { arkadas: 'jogar-sudoku-com-amigos', kazik: 'sudoku-killer', siralama: 'ranking-sudoku', puanlama: 'pontuacao-sudoku', cozucu: 'resolver-sudoku', ornekler: 'exemplos-de-sudoku', seviyeler: 'niveis-de-sudoku', kitap: 'livro-de-sudoku', hakkimizda: 'sobre-nos', iletisim: 'contato', kosullar: 'termos', giris: 'entrar', profil: 'perfil', arkadaslar: 'amigos', sifre: 'redefinir-senha', oyuncu: 'jogador' },
+  it: { arkadas: 'giocare-a-sudoku-con-amici', kazik: 'killer-sudoku', siralama: 'classifica-sudoku', puanlama: 'punteggio-sudoku', cozucu: 'risolutore-sudoku', ornekler: 'esempi-di-sudoku', seviyeler: 'livelli-sudoku', kitap: 'libro-di-sudoku', hakkimizda: 'chi-siamo', iletisim: 'contatti', kosullar: 'termini', giris: 'accedi', profil: 'profilo', arkadaslar: 'amici', sifre: 'reimposta-password', oyuncu: 'giocatore' },
+  de: { arkadas: 'sudoku-mit-freunden-spielen', kazik: 'killer-sudoku', siralama: 'sudoku-rangliste', puanlama: 'sudoku-punkte', cozucu: 'sudoku-loeser', ornekler: 'sudoku-beispiele', seviyeler: 'sudoku-schwierigkeitsgrade', kitap: 'sudoku-buch', hakkimizda: 'ueber-uns', iletisim: 'kontakt', kosullar: 'nutzungsbedingungen', giris: 'anmelden', profil: 'profil', arkadaslar: 'freunde', sifre: 'passwort-zuruecksetzen', oyuncu: 'spieler' },
+  fr: { arkadas: 'jouer-au-sudoku-entre-amis', kazik: 'killer-sudoku', siralama: 'classement-sudoku', puanlama: 'score-sudoku', cozucu: 'solveur-sudoku', ornekler: 'exemples-de-sudoku', seviyeler: 'niveaux-de-sudoku', kitap: 'livre-de-sudoku', hakkimizda: 'a-propos', iletisim: 'contact', kosullar: 'conditions-utilisation', giris: 'connexion', profil: 'profil', arkadaslar: 'amis', sifre: 'reinitialiser-mot-de-passe', oyuncu: 'joueur' },
+};
 
 interface YolTablosu {
   seviye: Record<SeviyeId, string>;
@@ -147,6 +171,7 @@ const trYolu = (s: Sayfa): string => {
     case 'gizlilik': return '/gizlilik';
     case 'cerezler': return '/cerezler';
     case 'bulmaca': return `/bulmaca/${s.no}`;
+    case 'ek': return EK_TR[s.id] + (s.alt ? `/${s.alt}` : '');
   }
 };
 
@@ -160,6 +185,7 @@ export function yolu(dil: Dil, s: Sayfa): string | null {
     case 'seviye': return `${kok}/${t.seviye[s.seviye]}`;
     case 'yazi': return t.yazi[s.id] ? `${kok}/${t.yazi[s.id]}` : null;
     case 'bulmaca': return `${kok}/${t.bulmaca}/${s.no}`;
+    case 'ek': return `${kok}/${EK[dil][s.id]}${s.alt ? `/${s.alt}` : ''}`;
     default: return `${kok}/${t[s.tur]}`;
   }
 }
@@ -178,7 +204,43 @@ export function sayfaBul(dil: YabanciDil, parcalar: string[]): Sayfa | null {
   const yazi = Object.entries(t.yazi).find(([, y]) => y === p);
   if (yazi) return { tur: 'yazi', id: yazi[0] };
   if (parcalar.length === 2 && parcalar[0] === t.bulmaca && /^\d{1,7}$/.test(parcalar[1])) return { tur: 'bulmaca', no: Number(parcalar[1]) };
+  const ek = (Object.keys(EK_TR) as EkId[]).find((id) => EK[dil][id] === parcalar[0]);
+  if (ek) {
+    if (parcalar.length === 1) return ek === 'oyuncu' ? null : { tur: 'ek', id: ek };
+    if (EK_ALTLI.includes(ek) && parcalar.length <= 3 && parcalar.slice(1).every((x) => /^[\p{L}\p{N}_.-]{1,40}$/u.test(x))) return { tur: 'ek', id: ek, alt: parcalar.slice(1).join('/') };
+  }
   return null;
+}
+
+/** Türkçe adres → sayfa (bağlantıları ve dil seçiciyi yerelleştirmek için). Karşılığı olmayan sayfa için null. */
+export function trSayfaBul(yolAdi: string): Sayfa | null {
+  const p = yolAdi.replace(/\/+$/, '') || '/';
+  if (p === '/') return { tur: 'ana' };
+  const sv = SEVIYE_SIRASI.find((x) => oynaYolu(x) === p);
+  if (sv) return { tur: 'seviye', seviye: sv };
+  const sabit: Record<string, Sayfa> = { '/gunluk-sudoku-oyna': { tur: 'gunluk' }, '/sudoku-kurallari': { tur: 'kurallar' }, '/sudoku-taktikleri': { tur: 'ogren' }, '/yazdirilabilir-sudoku': { tur: 'yazdir' }, '/sudoku-taktikleri/cocuklar-icin-sudoku': { tur: 'cocuk' }, '/gizlilik': { tur: 'gizlilik' }, '/cerezler': { tur: 'cerezler' } };
+  if (sabit[p]) return sabit[p];
+  let m = p.match(/^\/bulmaca\/(\d{1,7})$/);
+  if (m) return { tur: 'bulmaca', no: Number(m[1]) };
+  m = p.match(/^\/sudoku-taktikleri\/([a-z0-9-]+)$/);
+  if (m) return { tur: 'yazi', id: m[1] };
+  for (const id of Object.keys(EK_TR) as EkId[]) {
+    if (p === EK_TR[id]) return id === 'oyuncu' ? null : { tur: 'ek', id };
+    if (EK_ALTLI.includes(id) && p.startsWith(EK_TR[id] + '/')) return { tur: 'ek', id, alt: p.slice(EK_TR[id].length + 1) };
+  }
+  return null;
+}
+
+/** Yabancı dilde, Türkçe sayfanın aynısı çizilen sayfa mı (proxy bunları Türkçe rotaya yönlendirir) */
+export const ortakMi = (s: Sayfa) => s.tur === 'ana' || s.tur === 'seviye' || s.tur === 'gunluk' || s.tur === 'yazdir' || s.tur === 'bulmaca' || s.tur === 'ek';
+
+/** Türkçe bağlantıyı dile çevirir (sorgu ve # korunur); o dilde karşılığı yoksa Türkçe adres kalır */
+export function yerelAdres(dil: Dil, href: string): string {
+  if (dil === 'tr' || !href.startsWith('/') || href.startsWith('//') || href.startsWith('/api/')) return href;
+  const m = href.match(/^([^?#]*)(.*)$/)!;
+  const s = trSayfaBul(m[1]);
+  const y = s ? yolu(dil, s) : null;
+  return y ? y + m[2] : href;
 }
 
 /** Dizine eklenen sayfalar (site haritası ve statik üretim) */
@@ -189,6 +251,7 @@ export function dilSayfalari(dil: YabanciDil, yazilar: string[]): Sayfa[] {
     { tur: 'gunluk' }, { tur: 'kurallar' }, { tur: 'ogren' }, { tur: 'yazdir' }, { tur: 'cocuk' },
     ...yazilar.filter((id) => TABLO[dil].yazi[id]).map((id): Sayfa => ({ tur: 'yazi', id })),
     { tur: 'gizlilik' }, { tur: 'cerezler' },
+    ...(Object.keys(EK_TR) as EkId[]).filter((id) => !EK_DIZINSIZ.includes(id)).map((id): Sayfa => ({ tur: 'ek', id })),
   ];
 }
 
@@ -200,7 +263,7 @@ export const yaziCevrildiMi = (id: string) => ACIK_DILLER.some((d) => !!TABLO[d]
  * Next.js metadata.alternates.languages biçiminde. Yalnız Türkçe varsa boş döner.
  */
 export function dilAlternatifleri(s: Sayfa, yazilar?: Partial<Record<Dil, string[]>>): Record<string, string> {
-  if (s.tur === 'bulmaca' || !ACIK_DILLER.length) return {};
+  if (s.tur === 'bulmaca' || (s.tur === 'ek' && (s.alt || EK_DIZINSIZ.includes(s.id))) || !ACIK_DILLER.length) return {};
   const sonuc: Record<string, string> = { [DIL.tr.hreflang]: trYolu(s) };
   for (const d of ACIK_DILLER) {
     if (s.tur === 'yazi' && yazilar?.[d] && !yazilar[d]!.includes(s.id)) continue;
@@ -208,7 +271,7 @@ export function dilAlternatifleri(s: Sayfa, yazilar?: Partial<Record<Dil, string
     if (y) sonuc[DIL[d].hreflang] = y;
   }
   if (Object.keys(sonuc).length < 2) return {};
-  // Varsayılan: İngilizce açıldıysa İngilizce, değilse Türkçe
+  // Varsayılan: İngilizce
   sonuc['x-default'] = (ACIK_DILLER.includes('en') ? yolu('en', s) : null) ?? trYolu(s);
   return sonuc;
 }

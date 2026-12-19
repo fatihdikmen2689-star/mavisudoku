@@ -1,4 +1,5 @@
 'use client';
+import { Ç, useÇ, useYerel } from './Dil.tsx';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Kafes } from '@mavisudoku/motor';
@@ -20,6 +21,8 @@ const yeniAdres = (seviye: 'kolay' | 'zor') =>
   `/kazik-sudoku-oyna?${new URLSearchParams({ ...(seviye === 'kolay' ? { seviye } : {}), b: String(Math.floor(Math.random() * 2 ** 31) + 1) })}`;
 
 export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye, yanKart }: { kafesler: Kafes[]; verilen: string; cozum: string; anahtar: string; baslik: string; seviye: 'kolay' | 'zor'; yanKart?: ReactNode }) {
+  const ç = useÇ();
+  const yerel = useYerel();
   const router = useRouter();
   const [duraklat, setDuraklat] = useState(false);
   const ver = useMemo(() => [...verilen].map(Number), [verilen]);
@@ -49,7 +52,7 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye, y
       if (k?.bitti) {
         // Bu bulmaca daha önce çözülmüş: çözülü tahta yerine yeni bulmaca aç (kayıt silinmez, yazılmaz)
         setD(bos()); setGecmis([]);
-        router.replace(yeniAdres(seviye), { scroll: false });
+        router.replace(yerel(yeniAdres(seviye)), { scroll: false });
         return;
       }
       setD(k && Array.isArray(k.g) && k.g.length === 81 ? { ...bos(), ...k } : bos());
@@ -133,28 +136,28 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye, y
   }, [d.g, coz]);
   const yeniOyun = () => {
     kaydirIsaretle();
-    router.push(yeniAdres(seviye));
+    router.push(yerel(yeniAdres(seviye)));
   };
 
   return (
     <div className="oyun" ref={oyunKutu}>
       <div className="oyun-tahta">
         <div className="bilgi-satir">
-          <span className="bilgi-hata"><em>Hata</em> <b>{d.hata}</b></span>
-          <span className="bilgi-puan"><em>Kafes</em> <b>{kafesler.length}</b></span>
+          <span className="bilgi-hata"><em><Ç>Hata</Ç></em> <b><Ç>{d.hata}</Ç></b></span>
+          <span className="bilgi-puan"><em><Ç>Kafes</Ç></em> <b><Ç>{kafesler.length}</Ç></b></span>
           {d.bitti ? (
-            <span className="bilgi-sure"><em className="bilgi-seviye">Kazık · {seviye === 'kolay' ? 'Kolay' : 'Zor'} ·</em><em className="bilgi-sure-ad">Süre</em> <b>{sureMetni(d.s)}</b></span>
+            <span className="bilgi-sure"><em className="bilgi-seviye"><Ç>Kazık ·</Ç> {seviye === 'kolay' ? 'Kolay' : 'Zor'} ·</em><em className="bilgi-sure-ad"><Ç>Süre</Ç></em> <b>{sureMetni(d.s)}</b></span>
           ) : (
             /* Normal oyun ekranındaki gibi: süre kutusunun tamamı mavi duraklat düğmesi */
-            <button type="button" className="bilgi-sure durdur-kutu" onClick={() => setDuraklat((x) => !x)} aria-label={duraklat ? 'Devam et' : 'Duraklat'} aria-pressed={duraklat}>
+            <button type="button" className="bilgi-sure durdur-kutu" onClick={() => setDuraklat((x) => !x)} aria-label={duraklat ? ç('Devam et') : 'Duraklat'} aria-pressed={duraklat}>
               {duraklat
                 ? <svg className="durdur-simge" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor" /></svg>
                 : <svg className="durdur-simge" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>}
-              <em className="bilgi-seviye">Kazık · {seviye === 'kolay' ? 'Kolay' : 'Zor'} ·</em><em className="bilgi-sure-ad">Süre</em> <b aria-live="off">{sureMetni(d.s)}</b>
+              <em className="bilgi-seviye"><Ç>Kazık ·</Ç> {seviye === 'kolay' ? 'Kolay' : 'Zor'} ·</em><em className="bilgi-sure-ad"><Ç>Süre</Ç></em> <b aria-live="off">{sureMetni(d.s)}</b>
             </button>
           )}
         </div>
-        <div className="tahta kazik" data-n={9} style={{ ['--n' as string]: 9 }} role="grid" aria-label={`Kazık sudoku ${baslik}`}>
+        <div className="tahta kazik" data-n={9} style={{ ['--n' as string]: 9 }} role="grid" aria-label={ç('Kazık sudoku {0}', baslik)}>
           {Array.from({ length: 81 }, (_, i) => {
             const r = Math.floor(i / 9), c = i % 9, k = kafesOf[i];
             const kenar = [r === 0 || kafesOf[i - 9] !== k ? 'u' : '', c === 8 || kafesOf[i + 1] !== k ? 's' : '', r === 8 || kafesOf[i + 9] !== k ? 'a' : '', c === 0 || kafesOf[i - 1] !== k ? 'l' : ''].filter(Boolean).join(' ');
@@ -164,7 +167,7 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye, y
             const toplam = toplamHucresi.get(i);
             return (
               <button key={i} type="button" className={sinif} onClick={() => setSecili(i)} tabIndex={-1}
-                aria-label={`${r + 1}. satır ${c + 1}. sütun${toplam ? `, kafes toplamı ${toplam}` : ''}${d.g[i] ? `, ${d.g[i]}` : ', boş'}`}>
+                aria-label={ç('{0}. satır {1}. sütun{2}{3}', r + 1, c + 1, toplam ? `, kafes toplamı ${toplam}` : '', d.g[i] ? `, ${d.g[i]}` : ', boş')}>
                 <span className={`kafes ${kenar}`} aria-hidden="true" />
                 {toplam !== undefined && <span className="kafes-toplam" aria-hidden="true">{toplam}</span>}
                 {duraklat ? '' : d.g[i] ? d.g[i] : d.n[i] ? (
@@ -178,17 +181,17 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye, y
         </div>
         {duraklat && (
           <div className="perde">
-            <p className="h3">Duraklatıldı</p>
-            <button type="button" className="dugme" onClick={() => setDuraklat(false)}>Devam et</button>
+            <p className="h3"><Ç>Duraklatıldı</Ç></p>
+            <button type="button" className="dugme" onClick={() => setDuraklat(false)}><Ç>Devam et</Ç></button>
           </div>
         )}
       </div>
 
       <div className="oyun-panel">
         <div className="araclar" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
-          <button type="button" className="arac" onClick={geriAl} disabled={!gecmis.length || d.bitti}><span className="arac-yuvar"><Simge ad="geri" /></span>Geri al</button>
-          <button type="button" className="arac" onClick={sil} disabled={d.bitti}><span className="arac-yuvar"><Simge ad="sil" /></span>Sil</button>
-          <button type="button" className="arac" aria-pressed={notModu} onClick={() => setNotModu((m) => !m)} disabled={d.bitti}><span className="arac-yuvar"><Simge ad="not" /><i className="rozet">{notModu ? 'AÇIK' : 'KAPALI'}</i></span>Not</button>
+          <button type="button" className="arac" onClick={geriAl} disabled={!gecmis.length || d.bitti}><span className="arac-yuvar"><Simge ad="geri" /></span><Ç>Geri al</Ç></button>
+          <button type="button" className="arac" onClick={sil} disabled={d.bitti}><span className="arac-yuvar"><Simge ad="sil" /></span><Ç>Sil</Ç></button>
+          <button type="button" className="arac" aria-pressed={notModu} onClick={() => setNotModu((m) => !m)} disabled={d.bitti}><span className="arac-yuvar"><Simge ad="not" /><i className="rozet">{notModu ? ç('AÇIK') : 'KAPALI'}</i></span><Ç>Not</Ç></button>
         </div>
         <div className="tuslar" data-n={9}>
           {Array.from({ length: 9 }, (_, k) => (
@@ -197,28 +200,28 @@ export function KazikOyun({ kafesler, verilen, cozum, anahtar, baslik, seviye, y
             </button>
           ))}
         </div>
-        <button type="button" className="dugme yeni-oyun" onClick={yeniOyun}>Yeni oyun</button>
+        <button type="button" className="dugme yeni-oyun" onClick={yeniOyun}><Ç>Yeni oyun</Ç></button>
         <div className="panel-alt">
-          <span>Kalan <b>{kalan}</b></span>
+          <span><Ç>Kalan</Ç> <b><Ç>{kalan}</Ç></b></span>
           <HataBildirDugme cesit="panel" />
         </div>
         <HataBildirDugme cesit="satir" />
-        {yanKart && <div className="yan-kart">{yanKart}</div>}
-        <p className="kucuk klavye-notu" style={{ fontSize: 12 }}>İlerlemen bu cihazda kaydedilir.</p>
+        {yanKart && <div className="yan-kart"><Ç>{yanKart}</Ç></div>}
+        <p className="kucuk klavye-notu" style={{ fontSize: 12 }}><Ç>İlerlemen bu cihazda kaydedilir.</Ç></p>
       </div>
 
       <dialog ref={diyalog} className="diyalog" aria-labelledby="kazik-bitti" onClose={yeniOyun}>
-        <p className="ust-baslik" style={{ marginBottom: 4 }}>Kazık sudoku · {baslik}</p>
-        <p id="kazik-bitti" className="h3" style={{ fontSize: 34 }}>Çözdün.</p>
+        <p className="ust-baslik" style={{ marginBottom: 4 }}><Ç>Kazık sudoku ·</Ç> <Ç>{baslik}</Ç></p>
+        <p id="kazik-bitti" className="h3" style={{ fontSize: 34 }}><Ç>Çözdün.</Ç></p>
         <dl>
-          <div><dt>Süre</dt><dd>{sureMetni(d.s)}</dd></div>
-          <div><dt>Hata</dt><dd>{d.hata}</dd></div>
-          <div><dt>Kafes</dt><dd>{kafesler.length}</dd></div>
+          <div><dt><Ç>Süre</Ç></dt><dd>{sureMetni(d.s)}</dd></div>
+          <div><dt><Ç>Hata</Ç></dt><dd><Ç>{d.hata}</Ç></dd></div>
+          <div><dt><Ç>Kafes</Ç></dt><dd><Ç>{kafesler.length}</Ç></dd></div>
         </dl>
         <SonucSeri st={st} gunluk={false} rozetGosterildi={false} kendinSor />
         <div className="dugmeler">
-          <button type="button" className="dugme" autoFocus onClick={() => diyalog.current?.close()}>Sıradaki: Kazık {seviye === 'kolay' ? 'Kolay' : 'Zor'} ›</button>
-          <button type="button" className="dugme dugme-gri" onClick={() => diyalog.current?.close()}>Kapat</button>
+          <button type="button" className="dugme" autoFocus onClick={() => diyalog.current?.close()}><Ç>Sıradaki: Kazık</Ç> {seviye === 'kolay' ? 'Kolay' : 'Zor'} ›</button>
+          <button type="button" className="dugme dugme-gri" onClick={() => diyalog.current?.close()}><Ç>Kapat</Ç></button>
         </div>
       </dialog>
     </div>

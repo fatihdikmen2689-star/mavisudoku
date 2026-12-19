@@ -1,6 +1,7 @@
 'use client';
+import { Ç } from './Dil.tsx';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { Bag as Link } from './Dil.tsx';
 import { usePathname } from 'next/navigation';
 import { aktifOdaOku, aktifOdaSil } from '../lib/aktifOda.ts';
 
@@ -51,10 +52,10 @@ export function KarsilasmayaDon() {
       <div className="karsilasma-don-ic">
         <i className="nabiz" aria-hidden="true" />
         <p>
-          <b>Karşılaşman sürüyor · Oda {a.kod}</b>{' '}
-          <span className="karsilasma-don-sure"><span className="sayi">{sure}</span> içinde dönmezsen oyundan çıkmış sayılırsın.</span>
+          <b><Ç>Karşılaşman sürüyor · Oda</Ç> {a.kod}</b>{' '}
+          <span className="karsilasma-don-sure"><span className="sayi">{sure}</span> <Ç>içinde dönmezsen oyundan çıkmış sayılırsın.</Ç></span>
         </p>
-        <Link href={`/arkadasinla-sudoku-oyna/${a.kod}`} className="dugme dugme-kucuk">Karşılaşmaya Dön</Link>
+        <Link href={`/arkadasinla-sudoku-oyna/${a.kod}`} className="dugme dugme-kucuk"><Ç>Karşılaşmaya Dön</Ç></Link>
       </div>
     </div>
   );

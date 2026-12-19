@@ -1,4 +1,5 @@
 'use client';
+import { useDil } from './Dil.tsx';
 /**
  * Çocuk modu (Mini 4×4 / 6×6) resim modu: 1–6 rakamlarının yerine meyveler.
  * Yalnızca görünüş; oyun yine rakamlarla çalışır (1 = elma, 2 = muz …).
@@ -126,7 +127,9 @@ function MeyveDemeti() {
 }
 
 /** Rakam / meyve görünümü düğmesi. tek: telefon şeridi (dar). parla: meyveli oyun henüz denenmediyse birkaç kez hafifçe parlar. */
-export function ModSecici({ resim, degistir, tek = false, dil = 'tr', parla = false }: { resim: boolean; degistir: (v: boolean) => void; tek?: boolean; dil?: Dil; parla?: boolean }) {
+export function ModSecici({ resim, degistir, tek = false, dil: dilVerilen, parla = false }: { resim: boolean; degistir: (v: boolean) => void; tek?: boolean; dil?: Dil; parla?: boolean }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const m = kubiMetni(dil);
   const tam = resim ? m.rakamlarlaOyna : m.resimlerleOyna;
   return (

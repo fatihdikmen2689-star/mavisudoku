@@ -3,8 +3,8 @@ import { UstBaglantilar, MobilMenu } from './UstBaglantilar.tsx';
 import { UstHesap } from './Siralama.tsx';
 import { Logo } from './Logo.tsx';
 import { arayuz } from '../lib/dil/arayuz.ts';
-import { yol } from '../lib/dil/yollar.ts';
-import type { Dil } from '../lib/dil/ayar.ts';
+import { yol, yolu, trSayfaBul } from '../lib/dil/yollar.ts';
+import { dilAl, cevirmen } from '../sunucu/dil.ts';
 import { UstGizle } from './UstGizle.tsx';
 import { DilSecici } from './DilSecici.tsx';
 
@@ -20,40 +20,22 @@ export const MENU: [string, string][] = [
   ['Blog', '/sudoku-blog'],
 ];
 
-/** Yabancı dillerde menü: yalnız o dilde bulunan sayfalar (hesap, arkadaşla oyna ve blog şimdilik Türkçe) */
-const dilMenusu = (dil: Dil): [string, string][] => {
-  const m = arayuz(dil).menu;
-  return [[m.oyna, yol(dil, { tur: 'ana' })], [m.gunluk, yol(dil, { tur: 'gunluk' })], [m.kurallar, yol(dil, { tur: 'kurallar' })], [m.ogren, yol(dil, { tur: 'ogren' })], [m.yazdir, yol(dil, { tur: 'yazdir' })], [m.cocuk, yol(dil, { tur: 'cocuk' })]];
-};
-
 /** Sayfanın üstünde yapışık, buzlu cam menü */
-export function Ust({ dil = 'tr' }: { dil?: Dil }) {
-  if (dil !== 'tr') {
-    const menu = dilMenusu(dil);
-    const g = arayuz(dil).genel;
-    return (
-      <header className="ust">
-        <div className="ust-ic">
-          <Link href={yol(dil, { tur: 'ana' })} className="logo" aria-label={g.logoEtiket}><Logo boyut={22} />MaviSudoku</Link>
-          <UstBaglantilar menu={menu} dil={dil} />
-          <div className="ust-sag">
-            <DilSecici dil={dil} />
-            <MobilMenu menu={menu} dil={dil} />
-          </div>
-        </div>
-        <UstGizle />
-      </header>
-    );
-  }
+export async function Ust() {
+  const dil = await dilAl();
+  const ç = await cevirmen();
+  // Yabancı dilde: o dilde bulunan sayfalar (blog çevrilene kadar yok), adlar ve adresler o dilde
+  const menu: [string, string][] = dil === 'tr' ? MENU : MENU.flatMap(([ad, href]) => { const s = trSayfaBul(href); const y = s && yolu(dil, s); return y ? [[ç(ad), y] as [string, string]] : []; });
+  const kok = yol(dil, { tur: 'ana' });
   return (
     <header className="ust">
       <div className="ust-ic">
-        <Link href="/" className="logo" aria-label="MaviSudoku ana sayfa"><Logo boyut={22} />MaviSudoku</Link>
-        <UstBaglantilar menu={MENU} />
+        <Link href={kok} className="logo" aria-label={arayuz(dil).genel.logoEtiket}><Logo boyut={22} />MaviSudoku</Link>
+        <UstBaglantilar menu={menu} dil={dil} />
         <div className="ust-sag">
-          <DilSecici dil="tr" />
+          <DilSecici dil={dil} />
           <UstHesap />
-          <MobilMenu menu={MENU} />
+          <MobilMenu menu={menu} dil={dil} />
         </div>
       </div>
       <UstGizle />

@@ -1,4 +1,6 @@
 'use client';
+import { Ç } from './Dil.tsx';
+import { useDil } from './Dil.tsx';
 /**
  * Kübi çıkartma albümü: oyun ekranındaki albüm düğmesi, albüm penceresi ve
  * Çözdün penceresindeki "Yeni çıkartma!" kutusu. Yalnızca çocuk modunda kullanılır.
@@ -40,7 +42,9 @@ function AlbumSimge() {
 }
 
 /** Kübi kartındaki (tek=false) ya da telefon şeridindeki (tek=true) albüm düğmesi */
-export function AlbumDugme({ durum, ac, tek = false, dil = 'tr' }: { durum: AlbumDurum | null; ac: () => void; tek?: boolean; dil?: Dil }) {
+export function AlbumDugme({ durum, ac, tek = false, dil: dilVerilen }: { durum: AlbumDurum | null; ac: () => void; tek?: boolean; dil?: Dil }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const m = albumMetin(dil);
   const n = durum?.cozulen.length ?? 0;
   const yeni = durum?.yeni ?? 0;
@@ -56,7 +60,7 @@ export function AlbumDugme({ durum, ac, tek = false, dil = 'tr' }: { durum: Albu
   return (
     <button type="button" className="album-dugme" onClick={ac} aria-label={etiket} title={m.baslik}>
       <AlbumSimge />
-      <span aria-hidden="true">{n}/{TOPLAM}</span>
+      <span aria-hidden="true">{n}/<Ç>{TOPLAM}</Ç></span>
       {yeni > 0 && <i className="album-nokta" aria-hidden="true" />}
     </button>
   );
@@ -67,7 +71,9 @@ function Kapatma() {
 }
 
 /** Albüm penceresi. sayfa: açılınca gösterilecek sayfa (verilmezse dolmakta olan sayfa) */
-export function AlbumPencere({ acik, sayfa, kapat, dil = 'tr' }: { acik: boolean; sayfa?: number; kapat: () => void; dil?: Dil }) {
+export function AlbumPencere({ acik, sayfa, kapat, dil: dilVerilen }: { acik: boolean; sayfa?: number; kapat: () => void; dil?: Dil }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const m = albumMetin(dil);
   const ref = useRef<HTMLDialogElement>(null);
   const durum = useAlbum();
@@ -106,7 +112,7 @@ export function AlbumPencere({ acik, sayfa, kapat, dil = 'tr' }: { acik: boolean
           const d = Math.max(0, Math.min(SAYFA_BOYU, n - i * SAYFA_BOYU));
           return (
             <button key={a.id} type="button" role="tab" aria-selected={i === sekme} onClick={() => setSekme(i)} style={{ ['--sayfa' as string]: a.renk }}>
-              <b>{m.sayfalar[a.id].ad}</b><span>{d}/{SAYFA_BOYU}</span>
+              <b>{m.sayfalar[a.id].ad}</b><span>{d}/<Ç>{SAYFA_BOYU}</Ç></span>
             </button>
           );
         })}
@@ -153,7 +159,9 @@ export function AlbumPencere({ acik, sayfa, kapat, dil = 'tr' }: { acik: boolean
 }
 
 /** Çözdün penceresinde: yeni çıkartma (ya da sayfa doldu kutlaması) */
-export function CikartmaKutusu({ kazanim, ac, dil = 'tr' }: { kazanim: Kazanim; ac: (sayfa?: number) => void; dil?: Dil }) {
+export function CikartmaKutusu({ kazanim, ac, dil: dilVerilen }: { kazanim: Kazanim; ac: (sayfa?: number) => void; dil?: Dil }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const m = albumMetin(dil);
   const { cikartma, sayfa, sayfaNo, sira } = cikartmaBul(kazanim.i);
   const sm = m.sayfalar[sayfa.id];
@@ -163,7 +171,7 @@ export function CikartmaKutusu({ kazanim, ac, dil = 'tr' }: { kazanim: Kazanim; 
     return (
       <div className="cikartma-kutu sayfa-doldu" style={{ ['--sayfa' as string]: sayfa.renk }}>
         <p className="cikartma-ust">{m.sayfaDoldu(sm.ad)}</p>
-        <p className="cikartma-buyuk">{sm.kostumTakti}</p>
+        <p className="cikartma-buyuk"><Ç>{sm.kostumTakti}</Ç></p>
         <ul className="cikartma-sira" aria-label={sm.ad}>
           {sayfa.cikartmalar.map((c) => <li key={c.id}><CikartmaResmi c={c} /></li>)}
         </ul>

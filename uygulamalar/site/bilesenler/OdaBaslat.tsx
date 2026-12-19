@@ -1,4 +1,5 @@
 'use client';
+import { Ç, useÇ, useYerel } from './Dil.tsx';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { SEVIYE, SEVIYE_SIRASI, type SeviyeId } from '../lib/seviye.ts';
@@ -24,6 +25,8 @@ type Sekme = 'kur' | 'rakip';
 /** Arkadaşınla oyna girişi: oda kur ya da rakip bul (tek kart, sekmeli). Odaya davet bağlantısıyla gelinir;
  *  Rakip bul bir masa açar, masa yanındaki listede görünür ve başkası gelip oturabilir. */
 export function OdaBaslat() {
+  const ç = useÇ();
+  const yerel = useYerel();
   const router = useRouter();
   const [sekme, setSekme] = useState<Sekme>('kur');
   const [seviye, setSeviye] = useState<SeviyeId>('kolay');
@@ -35,14 +38,14 @@ export function OdaBaslat() {
   const istek = async (govde: object) => {
     setBekle(true); setHata('');
     const r = await fetch('/api/oda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde) }).then((x) => x.json()).catch(() => null);
-    if (r?.kod) router.push(`/arkadasinla-sudoku-oyna/${r.kod}`); else { setHata('Şu an olmadı, tekrar dene.'); setBekle(false); }
+    if (r?.kod) router.push(yerel(`/arkadasinla-sudoku-oyna/${r.kod}`)); else { setHata(ç('Şu an olmadı, tekrar dene.')); setBekle(false); }
   };
   const seviyeSecici = (
     <div className="ob-seviyeler" role="radiogroup" aria-label="Seviye">
       {SEVIYE_SIRASI.map((s, k) => (
         <button key={s} type="button" role="radio" aria-checked={seviye === s} className={seviye === s ? 'secili' : ''} onClick={() => setSeviye(s)}>
           <Basamak k={k} />
-          <b>{SEVIYE[s].ad}</b>
+          <b><Ç>{SEVIYE[s].ad}</Ç></b>
           <small>{SEVIYE[s].sure}</small>
         </button>
       ))}
@@ -50,36 +53,36 @@ export function OdaBaslat() {
   );
 
   return (
-    <section className="ob" aria-label="Oyuna başla">
+    <section className="ob" aria-label={ç('Oyuna başla')}>
       <div className="ob-sekmeler" role="tablist">
-        {([['kur', 'Oda kur'], ['rakip', 'Rakip bul']] as const).map(([id, ad]) => (
-          <button key={id} type="button" role="tab" aria-selected={sekme === id} onClick={() => { setSekme(id); setHata(''); }}>{ad}</button>
+        {([['kur', ç('Oda kur')], ['rakip', ç('Rakip bul')]] as const).map(([id, ad]) => (
+          <button key={id} type="button" role="tab" aria-selected={sekme === id} onClick={() => { setSekme(id); setHata(''); }}><Ç>{ad}</Ç></button>
         ))}
         <i className="ob-sekme-golge" style={{ transform: `translateX(${sekme === 'rakip' ? 100 : 0}%)` }} aria-hidden="true" />
       </div>
 
       {sekme === 'kur' && (
         <div className="ob-govde" role="tabpanel">
-          <div className="ob-adim"><span>1</span>Seviyeyi seç</div>
-          {seviyeSecici}
-          <div className="ob-adim"><span>2</span>Kaç kişi oynayacak?</div>
-          <div className="ob-kisiler" role="radiogroup" aria-label="Kişi sayısı">
+          <div className="ob-adim"><span>1</span><Ç>Seviyeyi seç</Ç></div>
+          <Ç>{seviyeSecici}</Ç>
+          <div className="ob-adim"><span>2</span><Ç>Kaç kişi oynayacak?</Ç></div>
+          <div className="ob-kisiler" role="radiogroup" aria-label={ç('Kişi sayısı')}>
             {Array.from({ length: 8 }, (_, i) => i + 1).map((n) => (
-              <button key={n} type="button" role="radio" aria-checked={kapasite === n} aria-label={`${n} kişi`} disabled={n === 1}
+              <button key={n} type="button" role="radio" aria-checked={kapasite === n} aria-label={ç('{0} kişi', n)} disabled={n === 1}
                 className={n <= kapasite ? 'dolu' : ''} onClick={() => setKapasite(n)}><Kisi dolu={n <= kapasite} /></button>
             ))}
-            <span className="ob-kisi-sayi"><b>{kapasite}</b> kişi</span>
+            <span className="ob-kisi-sayi"><b><Ç>{kapasite}</Ç></b> <Ç>kişi</Ç></span>
           </div>
           {!SEVIYE[seviye].cocuk && (
             // Dışarıdan izleme: başta kapalı; açılırsa maç "Şu an oynananlar" listesinde görünür, oyuncular bekleme salonunda kapatabilir
             <div className="ob-izleme">
-              <span className="ob-izleme-yazi"><b>Maç dışarıdan izlenebilsin</b><small>Başta kapalı. Oyunculardan biri istemezse kimse izleyemez.</small></span>
-              <button type="button" role="switch" aria-checked={izlenebilir} aria-label="Maç dışarıdan izlenebilsin" className="anahtar" onClick={() => setIzlenebilir((x) => !x)}><i /></button>
+              <span className="ob-izleme-yazi"><b><Ç>Maç dışarıdan izlenebilsin</Ç></b><small><Ç>Başta kapalı. Oyunculardan biri istemezse kimse izleyemez.</Ç></small></span>
+              <button type="button" role="switch" aria-checked={izlenebilir} aria-label={ç('Maç dışarıdan izlenebilsin')} className="anahtar" onClick={() => setIzlenebilir((x) => !x)}><i /></button>
             </div>
           )}
           <button type="button" className="ob-cta" onClick={() => void istek({ seviye, kapasite, izlenebilir: izlenebilir && !SEVIYE[seviye].cocuk })} disabled={bekle}>
-            <span>{bekle ? 'Oda kuruluyor…' : 'Odayı kur'}</span>
-            <small>{SEVIYE[seviye].ad} · {kapasite} kişi · bağlantıyı paylaşırsın</small>
+            <span>{bekle ? ç('Oda kuruluyor…') : ç('Odayı kur')}</span>
+            <small><Ç>{SEVIYE[seviye].ad}</Ç> · <Ç>{kapasite}</Ç> <Ç>kişi · bağlantıyı paylaşırsın</Ç></small>
             <i aria-hidden="true">→</i>
           </button>
         </div>
@@ -87,15 +90,15 @@ export function OdaBaslat() {
 
       {sekme === 'rakip' && (
         <div className="ob-govde" role="tabpanel">
-          <p className="ob-aciklama">Masanı aç, rakip arayanlar listesinde görünsün. Biri oturunca bire bir yarış başlar. Aynı seviyede bekleyen varsa hemen eşleşirsin.</p>
-          <div className="ob-adim"><span>1</span>Seviyeyi seç</div>
-          {seviyeSecici}
+          <p className="ob-aciklama"><Ç>Masanı aç, rakip arayanlar listesinde görünsün. Biri oturunca bire bir yarış başlar. Aynı seviyede bekleyen varsa hemen eşleşirsin.</Ç></p>
+          <div className="ob-adim"><span>1</span><Ç>Seviyeyi seç</Ç></div>
+          <Ç>{seviyeSecici}</Ç>
           <button type="button" className="ob-cta" onClick={() => void istek({ seviye, eslesme: true })} disabled={bekle}>
-            <span>{bekle ? 'Masa açılıyor…' : 'Rakip bul'}</span><small>{SEVIYE[seviye].ad} · bire bir · masa 10 dk açık kalır</small><i aria-hidden="true">→</i>
+            <span>{bekle ? ç('Masa açılıyor…') : ç('Rakip bul')}</span><small><Ç>{SEVIYE[seviye].ad}</Ç> <Ç>· bire bir · masa 10 dk açık kalır</Ç></small><i aria-hidden="true">→</i>
           </button>
         </div>
       )}
-      {hata && <p role="alert" className="ob-hata">{hata}</p>}
+      {hata && <p role="alert" className="ob-hata"><Ç>{hata}</Ç></p>}
     </section>
   );
 }

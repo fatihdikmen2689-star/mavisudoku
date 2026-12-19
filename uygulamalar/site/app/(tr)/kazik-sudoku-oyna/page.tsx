@@ -1,4 +1,7 @@
-import Link from 'next/link';
+import { yerelMeta } from '../../../sunucu/meta.ts';
+import { Ç } from '../../../bilesenler/Dil.tsx';
+import { cevirmen } from '../../../sunucu/dil.ts';
+import { Bag as Link } from '../../../bilesenler/Dil.tsx';
 import type { Metadata } from 'next';
 import { GunlukKart } from '../../../bilesenler/GunlukKart.tsx';
 import { KazikOyun } from '../../../bilesenler/KazikOyun.tsx';
@@ -9,11 +12,11 @@ import { Reklam, ReklamBolumu } from '../../../bilesenler/Reklam.tsx';
 import { kazikBulmacasi, gununKazikTohumu } from '../../../sunucu/kazik.ts';
 import { ldMetni, siteKokAdresi } from '../../../lib/icerik/seo.ts';
 
-export const metadata: Metadata = {
+export const generateMetadata = () => yerelMeta({
   title: 'Kazık sudoku oyna: ücretsiz online killer sudoku',
   description: 'Ücretsiz online kazık sudoku (killer sudoku) oyna. Her gün yeni bulmaca, kolay ve zor seviye, not modu. Kafes toplamlarıyla çözülen sudoku; kuralları ve çözüm ipuçları bu sayfada.',
   alternates: { canonical: '/kazik-sudoku-oyna' },
-};
+}, '/kazik-sudoku-oyna');
 
 const SSS = [
   { s: 'Kazık sudoku nedir?', c: 'Kazık sudoku, klasik sudokuya kafesler eklenmiş hâlidir. Izgara noktalı çizgilerle kafeslere bölünür ve her kafesin köşesinde içindeki rakamların toplamı yazar. Başta çok az rakam verilir ya da hiç verilmez; bulmaca toplamlar ve sudoku kurallarıyla çözülür.' },
@@ -29,6 +32,7 @@ const KOMBINASYONLAR: [string, string][] = [
 ];
 
 export default async function KazikSudoku({ searchParams }: { searchParams: Promise<{ b?: string; seviye?: string }> }) {
+  const ç = await cevirmen();
   const sp = await searchParams;
   const seviye = sp.seviye === 'kolay' ? 'kolay' : 'zor';
   const istenen = Number.parseInt(sp.b ?? '', 10);
@@ -46,42 +50,42 @@ export default async function KazikSudoku({ searchParams }: { searchParams: Prom
       <section className="kap-genis oyun-sayfa" aria-labelledby="kz-baslik">
         <header className="ana-bas">
           <div>
-            <h1 id="kz-baslik" className="ana-h1">Kazık sudoku</h1>
-            <p className="ana-alt">Killer sudoku: kafesteki rakamların toplamı köşede yazar, kafeste rakam tekrar etmez.</p>
+            <h1 id="kz-baslik" className="ana-h1"><Ç>Kazık sudoku</Ç></h1>
+            <p className="ana-alt"><Ç>Killer sudoku: kafesteki rakamların toplamı köşede yazar, kafeste rakam tekrar etmez.</Ç></p>
           </div>
         </header>
         <div className="secici-grup">
           <OyunTuru aktif="kazik" />
           <div className="kazik-seviye-satir">
-            <KayanSecici ad="kazik-seviye" etiket="Kazık sudoku seviyesi" sinif="segment segment-seviye segment-kisa">
-              <Link href={adres('kolay', gunluk ? undefined : tohum)} aria-current={seviye === 'kolay' ? 'page' : undefined} rel="nofollow">Kolay</Link>
-              <Link href={adres('zor', gunluk ? undefined : tohum)} aria-current={seviye === 'zor' ? 'page' : undefined} rel="nofollow">Zor</Link>
+            <KayanSecici ad="kazik-seviye" etiket={ç('Kazık sudoku seviyesi')} sinif={ç('segment segment-seviye segment-kisa')}>
+              <Link href={adres('kolay', gunluk ? undefined : tohum)} aria-current={seviye === 'kolay' ? 'page' : undefined} rel="nofollow"><Ç>Kolay</Ç></Link>
+              <Link href={adres('zor', gunluk ? undefined : tohum)} aria-current={seviye === 'zor' ? 'page' : undefined} rel="nofollow"><Ç>Zor</Ç></Link>
             </KayanSecici>
-            <span className="kucuk">{gunluk ? 'Günün kazık sudokusu' : `Bulmaca #${tohum}`}</span>
-            {!gunluk && <Link href={adres(seviye)} className="kucuk">Günün bulmacası</Link>}
+            <span className="kucuk">{gunluk ? ç('Günün kazık sudokusu') : ç('Bulmaca #{0}', tohum)}</span>
+            {!gunluk && <Link href={adres(seviye)} className="kucuk"><Ç>Günün bulmacası</Ç></Link>}
           </div>
         </div>
-        <KazikOyun key={`${seviye}:${tohum}`} kafesler={b.kafesler} verilen={b.verilen} cozum={b.cozum} anahtar={`${seviye}:${tohum}`} baslik={gunluk ? 'Günün bulmacası' : `#${tohum}`} seviye={seviye} yanKart={<GunlukKart />} />
+        <KazikOyun key={`${seviye}:${tohum}`} kafesler={b.kafesler} verilen={b.verilen} cozum={b.cozum} anahtar={`${seviye}:${tohum}`} baslik={gunluk ? ç('Günün bulmacası') : `#${tohum}`} seviye={seviye} yanKart={<GunlukKart />} />
       </section>
       <div style={{ marginTop: 72 }}><ReklamBolumu /></div>
       <section className="kap-dar makale" style={{ paddingTop: 24 }}>
-        <h2 style={{ marginTop: 0 }}>Kazık sudoku kuralları</h2>
+        <h2 style={{ marginTop: 0 }}><Ç>Kazık sudoku kuralları</Ç></h2>
         <ul>
-          <li>Her satır, her sütun ve her 3×3 kutu 1’den 9’a kadar rakamları birer kez içerir.</li>
-          <li>Noktalı çizgiyle çevrili her kafesin rakamlarının toplamı, kafesin köşesinde yazan sayıya eşittir.</li>
-          <li>Bir kafesin içinde aynı rakam iki kez kullanılamaz.</li>
-          <li>Her bulmacanın tek bir çözümü vardır; tahmin gerekmez.</li>
+          <li><Ç>Her satır, her sütun ve her 3×3 kutu 1’den 9’a kadar rakamları birer kez içerir.</Ç></li>
+          <li><Ç>Noktalı çizgiyle çevrili her kafesin rakamlarının toplamı, kafesin köşesinde yazan sayıya eşittir.</Ç></li>
+          <li><Ç>Bir kafesin içinde aynı rakam iki kez kullanılamaz.</Ç></li>
+          <li><Ç>Her bulmacanın tek bir çözümü vardır; tahmin gerekmez.</Ç></li>
         </ul>
-        <h2>Kazık sudoku nasıl çözülür?</h2>
-        <h3>1. Tek şekilde yazılabilen kafesler</h3>
-        <p>Bazı toplamlar yalnızca bir rakam grubuyla elde edilir. Bunları bilmek ilk hamleleri hemen bulmanı sağlar:</p>
-        <table><tbody>{KOMBINASYONLAR.map(([k, v]) => <tr key={k}><td>{k}</td><td><strong>{v}</strong></td></tr>)}</tbody></table>
-        <h3>2. 45 kuralı</h3>
-        <p>Bir satırın, sütunun ya da 3×3 kutunun rakamları toplamı her zaman 45’tir. Bir kutunun içinde tamamen kalan kafeslerin toplamını 45’ten çıkarırsan, kutudan dışarı taşan ya da kafese girmeyen hücrelerin toplamını bulursun. Bu sayı tek bir hücreye aitse rakam doğrudan çıkar.</p>
-        <Reklam yer="icerik" bicim="yatay" dis={{ margin: '32px 0' }} />
-        <h3>3. Notları kafeslerle birlikte kullan</h3>
-        <p>Bir kafesin olası rakamlarını not al ve satır, sütun, kutu kurallarıyla ele. Örneğin 2 hücrelik 5 kafesi 1+4 ya da 2+3 olabilir; kafesin bulunduğu satırda 1 zaten varsa 1+4 olamaz, demek ki kafeste 2 ve 3 vardır.</p>
-        <p>Klasik tekniklerin hepsi kazık sudokuda da işe yarar: <Link href="/sudoku-taktikleri/gizli-tekli">gizli tekli</Link>, <Link href="/sudoku-taktikleri/ciplak-cift">aday çifti</Link> ve <Link href="/sudoku-taktikleri/x-wing">X-Wing</Link>. Daha kolay bir başlangıç için <Link href="/kolay-sudoku-oyna">kolay sudoku</Link> oyna.</p>
+        <h2><Ç>Kazık sudoku nasıl çözülür?</Ç></h2>
+        <h3><Ç>1. Tek şekilde yazılabilen kafesler</Ç></h3>
+        <p><Ç>Bazı toplamlar yalnızca bir rakam grubuyla elde edilir. Bunları bilmek ilk hamleleri hemen bulmanı sağlar:</Ç></p>
+        <table><tbody>{KOMBINASYONLAR.map(([k, v]) => <tr key={k}><td><Ç>{k}</Ç></td><td><strong>{v}</strong></td></tr>)}</tbody></table>
+        <h3><Ç>2. 45 kuralı</Ç></h3>
+        <p><Ç>Bir satırın, sütunun ya da 3×3 kutunun rakamları toplamı her zaman 45’tir. Bir kutunun içinde tamamen kalan kafeslerin toplamını 45’ten çıkarırsan, kutudan dışarı taşan ya da kafese girmeyen hücrelerin toplamını bulursun. Bu sayı tek bir hücreye aitse rakam doğrudan çıkar.</Ç></p>
+        <Reklam yer="icerik" bicim="yatay" dis={{ margin: ç('32px 0') }} />
+        <h3><Ç>3. Notları kafeslerle birlikte kullan</Ç></h3>
+        <p><Ç>Bir kafesin olası rakamlarını not al ve satır, sütun, kutu kurallarıyla ele. Örneğin 2 hücrelik 5 kafesi 1+4 ya da 2+3 olabilir; kafesin bulunduğu satırda 1 zaten varsa 1+4 olamaz, demek ki kafeste 2 ve 3 vardır.</Ç></p>
+        <p><Ç>Klasik tekniklerin hepsi kazık sudokuda da işe yarar:</Ç> <Link href="/sudoku-taktikleri/gizli-tekli"><Ç>gizli tekli</Ç></Link>, <Link href="/sudoku-taktikleri/ciplak-cift"><Ç>aday çifti</Ç></Link> ve <Link href="/sudoku-taktikleri/x-wing">X-Wing</Link><Ç>. Daha kolay bir başlangıç için</Ç> <Link href="/kolay-sudoku-oyna"><Ç>kolay sudoku</Ç></Link> oyna.</p>
       </section>
       <Sss sorular={SSS} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni([app, ld]) }} />

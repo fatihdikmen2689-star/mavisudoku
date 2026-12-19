@@ -1,6 +1,6 @@
 'use client';
 import { useEffect } from 'react';
-import Link from 'next/link';
+import { Bag as Link } from './Dil.tsx';
 import { usePathname } from 'next/navigation';
 import { DIL, acikDilMi } from '../lib/dil/ayar.ts';
 import { icerik } from '../lib/dil/icerik.ts';

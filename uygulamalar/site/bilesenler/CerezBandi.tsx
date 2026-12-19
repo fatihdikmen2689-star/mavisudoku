@@ -1,5 +1,7 @@
 'use client';
-import Link from 'next/link';
+import { useÇ } from './Dil.tsx';
+import { useDil } from './Dil.tsx';
+import { Bag as Link } from './Dil.tsx';
 import { useEffect, useState } from 'react';
 import { reklamOnayiniUygula } from '../lib/icerik/reklam.ts';
 import { arayuz } from '../lib/dil/arayuz.ts';
@@ -10,7 +12,10 @@ import type { Dil } from '../lib/dil/ayar.ts';
  * Çerez onay bandı. Seçim "ms_cerez" çerezine yazılır; reklamlar buna göre istenir
  * (seçim yapılana kadar hiç, "gerekli"de kişiselleştirilmemiş). İki seçenek eşit görünürlükte.
  */
-export function CerezBandi({ dil = 'tr' }: { dil?: Dil }) {
+export function CerezBandi({ dil: dilVerilen }: { dil?: Dil }) {
+  const ç = useÇ();
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const [goster, setGoster] = useState(false);
   const m = arayuz(dil).cerez;
   useEffect(() => {
@@ -20,7 +25,7 @@ export function CerezBandi({ dil = 'tr' }: { dil?: Dil }) {
     return () => window.removeEventListener('ms-cerez-tercih', ac);
   }, []);
   const sec = (deger: 'gerekli' | 'tumu') => {
-    document.cookie = `ms_cerez=${deger}; path=/; max-age=${180 * 86400}; samesite=lax`;
+    document.cookie = ç('ms_cerez={0}; path=/; max-age={1}; samesite=lax', deger, 180 * 86400);
     reklamOnayiniUygula(deger);
     setGoster(false);
   };
@@ -37,6 +42,8 @@ export function CerezBandi({ dil = 'tr' }: { dil?: Dil }) {
 }
 
 /** Alt bilgideki "Çerez tercihleri": bandı yeniden açar */
-export function CerezTercihi({ dil = 'tr' }: { dil?: Dil }) {
+export function CerezTercihi({ dil: dilVerilen }: { dil?: Dil }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   return <button type="button" onClick={() => window.dispatchEvent(new Event('ms-cerez-tercih'))}>{arayuz(dil).cerez.tercihler}</button>;
 }

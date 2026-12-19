@@ -1,4 +1,6 @@
-import Link from 'next/link';
+import { Ç } from './Dil.tsx';
+import { dilAl } from '../sunucu/dil.ts';
+import { Bag as Link } from './Dil.tsx';
 import { gununBulmacasi } from '../sunucu/bulmaca.ts';
 import { SEVIYE } from '../lib/seviye.ts';
 import { gunAnahtari } from '../lib/tarih.ts';
@@ -8,7 +10,8 @@ import { yol } from '../lib/dil/yollar.ts';
 import { MiniIzgara } from './MiniIzgara.tsx';
 
 /** Bilgisayarda rakam tuşlarının üstündeki boşlukta Günün sudokusu kartı. Telefonda gizli (orada başlığın altındaki bağlantı var). Her dilde aynı kart. */
-export function GunlukKart({ dil = 'tr' }: { dil?: Dil }) {
+export async function GunlukKart({ dil: dilVerilen }: { dil?: Dil }) {
+  const dil = dilVerilen ?? await dilAl();
   const tr = dil === 'tr';
   const gun = tr ? gununBulmacasi() : gununBulmacasi(gunAnahtari(new Date(), DIL[dil].tz));
   const g = arayuz(dil).gunlukBas;
@@ -17,7 +20,7 @@ export function GunlukKart({ dil = 'tr' }: { dil?: Dil }) {
     <Link href={tr ? '/gunluk-sudoku-oyna' : yol(dil, { tur: 'gunluk' })} className="gunluk-kart">
       <span className="gunluk-kart-yazi">
         <span className="gunluk-kart-ust"><span className="nabiz" />{g.kartUst}</span>
-        <b className="gunluk-kart-bas">#{gun.no} · {seviyeAdi}</b>
+        <b className="gunluk-kart-bas">#{gun.no} · <Ç>{seviyeAdi}</Ç></b>
         <span className="gunluk-kart-m">{g.kartSlogan}</span>
         <span className="gunluk-kart-dugme">{g.kartDugme}</span>
       </span>

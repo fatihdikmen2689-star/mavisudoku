@@ -1,4 +1,5 @@
 'use client';
+import { useDil } from './Dil.tsx';
 import { useLayoutEffect, useState } from 'react';
 import { Oyun } from './Oyun.tsx';
 import { SeviyeOyun } from './SeviyeOyun.tsx';
@@ -12,7 +13,9 @@ import type { OyunBulmacasi } from '../sunucu/bulmaca.ts';
  * (ya da sayfa yeniden açılınca) yerine aynı seviyede yeni bir bulmaca gelir.
  * Sıralama kaydı oyun bittiği an gönderilir; pencereyi kapatmak gerekmez.
  */
-export function GunlukOyun({ gunun, sonraki, dil = 'tr' }: { gunun: OyunBulmacasi; sonraki: OyunBulmacasi; dil?: Dil }) {
+export function GunlukOyun({ gunun, sonraki, dil: dilVerilen }: { gunun: OyunBulmacasi; sonraki: OyunBulmacasi; dil?: Dil }) {
+  const baglamDili = useDil();
+  const dil = dilVerilen ?? baglamDili;
   const a = arayuz(dil);
   const [cozuldu, setCozuldu] = useState(false);
   useLayoutEffect(() => { if (kayitOku(gunun.kimlik)?.bitti) setCozuldu(true); }, [gunun.kimlik]);

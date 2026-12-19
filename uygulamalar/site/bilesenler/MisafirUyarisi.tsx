@@ -1,4 +1,5 @@
 'use client';
+import { Ç } from './Dil.tsx';
 import { useEffect, useState } from 'react';
 import { GoogleG } from './GirisKarti.tsx';
 
@@ -34,11 +35,11 @@ export function MisafirUyarisi({ acik, gecikme = 0 }: { acik: boolean; gecikme?:
     <div className="misafir-uyari" role="status">
       <div className="misafir-uyari-ust">
         <span className="misafir-uyari-simge" aria-hidden="true">🏅</span>
-        <div><small>{d.oyun} oyun oynadın</small><b>{d.rumuz}</b></div>
+        <div><small><Ç>{d.oyun}</Ç> <Ç>oyun oynadın</Ç></small><b>{d.rumuz}</b></div>
       </div>
-      <p>Puanların rumuzunla eşleşsin diye Google ile giriş yap.</p>
-      <a href="/api/google" className="misafir-uyari-google"><GoogleG /> Google ile giriş yap</a>
-      <button type="button" className="misafir-uyari-devam" onClick={devam}>Rumuzla devam et</button>
+      <p><Ç>Puanların rumuzunla eşleşsin diye Google ile giriş yap.</Ç></p>
+      <a href="/api/google" className="misafir-uyari-google"><GoogleG /> <Ç>Google ile giriş yap</Ç></a>
+      <button type="button" className="misafir-uyari-devam" onClick={devam}><Ç>Rumuzla devam et</Ç></button>
     </div>
   );
 }

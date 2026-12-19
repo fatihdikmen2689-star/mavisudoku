@@ -1,9 +1,10 @@
+import { yerelMeta } from '../../../sunucu/meta.ts';
 import type { Metadata } from 'next';
 import { Profil } from '../../../bilesenler/Profil.tsx';
 import { SayfaBasi } from '../../../bilesenler/Bolumler.tsx';
 import { TasimaBilgisi } from '../../../bilesenler/TasimaBilgisi.tsx';
 
-export const metadata: Metadata = { title: 'Profil', robots: { index: false, follow: false } };
+export const generateMetadata = () => yerelMeta({ title: 'Profil', robots: { index: false, follow: false } }, '/profil');
 
 export default async function ProfilSayfasi({ searchParams }: { searchParams: Promise<{ google?: string; tasindi?: string; puan?: string; eski?: string }> }) {
   const { google, tasindi, puan, eski } = await searchParams;
