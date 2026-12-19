@@ -2679,6 +2679,12 @@ body:has(.ynt) .ust, body:has(.ynt) .alt { display: none; }
   .yaz-kubi { top: auto; bottom: 130px; right: 28px; }
   .yaz-kubi img { height: 128px; }
 }
+/* Yaş sayfaları: dar kartta Kübi her genişlikte sağ üstte, metin altına girmez */
+@media (min-width: 761px) {
+  .yas-pdf .h3, .yas-pdf .yaz-acik { padding-right: 130px; }
+  .yas-pdf .yaz-kubi { top: 30px; bottom: auto; right: 24px; }
+  .yas-pdf .yaz-kubi img { height: 112px; }
+}
 @media (max-width: 760px) {
   .yaz-kubi { top: 30px; right: 12px; }
   .yaz-kubi img { height: 96px; }

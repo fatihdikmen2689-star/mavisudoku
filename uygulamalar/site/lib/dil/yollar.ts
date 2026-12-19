@@ -4,6 +4,7 @@
  */
 import { SEVIYE_SIRASI, oynaYolu, type SeviyeId } from '../seviye.ts';
 import { ACIK_DILLER, DIL, type Dil, type YabanciDil } from './ayar.ts';
+import { TR_YAS_YOLU, YASLAR, type YasId } from '../icerik/yas-sayfalari.ts';
 
 /** Bir sayfanın dilden bağımsız kimliği */
 export type Sayfa =
@@ -16,6 +17,8 @@ export type Sayfa =
   | { tur: 'yazi'; id: string }
   | { tur: 'yazdir' }
   | { tur: 'cocuk' }
+  /** Yaşa göre çocuk sudokusu: 4–5, 6–7, 8–10 */
+  | { tur: 'yas'; yas: YasId }
   | { tur: 'gizlilik' }
   | { tur: 'cerezler' }
   /** Numaralı bulmaca (paylaşılabilir, dizine eklenmez) */
@@ -26,6 +29,7 @@ interface YolTablosu {
   gunluk: string; kurallar: string; ogren: string; yazdir: string; cocuk: string; gizlilik: string; cerezler: string; bulmaca: string;
   /** Yazı kimliği → dil içindeki adres (ogren altında ya da kendi başına) */
   yazi: Record<string, string>;
+  yas: Record<YasId, string>;
 }
 
 const TABLO: Record<YabanciDil, YolTablosu> = {
@@ -33,6 +37,7 @@ const TABLO: Record<YabanciDil, YolTablosu> = {
     seviye: { mini4: 'sudoku-4x4', mini6: 'sudoku-6x6', kolay: 'sudoku-facil', orta: 'sudoku-medio', zor: 'sudoku-dificil', uzman: 'sudoku-experto', usta: 'sudoku-maestro', ekstrem: 'sudoku-extremo' },
     gunluk: 'sudoku-diario', kurallar: 'reglas-del-sudoku', ogren: 'tecnicas-sudoku', yazdir: 'sudoku-para-imprimir', cocuk: 'sudoku-para-ninos',
     gizlilik: 'privacidad', cerezler: 'cookies', bulmaca: 'partida',
+    yas: { '4-5': 'sudoku-para-ninos-de-4-a-5-anos', '6-7': 'sudoku-para-ninos-de-6-a-7-anos', '8-10': 'sudoku-para-ninos-de-8-a-10-anos' },
     yazi: {
       'sudoku-nasil-oynanir': 'como-jugar-sudoku',
       'tek-aday': 'tecnicas-sudoku/candidato-unico',
@@ -50,6 +55,7 @@ const TABLO: Record<YabanciDil, YolTablosu> = {
     seviye: { mini4: '4x4-sudoku', mini6: '6x6-sudoku', kolay: 'easy-sudoku', orta: 'medium-sudoku', zor: 'hard-sudoku', uzman: 'expert-sudoku', usta: 'master-sudoku', ekstrem: 'extreme-sudoku' },
     gunluk: 'daily-sudoku', kurallar: 'sudoku-rules', ogren: 'sudoku-strategies', yazdir: 'printable-sudoku', cocuk: 'sudoku-for-kids',
     gizlilik: 'privacy', cerezler: 'cookies', bulmaca: 'puzzle',
+    yas: { '4-5': 'sudoku-for-4-5-year-olds', '6-7': 'sudoku-for-6-7-year-olds', '8-10': 'sudoku-for-8-10-year-olds' },
     yazi: {
       'sudoku-nasil-oynanir': 'how-to-play-sudoku',
       'tek-aday': 'sudoku-strategies/naked-single',
@@ -67,6 +73,7 @@ const TABLO: Record<YabanciDil, YolTablosu> = {
     seviye: { mini4: 'sudoku-4x4', mini6: 'sudoku-6x6', kolay: 'sudoku-facil', orta: 'sudoku-medio', zor: 'sudoku-dificil', uzman: 'sudoku-especialista', usta: 'sudoku-mestre', ekstrem: 'sudoku-extremo' },
     gunluk: 'sudoku-diario', kurallar: 'regras-do-sudoku', ogren: 'tecnicas-de-sudoku', yazdir: 'sudoku-para-imprimir', cocuk: 'sudoku-para-criancas',
     gizlilik: 'privacidade', cerezler: 'cookies', bulmaca: 'jogo',
+    yas: { '4-5': 'sudoku-para-criancas-de-4-a-5-anos', '6-7': 'sudoku-para-criancas-de-6-a-7-anos', '8-10': 'sudoku-para-criancas-de-8-a-10-anos' },
     yazi: {
       'sudoku-nasil-oynanir': 'como-jogar-sudoku',
       'tek-aday': 'tecnicas-de-sudoku/candidato-unico',
@@ -84,6 +91,7 @@ const TABLO: Record<YabanciDil, YolTablosu> = {
     seviye: { mini4: 'sudoku-4x4', mini6: 'sudoku-6x6', kolay: 'sudoku-facile', orta: 'sudoku-medio', zor: 'sudoku-difficile', uzman: 'sudoku-esperto', usta: 'sudoku-maestro', ekstrem: 'sudoku-diabolico' },
     gunluk: 'sudoku-del-giorno', kurallar: 'regole-del-sudoku', ogren: 'tecniche-sudoku', yazdir: 'sudoku-da-stampare', cocuk: 'sudoku-per-bambini',
     gizlilik: 'privacy', cerezler: 'cookie', bulmaca: 'partita',
+    yas: { '4-5': 'sudoku-per-bambini-4-5-anni', '6-7': 'sudoku-per-bambini-6-7-anni', '8-10': 'sudoku-per-bambini-8-10-anni' },
     yazi: {
       'sudoku-nasil-oynanir': 'come-si-gioca-a-sudoku',
       'tek-aday': 'tecniche-sudoku/candidato-unico',
@@ -101,6 +109,7 @@ const TABLO: Record<YabanciDil, YolTablosu> = {
     seviye: { mini4: 'sudoku-4x4', mini6: 'sudoku-6x6', kolay: 'sudoku-leicht', orta: 'sudoku-mittel', zor: 'sudoku-schwer', uzman: 'sudoku-experte', usta: 'sudoku-meister', ekstrem: 'sudoku-extrem' },
     gunluk: 'sudoku-des-tages', kurallar: 'sudoku-regeln', ogren: 'sudoku-strategien', yazdir: 'sudoku-zum-ausdrucken', cocuk: 'sudoku-fuer-kinder',
     gizlilik: 'datenschutz', cerezler: 'cookies', bulmaca: 'raetsel',
+    yas: { '4-5': 'sudoku-fuer-kinder-4-5-jahre', '6-7': 'sudoku-fuer-kinder-6-7-jahre', '8-10': 'sudoku-fuer-kinder-8-10-jahre' },
     yazi: {
       'sudoku-nasil-oynanir': 'sudoku-spielanleitung',
       'tek-aday': 'sudoku-strategien/nackter-einer',
@@ -118,6 +127,7 @@ const TABLO: Record<YabanciDil, YolTablosu> = {
     seviye: { mini4: 'sudoku-4x4', mini6: 'sudoku-6x6', kolay: 'sudoku-facile', orta: 'sudoku-moyen', zor: 'sudoku-difficile', uzman: 'sudoku-expert', usta: 'sudoku-maitre', ekstrem: 'sudoku-diabolique' },
     gunluk: 'sudoku-du-jour', kurallar: 'regles-du-sudoku', ogren: 'techniques-sudoku', yazdir: 'sudoku-a-imprimer', cocuk: 'sudoku-pour-enfants',
     gizlilik: 'confidentialite', cerezler: 'cookies', bulmaca: 'grille',
+    yas: { '4-5': 'sudoku-enfant-4-5-ans', '6-7': 'sudoku-enfant-6-7-ans', '8-10': 'sudoku-enfant-8-10-ans' },
     yazi: {
       'sudoku-nasil-oynanir': 'comment-jouer-au-sudoku',
       'tek-aday': 'techniques-sudoku/singleton-nu',
@@ -144,6 +154,7 @@ const trYolu = (s: Sayfa): string => {
     case 'yazi': return `/sudoku-taktikleri/${s.id}`;
     case 'yazdir': return '/yazdirilabilir-sudoku';
     case 'cocuk': return '/sudoku-taktikleri/cocuklar-icin-sudoku';
+    case 'yas': return TR_YAS_YOLU[s.yas];
     case 'gizlilik': return '/gizlilik';
     case 'cerezler': return '/cerezler';
     case 'bulmaca': return `/bulmaca/${s.no}`;
@@ -160,6 +171,7 @@ export function yolu(dil: Dil, s: Sayfa): string | null {
     case 'seviye': return `${kok}/${t.seviye[s.seviye]}`;
     case 'yazi': return t.yazi[s.id] ? `${kok}/${t.yazi[s.id]}` : null;
     case 'bulmaca': return `${kok}/${t.bulmaca}/${s.no}`;
+    case 'yas': return `${kok}/${t.yas[s.yas]}`;
     default: return `${kok}/${t[s.tur]}`;
   }
 }
@@ -175,6 +187,8 @@ export function sayfaBul(dil: YabanciDil, parcalar: string[]): Sayfa | null {
   const sv = SEVIYE_SIRASI.find((s) => t.seviye[s] === p);
   if (sv) return { tur: 'seviye', seviye: sv };
   for (const tur of ['gunluk', 'kurallar', 'ogren', 'yazdir', 'cocuk', 'gizlilik', 'cerezler'] as const) if (t[tur] === p) return { tur };
+  const yas = YASLAR.find((x) => t.yas[x] === p);
+  if (yas) return { tur: 'yas', yas };
   const yazi = Object.entries(t.yazi).find(([, y]) => y === p);
   if (yazi) return { tur: 'yazi', id: yazi[0] };
   if (parcalar.length === 2 && parcalar[0] === t.bulmaca && /^\d{1,7}$/.test(parcalar[1])) return { tur: 'bulmaca', no: Number(parcalar[1]) };
@@ -187,6 +201,7 @@ export function dilSayfalari(dil: YabanciDil, yazilar: string[]): Sayfa[] {
     { tur: 'ana' },
     ...SEVIYE_SIRASI.map((seviye): Sayfa => ({ tur: 'seviye', seviye })),
     { tur: 'gunluk' }, { tur: 'kurallar' }, { tur: 'ogren' }, { tur: 'yazdir' }, { tur: 'cocuk' },
+    ...YASLAR.map((yas): Sayfa => ({ tur: 'yas', yas })),
     ...yazilar.filter((id) => TABLO[dil].yazi[id]).map((id): Sayfa => ({ tur: 'yazi', id })),
     { tur: 'gizlilik' }, { tur: 'cerezler' },
   ];

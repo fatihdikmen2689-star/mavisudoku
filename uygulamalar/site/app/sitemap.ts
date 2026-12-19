@@ -6,6 +6,7 @@ import { PDF_SAYFALARI } from '../lib/icerik/pdf-sayfalari.ts';
 import { SINIFLAR } from '../lib/icerik/siniflar.ts';
 import { ACIK_DILLER } from '../lib/dil/ayar.ts';
 import { acikYazilar, dilYazilari } from '../lib/dil/icerik.ts';
+import { YASLAR, TR_YAS_YOLU } from '../lib/icerik/yas-sayfalari.ts';
 import { dilAlternatifleri, dilSayfalari, yol, type Sayfa } from '../lib/dil/yollar.ts';
 
 export const revalidate = 86400;
@@ -24,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const trYazi = (slug: string): Sayfa => (slug === 'cocuklar-icin-sudoku' ? { tur: 'cocuk' } : { tur: 'yazi', id: slug });
   /** Yabancı dillerin sayfaları; öncelik Türkçe karşılığıyla aynı */
   const oncelik = (x: Sayfa): [number, Siklik] =>
-    x.tur === 'ana' ? [1, 'daily'] : x.tur === 'seviye' || x.tur === 'gunluk' ? [0.9, 'daily'] : x.tur === 'yazdir' ? [0.8, 'daily'] : x.tur === 'gizlilik' || x.tur === 'cerezler' ? [0.2, 'yearly'] : x.tur === 'yazi' || x.tur === 'cocuk' ? [0.6, 'monthly'] : [0.7, 'monthly'];
+    x.tur === 'ana' ? [1, 'daily'] : x.tur === 'seviye' || x.tur === 'gunluk' ? [0.9, 'daily'] : x.tur === 'yazdir' ? [0.8, 'daily'] : x.tur === 'gizlilik' || x.tur === 'cerezler' ? [0.2, 'yearly'] : x.tur === 'yas' ? [0.7, 'weekly'] : x.tur === 'yazi' || x.tur === 'cocuk' ? [0.6, 'monthly'] : [0.7, 'monthly'];
   const yabanci = ACIK_DILLER.flatMap((d) => dilSayfalari(d, dilYazilari(d)).map((x) => s(yol(d, x), ...oncelik(x), x)));
   return [
     s('/', 1, 'daily', { tur: 'ana' }),
@@ -45,6 +46,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...PDF_SAYFALARI.map((p) => s(`/yazdirilabilir/${p.slug}`, 0.7, 'daily')),
     ...SINIFLAR.map((x) => s(`/${x.slug}`, 0.7, 'monthly')),
     s('/okul-oncesi-sudoku', 0.7, 'monthly'),
+    ...YASLAR.map((yas) => s(TR_YAS_YOLU[yas], 0.7, 'weekly', { tur: 'yas', yas })),
     s('/sudoku-kitabi', 0.7, 'daily'),
     s('/hakkimizda', 0.3, 'yearly'),
     s('/puanlama', 0.4, 'monthly'),

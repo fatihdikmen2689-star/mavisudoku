@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { YASLAR, TR_YAS_YOLU, yasMetni, yasOrtak } from '../../../../lib/icerik/yas-sayfalari.ts';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { dilAlternatifleri } from '../../../../lib/dil/yollar.ts';
@@ -48,7 +49,7 @@ export default async function TaktikSayfasi({ params }: { params: Promise<{ slug
         {t.slug === 'cocuklar-icin-sudoku' && (
           <section>
             <h2>Yaşa ve sınıfa göre sudoku</h2>
-            <ul><li><Link href="/okul-oncesi-sudoku">Okul öncesi sudoku</Link>: 5–6 yaş için 4×4, oyna ve yazdır</li>{SINIFLAR.map((x) => <li key={x.no}><Link href={`/${x.slug}`}>{x.no}. sınıf sudoku</Link>: {x.aciklama.split(':')[0]}</li>)}<li><Link href="/sudoku-kitabi">Sudoku kitabı (PDF)</Link></li></ul>
+            <ul>{YASLAR.map((yas) => <li key={yas}><Link href={TR_YAS_YOLU[yas]}>{yasOrtak('tr').kisa[yas]}</Link>: {yasMetni('tr', yas).aciklama.split(':')[0]}</li>)}<li><Link href="/okul-oncesi-sudoku">Okul öncesi sudoku</Link>: 5–6 yaş için 4×4, oyna ve yazdır</li>{SINIFLAR.map((x) => <li key={x.no}><Link href={`/${x.slug}`}>{x.no}. sınıf sudoku</Link>: {x.aciklama.split(':')[0]}</li>)}<li><Link href="/sudoku-kitabi">Sudoku kitabı (PDF)</Link></li></ul>
           </section>
         )}
       </article>

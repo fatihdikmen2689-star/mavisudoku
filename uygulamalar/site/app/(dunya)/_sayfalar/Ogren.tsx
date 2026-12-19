@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { YASLAR, yasMetni, yasOrtak } from '../../../lib/icerik/yas-sayfalari.ts';
 import type { Metadata } from 'next';
 import { TAKTIKLER, REHBERLER } from '../../../lib/icerik/taktikler.ts';
 import { arayuz } from '../../../lib/dil/arayuz.ts';
@@ -141,6 +142,9 @@ export function Cocuk({ dil, c }: SayfaProps) {
           {kart(y(dil, { tur: 'seviye', seviye: 'mini4' }), sv.mini4.ad, c.seviye.mini4.h1)}
           {kart(y(dil, { tur: 'seviye', seviye: 'mini6' }), sv.mini6.ad, c.seviye.mini6.h1)}
           {kart(y(dil, { tur: 'yazdir' }), c.yazdir.cocukBaslik, c.yazdir.h1)}
+        </div>
+        <div className="izgara-3" style={{ marginTop: 14 }}>
+          {YASLAR.map((yas) => <span key={yas} style={{ display: 'contents' }}>{kart(y(dil, { tur: 'yas', yas }), yasOrtak(dil).kisa[yas], yasMetni(dil, yas).aciklama.split(':')[0])}</span>)}
         </div>
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(ld) }} />
