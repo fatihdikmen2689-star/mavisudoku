@@ -21,7 +21,20 @@ export type Sayfa =
   /** Numaralı bulmaca (paylaşılabilir, dizine eklenmez) */
   | { tur: 'bulmaca'; no: number }
   /** Türkçe sayfanın her dilde aynısı (arkadaşla oyna, kazık, sıralama …); alt: alt adres (oda kodu, rumuz) */
-  | { tur: 'ek'; id: EkId; alt?: string };
+  | { tur: 'ek'; id: EkId; alt?: string }
+  /** Seviye seviye yazdırılabilir PDF sayfası; slug Türkçe adresteki (kolay-sudoku-pdf …) */
+  | { tur: 'pdf'; slug: string };
+
+/** PDF sayfalarının adresleri (yazdır sayfasının altında: /en/printable-sudoku/easy-sudoku-pdf) */
+const PDF: Record<YabanciDil, Record<string, string>> = {
+  en: { 'kolay-sudoku-pdf': 'easy-sudoku-pdf', 'orta-sudoku-pdf': 'medium-sudoku-pdf', 'zor-sudoku-pdf': 'hard-sudoku-pdf', 'uzman-sudoku-pdf': 'expert-sudoku-pdf', 'cok-zor-sudoku-pdf': 'very-hard-sudoku-pdf' },
+  es: { 'kolay-sudoku-pdf': 'sudoku-facil-pdf', 'orta-sudoku-pdf': 'sudoku-medio-pdf', 'zor-sudoku-pdf': 'sudoku-dificil-pdf', 'uzman-sudoku-pdf': 'sudoku-experto-pdf', 'cok-zor-sudoku-pdf': 'sudoku-muy-dificil-pdf' },
+  pt: { 'kolay-sudoku-pdf': 'sudoku-facil-pdf', 'orta-sudoku-pdf': 'sudoku-medio-pdf', 'zor-sudoku-pdf': 'sudoku-dificil-pdf', 'uzman-sudoku-pdf': 'sudoku-especialista-pdf', 'cok-zor-sudoku-pdf': 'sudoku-muito-dificil-pdf' },
+  it: { 'kolay-sudoku-pdf': 'sudoku-facile-pdf', 'orta-sudoku-pdf': 'sudoku-medio-pdf', 'zor-sudoku-pdf': 'sudoku-difficile-pdf', 'uzman-sudoku-pdf': 'sudoku-esperto-pdf', 'cok-zor-sudoku-pdf': 'sudoku-molto-difficile-pdf' },
+  de: { 'kolay-sudoku-pdf': 'sudoku-leicht-pdf', 'orta-sudoku-pdf': 'sudoku-mittel-pdf', 'zor-sudoku-pdf': 'sudoku-schwer-pdf', 'uzman-sudoku-pdf': 'sudoku-experte-pdf', 'cok-zor-sudoku-pdf': 'sudoku-sehr-schwer-pdf' },
+  fr: { 'kolay-sudoku-pdf': 'sudoku-facile-pdf', 'orta-sudoku-pdf': 'sudoku-moyen-pdf', 'zor-sudoku-pdf': 'sudoku-difficile-pdf', 'uzman-sudoku-pdf': 'sudoku-expert-pdf', 'cok-zor-sudoku-pdf': 'sudoku-tres-difficile-pdf' },
+};
+export const PDF_SLUGLARI = Object.keys(PDF.en);
 
 /** Her dilde Türkçesiyle aynı çizilen ek sayfalar ve Türkçe adresleri */
 export const EK_TR = {
@@ -172,6 +185,7 @@ const trYolu = (s: Sayfa): string => {
     case 'cerezler': return '/cerezler';
     case 'bulmaca': return `/bulmaca/${s.no}`;
     case 'ek': return EK_TR[s.id] + (s.alt ? `/${s.alt}` : '');
+    case 'pdf': return `/yazdirilabilir/${s.slug}`;
   }
 };
 
@@ -186,6 +200,7 @@ export function yolu(dil: Dil, s: Sayfa): string | null {
     case 'yazi': return t.yazi[s.id] ? `${kok}/${t.yazi[s.id]}` : null;
     case 'bulmaca': return `${kok}/${t.bulmaca}/${s.no}`;
     case 'ek': return `${kok}/${EK[dil][s.id]}${s.alt ? `/${s.alt}` : ''}`;
+    case 'pdf': return PDF[dil][s.slug] ? `${kok}/${t.yazdir}/${PDF[dil][s.slug]}` : null;
     default: return `${kok}/${t[s.tur]}`;
   }
 }
@@ -204,6 +219,10 @@ export function sayfaBul(dil: YabanciDil, parcalar: string[]): Sayfa | null {
   const yazi = Object.entries(t.yazi).find(([, y]) => y === p);
   if (yazi) return { tur: 'yazi', id: yazi[0] };
   if (parcalar.length === 2 && parcalar[0] === t.bulmaca && /^\d{1,7}$/.test(parcalar[1])) return { tur: 'bulmaca', no: Number(parcalar[1]) };
+  if (parcalar.length === 2 && parcalar[0] === t.yazdir) {
+    const pdf = Object.entries(PDF[dil]).find(([, y]) => y === parcalar[1]);
+    if (pdf) return { tur: 'pdf', slug: pdf[0] };
+  }
   const ek = (Object.keys(EK_TR) as EkId[]).find((id) => EK[dil][id] === parcalar[0]);
   if (ek) {
     if (parcalar.length === 1) return ek === 'oyuncu' ? null : { tur: 'ek', id: ek };
@@ -222,6 +241,8 @@ export function trSayfaBul(yolAdi: string): Sayfa | null {
   if (sabit[p]) return sabit[p];
   let m = p.match(/^\/bulmaca\/(\d{1,7})$/);
   if (m) return { tur: 'bulmaca', no: Number(m[1]) };
+  m = p.match(/^\/yazdirilabilir\/([a-z0-9-]+)$/);
+  if (m && PDF_SLUGLARI.includes(m[1])) return { tur: 'pdf', slug: m[1] };
   m = p.match(/^\/sudoku-taktikleri\/([a-z0-9-]+)$/);
   if (m) return { tur: 'yazi', id: m[1] };
   for (const id of Object.keys(EK_TR) as EkId[]) {
@@ -232,7 +253,7 @@ export function trSayfaBul(yolAdi: string): Sayfa | null {
 }
 
 /** Yabancı dilde, Türkçe sayfanın aynısı çizilen sayfa mı (proxy bunları Türkçe rotaya yönlendirir) */
-export const ortakMi = (s: Sayfa) => s.tur === 'ana' || s.tur === 'seviye' || s.tur === 'gunluk' || s.tur === 'yazdir' || s.tur === 'bulmaca' || s.tur === 'ek';
+export const ortakMi = (s: Sayfa) => s.tur === 'ana' || s.tur === 'seviye' || s.tur === 'gunluk' || s.tur === 'yazdir' || s.tur === 'bulmaca' || s.tur === 'ek' || s.tur === 'pdf';
 
 /** Türkçe bağlantıyı dile çevirir (sorgu ve # korunur); o dilde karşılığı yoksa Türkçe adres kalır */
 export function yerelAdres(dil: Dil, href: string): string {
@@ -251,6 +272,7 @@ export function dilSayfalari(dil: YabanciDil, yazilar: string[]): Sayfa[] {
     { tur: 'gunluk' }, { tur: 'kurallar' }, { tur: 'ogren' }, { tur: 'yazdir' }, { tur: 'cocuk' },
     ...yazilar.filter((id) => TABLO[dil].yazi[id]).map((id): Sayfa => ({ tur: 'yazi', id })),
     { tur: 'gizlilik' }, { tur: 'cerezler' },
+    ...PDF_SLUGLARI.map((slug): Sayfa => ({ tur: 'pdf', slug })),
     ...(Object.keys(EK_TR) as EkId[]).filter((id) => !EK_DIZINSIZ.includes(id)).map((id): Sayfa => ({ tur: 'ek', id })),
   ];
 }

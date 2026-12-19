@@ -9,7 +9,7 @@ import { gununTohumu } from '../../../sunucu/yazdir.ts';
 import { PDF_SAYFALARI } from '../../../lib/icerik/pdf-sayfalari.ts';
 import { SINIFLAR } from '../../../lib/icerik/siniflar.ts';
 
-export const revalidate = 3600;
+export const dynamic = 'force-dynamic';
 export const generateMetadata = () => yerelMeta({
   title: 'Sudoku kitabı PDF: ücretsiz indir, cevaplı',
   description: 'Ücretsiz sudoku kitabı PDF: kolaydan çok zora cevaplı sudokuları indir, A4 kâğıda yazdır. Çocuklar için 4×4 ve 6×6 da var, her gün yeni bulmacalar.',

@@ -1,5 +1,9 @@
 import { Ç } from '../../../bilesenler/Dil.tsx';
-import { cevirmen } from '../../../sunucu/dil.ts';
+import { cevirmen, dilAl } from '../../../sunucu/dil.ts';
+import { icerik as dilIcerigi } from '../../../lib/dil/icerik.ts';
+import { arayuz } from '../../../lib/dil/arayuz.ts';
+import { yol as dilYolu } from '../../../lib/dil/yollar.ts';
+import { Metin, BolumGoster, hedefYolu } from '../../../bilesenler/DilMetin.tsx';
 import { Bag as Link } from '../../../bilesenler/Dil.tsx';
 import type { Metadata } from 'next';
 import { GunlukKart } from '../../../bilesenler/GunlukKart.tsx';
@@ -24,6 +28,10 @@ export async function OynaSayfasi({ seviye }: { seviye: SeviyeId }) {
   const bilgi = SEVIYE[seviye];
   const icerik = SEVIYE_ICERIK[seviye];
   const reklamli = !bilgi.cocuk;
+  const dil = await dilAl();
+  // Yabancı dilde oyunun altındaki anlatım o dilin içerik paketinden (o ülkenin aramasına göre yazılmış)
+  const c = dil === 'tr' ? null : dilIcerigi(dil)!;
+  const ad = dil === 'tr' ? bilgi.ad : arayuz(dil).seviye[seviye].ad;
   return (
     <main className="kap-genis oyun-sayfa">
       <SeviyeSekmesi aktif={seviye} />
@@ -31,31 +39,48 @@ export async function OynaSayfasi({ seviye }: { seviye: SeviyeId }) {
 
       {reklamli && <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 72 }} />}
 
-      <section style={{ marginTop: 72, maxWidth: 760 }} className="makale">
-        <h1 className="h1" style={{ color: 'var(--metin)' }}><Ç>{icerik.h1}</Ç></h1>
-        <p className="giris-metni" style={{ marginTop: 14 }}><Ç>{SEVIYE_SEO[seviye].aciklama}</Ç></p>
-        <h2><Ç>{bilgi.ad}</Ç> <Ç>sudoku nasıl çözülür?</Ç></h2>
-        {icerik.paragraflar.map((x) => <p key={x}><Ç>{x}</Ç></p>)}
-        <h2><Ç>{bilgi.ad}</Ç> <Ç>sudoku için rehberler</Ç></h2>
-        <div className="izgara-3" style={{ marginTop: 14 }}>
-          {icerik.baglantilar.map(([ad, yol]) => (
-            <Link key={yol} href={yol} className="kart-bag"><b><Ç>{ad}</Ç></b><span>{yol.startsWith('/yazdirilabilir-sudoku') ? ç('Cevap anahtarlı, A4') : yol.startsWith('/sudoku-taktikleri') ? ç('Adım adım anlatım') : ç('Aç')}</span></Link>
-          ))}
-        </div>
-        {icerik.ek?.map((b) => (
-          <div key={b.baslik}>
-            <h2><Ç>{b.baslik}</Ç></h2>
-            {b.paragraflar?.map((x) => <p key={x}><Ç>{x}</Ç></p>)}
-            {b.liste && (b.numarali
-              ? <ol>{b.liste.map((x) => <li key={x}><Ç>{x}</Ç></li>)}</ol>
-              : <ul>{b.liste.map((x) => <li key={x}><Ç>{x}</Ç></li>)}</ul>)}
+      {c ? (
+        <section style={{ marginTop: 72, maxWidth: 760 }} className="makale">
+          <h1 className="h1" style={{ color: 'var(--metin)' }}>{c.seviye[seviye].h1}</h1>
+          <p className="giris-metni" style={{ marginTop: 14 }}>{c.seviye[seviye].aciklama}</p>
+          <h2>{c.seviyeOrtak.nasil(ad)}</h2>
+          {c.seviye[seviye].paragraflar.map((x) => <p key={x}><Metin m={x} dil={dil} /></p>)}
+          <h2>{c.seviyeOrtak.rehberler(ad)}</h2>
+          <div className="izgara-3" style={{ marginTop: 14 }}>
+            {c.seviye[seviye].baglantilar.map(([bas, hedef, alt]) => (
+              <Link key={hedef} href={hedefYolu(dil, hedef)} className="kart-bag"><b>{bas}</b><span>{alt}</span></Link>
+            ))}
           </div>
-        ))}
-        <p style={{ marginTop: 28 }}><Link href="/sudoku-seviyeleri" className="bag"><Ç>Tüm seviyeleri karşılaştır</Ç></Link>{icerik.ek && <> · <Link href="/puanlama" className="bag"><Ç>Puanlama nasıl hesaplanır?</Ç></Link> · <Link href="/gunluk-sudoku-oyna" className="bag"><Ç>Günün sudokusu</Ç></Link></>}</p>
-      </section>
+          {c.seviye[seviye].ek?.map((x, i) => <BolumGoster key={i} b={x} dil={dil} />)}
+          <p style={{ marginTop: 28 }}><Link href="/sudoku-seviyeleri" className="bag">{ç('Tüm seviyeleri karşılaştır')}</Link> · <Link href="/puanlama" className="bag">{ç('Puanlama nasıl hesaplanır?')}</Link> · <Link href="/gunluk-sudoku-oyna" className="bag">{c.seviyeOrtak.gunluk}</Link></p>
+        </section>
+      ) : (
+      <section style={{ marginTop: 72, maxWidth: 760 }} className="makale">
+          <h1 className="h1" style={{ color: 'var(--metin)' }}><Ç>{icerik.h1}</Ç></h1>
+          <p className="giris-metni" style={{ marginTop: 14 }}><Ç>{SEVIYE_SEO[seviye].aciklama}</Ç></p>
+          <h2><Ç>{bilgi.ad}</Ç> <Ç>sudoku nasıl çözülür?</Ç></h2>
+          {icerik.paragraflar.map((x) => <p key={x}><Ç>{x}</Ç></p>)}
+          <h2><Ç>{bilgi.ad}</Ç> <Ç>sudoku için rehberler</Ç></h2>
+          <div className="izgara-3" style={{ marginTop: 14 }}>
+            {icerik.baglantilar.map(([ad, yol]) => (
+              <Link key={yol} href={yol} className="kart-bag"><b><Ç>{ad}</Ç></b><span>{yol.startsWith('/yazdirilabilir-sudoku') ? ç('Cevap anahtarlı, A4') : yol.startsWith('/sudoku-taktikleri') ? ç('Adım adım anlatım') : ç('Aç')}</span></Link>
+            ))}
+          </div>
+          {icerik.ek?.map((b) => (
+            <div key={b.baslik}>
+              <h2><Ç>{b.baslik}</Ç></h2>
+              {b.paragraflar?.map((x) => <p key={x}><Ç>{x}</Ç></p>)}
+              {b.liste && (b.numarali
+                ? <ol>{b.liste.map((x) => <li key={x}><Ç>{x}</Ç></li>)}</ol>
+                : <ul>{b.liste.map((x) => <li key={x}><Ç>{x}</Ç></li>)}</ul>)}
+            </div>
+          ))}
+          <p style={{ marginTop: 28 }}><Link href="/sudoku-seviyeleri" className="bag"><Ç>Tüm seviyeleri karşılaştır</Ç></Link>{icerik.ek && <> · <Link href="/puanlama" className="bag"><Ç>Puanlama nasıl hesaplanır?</Ç></Link> · <Link href="/gunluk-sudoku-oyna" className="bag"><Ç>Günün sudokusu</Ç></Link></>}</p>
+        </section>
+      )}
 
       {reklamli && <Reklam yer="icerik" bicim="yatay" dis={{ marginTop: 64 }} />}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(yolVerisi([['MaviSudoku', '/'], ['Seviyeler', '/sudoku-seviyeleri'], [bilgi.ad, oynaYolu(seviye)]])) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(yolVerisi([['MaviSudoku', dilYolu(dil, { tur: 'ana' })], [ç('Seviyeler'), dilYolu(dil, { tur: 'ek', id: 'seviyeler' })], [ad, dilYolu(dil, { tur: 'seviye', seviye })]])) }} />
     </main>
   );
 }

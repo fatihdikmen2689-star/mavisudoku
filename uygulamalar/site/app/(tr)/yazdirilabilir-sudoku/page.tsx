@@ -10,7 +10,7 @@ import { PdfFormu } from '../../../bilesenler/PdfFormu.tsx';
 import { SayfaBasi } from '../../../bilesenler/Bolumler.tsx';
 import { dilAlternatifleri } from '../../../lib/dil/yollar.ts';
 
-export const revalidate = 3600;
+export const dynamic = 'force-dynamic';
 export const generateMetadata = () => yerelMeta({
   title: 'Sudoku PDF indir: ücretsiz yazdırılabilir sudoku',
   description: 'Ücretsiz sudoku indir ve yazdır: cevaplı sudoku bulmacaları PDF; kolay, orta, zor, uzman ve usta seviyede 9×9 sudoku; çocuklar için 4×4 ve 6×6. Cevap anahtarı dahil, her gün yeni bulmacalar.',

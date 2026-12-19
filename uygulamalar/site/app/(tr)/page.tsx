@@ -1,6 +1,8 @@
 import { yerelMeta } from '../../sunucu/meta.ts';
 import { Ç } from '../../bilesenler/Dil.tsx';
-import { cevirmen } from '../../sunucu/dil.ts';
+import { cevirmen, dilAl } from '../../sunucu/dil.ts';
+import { icerik as dilIcerigi } from '../../lib/dil/icerik.ts';
+import { Metin, hedefYolu } from '../../bilesenler/DilMetin.tsx';
 import { Bag as Link } from '../../bilesenler/Dil.tsx';
 import type { Metadata } from 'next';
 import { gununBulmacasi, seviyeninGunlukBulmacasi } from '../../sunucu/bulmaca.ts';
@@ -25,7 +27,7 @@ export const generateMetadata = () => yerelMeta({
   alternates: { canonical: '/', languages: dilAlternatifleri({ tur: 'ana' }) },
 }, '/');
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 
 const tam = Object.fromEntries(TAM_IZGARA.map((v, i) => [i, v]));
 
@@ -47,14 +49,19 @@ export default async function AnaSayfa() {
   const ç = await cevirmen();
   const b = seviyeninGunlukBulmacasi('kolay');
   const gun = gununBulmacasi();
+  const dil = await dilAl();
+  // Yabancı dilde başlık ve anlatım bölümleri o dilin içerik paketinden (o ülkenin aramasına göre yazılmış)
+  const c = dil === 'tr' ? null : dilIcerigi(dil)!;
+  const kurallar = KURALLAR.map((k, i) => (c ? { ...k, ...c.ana.kurallar[i] } : k));
+  const sss = c ? c.ana.sss : ANA_SAYFA_SSS;
   return (
     <main>
       {/* 1. Hemen oyna */}
       <section className="kap-genis oyun-sayfa ana-oyun" aria-labelledby="ana-baslik">
         <header className="ana-bas">
           <div>
-            <h1 id="ana-baslik" className="ana-h1"><Ç>Sudoku oyna</Ç></h1>
-            <p className="ana-alt"><Ç>Ücretsiz online sudoku (su doku). Kolaydan ekstreme, her gün yeni bulmaca, üyelik gerekmez.</Ç></p>
+            <h1 id="ana-baslik" className="ana-h1">{c ? c.ana.h1 : 'Sudoku oyna'}</h1>
+            <p className="ana-alt">{c ? c.ana.alt : 'Ücretsiz online sudoku (su doku). Kolaydan ekstreme, her gün yeni bulmaca, üyelik gerekmez.'}</p>
           </div>
           <Link href="/gunluk-sudoku-oyna" className="ana-gunluk"><span className="nabiz" /><Ç>Günün sudokusu</Ç><span className="ana-gunluk-ek"> #{gun.no} · <Ç>{SEVIYE[gun.seviye].ad}</Ç></span><b>›</b></Link>
         </header>
@@ -127,13 +134,13 @@ export default async function AnaSayfa() {
       <section className="kap-genis bento-kap" aria-labelledby="nasil">
         <div className="bk bk-genis gorun">
           <div className="bk-genis-sol">
-            <span className="bk-ust"><Ç>Yeni başlayanlar</Ç></span>
-            <h2 id="nasil" className="h2"><Ç>Sudoku nasıl oynanır?</Ç></h2>
-            <p className="orta-metin"><Ç>Tek bir kural var: 9×9 ızgarada her satır, her sütun ve her 3×3 kutu 1’den 9’a kadar rakamları birer kez içerir. Matematik gerekmez, tahmin gerekmez; yalnızca mantık.</Ç></p>
-            <p className="bk-baglar"><Link href="/sudoku-kurallari" className="bag"><Ç>Sudoku kuralları</Ç></Link><Link href="/sudoku-taktikleri/sudoku-nasil-oynanir" className="bag"><Ç>Adım adım örnek çözüm</Ç></Link></p>
+            <span className="bk-ust">{c ? c.ana.nasilUst : 'Yeni başlayanlar'}</span>
+            <h2 id="nasil" className="h2">{c ? c.ana.nasilBaslik : 'Sudoku nasıl oynanır?'}</h2>
+            <p className="orta-metin">{c ? c.ana.nasilMetin : <>Tek bir kural var: 9×9 ızgarada her satır, her sütun ve her 3×3 kutu 1’den 9’a kadar rakamları birer kez içerir. Matematik gerekmez, tahmin gerekmez; yalnızca mantık.</>}</p>
+            <p className="bk-baglar"><Link href="/sudoku-kurallari" className="bag">{c ? c.ana.kurallarBag : 'Sudoku kuralları'}</Link><Link href="/sudoku-taktikleri/sudoku-nasil-oynanir" className="bag">{c ? c.ana.ornekBag : 'Adım adım örnek çözüm'}</Link></p>
           </div>
           <div className="kural-karolar">
-            {KURALLAR.map((k) => (
+            {kurallar.map((k) => (
               <figure key={k.b} className="kart">
                 <TaktikSekil sekil={{ rakamlar: tam, bolge: k.sekil, aciklama: '' }} />
                 <figcaption><b>{k.b}</b><span>{k.m}</span></figcaption>
@@ -149,15 +156,17 @@ export default async function AnaSayfa() {
       <section className="bolum bolum-gri" aria-labelledby="nedir">
         <div className="kap nedir-duzen">
           <div className="makale gorun">
-            <h2 id="nedir" className="h2" style={{ marginTop: 0, color: 'var(--metin)' }}><Ç>Sudoku nedir?</Ç></h2>
+            <h2 id="nedir" className="h2" style={{ marginTop: 0, color: 'var(--metin)' }}>{c ? c.ana.nedirBaslik : 'Sudoku nedir?'}</h2>
+            {c ? c.ana.nedir.map((x, i) => <p key={i} style={i === 0 ? { marginTop: 16 } : undefined}><Metin m={x} dil={dil} /></p>) : <>
             <p style={{ marginTop: 16 }}><Ç>Sudoku, 9×9’luk bir ızgaraya rakamları kurallara uyarak yerleştirdiğin bir mantık bulmacasıdır. Adı Japoncadır ve kabaca “rakamlar tek olmalı” anlamına gelir. Türkiye’de “su doku” diye de aranır; doğru yazımı bitişik “sudoku”dur.</Ç></p>
             <p><Ç>MaviSudoku’daki her bulmaca kendi sudoku motorumuzla üretilir, tek çözümlüdür ve tahmin gerektirmez. Online sudoku oynarken not alabilir, açıklamalı ipucuyla hangi yöntemin işe yaradığını görebilir, istersen bulmacaları</Ç> <Link href="/yazdirilabilir-sudoku"><Ç>PDF olarak yazdırabilirsin</Ç></Link><Ç>. Çocuklar için</Ç> <Link href="/4x4-sudoku-oyna">4×4</Link> ve <Link href="/6x6-sudoku-oyna"><Ç>6×6 mini sudoku</Ç></Link> <Ç>da var.</Ç></p>
+            </>}
           </div>
           <div className="yazi-listesi">
-            {YAZILAR.map(([b, m, href]) => (
+            {(c ? c.ana.yazilar.map((y): [string, string, string] => [y.b, y.m, hedefYolu(dil, y.hedef)]) : YAZILAR).map(([b, m, href]) => (
               <Link key={href} href={href} className="kart-bag gorun" style={{ background: '#fff' }}><b><Ç>{b}</Ç></b><span><Ç>{m}</Ç></span></Link>
             ))}
-            <Link href="/sudoku-blog" className="bag" style={{ marginTop: 6 }}><Ç>Tüm yazılar</Ç></Link>
+            <Link href={c ? '/sudoku-taktikleri' : '/sudoku-blog'} className="bag" style={{ marginTop: 6 }}>{c ? c.ana.tumYazilar : 'Tüm yazılar'}</Link>
           </div>
         </div>
       </section>
@@ -171,17 +180,17 @@ export default async function AnaSayfa() {
         </div>
       </section>
 
-      <Sss sorular={ANA_SAYFA_SSS} />
+      <Sss sorular={sss} />
 
       <section className="kap ortali" style={{ paddingBottom: 88 }}>
         <Logo boyut={48} className="ortali-logo" />
-        <h2 className="h2" style={{ marginTop: 18 }}><Ç>Bir bulmaca daha?</Ç></h2>
+        <h2 className="h2" style={{ marginTop: 18 }}>{c ? c.ana.sonBaslik : 'Bir bulmaca daha?'}</h2>
         <div className="dugmeler" style={{ marginTop: 22 }}>
-          <Link href="/gunluk-sudoku-oyna" className="dugme"><Ç>Günün sudokusu</Ç></Link>
-          <Link href="/orta-sudoku-oyna" className="bag"><Ç>Orta seviye sudoku oyna</Ç></Link>
+          <Link href="/gunluk-sudoku-oyna" className="dugme">{c ? c.ana.sonDugme : 'Günün sudokusu'}</Link>
+          <Link href="/orta-sudoku-oyna" className="bag">{c ? c.ana.sonBag : 'Orta seviye sudoku oyna'}</Link>
         </div>
       </section>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(anaSayfaVerisi(ANA_SAYFA_SSS)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(anaSayfaVerisi(sss)) }} />
     </main>
   );
 }

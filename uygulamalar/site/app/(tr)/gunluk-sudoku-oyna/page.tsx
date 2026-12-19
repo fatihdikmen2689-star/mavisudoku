@@ -13,7 +13,7 @@ import { uzunTarih, gunAnahtari } from '../../../lib/tarih.ts';
 import { ldMetni, yolVerisi } from '../../../lib/icerik/seo.ts';
 import { dilAlternatifleri } from '../../../lib/dil/yollar.ts';
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 export const generateMetadata = () => yerelMeta({
   title: 'Günün sudokusu: her gün yeni günlük sudoku',
   description: 'Günün sudokusu: herkes aynı bulmacayı çözer, her gece yarısı yenilenir. Ücretsiz günlük sudoku (su doku) oyna, serini büyüt. Üyelik gerekmez.',

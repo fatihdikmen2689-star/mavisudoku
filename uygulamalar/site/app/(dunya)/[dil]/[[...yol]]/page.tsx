@@ -27,7 +27,7 @@ async function coz(params: Parametre['params']) {
   return { dil, c, s };
 }
 
-type YerelSayfa = Exclude<Sayfa, { tur: 'ana' | 'seviye' | 'gunluk' | 'yazdir' | 'bulmaca' | 'ek' }>;
+type YerelSayfa = Exclude<Sayfa, { tur: 'ana' | 'seviye' | 'gunluk' | 'yazdir' | 'bulmaca' | 'ek' | 'pdf' }>;
 function meta(c: Icerik, s: YerelSayfa): { title: string | { absolute: string }; description: string } {
   if (s.tur === 'yazi') return yaziMetaVerisi(c, s.id) as { title: string; description: string };
   return { title: c[s.tur].baslik, description: c[s.tur].aciklama };

@@ -10,7 +10,7 @@ import { SayfaBasi } from '../../../bilesenler/Bolumler.tsx';
 import { Reklam } from '../../../bilesenler/Reklam.tsx';
 
 /** "sudoku örnekleri" aramasına yanıt: her seviyeden çözümlü bir örnek, her gün yenilenir */
-export const revalidate = 3600;
+export const dynamic = 'force-dynamic';
 export const generateMetadata = () => yerelMeta({
   title: 'Sudoku örnekleri: çözümlü kolay ve zor sudoku',
   description: 'Kolaydan usta seviyeye çözümlü sudoku örnekleri: çocuklar için 4x4 ve 6x6, yetişkinler için 9×9. Her örneğin cevabını gör, aynı seviyede hemen ücretsiz oyna.',
