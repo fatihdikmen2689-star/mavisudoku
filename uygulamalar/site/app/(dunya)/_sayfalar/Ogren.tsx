@@ -8,6 +8,10 @@ import { SayfaBasi } from '../../../bilesenler/Bolumler.tsx';
 import { Reklam, ReklamBolumu } from '../../../bilesenler/Reklam.tsx';
 import { BolumGoster } from '../../../bilesenler/DilMetin.tsx';
 import { y, type SayfaProps } from './ortak.ts';
+import { Bag } from '../../../bilesenler/Dil.tsx';
+import { cevirmen } from '../../../sunucu/dil.ts';
+import { SINIFLAR } from '../../../lib/icerik/siniflar.ts';
+import { sinifAdi } from '../../../bilesenler/SinifSayfasi.tsx';
 import { DIL, type YabanciDil } from '../../../lib/dil/ayar.ts';
 import type { Icerik } from '../../../lib/dil/icerik.ts';
 
@@ -121,7 +125,8 @@ export function Yazi({ dil, c, id }: SayfaProps & { id: string }) {
 }
 
 /** Çocuklar için sudoku: rehber yazı + oynama kartları, reklamsız */
-export function Cocuk({ dil, c }: SayfaProps) {
+export async function Cocuk({ dil, c }: SayfaProps) {
+  const ç = await cevirmen();
   const t = c.cocuk.yazi;
   const sv = arayuz(dil).seviye;
   const adres = y(dil, { tur: 'cocuk' });
@@ -145,6 +150,13 @@ export function Cocuk({ dil, c }: SayfaProps) {
           {kart(y(dil, { tur: 'seviye', seviye: 'mini6' }), sv.mini6.ad, c.seviye.mini6.h1)}
           {kart(y(dil, { tur: 'yazdir' }), c.yazdir.cocukBaslik, c.yazdir.h1)}
         </div>
+      </section>
+      <section style={{ marginTop: 40 }} className="makale">
+        <h2 className="h3">{ç('Yaşa ve sınıfa göre sudoku')}</h2>
+        <ul>
+          <li><Bag href="/okul-oncesi-sudoku">{ç('Okul öncesi sudoku')}</Bag></li>
+          {SINIFLAR.map((x) => <li key={x.no}><Bag href={`/${x.slug}`}>{ç(sinifAdi(x.no))}</Bag></li>)}
+        </ul>
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni(ld) }} />
     </main>

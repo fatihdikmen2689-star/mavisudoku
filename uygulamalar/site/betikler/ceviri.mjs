@@ -27,9 +27,9 @@ let ts;
 try { ts = createRequire(import.meta.url)('typescript'); } catch { console.warn('ceviri: typescript bulunamadı, atlanıyor.'); process.exit(0); }
 
 /** Türkçe metin taranan dosyalar: her dilde aynı çizilen sayfalar, bileşenler ve veri dosyaları */
-const HARIC = /yonetim|layout\.tsx|sinif-sudoku|okul-oncesi|sudoku-taktikleri|sudoku-kurallari|gizlilik|cerezler|opengraph|Yonetim\.tsx|SinifSayfasi\.tsx|DilMetin\.tsx|TaktikSekil\.tsx/;
+const HARIC = /yonetim|layout\.tsx|sudoku-taktikleri|sudoku-kurallari|gizlilik|cerezler|opengraph|Yonetim\.tsx|DilMetin\.tsx|TaktikSekil\.tsx/;
 const VERI = ['lib/seviye.ts', 'lib/madalya.ts', 'lib/unvan.ts', 'lib/album.ts', 'lib/kayit.ts', 'lib/hata.ts', 'lib/odullu.ts', 'lib/hesapSeri.ts', 'lib/tarih.ts', 'lib/blog.ts',
-  'lib/icerik/sekiller.ts', 'lib/icerik/pdf-sayfalari.ts', 'lib/icerik/blog-yazilari.ts', 'lib/icerik/yasal.ts',
+  'lib/icerik/sekiller.ts', 'lib/icerik/siniflar.ts', 'lib/icerik/pdf-sayfalari.ts', 'lib/icerik/blog-yazilari.ts', 'lib/icerik/yasal.ts',
   'sunucu/oda.ts', 'sunucu/arkadas.ts', 'sunucu/profil.ts', 'sunucu/hesap.ts', 'sunucu/oyuncu.ts', 'sunucu/bildirim.ts', 'sunucu/mucadele.ts'];
 const gez = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? gez(p) : /\.tsx?$/.test(f) ? [p] : []; });
 const dosyalar = [...gez(join(KOK, 'app/(tr)')), ...gez(join(KOK, 'bilesenler')), ...VERI.map((f) => join(KOK, f)).filter(existsSync)]

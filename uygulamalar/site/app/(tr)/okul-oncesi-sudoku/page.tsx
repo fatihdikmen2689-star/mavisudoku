@@ -1,17 +1,22 @@
-import Link from 'next/link';
+import { Ç } from '../../../bilesenler/Dil.tsx';
+import { cevirmen } from '../../../sunucu/dil.ts';
+import { Bag as Link } from '../../../bilesenler/Dil.tsx';
 import type { Metadata } from 'next';
 import { MiniIzgara } from '../../../bilesenler/MiniIzgara.tsx';
 import { PdfFormu } from '../../../bilesenler/PdfFormu.tsx';
 import { SayfaBasi, Sss } from '../../../bilesenler/Bolumler.tsx';
 import { cocukBulmacalari, gununTohumu } from '../../../sunucu/yazdir.ts';
 import { SINIFLAR } from '../../../lib/icerik/siniflar.ts';
+import { sinifAdi } from '../../../bilesenler/SinifSayfasi.tsx';
+import { yerelMeta } from '../../../sunucu/meta.ts';
 
-export const revalidate = 3600;
-export const metadata: Metadata = {
+export const dynamic = 'force-dynamic';
+const META: Metadata = {
   title: 'Okul öncesi sudoku: 4×4 oyna ve yazdır (5–6 yaş)',
   description: 'Okul öncesi çocuklar için 4×4 sudoku: ücretsiz online oyna, cevap anahtarlı PDF etkinlik sayfası yazdır. 5–6 yaşa sudoku nasıl öğretilir, adım adım.',
   alternates: { canonical: '/okul-oncesi-sudoku' },
 };
+export const generateMetadata = () => yerelMeta(META, '/okul-oncesi-sudoku');
 
 const ADIMLAR = [
   'Rakamlarla başlamadan önce kuralı oyuncakla gösterin: dört farklı renkte küp alın ve “Her sırada her renkten bir tane olacak” deyin.',
@@ -37,51 +42,52 @@ const SSS = [
 ];
 
 /** Okul öncesi sayfası · çocuk sayfası: reklam yok */
-export default function OkulOncesiSudoku() {
+export default async function OkulOncesiSudoku() {
+  const ç = await cevirmen();
   const tohum = gununTohumu();
   const ornek = cocukBulmacalari(4, 1, tohum + 7)[0];
   return (
     <main>
       <div className="kap">
-        <SayfaBasi yol={[['MaviSudoku', '/'], ['Çocuklar için sudoku', '/sudoku-taktikleri/cocuklar-icin-sudoku'], ['Okul öncesi sudoku', '/okul-oncesi-sudoku']]} baslik="Okul öncesi sudoku"
-          aciklama="5–6 yaş için en iyi başlangıç 4×4 sudoku: yalnızca 1, 2, 3 ve 4 rakamları var, bir bulmaca birkaç dakikada biter. Ekranda oynayın ya da cevap anahtarlı sayfaları yazdırın." />
+        <SayfaBasi yol={[['MaviSudoku', '/'], [ç('Çocuklar için sudoku'), '/sudoku-taktikleri/cocuklar-icin-sudoku'], [ç('Okul öncesi sudoku'), '/okul-oncesi-sudoku']]} baslik={ç('Okul öncesi sudoku')}
+          aciklama={ç('5–6 yaş için en iyi başlangıç 4×4 sudoku: yalnızca 1, 2, 3 ve 4 rakamları var, bir bulmaca birkaç dakikada biter. Ekranda oynayın ya da cevap anahtarlı sayfaları yazdırın.')} />
       </div>
       <section className="kap" style={{ display: 'flex', gap: 40, flexWrap: 'wrap', alignItems: 'flex-start', paddingBottom: 40 }}>
         <div style={{ flex: '1 1 420px', minWidth: 0 }}>
-          <h2 className="h3">Okul öncesi sudoku oyna</h2>
-          <p className="kucuk" style={{ margin: '6px 0 18px', fontSize: 15 }}>Ücretsiz, üyelik gerekmez, reklam yok; telefonda, tablette ve akıllı tahtada çalışır.</p>
+          <h2 className="h3"><Ç>Okul öncesi sudoku oyna</Ç></h2>
+          <p className="kucuk" style={{ margin: '6px 0 18px', fontSize: 15 }}><Ç>Ücretsiz, üyelik gerekmez, reklam yok; telefonda, tablette ve akıllı tahtada çalışır.</Ç></p>
           <div className="izgara-2">
-            <Link href="/4x4-sudoku-oyna" className="kart-bag"><b>4×4 sudoku</b><span>İlk adım: 1–4 rakamları</span></Link>
-            <Link href="/6x6-sudoku-oyna" className="kart-bag"><b>6×6 sudoku</b><span>4×4 kolaylaşınca</span></Link>
+            <Link href="/4x4-sudoku-oyna" className="kart-bag"><b><Ç>4×4 sudoku</Ç></b><span><Ç>İlk adım: 1–4 rakamları</Ç></span></Link>
+            <Link href="/6x6-sudoku-oyna" className="kart-bag"><b><Ç>6×6 sudoku</Ç></b><span><Ç>4×4 kolaylaşınca</Ç></span></Link>
           </div>
         </div>
         {ornek && (
           <figure style={{ margin: 0, width: 200 }}>
-            <MiniIzgara bulmaca={ornek.bulmaca} etiket="Örnek bulmaca" />
-            <figcaption className="kucuk" style={{ marginTop: 8 }}>Örnek bulmaca · <Link href="/4x4-sudoku-oyna">Ekranda çöz</Link></figcaption>
+            <MiniIzgara bulmaca={ornek.bulmaca} etiket={ç('Örnek bulmaca')} />
+            <figcaption className="kucuk" style={{ marginTop: 8 }}><Ç>Örnek bulmaca ·</Ç> <Link href="/4x4-sudoku-oyna"><Ç>Ekranda çöz</Ç></Link></figcaption>
           </figure>
         )}
       </section>
       <section className="bolum bolum-gri" style={{ padding: '72px 0' }}>
         <div className="kap-dar">
-          <h2 className="h3" style={{ marginBottom: 6 }}>Yazdırılabilir okul öncesi sudoku (PDF)</h2>
-          <p className="kucuk" style={{ marginBottom: 22, fontSize: 15 }}>4×4 sudoku etkinlik sayfaları, ad ve tarih satırı ve cevap anahtarıyla. Kolaydan zora sıralı, her gün yenilenir.</p>
+          <h2 className="h3" style={{ marginBottom: 6 }}><Ç>Yazdırılabilir okul öncesi sudoku (PDF)</Ç></h2>
+          <p className="kucuk" style={{ marginBottom: 22, fontSize: 15 }}><Ç>4×4 sudoku etkinlik sayfaları, ad ve tarih satırı ve cevap anahtarıyla. Kolaydan zora sıralı, her gün yenilenir.</Ç></p>
           <PdfFormu gunluk={tohum} secim={{ tur: 'cocuk', sabit: 4 }} />
         </div>
       </section>
       <section className="kap-dar makale" style={{ paddingTop: 64 }}>
-        <h2 style={{ marginTop: 0 }}>Okul öncesi çocuğa sudoku nasıl öğretilir?</h2>
-        <ol>{ADIMLAR.map((a) => <li key={a}>{a}</li>)}</ol>
-        <h2>Öğretmenler ve veliler için</h2>
-        <ul>{IPUCLARI.map((a) => <li key={a}>{a}</li>)}</ul>
-        <h2>Sonraki adımlar</h2>
+        <h2 style={{ marginTop: 0 }}><Ç>Okul öncesi çocuğa sudoku nasıl öğretilir?</Ç></h2>
+        <ol>{ADIMLAR.map((a) => <li key={a}><Ç>{a}</Ç></li>)}</ol>
+        <h2><Ç>Öğretmenler ve veliler için</Ç></h2>
+        <ul>{IPUCLARI.map((a) => <li key={a}><Ç>{a}</Ç></li>)}</ul>
+        <h2><Ç>Sonraki adımlar</Ç></h2>
         <ul>
-          {SINIFLAR.map((x) => <li key={x.no}><Link href={`/${x.slug}`}>{x.no}. sınıf sudoku</Link></li>)}
-          <li><Link href="/sudoku-taktikleri/cocuklar-icin-sudoku">Çocuklar için sudoku rehberi</Link></li>
-          <li><Link href="/sudoku-kitabi">Ücretsiz sudoku kitabı (PDF)</Link></li>
+          {SINIFLAR.map((x) => <li key={x.no}><Link href={`/${x.slug}`}>{ç(sinifAdi(x.no))}</Link></li>)}
+          <li><Link href="/sudoku-taktikleri/cocuklar-icin-sudoku"><Ç>Çocuklar için sudoku rehberi</Ç></Link></li>
+          <li><Link href="/sudoku-kitabi"><Ç>Ücretsiz sudoku kitabı (PDF)</Ç></Link></li>
         </ul>
       </section>
-      <Sss sorular={SSS} />
+      <Sss sorular={SSS.map((x) => ({ s: ç(x.s), c: ç(x.c) }))} />
     </main>
   );
 }
