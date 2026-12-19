@@ -53,6 +53,24 @@ export function yolVerisi(adimlar: [string, string][]) {
   };
 }
 
+/** Makale (Article) yapılandırılmış verisi: taktik ve rehber yazıları, her dilde */
+export function makaleVerisi(m: { baslik: string; ozet: string; dil: string; adres: string; gorsel: string; yayin?: string; guncelleme?: string }) {
+  const site = siteKokAdresi();
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: m.baslik,
+    description: m.ozet,
+    inLanguage: m.dil,
+    mainEntityOfPage: site + m.adres,
+    image: site + m.gorsel,
+    ...(m.yayin ? { datePublished: m.yayin } : {}),
+    ...(m.guncelleme ? { dateModified: m.guncelleme } : {}),
+    author: kurumVerisi(),
+    publisher: kurumVerisi(),
+  };
+}
+
 export const ANA_SAYFA_SSS: { s: string; c: string }[] = [
   { s: 'Sudoku nedir?', c: 'Sudoku, 9×9 bir ızgarada her satır, her sütun ve her 3×3 kutuya 1\'den 9\'a kadar rakamları birer kez yerleştirmeye dayanan bir mantık bulmacasıdır. Matematik bilgisi gerektirmez; rakamlar yalnızca sembol olarak kullanılır. Adı Japoncadır ve kabaca "tek rakam" anlamına gelir.' },
   { s: 'Sudoku mu, su doku mu?', c: 'Doğru yazımı bitişik "sudoku"dur. "Su doku", "sudoko" ya da "sodoku" diye aratılan da aynı bulmacadır. Kelime, Japonca "rakamlar tek olmalı" anlamına gelen bir ifadenin kısaltmasıdır.' },

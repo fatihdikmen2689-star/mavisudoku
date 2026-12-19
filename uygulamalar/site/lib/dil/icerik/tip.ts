@@ -72,7 +72,7 @@ export interface Icerik {
     seriUst: string; siraUst: string; bugun: string; nasilDugme: string;
   };
   kurallar: Meta & { h1: string; ozet: string; bolumler: Bolum[]; sekiller: [string, string, string]; dugme: string };
-  ogren: Meta & { h1: string; ozet: string; teknikler: string; rehberBaslik: string; kurallarKart: { b: string; m: string }; deneBaslik: string; deneMetin: string; deneDugme: string };
+  ogren: Meta & { h1: string; /** Kısa ad: içerik yolu (breadcrumb) */ kisaAd: string; ozet: string; teknikler: string; rehberBaslik: string; kurallarKart: { b: string; m: string }; deneBaslik: string; deneMetin: string; deneDugme: string };
   /** Türkçe yazı kimliği → çeviri */
   yazilar: Record<string, Yazi>;
   yaziOrtak: { rehber: string; teknik: (seviye: string) => string; simdiDene: string; simdiMetin: (seviye: string) => string; oyna: (seviye: string) => string; siradakiYazi: string; siradakiTeknik: string };

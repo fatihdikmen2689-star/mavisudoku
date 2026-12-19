@@ -7,7 +7,7 @@ import { KayanSecici } from '../../../bilesenler/KayanSecici.tsx';
 import { Sss } from '../../../bilesenler/Bolumler.tsx';
 import { Reklam, ReklamBolumu } from '../../../bilesenler/Reklam.tsx';
 import { kazikBulmacasi, gununKazikTohumu } from '../../../sunucu/kazik.ts';
-import { ldMetni, siteKokAdresi } from '../../../lib/icerik/seo.ts';
+import { ldMetni, siteKokAdresi, yolVerisi } from '../../../lib/icerik/seo.ts';
 
 export const metadata: Metadata = {
   title: 'Kazık sudoku oyna: ücretsiz online killer sudoku',
@@ -84,7 +84,7 @@ export default async function KazikSudoku({ searchParams }: { searchParams: Prom
         <p>Klasik tekniklerin hepsi kazık sudokuda da işe yarar: <Link href="/sudoku-taktikleri/gizli-tekli">gizli tekli</Link>, <Link href="/sudoku-taktikleri/ciplak-cift">aday çifti</Link> ve <Link href="/sudoku-taktikleri/x-wing">X-Wing</Link>. Daha kolay bir başlangıç için <Link href="/kolay-sudoku-oyna">kolay sudoku</Link> oyna.</p>
       </section>
       <Sss sorular={SSS} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni([app, ld]) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldMetni([app, ld, yolVerisi([['MaviSudoku', '/'], ['Kazık sudoku', '/kazik-sudoku-oyna']])]) }} />
     </main>
   );
 }

@@ -13,7 +13,7 @@ export function Kurallar({ dil, c }: SayfaProps) {
   const k = c.kurallar;
   return (
     <main className="kap-dar" style={{ paddingBottom: 96 }}>
-      <SayfaBasi dil={dil} yol={[['MaviSudoku', y(dil, { tur: 'ana' })], [c.ogren.h1, y(dil, { tur: 'ogren' })], [k.h1, y(dil, { tur: 'kurallar' })]]} baslik={k.h1} aciklama={k.ozet} />
+      <SayfaBasi dil={dil} yol={[['MaviSudoku', y(dil, { tur: 'ana' })], [c.ogren.kisaAd, y(dil, { tur: 'ogren' })], [k.h1, y(dil, { tur: 'kurallar' })]]} baslik={k.h1} aciklama={k.ozet} />
       <article className="makale">
         {k.bolumler.map((b, i) => (
           <div key={i} className={i === 0 ? "ilk-bolum" : undefined}>

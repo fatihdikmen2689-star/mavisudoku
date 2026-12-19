@@ -216,6 +216,7 @@ export const DE_ICERIK: Icerik = {
   },
 
   ogren: {
+    kisaAd: 'Sudoku-Strategien',
     baslik: 'Sudoku-Strategien: So löst man ein Sudoku',
     aciklama: 'Sudoku lösen Schritt für Schritt: nackter Single, versteckter Single, Blockade, nackte Paare und X-Wing, mit Beispielgittern.',
     h1: 'Wie löst man ein Sudoku?',

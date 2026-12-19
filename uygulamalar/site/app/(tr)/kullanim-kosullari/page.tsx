@@ -9,7 +9,7 @@ const BOLUMLER = [{ id: 'hizmet', ad: 'Hizmet' }, { id: 'oyuncu', ad: 'Oyuncu ve
 
 export default function KullanimKosullari() {
   return (
-    <YasalSayfa baslik="Kullanım koşulları" ozet="MaviSudoku’yu kullanarak bu koşulları kabul etmiş olursunuz. Kısa tuttuk; lütfen bir göz atın." bolumler={BOLUMLER}>
+    <YasalSayfa baslik="Kullanım koşulları" ozet="MaviSudoku’yu kullanarak bu koşulları kabul etmiş olursunuz. Kısa tuttuk; lütfen bir göz atın." bolumler={BOLUMLER} adres="/kullanim-kosullari">
       <h2 id="hizmet">Hizmet</h2>
       <p>MaviSudoku ({V.site}), {sorumluAdi()} tarafından sunulan ücretsiz bir online sudoku sitesidir: farklı seviyelerde sudoku, günün sudokusu, kazık sudoku, arkadaş odaları, sıralama, sudoku çözücü, taktik yazıları ve yazdırılabilir PDF’ler. Hizmet reklamlarla desteklenir. Bir özelliğin ücretli olması gündeme gelirse önceden duyurulur.</p>
 
