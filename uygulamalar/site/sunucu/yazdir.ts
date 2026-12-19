@@ -140,8 +140,23 @@ function kubiBoyama(sayfa: PDFPage, f: { kalin: PDFFont }) {
 
 export interface CocukBulmaca { bulmaca: string; cozum: string; ipucu: number }
 
+/** Üretilen bulmacaları bellekte tutar: aynı girdi her zaman aynı sonucu verdiği için sayfalar ve PDF'ler her istekte yeniden üretmez */
+const BELLEK = new Map<string, readonly CocukBulmaca[]>();
+function bellekte(anahtar: string, uret: () => CocukBulmaca[]): CocukBulmaca[] {
+  let v = BELLEK.get(anahtar);
+  if (!v) {
+    if (BELLEK.size > 400) BELLEK.delete(BELLEK.keys().next().value!);
+    v = Object.freeze(uret().map((b) => Object.freeze(b)));
+    BELLEK.set(anahtar, v);
+  }
+  return v.slice();
+}
+
 /** Aynı tohum her zaman aynı bulmacaları verir; kolaydan zora sıralanır */
 export function cocukBulmacalari(boyut: CocukBoyut, adet: number, tohum: number): CocukBulmaca[] {
+  return bellekte(`c:${boyut}:${adet}:${tohum}`, () => cocukUret(boyut, adet, tohum));
+}
+function cocukUret(boyut: CocukBoyut, adet: number, tohum: number): CocukBulmaca[] {
   const seviye = boyut === 4 ? 'mini4' : boyut === 6 ? 'mini6' : 'kolay';
   const gorulen = new Set<string>();
   const liste: CocukBulmaca[] = [];
@@ -478,6 +493,9 @@ export const SEVIYE_PDF_EN_FAZLA = 12;
 
 /** Aynı tohum ve seviye her zaman aynı bulmacaları verir; çok ipuçlu olandan aza sıralanır */
 export function seviyeBulmacalari(seviye: PdfSeviye, adet: number, tohum: number): CocukBulmaca[] {
+  return bellekte(`s:${seviye}:${adet}:${tohum}`, () => seviyeUret(seviye, adet, tohum));
+}
+function seviyeUret(seviye: PdfSeviye, adet: number, tohum: number): CocukBulmaca[] {
   const gorulen = new Set<string>();
   const liste: CocukBulmaca[] = [];
   for (let k = 0; liste.length < adet && k < adet * 20; k++) {
